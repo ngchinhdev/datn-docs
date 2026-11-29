@@ -92,7 +92,7 @@ Một biểu mẫu, một thanh lưu cho cả ba thẻ (BR-93.8).
 | 7 | Địa chỉ | Ô nhập | Có | Địa chỉ hiện tại | |
 | 8 | Múi giờ | Ô chữ bị khóa (`disabled`, nền xám `--fill-tonal`, chữ mờ, con trỏ cấm), không có mũi tên chọn | | `Asia/Ho_Chi_Minh (GMT+7)` | Gợi ý "Mọi giờ trên trang khách và lịch theo múi giờ này." Không đổi được (BR-93.6) |
 | | **Thẻ "Giờ mở cửa"** | | | | |
-| 9 | Bảy dòng ngày, Thứ Hai đến Chủ Nhật | Bảng | Ít nhất một ngày mở | Giờ hiện tại | Mỗi dòng: tên ngày, các khung (hai ô giờ `HH:mm` và nút bỏ khung), ô tích "Nghỉ", nút "Thêm khung". Ngày nghỉ hiện "Nghỉ cả ngày". Tối đa 4 khung mỗi ngày: đủ 4 thì nút "Thêm khung" ẩn |
+| 9 | Bảy dòng ngày, Thứ Hai đến Chủ Nhật | Bảng | Ít nhất một ngày mở | Giờ hiện tại | Mỗi dòng: tên ngày, các khung (hai ô giờ `HH:mm` và nút bỏ khung), ô tích "Nghỉ", nút "Thêm khung". Ngày nghỉ hiện "Nghỉ cả ngày". Tối đa 4 khung mỗi ngày: đủ 4 thì nút "Thêm khung" ẩn. Khung cuối của ngày đóng từ 23:00, hoặc giờ đóng chưa phải giờ hợp lệ, thì nút "Thêm khung" tắt, vì không còn chỗ cho khung sau; mục 13 và hộp "Thêm ngày đặc biệt" cũng vậy |
 | 10 | Ghi chú thẻ | Chữ | | | "Mỗi ngày nhiều khung được, khung không chồng nhau (BR-02). Ca nhân viên có thể bắt đầu trước giờ mở cửa (BR-35)." |
 | 11 | Dải lịch ngoài giờ | `Banner` loại warning | | Ẩn | **Áp dụng khi có lịch hẹn.** "{lý do} thì {n} lịch đã đặt nằm ngoài giờ mở cửa. Lưu thì {n} lịch này vào "Cần xếp lại" (BR-35). Lịch đã đặt giữ giá cũ." |
 | | **Thẻ "Ngày đặc biệt"** | | | | |
@@ -236,9 +236,9 @@ Nội dung: "Tài nguyên không nhận lịch mới và không dùng lại đư
 | Bấm "Thêm loại" | Trống: "Nhập tên loại." Trùng một loại: "Đã có loại tên này." Hết lỗi thì API #7; 201 thì loại mới hiện cuối danh sách và ở bộ lọc Loại |
 | Bấm "Đổi tên" | Tên thành ô nhập với "Lưu" và "Hủy"; lỗi như dòng trên. API #8 |
 | Bấm "Xóa" | Loại còn tài nguyên, kể cả đã ngừng dùng, thì nút khóa, dòng phụ "Còn tài nguyên, không xóa được". Loại trống: hộp "Xóa loại {tên}?" với nút "Xóa" nguy hiểm. API #9 |
-| API trả 409 `RESOURCE_TYPE_IN_USE` | Hộp thông báo. Phản hồi có `serviceName`: "Dịch vụ {serviceName} đang dùng loại này." Không có: "Còn {n} tài nguyên thuộc loại này, kể cả đã ngừng dùng, nên không xóa được." |
+| API trả 409 `RESOURCE_TYPE_IN_USE` | Hộp thông báo. Phản hồi có `serviceName`: "Dịch vụ {serviceName} đang dùng loại này." Không có và loại còn tài nguyên (kể cả đã ngừng dùng, đếm sau khi tải lại danh sách loại): "Còn {n} tài nguyên thuộc loại này, kể cả đã ngừng dùng, nên không xóa được." Không có và không còn tài nguyên (xóa đúng lúc có người lưu dịch vụ, khóa ngoại chặn): "Một dịch vụ đang dùng loại này." |
 | API trả 409 `NAME_TAKEN` | Dưới ô nhập: "Đã có loại tên này." |
 
 ### Điện thoại
 
-Mỗi bảng thành danh sách thẻ: tên, "{chi nhánh} · {trạng thái} · {n} lịch", hai nút thứ tự và nút "Tạm ngưng" hoặc "Mở lại", "Ngừng dùng". Bảng bên Tạm ngưng và bảng bên Loại tài nguyên là bảng trượt từ dưới lên; các hộp là hộp giữa màn.
+Mỗi bảng thành danh sách thẻ: tên, dòng phụ "{chi nhánh} · {trạng thái} · {n} lịch", rồi một hàng hai nút thứ tự và nút "Tạm ngưng" hoặc "Mở lại", "Ngừng dùng". Dấu "·" đi cùng chữ sau nó: dòng phụ không xuống hàng ngay sau dấu. Bảng bên Tạm ngưng và bảng bên Loại tài nguyên là bảng trượt từ dưới lên; các hộp là hộp giữa màn.

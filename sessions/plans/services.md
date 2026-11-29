@@ -64,7 +64,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 - Mục menu Cài đặt của chủ cơ sở trỏ tới hai trang; vai trò khác không thấy mục và mở thẳng thì thấy trang 403 trong khung.
 - Chưa làm: giá theo cấp, "Ai làm được", cột "Người làm được", "Đặt cọc khi đặt online", "Xem như khách", số lịch đã đặt giữ thời gian và giá cũ. Không hiện chỗ trống.
 - Việc nhỏ còn lại từ review S2 của chi nhánh, làm cùng bước này:
-  - Chữ viết tắt trên avatar cơ sở: đang là "S" cho mọi cơ sở; lấy `monogram` của cơ sở.
+  - Chữ viết tắt trên avatar cơ sở: đang là "S" cho mọi cơ sở; lấy chữ cái đầu của từ cuối trong tên cơ sở (Salon Tóc Mây là M, Spa Lá Sen là S); cột `tenants.monogram` để sau.
   - Tắt "Thêm khung" ở MH-43 khi khung cuối của ngày đóng từ 23:00, vì không còn chỗ cho khung sau.
   - MH-46 ở 390px: bỏ nút quay lại trùng với breadcrumb.
   - Dòng phụ của thẻ tài nguyên ở MH-46 không xuống hàng sau dấu "·".
@@ -143,5 +143,53 @@ Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại h�
 ## Prompt S2
 
 ```
+Làm trong datn-saas: git checkout main && git pull && git checkout -b feat/services-web.
+Repo datn-docs: git checkout main && git pull, rồi git checkout -b docs/services-s2.
 
+Đọc: datn-docs/CLAUDE.md, datn-saas/CLAUDE.md, mục mới nhất của sessions/progress/,
+sessions/plans/services.md (mục S2 là danh sách việc), screens/services.md, features/services.md,
+api/services.md, screens/branch-settings.md (mục "Trạng thái chung", MH-46), mock
+app/mock/app/[tenant]/settings/services/**, bản vẽ design/screens/DichVuChiTiet.dc.html và
+DichVuDienThoai.dc.html. Làm theo khuôn của apps/web/src/features/branch-settings/* (api.ts, màn
+danh sách, màn chi tiết có thanh lưu, bảng bên, hộp, test với MSW ở src/test/), e2e/branch-settings*.spec.ts.
+
+Việc:
+1. Hai trang /app/[slug]/settings/services và .../services/[id] đúng screens/services.md, kể cả bố
+   cục điện thoại. Mục menu Cài đặt trỏ tới đây; chỉ chủ cơ sở thấy. Vai trò khác mở thẳng: 403 trong
+   khung; id không có hoặc của cơ sở khác: 404 trong khung.
+2. Kiểm trên máy dùng lại packages/shared/src/services.ts (schema, SERVICE_LIMITS, segmentIssues,
+   cleanupIssues, visibleMinutes), không viết lại luật. Lỗi của API (VALIDATION_FAILED với
+   field variants.{i}.segments.{j}.*, cleanups, branchPrices) gắn đúng ô theo bảng "Xử lý"; lỗi ở biến
+   thể khác biến thể đang sửa thì chọn biến thể đó.
+3. MH-45 một bản nháp, một thanh lưu, gửi cả dịch vụ bằng API #9. Biến thể mới chưa có id thì
+   không gửi id; sau 200 dựng lại bản nháp từ phản hồi. Dọn dẹp 0 thì không gửi dòng. Rời trang khi
+   còn thay đổi thì hỏi (chỉ link trong app và đóng tab, như mục "Giới hạn").
+4. Trục thời gian (SegmentTimeline), bảng đoạn với Lên/Xuống, không kéo thả. Tiêu điểm đi theo nút
+   vừa bấm khi đổi chỗ (đoạn, dịch vụ, nhóm). Cảnh báo thiếu tài nguyên theo BR-94.30. Khối giá riêng
+   chi nhánh hiện theo đúng điều kiện ở mục 19.
+5. Tìm: ?q= gửi lên API (API đã bỏ dấu); bộ lọc group, status lưu ở URL.
+6. Không làm và không hiện chỗ trống: giá theo cấp, "Ai làm được", cột "Người làm", đặt cọc,
+   "Xem như khách", số lịch đã đặt giữ thời gian và giá cũ, "Lịch sắp tới dùng biến thể".
+7. MH-46, xóa loại tài nguyên trả 409 RESOURCE_TYPE_IN_USE: có serviceName thì "Dịch vụ
+   {serviceName} đang dùng loại này."; không có và loại còn tài nguyên (kể cả đã ngừng dùng) thì câu cũ
+   "Còn {n} tài nguyên…"; không có serviceName và không còn tài nguyên thì "Một dịch vụ đang dùng
+   loại này." (trường hợp xóa đúng lúc có người lưu dịch vụ, khóa ngoại chặn).
+8. Năm việc nhỏ trong mục S2 của kế hoạch (monogram ở avatar cơ sở, tắt "Thêm khung" khi khung cuối
+   đóng từ 23:00, bỏ nút quay lại trùng breadcrumb ở MH-46 390px, dòng phụ thẻ tài nguyên không xuống
+   hàng sau "·", chừa chỗ cuối trang cho thanh tab dưới).
+9. Chữ ở messages/{vi,en}.json (T-21). Chỉ dùng token, class và component sẵn có; chuyển component
+   từ mock nếu được. Tiền hiện kiểu 150.000 ₫, gửi số nguyên.
+10. Test component với MSW cho các bảng "Xử lý" chính. e2e và axe đúng như kế hoạch, dữ liệu từ seed
+   (toc-may, la-sen, hung@tocmay.vn). Chụp MH-44, MH-45, hộp "Thêm dịch vụ", bảng bên "Nhóm dịch vụ" ở
+   1440 và 390, theme sáng, cho toc-may và la-sen; ảnh để ở
+   datn-docs/sessions/progress/services-web/, đính vào PR saas.
+
+Xong datn-saas: pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e qua. Mở PR
+feat/services-web, mục "Tự quyết", không merge.
+
+datn-docs, nhánh docs/services-s2: thêm câu "Một dịch vụ đang dùng loại này." vào dòng
+RESOURCE_TYPE_IN_USE của screens/branch-settings.md và api/branch-settings.md (mục thông báo); ghi
+prompt này vào mục "Prompt S2" của sessions/plans/services.md; chỗ web buộc phải khác đặc tả thì sửa đặc
+tả và ghi lý do trong PR; thêm mục tiến độ. pnpm build, prettier --check. Mở PR, không merge.
+MH-44, MH-45, MH-46 giữ "Đã chốt". Chỗ đặc tả thiếu hoặc mâu thuẫn thì dừng lại hỏi mình.
 ```

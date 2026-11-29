@@ -62,7 +62,7 @@ Danh sách này rút từ [phạm vi làm chắc](../overview/scope.md#31-làm-c
 |---|---|---|---|---|---|---|
 | MH-07 | Khung ứng dụng | mọi route `/app/[tenant]` | Nhân sự | 1 | Vẽ | Thanh bên theo vai trò, đổi chi nhánh, tìm nhanh khách, menu tài khoản, nút sáng/tối. Máy tính: thanh bên; iPad: thu gọn thành icon; điện thoại: thanh điều hướng dưới (như `LeTanDienThoai`). Bộ chọn chi nhánh chỉ liệt kê chi nhánh đang dùng (BR-93.9). Dải báo dùng thử, sắp hết hạn (`Banner`, BR-86); mục ngoài gói có ổ khóa (BR-87) |
 | MH-08 | Mẫu trang danh sách | | | 1 | Vẽ | Dùng cho mọi màn mức DS |
-| MH-09 | Mẫu trang form | | | 1 | Vẽ | Dùng cho mọi màn mức Form; có thanh "Còn thay đổi chưa lưu" |
+| MH-09 | Mẫu trang form | | | 1 | Vẽ | Dùng cho mọi màn mức Form; có thanh "Còn thay đổi chưa lưu". Dưới 900px menu Cài đặt là trang `/settings`: trang đầu mục chỉ có breadcrumb "Cài đặt ›", trang con (chi tiết) có thêm nút "‹ {mục}" |
 | MH-10 | Trang lỗi và trạng thái | | Mọi người | 1 | Vẽ | **Đã chọn.** 403 trong khung; 404 nội bộ và 404 tên miền con không có; 500 kèm mã lỗi; cơ sở bị khóa (chủ thấy lý do, nhân viên và khách không); mất kết nối realtime trên lịch (BR-75, BR-79) |
 
 ## C. Khách hàng: `[tenant].<domain>`
