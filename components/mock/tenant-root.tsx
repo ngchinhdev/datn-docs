@@ -18,10 +18,13 @@ interface TenantRoot {
   services: Record<string, Service[]>;
   /** Service group names in order, by tenant slug (BR-94.5); a tenant with no edit is absent. */
   serviceGroups: Record<string, string[]>;
+  /** Staff level names, lowest first, by tenant slug (BR-95.15); a tenant with no edit is absent. */
+  levels: Record<string, string[]>;
   plans: Record<string, HeldPlan>;
   setStaff: (slug: string, list: Staff[]) => void;
   setServices: (slug: string, list: Service[]) => void;
   setServiceGroups: (slug: string, list: string[]) => void;
+  setLevels: (slug: string, names: string[]) => void;
   setPlan: (slug: string, plan: HeldPlan) => void;
 }
 
@@ -41,6 +44,7 @@ export function TenantRootProvider({ children }: { children: ReactNode }) {
     'tenant-service-groups',
     {},
   );
+  const [levels, setLevelsMap] = usePersistedState<Record<string, string[]>>('tenant-levels', {});
   const [plans, setPlans] = usePersistedState<Record<string, HeldPlan>>('tenant-plans', {});
 
   const setStaff = useCallback(
@@ -55,6 +59,10 @@ export function TenantRootProvider({ children }: { children: ReactNode }) {
     (slug: string, list: string[]) => setServiceGroupsMap((m) => ({ ...m, [slug]: list })),
     [],
   );
+  const setLevels = useCallback(
+    (slug: string, names: string[]) => setLevelsMap((m) => ({ ...m, [slug]: names })),
+    [],
+  );
   const setPlan = useCallback(
     (slug: string, plan: HeldPlan) => setPlans((m) => ({ ...m, [slug]: plan })),
     [],
@@ -65,13 +73,26 @@ export function TenantRootProvider({ children }: { children: ReactNode }) {
       staff,
       services,
       serviceGroups,
+      levels,
       plans,
       setStaff,
       setServices,
       setServiceGroups,
+      setLevels,
       setPlan,
     }),
-    [staff, services, serviceGroups, plans, setStaff, setServices, setServiceGroups, setPlan],
+    [
+      staff,
+      services,
+      serviceGroups,
+      levels,
+      plans,
+      setStaff,
+      setServices,
+      setServiceGroups,
+      setLevels,
+      setPlan,
+    ],
   );
   return <TenantRootContext.Provider value={value}>{children}</TenantRootContext.Provider>;
 }

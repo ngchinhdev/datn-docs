@@ -45,6 +45,7 @@ import {
   selfChangeUntil,
   termsFrom,
 } from '../mock/policy.ts';
+import { priceAtLevel } from '../mock/occupation.ts';
 import { openingTerms, termsOfAppointment } from '../mock/terms.ts';
 import { activeOutage, outageImpact, touchedBy, upcomingCount } from '../mock/outage.ts';
 import { localDate, MOCK_NOW } from '../mock/time.ts';
@@ -230,11 +231,11 @@ const inRange = (times: string[], from: string, to: string) =>
     dye.priceVnd === 500_000n && out.priceVnd === 550_000n,
     'BR-02: giá riêng 550.000 ₫ thay giá chung 500.000 ₫',
   );
+  const levelPrices = [1, 2, 3].map((level) => String(priceAtLevel(out, level)));
   report(
-    JSON.stringify(out.pricesByLevel?.map(String)) ===
-      JSON.stringify(['550000', '605000', '660000']),
-    'BR-56: giá theo cấp tính trên giá chi nhánh: 550.000, 605.000, 660.000 ₫',
-    JSON.stringify(out.pricesByLevel?.map(String)),
+    JSON.stringify(levelPrices) === JSON.stringify(['550000', '600000', '650000']),
+    'BR-56, BR-95.27: phụ thu theo cấp cộng lên giá chi nhánh: 550.000, 600.000, 650.000 ₫',
+    JSON.stringify(levelPrices),
   );
   const other = priced.find((s) => s.id === 'may-cut')!.variants[0]!;
   report(other.priceVnd === 150_000n, 'BR-02: biến thể không có giá riêng giữ giá chung');

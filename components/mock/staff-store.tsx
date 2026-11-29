@@ -6,9 +6,15 @@ import { useTenantRoot } from '@/components/mock/tenant-root';
 import { tenantFixtures, type Staff } from '@/mock/fixtures';
 
 interface StaffStore {
+  /** The people who take bookings: the calendar, the booking page and the services read these. */
   staff: Staff[];
-  /** Replaces one member of staff. */
+  /** Everybody with a profile, those who stopped taking bookings too (MH-47, MH-48). */
+  everyone: Staff[];
+  /** Replaces one member of staff by resource id, or adds a new one. */
   save: (member: Staff) => void;
+  /** Staff level names, lowest first (BR-95.15). */
+  levels: string[];
+  setLevels: (names: string[]) => void;
 }
 
 const StaffContext = createContext<StaffStore | null>(null);
@@ -25,23 +31,35 @@ export function StaffStoreProvider({
   const { joiners } = useAccountStore();
   const root = useTenantRoot();
   const edited = root.staff[tenantSlug];
-  const staff = useMemo(() => {
+  const everyone = useMemo(() => {
     const joined = joiners[tenantSlug] ?? [];
     if (!edited) return [...fixture.staff, ...joined];
     // Someone who joined after the last edit still shows up.
     return [...edited, ...joined.filter((j) => !edited.some((s) => s.resourceId === j.resourceId))];
   }, [edited, fixture, joiners, tenantSlug]);
-  const { setStaff } = root;
+  const staff = useMemo(() => everyone.filter((s) => !s.archivedAt), [everyone]);
+  const { setStaff, setLevels: setLevelsOf } = root;
   const save = useCallback(
     (member: Staff) => {
+      const known = everyone.some((s) => s.resourceId === member.resourceId);
       setStaff(
         tenantSlug,
-        staff.map((s) => (s.resourceId === member.resourceId ? member : s)),
+        known
+          ? everyone.map((s) => (s.resourceId === member.resourceId ? member : s))
+          : [...everyone, member],
       );
     },
-    [setStaff, staff, tenantSlug],
+    [setStaff, everyone, tenantSlug],
   );
-  const value = useMemo(() => ({ staff, save }), [staff, save]);
+  const levels = root.levels[tenantSlug] ?? fixture.staffLevels;
+  const setLevels = useCallback(
+    (names: string[]) => setLevelsOf(tenantSlug, names),
+    [setLevelsOf, tenantSlug],
+  );
+  const value = useMemo(
+    () => ({ staff, everyone, save, levels, setLevels }),
+    [staff, everyone, save, levels, setLevels],
+  );
   return <StaffContext.Provider value={value}>{children}</StaffContext.Provider>;
 }
 

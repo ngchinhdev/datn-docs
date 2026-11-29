@@ -59,8 +59,8 @@ Layout của `/app` gọi API #3; trả 401 thì chuyển tới `/login?next={đ
 
 | Phần | Lý do |
 |---|---|
-| Chi nhánh ở dòng cơ sở | `branch` của API luôn là `null` cho tới khi thành viên gắn với chi nhánh |
-| Lời mời đang chờ (nhận, từ chối) | Thuộc MH-05 (BR-78) |
+| Chi nhánh ở dòng cơ sở | `branch` của API là `null` cho tới khi có Nhân sự ([BR-95.5](../features/staff.md)), khi đó dòng cơ sở hiện chi nhánh của thành viên |
+| Lời mời đang chờ (nhận, từ chối) | Làm cùng Nhân sự; đặc tả ở [Nhân sự](./staff.md#mh-06-chọn-cơ-sở-lời-mời-đang-chờ) |
 | Trạng thái "Tạm dừng" và ghi chú gói hết hạn | Thuộc bảng gói (BR-82). Hiện mọi cơ sở là `active` hoặc `locked` |
 | Trang báo khóa đầy đủ (lý do, thời điểm khóa) | Thuộc MH-10 |
 | Cập nhật "Dùng gần nhất" khi đăng nhập có `?next=` | Đăng nhập có `?next=` đi thẳng tới đường dẫn đó mà không gọi API #5, nên `lastUsed` chưa đổi. Nhãn của mục 7 chỉ đổi khi chọn cơ sở ở màn này |

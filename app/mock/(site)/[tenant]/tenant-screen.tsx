@@ -37,7 +37,7 @@ function lowestPriceOf(service: Service): { price: bigint; isRange: boolean } {
   let hasRange = service.variants.length > 1;
   for (const v of service.variants) {
     if (v.priceVnd < min) min = v.priceVnd;
-    if (v.pricesByLevel && v.pricesByLevel.length > 1) {
+    if (v.levelSurcharges?.some((surcharge) => surcharge > 0n)) {
       hasRange = true;
     }
   }

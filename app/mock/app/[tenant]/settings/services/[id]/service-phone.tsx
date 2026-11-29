@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/sapio/button';
-import { CheckRow, Field } from '@/components/sapio/form';
+import { Field } from '@/components/sapio/form';
 import { SegmentedTabs } from '@/components/sapio/segmented';
 import { SegmentTimeline } from '@/components/sapio/segment-timeline';
 import { kindClass } from '@/components/sapio/segment-table';
@@ -32,7 +32,7 @@ const KIND_HELP: Record<SegmentKind, string> = {
 
 /** Variant tabs, a small timeline, one card per segment and the price, for phones (MH-45). */
 export function ServicePhone({ ed }: { ed: ServiceEditor }) {
-  const { variant, draft, fixture } = ed;
+  const { variant, draft, levels } = ed;
   const resourceTypes = ed.resourceTypes;
   const [sheetAt, setSheetAt] = useState<number | null>(null);
   const [priceOpen, setPriceOpen] = useState(false);
@@ -41,7 +41,6 @@ export function ServicePhone({ ed }: { ed: ServiceEditor }) {
   // The label column is 44px on a phone: no room for the second line.
   const types = timeline.types.map(({ small: _small, ...type }) => type);
   const typeName = (id: string) => resourceTypes.find((t) => t.id === id)?.name ?? '';
-  const byLevel = Boolean(variant.pricesByLevel);
   const open = sheetAt === null ? undefined : variant.segments[sheetAt];
   const err = sheetAt === null ? {} : (ed.errors[sheetAt] ?? {});
 
@@ -145,12 +144,13 @@ export function ServicePhone({ ed }: { ed: ServiceEditor }) {
         </h2>
         <KeyValueList
           items={[
-            ...(byLevel
-              ? fixture.staffLevels.map((level, i): [string, string] => [
-                  level,
-                  formatVnd(variant.pricesByLevel?.[i] ?? variant.priceVnd),
-                ])
-              : ([['Mọi cấp', formatVnd(variant.priceVnd)]] as [string, string][])),
+            ['Giá gốc', formatVnd(variant.priceVnd)] as [string, string],
+            ...(levels.length >= 2
+              ? levels.flatMap((level, i): [string, string][] => {
+                  const surcharge = variant.levelSurcharges?.[i] ?? 0n;
+                  return surcharge > 0n ? [[`Phụ thu ${level}`, `+${formatVnd(surcharge)}`]] : [];
+                })
+              : []),
             ...(ed.showBranchPrices
               ? ed.branches.flatMap((branch): [string, string][] => {
                   const text = ed.branchPriceValue(branch.id);
@@ -298,35 +298,35 @@ export function ServicePhone({ ed }: { ed: ServiceEditor }) {
           </Button>
         }
       >
-        <CheckRow
-          label="Giá khác nhau theo cấp nhân viên"
-          checked={byLevel}
-          onChange={ed.setByLevel}
-        />
-        {byLevel ? (
-          fixture.staffLevels.map((level, i) => (
-            <div key={level} className="flex items-start justify-between gap-3">
-              <span className="pt-2 text-sm">
-                Cấp {i + 1} · {level}
-              </span>
-              <PriceBox
-                value={ed.priceValue(i)}
-                label={`Giá cấp ${level}`}
-                error={ed.priceError(i)}
-                onChange={(text) => ed.setPrice(i, text)}
-              />
-            </div>
-          ))
-        ) : (
-          <div className="flex items-start justify-between gap-3">
-            <span className="pt-2 text-sm">Mọi cấp</span>
-            <PriceBox
-              value={ed.priceValue('flat')}
-              label="Giá cho mọi cấp"
-              error={ed.priceError('flat')}
-              onChange={(text) => ed.setPrice('flat', text)}
-            />
-          </div>
+        <div className="flex items-start justify-between gap-3">
+          <span className="pt-2 text-sm">Giá gốc</span>
+          <PriceBox
+            value={ed.priceValue('flat')}
+            label="Giá gốc"
+            error={ed.priceError('flat')}
+            onChange={(text) => ed.setPrice('flat', text)}
+          />
+        </div>
+        {levels.length >= 2 && (
+          <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
+            <legend className="sp-field__label pb-2">Phụ thu theo cấp</legend>
+            {levels.map((level, i) => (
+              <div key={level} className="flex items-start justify-between gap-3">
+                <span className="pt-2 text-sm">
+                  Cấp {i + 1} · {level}
+                </span>
+                <PriceBox
+                  value={ed.surchargeValue(i)}
+                  label={`Phụ thu cấp ${level}`}
+                  placeholder="0"
+                  prefix="+"
+                  error={ed.surchargeError(i)}
+                  allowEmpty
+                  onChange={(text) => ed.setSurcharge(i, text)}
+                />
+              </div>
+            ))}
+          </fieldset>
         )}
         {ed.showBranchPrices && (
           <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">

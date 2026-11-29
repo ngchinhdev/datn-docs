@@ -106,7 +106,7 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 |---|---|---|
 | 1 | Có phiên cửa `staff` còn hiệu lực | 401 `UNAUTHENTICATED` |
 | 2 | Email của phiên đã xác thực | 403 `EMAIL_NOT_VERIFIED` |
-| 3 | `slug` là slug hiện tại của một cơ sở, và tài khoản có membership ở cơ sở đó | 404 `NOT_FOUND`, giống nhau cho slug không có và slug không thuộc tài khoản, để không lộ slug có tồn tại |
+| 3 | `slug` là slug hiện tại của một cơ sở, và tài khoản có membership chưa gỡ ở cơ sở đó | 404 `NOT_FOUND`, giống nhau cho slug không có và slug không thuộc tài khoản, để không lộ slug có tồn tại |
 | 4 | `role` của membership nằm trong `@Roles(...)` của route | 403 `FORBIDDEN` |
 | 5 | Cơ sở không bị khóa (BR-75) | 403 `TENANT_LOCKED` |
 | 6 | Gói còn hạn, tính từ `Clock.now()` (BR-82, T-17) | 402 `SUBSCRIPTION_EXPIRED` |
@@ -131,4 +131,5 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Xác thực nhân sự và quản trị nền tảng | [Xác thực](./auth.md) |
 | Đăng ký cơ sở, xác thực email, tạo cơ sở dùng thử | [Đăng ký cơ sở](./signup.md) |
 | Chi nhánh, giờ mở cửa, ngày đặc biệt, loại tài nguyên, tài nguyên | [Chi nhánh và tài nguyên](./branch-settings.md) |
-| Nhóm dịch vụ, dịch vụ, biến thể, đoạn, dọn dẹp, giá chi nhánh | [Dịch vụ](./services.md) |
+| Nhóm dịch vụ, dịch vụ, biến thể, đoạn, dọn dẹp, giá chi nhánh, phụ thu theo cấp | [Dịch vụ](./services.md) |
+| Thành viên, lời mời, cấp nhân viên, hồ sơ và kỹ năng | [Nhân sự](./staff.md) |

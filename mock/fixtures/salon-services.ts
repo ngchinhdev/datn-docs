@@ -85,7 +85,7 @@ export const salonServices: Service[] = [
         name: 'Tóc ngắn',
         shortName: 'Nhuộm ngắn',
         priceVnd: 500_000n,
-        pricesByLevel: [500_000n, 550_000n, 600_000n],
+        levelSurcharges: [0n, 50_000n, 100_000n],
         depositVnd: 100_000n,
         segments: [
           {
@@ -131,7 +131,7 @@ export const salonServices: Service[] = [
         name: 'Tóc dài',
         shortName: 'Nhuộm dài',
         priceVnd: 700_000n,
-        pricesByLevel: [700_000n, 770_000n, 840_000n],
+        levelSurcharges: [0n, 70_000n, 140_000n],
         depositVnd: 100_000n,
         segments: [
           {

@@ -90,33 +90,90 @@ export interface PricedStaff {
   level: number;
 }
 
+/** The surcharge of a level; none past the end of the list (BR-95.26). */
+export const surchargeAt = (
+  variant: Pick<ServiceVariant, 'levelSurcharges'>,
+  level: number,
+): bigint => variant.levelSurcharges?.[level - 1] ?? 0n;
+
+/** BR-95.27: the price of the branch (`priceVnd` of a variant already priced for its branch) plus the surcharge of the level. */
+export const priceAtLevel = (
+  variant: Pick<ServiceVariant, 'priceVnd' | 'levelSurcharges'>,
+  level: number,
+): bigint => variant.priceVnd + surchargeAt(variant, level);
+
 /**
- * BR-56: a chosen person charges the price of their level; `ANY_STAFF` charges the lowest price
- * among `staff` (the people who can do the service). Without prices per level, `priceVnd`.
+ * BR-56, BR-95.28: a chosen person charges the price of their level; `ANY_STAFF` charges the price
+ * of the lowest level among `staff` (the people who can do the service), and of level 1 when there
+ * is nobody.
  */
 export function priceFor(
-  variant: Pick<ServiceVariant, 'priceVnd' | 'pricesByLevel'>,
+  variant: Pick<ServiceVariant, 'priceVnd' | 'levelSurcharges'>,
   who: string,
   staff: readonly PricedStaff[],
 ): bigint {
-  const prices = variant.pricesByLevel;
-  if (!prices || prices.length === 0) return variant.priceVnd;
-  const atLevel = (level: number) =>
-    prices[Math.min(Math.max(level, 1), prices.length) - 1] ?? variant.priceVnd;
   if (who !== ANY_STAFF) {
     const person = staff.find((s) => s.resourceId === who);
-    return person ? atLevel(person.level) : variant.priceVnd;
+    return priceAtLevel(variant, person?.level ?? 1);
   }
-  if (staff.length === 0) return variant.priceVnd;
-  return staff.map((s) => atLevel(s.level)).reduce((low, p) => (p < low ? p : low));
+  const lowest = staff.length === 0 ? 1 : Math.min(...staff.map((s) => s.level));
+  return priceAtLevel(variant, lowest);
 }
 
-/** Lowest and highest price a customer can pay for the variant among `staff`. */
+/** Lowest and highest price a customer can pay for the variant among `staff`: "Bất kỳ ai" and the dearest person. */
 export function priceRange(
-  variant: Pick<ServiceVariant, 'priceVnd' | 'pricesByLevel'>,
+  variant: Pick<ServiceVariant, 'priceVnd' | 'levelSurcharges'>,
   staff: readonly PricedStaff[],
 ): [bigint, bigint] {
-  const prices = staff.map((s) => priceFor(variant, s.resourceId, staff));
-  if (prices.length === 0) return [variant.priceVnd, variant.priceVnd];
-  return [prices.reduce((a, b) => (b < a ? b : a)), prices.reduce((a, b) => (b > a ? b : a))];
+  const low = priceFor(variant, ANY_STAFF, staff);
+  const high = staff.reduce((top, s) => {
+    const price = priceAtLevel(variant, s.level);
+    return price > top ? price : top;
+  }, low);
+  return [low, high];
+}
+
+/** A person with the level and the branch their price follows (BR-95.27). */
+export interface PricedPerson extends PricedStaff {
+  branchId: string;
+}
+
+/** The lowest and the highest price a customer can pay for a variant. */
+export interface PriceSummary {
+  low: bigint;
+  high: bigint;
+}
+
+/**
+ * BR-95.28. Per branch in use that has somebody who can do the service: the price of the branch
+ * (`branchPrices`, else `variant.priceVnd`) plus the surcharge of the lowest level among them. `low`
+ * is the cheapest of those; `high` the dearest person in any branch. Nobody can do it anywhere:
+ * the price of level 1 in the cheapest branch.
+ */
+export function priceSummary(
+  variant: Pick<ServiceVariant, 'priceVnd' | 'levelSurcharges'>,
+  branchIds: readonly string[],
+  branchPrices: Readonly<Record<string, bigint>>,
+  capable: readonly PricedPerson[],
+): PriceSummary {
+  const base = (branchId: string) => branchPrices[branchId] ?? variant.priceVnd;
+  const at = (branchId: string, level: number) => base(branchId) + surchargeAt(variant, level);
+  const inUse = capable.filter((p) => branchIds.includes(p.branchId));
+  const served = branchIds.filter((id) => inUse.some((p) => p.branchId === id));
+  if (served.length === 0) {
+    const prices = (branchIds.length > 0 ? branchIds : [null]).map((id) =>
+      id === null ? variant.priceVnd + surchargeAt(variant, 1) : at(id, 1),
+    );
+    const low = prices.reduce((a, p) => (p < a ? p : a));
+    return { low, high: low };
+  }
+  const lows = served.map((id) =>
+    at(id, Math.min(...inUse.filter((p) => p.branchId === id).map((p) => p.level))),
+  );
+  const low = lows.reduce((a, p) => (p < a ? p : a));
+  const high = inUse.reduce((top, p) => {
+    const price = at(p.branchId, p.level);
+    return price > top ? price : top;
+  }, low);
+  return { low, high };
 }

@@ -1,201 +1,370 @@
 'use client';
 
-import { Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { useAccountStore, workspaceBySlug } from '@/components/mock/account-store';
+import { useScheduleStore } from '@/components/mock/schedule-store';
+import { useServiceStore } from '@/components/mock/service-store';
 import { useStaffStore } from '@/components/mock/staff-store';
 import { useAppHref } from '@/components/mock/use-app-href';
+import { useInvitations } from '@/components/mock/use-invitations';
 import { Button } from '@/components/sapio/button';
 import { ConfirmDialog } from '@/components/sapio/confirm-dialog';
 import { CheckRow, Field, Form, FormSection, SaveBar, SwitchRow } from '@/components/sapio/form';
 import { PageHeader } from '@/components/sapio/page-header';
 import { useToast } from '@/components/sapio/toast';
 import { useUnsavedGuard } from '@/components/sapio/use-unsaved-guard';
-import { tenantFixtures, type Staff, type StaffRoleId } from '@/mock/fixtures';
-import { formatPhone, normalizePhone } from '@/mock/format';
-import { roleLabel } from '@/mock/selection';
-import { MOCK_NOW } from '@/mock/time';
+import { ROLE_LABEL, memberForRole } from '@/mock/account';
+import { tenantFixtures, type Resource, type Staff, type StaffRoleId } from '@/mock/fixtures';
+import { formatPhone } from '@/mock/format';
+import {
+  disableMember,
+  freeColumnName,
+  memberViews,
+  nameOf,
+  phoneOf,
+  PROFILE_LIMITS,
+  profileProblems,
+  scopeText,
+  upcomingOf,
+  upcomingProblem,
+  type MemberView,
+  type ProfileDraft,
+  type ProfileField,
+} from '@/mock/staff-settings';
 
-const SPECIALTY_MAX = 40;
-
-const ROLES: { id: StaffRoleId; help: string }[] = [
-  { id: 'technician', help: 'Kỹ thuật viên chỉ thấy lịch của mình.' },
-  { id: 'receptionist', help: 'Lễ tân thấy lịch và khách của chi nhánh, và thu tiền.' },
-  { id: 'manager', help: 'Quản lý thấy thêm xếp ca, nghỉ phép và báo cáo của chi nhánh.' },
-  { id: 'owner', help: 'Chủ cơ sở thấy mọi mục, kể cả cài đặt.' },
-];
+const ROLE_HELP: Record<'manager' | 'receptionist' | 'technician', string> = {
+  technician: 'Xem lịch của mình, xin nghỉ, xem hoa hồng của mình.',
+  receptionist: 'Lịch cả tiệm, tạo lịch, check-in, thu tiền, tạo yêu cầu hoàn tiền.',
+  manager: 'Như lễ tân, thêm xếp ca, duyệt nghỉ, duyệt hoàn tiền, giảm giá, báo cáo.',
+};
+const ROLES = ['manager', 'receptionist', 'technician'] as const;
 
 interface Draft {
-  displayName: string;
-  title: string;
-  specialty: string;
-  bookableOnline: boolean;
-  fullName: string;
-  employeeCode: string;
-  phone: string;
-  email: string;
   role: StaffRoleId;
+  /** `''`: every branch. */
+  branchId: string;
+  takes: boolean;
+  /** The branch of the column when the scope is every branch (BR-95.12). */
+  staffBranchId: string;
+  profile: ProfileDraft;
   level: number;
   skills: string[];
 }
 
-type Errors = Partial<Record<'displayName' | 'specialty' | 'phone' | 'email' | 'fullName', string>>;
-
-const toDraft = (s: Staff): Draft => ({
-  displayName: s.profile.displayName,
-  title: s.profile.title,
-  specialty: s.profile.specialty,
-  bookableOnline: s.profile.bookableOnline,
-  fullName: s.profile.fullName,
-  employeeCode: s.profile.employeeCode,
-  phone: formatPhone(s.profile.phone),
-  email: s.profile.email,
-  role: s.role,
-  level: s.level,
-  skills: s.skillServiceIds,
+const blankProfile = (view: MemberView, taken: ProfileDraft['displayName']): ProfileDraft => ({
+  displayName: taken,
+  title: '',
+  specialty: '',
+  bookableOnline: false,
+  fullName: view.account.fullName,
+  employeeCode: '',
+  phone: '',
 });
 
-const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+const lastWord = (name: string) => name.trim().split(/\s+/).at(-1) ?? name;
 
-function validate(d: Draft): Errors {
-  const errors: Errors = {};
-  if (!d.displayName.trim()) errors.displayName = 'Nhập tên hiển thị. Khách thấy tên này khi chọn.';
-  if (d.specialty.trim().length > SPECIALTY_MAX) {
-    errors.specialty = `Rút xuống còn ${SPECIALTY_MAX} ký tự. Đang có ${d.specialty.trim().length}.`;
-  }
-  if (!d.fullName.trim()) errors.fullName = 'Nhập họ và tên đầy đủ.';
-  if (!normalizePhone(d.phone)) errors.phone = 'Số điện thoại chưa đúng. Ví dụ: 0912 345 678.';
-  if (!isEmail(d.email)) errors.email = 'Email chưa đúng. Ví dụ: ten@example.com.';
-  return errors;
+function toDraft(view: MemberView, firstBranchId: string): Draft {
+  const p = view.profile?.profile;
+  return {
+    role: view.member.role,
+    branchId: view.member.branchId ?? '',
+    takes: view.takesBookings,
+    staffBranchId: view.staffBranch?.id ?? firstBranchId,
+    profile: p
+      ? {
+          displayName: p.displayName,
+          title: p.title,
+          specialty: p.specialty,
+          bookableOnline: p.bookableOnline,
+          fullName: p.fullName,
+          employeeCode: p.employeeCode,
+          phone: p.phone ? formatPhone(p.phone) : '',
+        }
+      : blankProfile(view, lastWord(view.account.fullName)),
+    level: view.profile?.level ?? 1,
+    skills: view.profile?.skillServiceIds ?? [],
+  };
 }
 
-/** Fields that differ from the saved profile; the skills count as one. */
+/** Fields that differ from the saved member; the skills count as one. */
 function changedKeys(draft: Draft, saved: Draft) {
-  const keys: (keyof Draft)[] = [
-    'displayName',
-    'title',
-    'specialty',
-    'bookableOnline',
-    'fullName',
-    'employeeCode',
-    'phone',
-    'email',
-    'role',
-    'level',
-  ];
-  const changed: string[] = keys.filter((k) => draft[k] !== saved[k]);
-  if ([...draft.skills].sort().join() !== [...saved.skills].sort().join()) changed.push('skills');
+  const changed: string[] = [];
+  for (const key of ['role', 'branchId', 'takes', 'level'] as const) {
+    if (draft[key] !== saved[key]) changed.push(key);
+  }
+  if (draft.takes && draft.branchId === '' && draft.staffBranchId !== saved.staffBranchId) {
+    changed.push('staffBranchId');
+  }
+  if (draft.takes) {
+    for (const key of Object.keys(draft.profile) as (keyof ProfileDraft)[]) {
+      if (draft.profile[key] !== saved.profile[key]) changed.push(`profile.${key}`);
+    }
+    if ([...draft.skills].sort().join() !== [...saved.skills].sort().join()) changed.push('skills');
+  }
   return changed;
 }
 
 export function StaffProfileScreen({
   tenantSlug,
-  staffId,
+  memberId,
 }: {
   tenantSlug: string;
-  staffId: string;
+  memberId: string;
 }) {
   const fixture = tenantFixtures.find((f) => f.tenant.slug === tenantSlug) ?? tenantFixtures[0]!;
-  const branch = fixture.branches[0]!;
+  const workspace = workspaceBySlug(tenantSlug)!;
   const router = useRouter();
   const appHref = useAppHref(tenantSlug);
   const toast = useToast();
-  const { staff, save } = useStaffStore();
-  const member = staff.find((s) => s.resourceId === staffId) ?? staff[0]!;
-  const saved = toDraft(member);
+  const { everyone, levels, save } = useStaffStore();
+  const { services } = useServiceStore();
+  const schedule = useScheduleStore();
+  const { now, accounts, members, patch } = useAccountStore();
+  const { log } = useInvitations();
+  const branches = [schedule.branch, ...schedule.extraBranches];
+  const inUse = branches.filter((b) => !b.archivedAt);
+  const view = memberViews(accounts, members, workspace.id, everyone, schedule.resources, branches)
+    .filter((v) => v.account.id === memberId)
+    .at(0);
+  const saved = view ? toDraft(view, inUse[0]?.id ?? '') : undefined;
 
-  const [draft, setDraft] = useState<Draft>(saved);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [submitted, setSubmitted] = useState(false);
   const [leaveHref, setLeaveHref] = useState<string | null>(null);
-
-  const changes = changedKeys(draft, saved).length;
+  const [removing, setRemoving] = useState(false);
+  const current = draft ?? saved;
+  const changes = current && saved ? changedKeys(current, saved).length : 0;
   useUnsavedGuard(changes > 0, setLeaveHref);
 
-  const errors = validate(draft);
-  const shown = (key: keyof Errors) => (submitted || touched.has(key) ? errors[key] : undefined);
-  const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
-  const touch = (key: string) => setTouched((t) => new Set(t).add(key));
-  const invalid = (key: keyof Errors) => (shown(key) ? true : undefined);
-
-  const upcomingFor = (serviceId: string) => {
-    const variantIds = new Set(
-      fixture.services.find((s) => s.id === serviceId)?.variants.map((v) => v.id),
+  if (!view || !saved || !current) {
+    return (
+      <div className="sp-empty flex flex-col items-start gap-(--space-3)">
+        <p className="m-0">Không tìm thấy thành viên này.</p>
+        <Link href={appHref('settings/staff')} className="sp-btn sp-btn--secondary no-underline">
+          Về Nhân sự
+        </Link>
+      </div>
     );
-    return fixture.appointments.filter(
-      (a) =>
-        a.status === 'confirmed' &&
-        a.startAt > MOCK_NOW &&
-        a.items.some((i) => i.staffResourceId === staffId && variantIds.has(i.serviceVariantId)),
-    ).length;
-  };
+  }
+
+  const owner = view.member.role === 'owner';
+  const technician = current.role === 'technician';
+  const everyBranch = current.branchId === '';
+  /** BR-95.12: the column stands in the branch of the scope, or in the one chosen for every branch. */
+  const placeId = everyBranch ? current.staffBranchId : current.branchId;
+  const resourceId = view.member.staffResourceId ?? `${workspace.id}-staff-${view.account.id}`;
+  const scopeBranch = branches.find((b) => b.id === current.branchId);
+  const scopeProblem =
+    scopeBranch?.archivedAt !== undefined
+      ? `Chi nhánh ${scopeBranch.name} đã ngừng dùng. Chọn chi nhánh khác.`
+      : undefined;
+  const problems = current.takes
+    ? profileProblems(current.profile, { branchId: placeId, resourceId }, schedule.resources)
+    : {};
+  const hasProblem = Object.keys(problems).length > 0 || scopeProblem !== undefined;
+  const shown = (key: ProfileField) => (submitted || touched.has(key) ? problems[key] : undefined);
+  const invalid = (key: ProfileField) => (shown(key) ? true : undefined);
+  const touch = (key: string) => setTouched((t) => new Set(t).add(key));
+  const set = (patchDraft: Partial<Draft>) => setDraft({ ...current, ...patchDraft });
+  const setProfile = (patchProfile: Partial<ProfileDraft>) =>
+    set({ profile: { ...current.profile, ...patchProfile } });
+
+  const name = nameOf(view);
+  const readOnly = view.disabled;
+  const activeServices = services.filter((s) => !s.archivedAt);
+  const joined = view.profile?.profile.joinedAt ?? '';
   const skillHint = (serviceId: string) => {
     const service = fixture.services.find((s) => s.id === serviceId);
     const wait = service?.variants
       .flatMap((v) => v.segments)
       .find((segment) => segment.kind === 'wait');
-    const pending = !draft.skills.includes(serviceId) ? upcomingFor(serviceId) : 0;
+    const pending = !current.skills.includes(serviceId)
+      ? upcomingOf(
+          schedule.appointments.filter((a) =>
+            a.items.some(
+              (i) => service?.variants.some((v) => v.id === i.serviceVariantId) ?? false,
+            ),
+          ),
+          resourceId,
+        )
+      : 0;
     return [
       wait &&
-        `Gồm đoạn ${wait.name.charAt(0).toLowerCase()}${wait.name.slice(1)},${draft.displayName || 'nhân viên'} được rảnh trong đoạn đó`,
+        `Gồm đoạn ${wait.name.charAt(0).toLowerCase()}${wait.name.slice(1)}, ${current.profile.displayName || 'nhân viên'} được rảnh trong đoạn đó`,
       pending > 0 && `Còn ${pending} lịch sắp tới dùng kỹ năng này; cần đổi người trước khi bỏ`,
     ]
       .filter(Boolean)
       .join('. ');
   };
 
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setSubmitted(true);
-    const firstError = (['displayName', 'specialty', 'fullName', 'phone', 'email'] as const).find(
-      (key) => errors[key],
-    );
-    if (firstError) {
-      const ids = {
-        displayName: 'st-dn',
-        specialty: 'st-spec',
-        fullName: 'st-full',
-        phone: 'st-phone',
-        email: 'st-mail',
+  function changeRole(role: StaffRoleId) {
+    const next: Partial<Draft> = { role };
+    if (role === 'technician') {
+      next.takes = true;
+      if (current!.branchId === '') next.branchId = inUse[0]?.id ?? '';
+    }
+    if (role === 'technician' && !current!.takes) {
+      next.profile = {
+        ...current!.profile,
+        displayName: freeColumnName(
+          schedule.resources,
+          placeOf(next),
+          lastWord(view!.account.fullName),
+        ),
       };
-      document.getElementById(ids[firstError])?.focus();
+    }
+    set(next);
+  }
+  function placeOf(next: Partial<Draft>) {
+    const branch = next.branchId ?? current!.branchId;
+    return branch === '' ? current!.staffBranchId : branch;
+  }
+  function changeBranch(branchId: string) {
+    set({ branchId });
+  }
+  function changeTakes(takes: boolean) {
+    if (takes && !view!.profile) {
+      set({
+        takes,
+        profile: {
+          ...current!.profile,
+          displayName: freeColumnName(
+            schedule.resources,
+            placeId,
+            lastWord(view!.account.fullName),
+          ),
+        },
+      });
       return;
     }
-    const phone = normalizePhone(draft.phone) ?? member.profile.phone;
-    const next: Staff = {
-      ...member,
-      role: draft.role,
-      level: draft.level,
-      skillServiceIds: draft.skills,
-      profile: {
-        ...member.profile,
-        displayName: draft.displayName.trim(),
-        title: draft.title,
-        specialty: draft.specialty.trim(),
-        bookableOnline: draft.bookableOnline,
-        fullName: draft.fullName.trim(),
-        employeeCode: draft.employeeCode.trim(),
-        phone,
-        email: draft.email.trim(),
-      },
-    };
-    save(next);
-    setDraft(toDraft(next));
+    set({ takes });
+  }
+
+  /** The people with a column that is not the one being edited. */
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitted(true);
+    if (!view || !saved || !current || hasProblem || readOnly) {
+      const first = (
+        ['displayName', 'title', 'specialty', 'fullName', 'employeeCode', 'phone'] as const
+      ).find((key) => problems[key]);
+      if (first) document.getElementById(`st-${first}`)?.focus();
+      return;
+    }
+    // BR-95.13, BR-95.14: applies when there are appointments; the mock counts the sample ones.
+    const stopping = view.takesBookings && !current.takes;
+    const moving = view.takesBookings && current.takes && view.staffBranch?.id !== placeId;
+    if ((stopping || moving) && view.member.staffResourceId) {
+      const upcoming = upcomingOf(schedule.appointments, view.member.staffResourceId);
+      if (upcoming > 0) {
+        toast({ text: upcomingProblem(upcoming, name) });
+        return;
+      }
+    }
+    const owner = memberForRole(members, workspace.id, 'owner');
+    const staffType = schedule.resourceTypes.find((t) => t.isStaff);
+    let resources: Resource[] = schedule.resources;
+    const keepResource = view.member.staffResourceId !== undefined;
+    let staffId: string | undefined = view.member.staffResourceId;
+
+    if (current.takes) {
+      const p = current.profile;
+      const profile: Staff['profile'] = {
+        displayName: p.displayName.trim().replace(/\s+/g, ' '),
+        title: p.title.trim(),
+        specialty: p.specialty.trim(),
+        bookableOnline: p.bookableOnline,
+        fullName: p.fullName.trim(),
+        employeeCode: p.employeeCode.trim(),
+        phone: phoneOf(p.phone),
+        email: view.account.email,
+        joinedAt: view.profile?.profile.joinedAt ?? now.slice(0, 7),
+      };
+      const next: Staff = {
+        resourceId,
+        profile,
+        role: current.role,
+        level: current.level,
+        skillServiceIds: current.skills.filter((id) => activeServices.some((s) => s.id === id)),
+      };
+      save(next);
+      staffId = resourceId;
+      if (keepResource) {
+        resources = resources.map((r) =>
+          r.id === resourceId ? { ...r, name: profile.displayName, branchId: placeId } : r,
+        );
+      } else if (staffType) {
+        resources = [
+          ...resources,
+          {
+            id: resourceId,
+            tenantId: fixture.tenant.id,
+            branchId: placeId,
+            resourceTypeId: staffType.id,
+            name: profile.displayName,
+          },
+        ];
+      }
+    } else if (view.profile) {
+      save({ ...view.profile, role: current.role, archivedAt: view.profile.archivedAt ?? now });
+    }
+    if (resources !== schedule.resources) schedule.saveSettings({ resources });
+
+    patch((d) => ({
+      members: d.members.map((m) =>
+        m.workspaceId === workspace.id && m.accountId === view.account.id
+          ? {
+              ...m,
+              role: current.role,
+              branchId: current.branchId === '' ? null : current.branchId,
+              ...(staffId ? { staffResourceId: staffId } : {}),
+            }
+          : m,
+      ),
+    }));
+    if (view.member.role !== current.role) {
+      log(workspace.id, owner, {
+        action: 'Đổi vai trò',
+        object: view.account.email,
+        detail: `${ROLE_LABEL[view.member.role]} → ${ROLE_LABEL[current.role]}`,
+      });
+    }
+    setDraft(null);
     setTouched(new Set());
     setSubmitted(false);
-    toast({ text: `Đã lưu hồ sơ ${draft.displayName.trim()}.` });
+    toast({ text: `Đã lưu hồ sơ ${current.takes ? current.profile.displayName.trim() : name}.` });
   }
 
   const discard = () => {
-    setDraft(saved);
+    setDraft(null);
     setTouched(new Set());
     setSubmitted(false);
   };
 
-  const joined = member.profile.joinedAt;
-  const roleHelp = ROLES.find((r) => r.id === draft.role)?.help;
-  const name = member.profile.displayName;
+  function removeMember() {
+    const upcoming = view!.member.staffResourceId
+      ? upcomingOf(schedule.appointments, view!.member.staffResourceId)
+      : 0;
+    if (upcoming > 0) {
+      toast({ text: upcomingProblem(upcoming, name) });
+      return;
+    }
+    patch((d) => ({ members: disableMember(d.members, workspace.id, view!.account.id, now) }));
+    if (view!.profile && !view!.profile.archivedAt) save({ ...view!.profile, archivedAt: now });
+    log(workspace.id, memberForRole(members, workspace.id, 'owner'), {
+      action: 'Gỡ thành viên',
+      object: view!.account.email,
+      detail: `${ROLE_LABEL[view!.member.role]} · ${scopeText(view!)}`,
+    });
+    setDraft(null);
+    router.push(appHref('settings/staff'));
+    toast({ text: `Đã gỡ ${name}.` });
+  }
+
+  const sinceText = joined ? `làm từ ${joined.slice(5, 7)}/${joined.slice(0, 4)}` : '';
 
   return (
     <>
@@ -206,220 +375,320 @@ export function StaffProfileScreen({
           { label: name },
         ]}
         title={name}
-        sub={`${member.profile.title} · ${branch.name} · làm từ ${joined.slice(5, 7)}/${joined.slice(0, 4)}`}
+        sub={[
+          view.disabled ? 'Đã gỡ' : null,
+          ROLE_LABEL[view.member.role],
+          scopeText(view),
+          sinceText,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
         actions={
-          <Link
-            href={appHref('calendar', { staff: staffId })}
-            className="sp-btn sp-btn--secondary no-underline"
-          >
-            Xem lịch của {name}
-          </Link>
+          <>
+            {view.takesBookings && view.profile && (
+              <Link
+                href={appHref('calendar', { staff: view.profile.resourceId })}
+                className="sp-btn sp-btn--secondary no-underline"
+              >
+                Xem lịch của {name}
+              </Link>
+            )}
+            {!owner && !view.disabled && (
+              <Button onClick={() => setRemoving(true)}>Gỡ khỏi cơ sở</Button>
+            )}
+          </>
         }
       />
-      <Form onSubmit={onSubmit}>
-        <FormSection
-          id="st-s1"
-          title="Hồ sơ công khai"
-          description="Khách thấy phần này khi chọn người làm ở trang đặt lịch (BR-15)."
+      {readOnly && (
+        <div
+          role="note"
+          className="sp-panel__note m-0 flex flex-wrap items-center gap-(--space-3) rounded-(--radius-md) bg-(--fill-tonal) p-(--space-3)"
         >
-          <div className="sp-field--full flex items-center gap-(--space-4)">
-            <span
-              className="sp-avatar sp-avatar--lg"
-              style={{
-                background: 'var(--status-checked-in-soft)',
-                color: 'var(--status-checked-in)',
-              }}
-            >
-              {(draft.displayName.trim() || name).charAt(0).toUpperCase()}
-            </span>
-            <div className="flex flex-col gap-1.5">
-              <Button
-                size="sm"
-                className="self-start"
-                onClick={() => toast({ text: 'Tải ảnh lên: chưa có trong mock.' })}
-              >
-                <Upload size={16} aria-hidden="true" />
-                Tải ảnh lên
-              </Button>
+          <span>{name} đã được gỡ khỏi cơ sở. Bạn chỉ xem được.</span>
+          <Link
+            href={appHref('settings/staff', { invite: view.account.email })}
+            className="sp-btn sp-btn--secondary sp-btn--sm no-underline"
+          >
+            Mời lại
+          </Link>
+        </div>
+      )}
+      <Form onSubmit={onSubmit}>
+        <fieldset disabled={readOnly} className="contents">
+          <FormSection
+            id="st-s0"
+            title="Vai trò và chi nhánh"
+            description={`Quyết định ${name} thấy những trang nào và làm ở đâu.`}
+          >
+            <div className="sp-field sp-field--full">
+              <span className="sp-field__label">Tài khoản</span>
+              <span>
+                {view.account.fullName} · {view.account.email}
+              </span>
               <span className="sp-field__help">
-                JPG hoặc PNG, vuông, tối đa 2 MB. Chưa có ảnh thì hiện chữ cái đầu.
+                Email thuộc tài khoản Sapio của {name}, không sửa ở đây.
               </span>
             </div>
-          </div>
-          <Field
-            id="st-dn"
-            label="Tên hiển thị"
-            help="Khách thấy tên này ở trang đặt lịch."
-            error={shown('displayName')}
-          >
-            <input
-              id="st-dn"
-              type="text"
-              value={draft.displayName}
-              aria-invalid={invalid('displayName')}
-              aria-describedby="st-dn-help"
-              onChange={(e) => set({ displayName: e.target.value })}
-              onBlur={() => touch('displayName')}
-            />
-          </Field>
-          <Field id="st-title" label="Chức danh">
-            <select
-              id="st-title"
-              value={draft.title}
-              onChange={(e) => set({ title: e.target.value })}
-            >
-              {fixture.staffTitles.map((title) => (
-                <option key={title}>{title}</option>
-              ))}
-            </select>
-          </Field>
-          <Field
-            id="st-spec"
-            label="Thế mạnh"
-            optional
-            full
-            help={`Tối đa ${SPECIALTY_MAX} ký tự, hiện dưới tên khi khách chọn.`}
-            error={shown('specialty')}
-          >
-            <input
-              id="st-spec"
-              type="text"
-              value={draft.specialty}
-              aria-invalid={invalid('specialty')}
-              aria-describedby="st-spec-help"
-              onChange={(e) => set({ specialty: e.target.value })}
-              onBlur={() => touch('specialty')}
-            />
-          </Field>
-          <SwitchRow
-            label="Nhận đặt lịch online"
-            hint={`Tắt thì khách không chọn được ${draft.displayName.trim() || name}, lễ tân vẫn xếp được.`}
-            checked={draft.bookableOnline}
-            onChange={(bookableOnline) => set({ bookableOnline })}
-          />
-        </FormSection>
-
-        <FormSection
-          id="st-s2"
-          title="Thông tin nội bộ"
-          description="Chỉ hiện trong khu quản trị. Khách không bao giờ thấy họ tên đầy đủ, mã và số điện thoại."
-        >
-          <Field id="st-full" label="Họ và tên" error={shown('fullName')}>
-            <input
-              id="st-full"
-              type="text"
-              value={draft.fullName}
-              aria-invalid={invalid('fullName')}
-              aria-describedby="st-full-help"
-              onChange={(e) => set({ fullName: e.target.value })}
-              onBlur={() => touch('fullName')}
-            />
-          </Field>
-          <Field id="st-code" label="Mã nhân viên">
-            <input
-              id="st-code"
-              type="text"
-              value={draft.employeeCode}
-              onChange={(e) => set({ employeeCode: e.target.value })}
-            />
-          </Field>
-          <Field id="st-phone" label="Số điện thoại" error={shown('phone')}>
-            <input
-              id="st-phone"
-              type="tel"
-              inputMode="tel"
-              value={draft.phone}
-              aria-invalid={invalid('phone')}
-              aria-describedby="st-phone-help"
-              onChange={(e) => set({ phone: e.target.value })}
-              onBlur={() => touch('phone')}
-            />
-          </Field>
-          <Field
-            id="st-mail"
-            label="Email đăng nhập"
-            help="Dùng để đăng nhập và nhận lịch làm."
-            error={shown('email')}
-          >
-            <input
-              id="st-mail"
-              type="email"
-              value={draft.email}
-              aria-invalid={invalid('email')}
-              aria-describedby="st-mail-help"
-              onChange={(e) => set({ email: e.target.value })}
-              onBlur={() => touch('email')}
-            />
-          </Field>
-        </FormSection>
-
-        <FormSection
-          id="st-s3"
-          title="Vai trò"
-          description={`Quyết định ${name} thấy những trang nào.`}
-        >
-          <Field id="st-role" label="Vai trò" help={roleHelp}>
-            <select
+            <Field
               id="st-role"
-              value={draft.role}
-              aria-describedby="st-role-help"
-              onChange={(e) => set({ role: e.target.value as StaffRoleId })}
-            >
-              {ROLES.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {roleLabel(r.id)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field id="st-branch" label="Chi nhánh làm việc">
-            <select id="st-branch" defaultValue={branch.id}>
-              {fixture.branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </FormSection>
-
-        <FormSection
-          id="st-s4"
-          title="Cấp và kỹ năng"
-          description="Chỉ được xếp cho dịch vụ có trong kỹ năng (BR-03)."
-        >
-          <Field id="st-level" label="Cấp" full help="Dịch vụ có giá theo cấp lấy giá của cấp này.">
-            <select
-              id="st-level"
-              value={draft.level}
-              aria-describedby="st-level-help"
-              onChange={(e) => set({ level: Number(e.target.value) })}
-            >
-              {fixture.staffLevels.map((level, i) => (
-                <option key={level} value={i + 1}>
-                  Cấp {i + 1} · {level}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {fixture.services.map((service) => (
-            <CheckRow
-              key={service.id}
-              label={service.name}
-              hint={skillHint(service.id) || undefined}
-              checked={draft.skills.includes(service.id)}
-              onChange={(on) =>
-                set({
-                  skills: on
-                    ? [...draft.skills, service.id]
-                    : draft.skills.filter((id) => id !== service.id),
-                })
+              label="Vai trò"
+              help={
+                owner
+                  ? 'Chủ cơ sở thấy mọi mục, kể cả cài đặt.'
+                  : ROLE_HELP[ROLES.find((r) => r === current.role) ?? 'technician']
               }
+            >
+              {owner ? (
+                <input id="st-role" value={ROLE_LABEL.owner} disabled readOnly />
+              ) : (
+                <select
+                  id="st-role"
+                  value={current.role}
+                  aria-describedby="st-role-help"
+                  onChange={(e) => changeRole(e.target.value as StaffRoleId)}
+                >
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {ROLE_LABEL[r]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field id="st-branch" label="Chi nhánh được vào" error={scopeProblem}>
+              {owner ? (
+                <input id="st-branch" value="Tất cả chi nhánh" disabled readOnly />
+              ) : (
+                <select
+                  id="st-branch"
+                  value={current.branchId}
+                  aria-invalid={scopeProblem ? true : undefined}
+                  onChange={(e) => changeBranch(e.target.value)}
+                >
+                  {!technician && <option value="">Tất cả chi nhánh</option>}
+                  {branches
+                    .filter((b) => !b.archivedAt || b.id === current.branchId)
+                    .map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                        {b.archivedAt ? ' (đã ngừng dùng)' : ''}
+                      </option>
+                    ))}
+                </select>
+              )}
+            </Field>
+            <SwitchRow
+              label="Nhận khách trên lịch"
+              hint={
+                technician
+                  ? `Kỹ thuật viên luôn có cột trên lịch. Đổi vai trò nếu ${name} không nhận khách.`
+                  : view.takesBookings && !current.takes
+                    ? 'Hồ sơ và kỹ năng giữ nguyên; bật lại thì dùng tiếp.'
+                    : 'Có cột riêng trên lịch và được xếp vào lịch hẹn.'
+              }
+              checked={current.takes}
+              disabled={technician}
+              onChange={changeTakes}
             />
-          ))}
-        </FormSection>
+            {current.takes && everyBranch && (
+              <Field id="st-column" label="Chi nhánh có cột lịch">
+                <select
+                  id="st-column"
+                  value={current.staffBranchId}
+                  onChange={(e) => set({ staffBranchId: e.target.value })}
+                >
+                  {inUse.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+          </FormSection>
 
-        <SaveBar count={changes} onDiscard={discard} />
+          {current.takes && (
+            <>
+              <FormSection
+                id="st-s1"
+                title="Hồ sơ công khai"
+                description="Khách thấy phần này khi chọn người làm ở trang đặt lịch (BR-15)."
+              >
+                <div className="sp-field--full flex items-center gap-(--space-4)">
+                  <span
+                    className="sp-avatar sp-avatar--lg"
+                    style={{
+                      background: 'var(--status-checked-in-soft)',
+                      color: 'var(--status-checked-in)',
+                    }}
+                  >
+                    {(current.profile.displayName.trim() || name).charAt(0).toUpperCase()}
+                  </span>
+                  <span className="sp-field__help">Chưa có ảnh nên hiện chữ cái đầu của tên.</span>
+                </div>
+                <Field
+                  id="st-displayName"
+                  label="Tên hiển thị"
+                  help="Khách thấy tên này ở trang đặt lịch."
+                  error={shown('displayName')}
+                >
+                  <input
+                    id="st-displayName"
+                    type="text"
+                    value={current.profile.displayName}
+                    aria-invalid={invalid('displayName')}
+                    aria-describedby="st-displayName-help"
+                    onChange={(e) => setProfile({ displayName: e.target.value })}
+                    onBlur={() => touch('displayName')}
+                  />
+                </Field>
+                <Field
+                  id="st-title"
+                  label="Chức danh"
+                  optional
+                  help="Ví dụ: Thợ chính, Chuyên viên da."
+                  error={shown('title')}
+                >
+                  <input
+                    id="st-title"
+                    type="text"
+                    value={current.profile.title}
+                    aria-invalid={invalid('title')}
+                    aria-describedby="st-title-help"
+                    onChange={(e) => setProfile({ title: e.target.value })}
+                    onBlur={() => touch('title')}
+                  />
+                </Field>
+                <Field
+                  id="st-specialty"
+                  label="Thế mạnh"
+                  optional
+                  full
+                  help={`Tối đa ${PROFILE_LIMITS.specialty} ký tự, hiện dưới tên khi khách chọn.`}
+                  error={shown('specialty')}
+                >
+                  <input
+                    id="st-specialty"
+                    type="text"
+                    value={current.profile.specialty}
+                    aria-invalid={invalid('specialty')}
+                    aria-describedby="st-specialty-help"
+                    onChange={(e) => setProfile({ specialty: e.target.value })}
+                    onBlur={() => touch('specialty')}
+                  />
+                </Field>
+                <SwitchRow
+                  label="Nhận đặt online"
+                  hint={`Tắt thì khách không chọn được ${current.profile.displayName.trim() || name}, lễ tân vẫn xếp được.${
+                    current.profile.bookableOnline && current.skills.length === 0
+                      ? ' Chưa có kỹ năng nên chưa hiện cho khách.'
+                      : ''
+                  }`}
+                  checked={current.profile.bookableOnline}
+                  onChange={(bookableOnline) => setProfile({ bookableOnline })}
+                />
+              </FormSection>
+
+              <FormSection
+                id="st-s2"
+                title="Thông tin nội bộ"
+                description="Chỉ hiện trong khu quản trị. Khách không bao giờ thấy họ tên đầy đủ, mã và số điện thoại."
+              >
+                <Field id="st-fullName" label="Họ và tên" error={shown('fullName')}>
+                  <input
+                    id="st-fullName"
+                    type="text"
+                    value={current.profile.fullName}
+                    aria-invalid={invalid('fullName')}
+                    aria-describedby="st-fullName-help"
+                    onChange={(e) => setProfile({ fullName: e.target.value })}
+                    onBlur={() => touch('fullName')}
+                  />
+                </Field>
+                <Field
+                  id="st-employeeCode"
+                  label="Mã nhân viên"
+                  optional
+                  error={shown('employeeCode')}
+                >
+                  <input
+                    id="st-employeeCode"
+                    type="text"
+                    value={current.profile.employeeCode}
+                    aria-invalid={invalid('employeeCode')}
+                    aria-describedby="st-employeeCode-help"
+                    onChange={(e) => setProfile({ employeeCode: e.target.value })}
+                    onBlur={() => touch('employeeCode')}
+                  />
+                </Field>
+                <Field id="st-phone" label="Số điện thoại" optional error={shown('phone')}>
+                  <input
+                    id="st-phone"
+                    type="tel"
+                    inputMode="tel"
+                    value={current.profile.phone}
+                    aria-invalid={invalid('phone')}
+                    aria-describedby="st-phone-help"
+                    onChange={(e) => setProfile({ phone: e.target.value })}
+                    onBlur={() => touch('phone')}
+                  />
+                </Field>
+              </FormSection>
+
+              <FormSection
+                id="st-s4"
+                title="Cấp và kỹ năng"
+                description="Chỉ được xếp cho dịch vụ có trong kỹ năng (BR-03)."
+              >
+                {levels.length >= 2 && (
+                  <Field
+                    id="st-level"
+                    label="Cấp"
+                    full
+                    help="Dịch vụ có phụ thu theo cấp lấy giá của cấp này."
+                  >
+                    <select
+                      id="st-level"
+                      value={current.level}
+                      aria-describedby="st-level-help"
+                      onChange={(e) => set({ level: Number(e.target.value) })}
+                    >
+                      {levels.map((level, i) => (
+                        <option key={level} value={i + 1}>
+                          Cấp {i + 1} · {level}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+                {activeServices.map((service) => (
+                  <CheckRow
+                    key={service.id}
+                    label={service.name}
+                    hint={skillHint(service.id) || undefined}
+                    checked={current.skills.includes(service.id)}
+                    onChange={(on) =>
+                      set({
+                        skills: on
+                          ? [...current.skills, service.id]
+                          : current.skills.filter((id) => id !== service.id),
+                      })
+                    }
+                  />
+                ))}
+              </FormSection>
+            </>
+          )}
+        </fieldset>
+
+        {!readOnly && (
+          <SaveBar
+            count={changes}
+            onDiscard={discard}
+            saveDisabled={hasProblem && submitted}
+            note={hasProblem && submitted ? 'Còn lỗi cần sửa trước khi lưu.' : undefined}
+          />
+        )}
       </Form>
 
       <ConfirmDialog
@@ -433,6 +702,21 @@ export function StaffProfileScreen({
           const href = leaveHref;
           setLeaveHref(null);
           if (href) router.push(href);
+        }}
+      />
+      <ConfirmDialog
+        open={removing}
+        tone="danger"
+        title={`Gỡ ${name} khỏi ${fixture.tenant.name}?`}
+        body={`${name} không vào được cơ sở này nữa. Hồ sơ, kỹ năng và lịch sử giữ nguyên; mời lại cùng email để mở lại. Tài khoản Sapio của ${name} không bị xóa.${
+          changes > 0 ? ' Thay đổi chưa lưu sẽ mất.' : ''
+        }`}
+        confirmLabel="Gỡ"
+        backLabel="Quay lại"
+        onClose={() => setRemoving(false)}
+        onConfirm={() => {
+          setRemoving(false);
+          removeMember();
         }}
       />
     </>

@@ -45,14 +45,10 @@ const DEAD: Record<DeadReason, { title: string; lead: (invitation: Invitation | 
       title: 'Lời mời đã bị từ chối',
       lead: () => 'Cần tham gia thì nhờ người mời gửi lời mời mới.',
     },
-    replaced: {
-      title: 'Đã có lời mời mới hơn',
-      lead: () =>
-        'Người mời vừa gửi lại, nên link này không còn dùng được. Mở link trong email mới nhất.',
-    },
     unknown: {
       title: 'Không tìm thấy lời mời',
-      lead: () => 'Link có thể đã cũ hoặc gõ sai. Hỏi người mời để có link đúng.',
+      lead: () =>
+        'Link có thể đã cũ, gõ sai, hoặc đã được thay bằng link mới hơn. Mở link trong email mới nhất, hoặc hỏi người mời.',
     },
   };
 
@@ -126,6 +122,8 @@ function LiveInvite({
   const [password, setPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
+  /** BR-95.36: the person is already a member of the tenant. */
+  const [problem, setProblem] = useState<string | null>(null);
 
   const isNew = view.kind === 'new-account';
   const alreadyIn = view.kind === 'existing-account' && signedIn?.email === invitation.email;
@@ -134,7 +132,10 @@ function LiveInvite({
 
   function finish() {
     const result = accept(token, { fullName, password });
-    if (!result.ok) return;
+    if (!result.ok) {
+      if (result.reason === 'member') setProblem(`Bạn đã là nhân viên của ${workspace.name}.`);
+      return;
+    }
     toast({ text: t.invite.accepted(workspace.name) });
     router.push(('href' in result && result.href) || '/mock/select-workspace');
   }
@@ -242,6 +243,11 @@ function LiveInvite({
         )}
       </div>
       {card}
+      {problem && (
+        <Notice tone="danger" role="alert" icon={<Info size={18} aria-hidden="true" />}>
+          {problem}
+        </Notice>
+      )}
       <form onSubmit={submit} noValidate className="flex flex-col gap-(--space-4)">
         <Field id="iv-mail" label="Email" size="md" help={isNew ? t.invite.emailHelp : undefined}>
           <input

@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 import { useAccountStore } from '@/components/mock/account-store';
 import { useScheduleRoot } from '@/components/mock/schedule-store';
+import { useTenantRoot } from '@/components/mock/tenant-root';
 import {
   acceptInvitation,
   blankStaffMember,
@@ -22,7 +23,8 @@ import {
 import { inviteMail } from '@/mock/account-mail';
 import { addAudit } from '@/mock/audit';
 import { workspaces, type Invitation, type Member } from '@/mock/fixtures/accounts';
-import { tenantFixtures } from '@/mock/fixtures';
+import { tenantFixtures, type Staff } from '@/mock/fixtures';
+import { freeColumnName } from '@/mock/staff-settings';
 
 export type Accepted = Extract<AcceptResult, { ok: true }> & {
   /** Where the new member lands; `null` when the tenant has no screens in the mock. */
@@ -33,7 +35,9 @@ export type Accepted = Extract<AcceptResult, { ok: true }> & {
 export function useInvitations() {
   const store = useAccountStore();
   const root = useScheduleRoot();
-  const { now, accounts, members, invitations, patch } = store;
+  const tenantRoot = useTenantRoot();
+  const { now, accounts, members, invitations, joiners, patch } = store;
+  const { tenants } = root;
 
   const accept = useCallback(
     (token: string, details: { fullName: string; password: string }): AcceptResult | Accepted => {
@@ -44,30 +48,76 @@ export function useInvitations() {
       const workspace = workspaces.find((w) => w.id === member.workspaceId)!;
       const fixture = tenantFixtures.find((f) => f.tenant.id === workspace.id);
       const staffType = fixture?.resourceTypes.find((t) => t.isStaff);
+      const slug = workspace.slug;
+      // BR-95.12: the column stands at the branch of the invitation; "all branches" came with one.
+      const columnBranchId =
+        invitation.staffBranchId ?? member.branchId ?? fixture?.branches[0]?.id;
+      const resources = tenants[slug]?.resources ?? fixture?.resources ?? [];
+      const everyone: Staff[] = tenantRoot.staff[slug] ?? [
+        ...(fixture?.staff ?? []),
+        ...(joiners[slug] ?? []),
+      ];
+      const old = everyone.find((s) => s.resourceId === member.staffResourceId);
+      // A person who comes back finds their own column, profile and skills (BR-95.8).
+      const comeBack =
+        invitation.takesBookings && old !== undefined && columnBranchId !== undefined;
       const column =
-        member.staffResourceId && fixture && staffType
+        invitation.takesBookings &&
+        old === undefined &&
+        member.staffResourceId &&
+        fixture &&
+        staffType &&
+        columnBranchId
           ? blankStaffMember({
               resourceId: member.staffResourceId,
               tenantId: fixture.tenant.id,
-              branchId: member.branchId ?? fixture.branches[0]!.id,
+              branchId: columnBranchId,
               staffTypeId: staffType.id,
               account,
               role: member.role,
               now,
+              resources,
             })
+          : null;
+      const renamed =
+        comeBack && old
+          ? freeColumnName(
+              resources.filter((r) => r.id !== old.resourceId),
+              columnBranchId,
+              old.profile.displayName,
+            )
           : null;
 
       patch((d) => ({
         ...result.state,
         session: { accountId: account.id, persistent: false },
         joiners: column
-          ? { ...d.joiners, [workspace.slug]: [...(d.joiners[workspace.slug] ?? []), column.staff] }
+          ? { ...d.joiners, [slug]: [...(d.joiners[slug] ?? []), column.staff] }
           : d.joiners,
       }));
+      if (comeBack && old && renamed !== null) {
+        const { archivedAt: _stopped, ...rest } = old;
+        tenantRoot.setStaff(
+          slug,
+          everyone.map((s) =>
+            s.resourceId === old.resourceId
+              ? { ...rest, role: member.role, profile: { ...old.profile, displayName: renamed } }
+              : s,
+          ),
+        );
+      }
       if (fixture) {
         root.updateTenant(workspace.slug, (prev) => ({
           ...prev,
-          resources: column ? [...prev.resources, column.resource] : prev.resources,
+          resources: column
+            ? [...prev.resources, column.resource]
+            : renamed !== null && comeBack
+              ? prev.resources.map((r) =>
+                  r.id === member.staffResourceId
+                    ? { ...r, name: renamed, branchId: columnBranchId! }
+                    : r,
+                )
+              : prev.resources,
           money: {
             ...prev.money,
             audit: addAudit(
@@ -95,7 +145,7 @@ export function useInvitations() {
         ),
       };
     },
-    [accounts, members, invitations, now, patch, root, store.locks],
+    [accounts, members, invitations, joiners, now, patch, root, tenants, tenantRoot, store.locks],
   );
 
   const decline = useCallback(
@@ -182,17 +232,9 @@ export function useInvitations() {
   /** Sending again, or inviting again after it ran out: a new link, the old one stops working. */
   const resend = useCallback(
     (by: Member, id: string) => {
-      const old = invitations.find((i) => i.id === id);
-      if (!old) return null;
-      const result = resendInvitation(
-        invitations,
-        id,
-        by.role,
-        now,
-        `${id}-${old.oldTokens.length + 2}`,
-      );
+      const result = resendInvitation(invitations, id, by.role, now, `${id}-${now}`);
       const sent = result.invitation;
-      if (!sent) return null;
+      if (!sent) return { invitation: null, waitSeconds: result.waitSeconds };
       patch((d) => ({
         invitations: result.invitations,
         mails: [...d.mails, mailOf(sent, d.mails.length + 1)],
@@ -202,7 +244,7 @@ export function useInvitations() {
         object: sent.email,
         detail: detailOf(sent),
       });
-      return sent;
+      return { invitation: sent, waitSeconds: 0 };
     },
     [invitations, now, patch, mailOf, log],
   );
@@ -223,5 +265,5 @@ export function useInvitations() {
     [invitations, now, patch, log],
   );
 
-  return { accept, decline, send, resend, revoke };
+  return { accept, decline, send, resend, revoke, log };
 }

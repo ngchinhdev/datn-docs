@@ -7,8 +7,8 @@ description: Chủ cơ sở quản lý nhóm dịch vụ, dịch vụ, biến th
 
 | Có trong tính năng này | Ở tính năng khác |
 |---|---|
-| Danh sách, thêm, sửa, ngừng dùng, dùng lại dịch vụ (MH-44, MH-45) | Giá theo cấp nhân viên (BR-56): Nhân sự (MH-47, MH-48) |
-| Nhóm dịch vụ: thêm, đổi tên, xóa, đổi thứ tự (MH-44) | "Ai làm được" (BR-03, `staff_skills`): Nhân sự (MH-47, MH-48) |
+| Danh sách, thêm, sửa, ngừng dùng, dùng lại dịch vụ (MH-44, MH-45) | Phụ thu theo cấp nhân viên (BR-56, BR-95.26), cấp nhân viên: [Nhân sự](./staff.md) |
+| Nhóm dịch vụ: thêm, đổi tên, xóa, đổi thứ tự (MH-44) | "Ai làm được" (BR-03, `staff_skills`, BR-95.25) và cột "Người làm" (BR-95.40): [Nhân sự](./staff.md) |
 | Biến thể: 1 đến 10 mỗi dịch vụ, tên, giá gốc, thứ tự, xóa (BR-13, BR-55) | Đặt cọc khi đặt online (BR-29): giai đoạn 4 |
 | Đoạn Chuẩn bị, Làm, Chờ và loại tài nguyên mỗi đoạn chiếm (BR-50, BR-51) | Loại tài nguyên và tài nguyên: [Chi nhánh và tài nguyên](./branch-settings.md) |
 | Dọn dẹp theo loại tài nguyên (BR-52) | Lễ tân và khách đọc dịch vụ: API đặt lịch, giai đoạn 3 |
@@ -20,8 +20,6 @@ description: Chủ cơ sở quản lý nhóm dịch vụ, dịch vụ, biến th
 
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
-| Giá theo cấp nhân viên (BR-56) | Cần cấp nhân viên (`staff_levels`) và hồ sơ nhân viên; dòng `service_prices` có `level` làm ở đó. Bước này chỉ ghi dòng có `level` rỗng | Nhân sự (MH-47, MH-48) |
-| "Ai làm được" (BR-03) | Bảng `staff_skills` gắn với hồ sơ nhân viên | Nhân sự (MH-47, MH-48) |
 | Đặt cọc khi đặt online (BR-29) | Cột `services.deposit_vnd` có sẵn; API chưa nhận và chưa trả trường này | Giai đoạn 4 |
 | Nhật ký đổi giá (BR-63) | Chưa có bảng `audit_logs` và màn Nhật ký | Nhật ký thao tác (MH-57), giai đoạn 3 |
 | Số lịch sắp tới dùng dịch vụ, lịch đã đặt giữ nguyên khi sửa hay ngừng dùng (BR-12, BR-59) | Cần lịch hẹn. Hành vi mô tả ở dưới, đánh dấu **áp dụng khi có lịch hẹn** | Lõi đặt lịch, giai đoạn 3 |
@@ -38,7 +36,7 @@ description: Chủ cơ sở quản lý nhóm dịch vụ, dịch vụ, biến th
 | Biến thể | `service_variant` | Cùng dịch vụ nhưng khác thời lượng, giá. Khách tự chọn (BR-13) |
 | Tên trên lịch | `service_variants.short_name` | Nhãn ngắn của biến thể trên lịch lễ tân: "Nhuộm ngắn" |
 | Giá gốc | `service_variants.price_vnd` | Giá của biến thể khi chi nhánh không đặt giá riêng |
-| Giá riêng chi nhánh | `service_prices` với `level` rỗng | Giá của biến thể ở một chi nhánh (BR-02) |
+| Giá riêng chi nhánh | `service_prices` | Giá của biến thể ở một chi nhánh (BR-02). Phụ thu theo cấp cộng lên giá này ([BR-95.27](./staff.md)) |
 | Đoạn | `service_segment` | Một khoảng liên tiếp của biến thể, loại `prep`, `work` hoặc `wait`, kèm các loại tài nguyên bị chiếm (BR-50) |
 | Phần khách thấy | | Từ đầu đoạn Làm đầu tiên đến cuối đoạn Làm cuối cùng (BR-51) |
 | Dọn dẹp | `variant_cleanups` | Số phút một loại tài nguyên còn bận sau đoạn cuối dùng nó (BR-52) |
@@ -74,7 +72,7 @@ description: Chủ cơ sở quản lý nhóm dịch vụ, dịch vụ, biến th
 | BR-94.13 | Dùng lại bỏ `archived_at` và kiểm tên như BR-94.8: trùng một dịch vụ đang dùng thì 409 `NAME_TAKEN`. Dịch vụ xếp cuối nhóm của nó; "Nhận đặt online" giữ giá trị trước khi ngừng dùng. Dùng lại dịch vụ đang dùng: 409 `SERVICE_NOT_ARCHIVED` |
 | BR-94.14 | Dịch vụ đã ngừng dùng chỉ đọc: sửa, đổi "Nhận đặt online" hoặc ngừng dùng lần nữa trả 409 `SERVICE_ARCHIVED`. Muốn sửa thì dùng lại trước |
 | BR-94.15 | Danh sách lọc theo nhóm (kể cả "Khác"), theo trạng thái (đang dùng, đã ngừng dùng, tất cả; mặc định đang dùng) và theo tên (chứa chuỗi, không phân biệt hoa thường và dấu). Sắp theo thứ tự nhóm, rồi thứ tự dịch vụ; dịch vụ không nhóm ở cuối |
-| BR-94.16 | Trang chi tiết lưu **một lần** cả thông tin chung, "Nhận đặt online", các biến thể, đoạn, dọn dẹp và giá chi nhánh trong một transaction; lỗi một phần thì không đổi gì. Biến thể đã có giữ id, biến thể mới nhận id mới. Hai lần lưu cùng một dịch vụ chạy cùng lúc xếp hàng theo khóa dòng dịch vụ. Không có kiểm phiên bản: lần lưu sau ghi đè lần trước |
+| BR-94.16 | Trang chi tiết lưu **một lần** cả thông tin chung, "Nhận đặt online", các biến thể, đoạn, dọn dẹp, giá chi nhánh, phụ thu theo cấp và "Ai làm được" (BR-95.25, BR-95.26) trong một transaction; lỗi một phần thì không đổi gì. Biến thể đã có giữ id, biến thể mới nhận id mới. Hai lần lưu cùng một dịch vụ chạy cùng lúc xếp hàng theo khóa dòng dịch vụ. Không có kiểm phiên bản: lần lưu sau ghi đè lần trước |
 
 ### Biến thể (BR-94.17 đến BR-94.21)
 

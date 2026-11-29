@@ -262,7 +262,7 @@ const vi = {
     submitAccept: 'Nhận lời mời',
     submitLogin: 'Đăng nhập và nhận lời mời',
     refuse: 'Từ chối lời mời',
-    accepted: (name: string) => `Đã nhận lời mời vào ${name}.`,
+    accepted: (name: string) => `Đã vào ${name}.`,
     declined: (name: string) => `Đã từ chối lời mời vào ${name}.`,
     otherTitle: (email: string) => `Lời mời này gửi cho ${email}.`,
     otherBody: (email: string) =>

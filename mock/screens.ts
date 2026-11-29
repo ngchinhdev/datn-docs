@@ -1,4 +1,5 @@
 import { fixtureBySlug, type Role } from './selection';
+import { members, workspaces } from './fixtures/accounts';
 
 export type ScreenStatus = 'todo' | 'in_progress' | 'approved';
 
@@ -61,7 +62,11 @@ export interface ScreenLink {
 
 const app = (path: string) => (slug: string) => `/mock/app/${slug}/${path}`;
 const site = (path: string) => (slug: string) => `/mock/${slug}${path}`;
-const firstStaffId = (slug: string) => fixtureBySlug(slug)?.staff[0]?.resourceId ?? '';
+/** The account of the first person with a column; the profile page is named after the account (BR-95). */
+const firstStaffId = (slug: string) => {
+  const workspace = workspaces.find((w) => w.slug === slug);
+  return members.find((m) => m.workspaceId === workspace?.id && m.staffResourceId)?.accountId ?? '';
+};
 
 /** An appointment already checked in, so its detail has a payment to take. */
 const checkedInId = (slug: string) =>
@@ -310,7 +315,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Nhẹ',
     routes: ['/invite/[token]'],
-    note: 'Thấy tên cơ sở, vai trò được mời; đặt mật khẩu hoặc nhận bằng tài khoản có sẵn',
+    note: 'Thấy tên cơ sở, vai trò được mời; đặt mật khẩu hoặc nhận bằng tài khoản có sẵn; hết hạn, thu hồi, đã nhận, đã từ chối, link lạ có trang riêng (BR-78, BR-95.35)',
   },
   {
     code: 'MH-06',
@@ -720,7 +725,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'DS',
     routes: ['/app/[tenant]/settings/staff'],
-    note: 'Mọi thành viên kèm cột "Nhận khách trên lịch", lời mời đang chờ (gửi lại, thu hồi, mời lại), hộp "Mời nhân viên". Quản lý chỉ mời Lễ tân và Kỹ thuật viên (BR-78)',
+    note: 'Mọi thành viên kèm cột "Nhận khách trên lịch", bộ lọc Đang làm và Đã gỡ, lời mời đang chờ (gửi lại, thu hồi, mời lại), hộp "Mời nhân viên", bảng bên "Cấp nhân viên", gỡ thành viên. Quản lý chỉ thấy và mời Lễ tân, Kỹ thuật viên của chi nhánh mình (BR-78, BR-95)',
   },
   {
     code: 'MH-48',
@@ -730,7 +735,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Form',
     routes: ['/app/[tenant]/settings/staff/[id]'],
-    note: 'Hai lớp hồ sơ (BR-15), kỹ năng, cấp, chi nhánh, vai trò',
+    note: 'Vai trò, chi nhánh được vào, bật tắt nhận khách trên lịch, hai lớp hồ sơ (BR-15), cấp, kỹ năng, gỡ khỏi cơ sở (BR-95)',
   },
   {
     code: 'MH-49',
@@ -875,7 +880,18 @@ const rows: Row[] = [
 ];
 
 /** Screens that are signed off; every other screen with links is in progress. */
-const APPROVED = new Set(['MH-02', 'MH-42', 'MH-43', 'MH-44', 'MH-45', 'MH-46']);
+const APPROVED = new Set([
+  'MH-02',
+  'MH-05',
+  'MH-06',
+  'MH-42',
+  'MH-43',
+  'MH-44',
+  'MH-45',
+  'MH-46',
+  'MH-47',
+  'MH-48',
+]);
 
 /** Screens to agree on with the supervisor. */
 export const mockScreens: (MockScreen & { status: ScreenStatus; links: ScreenLink[] })[] = (

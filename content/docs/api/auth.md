@@ -77,7 +77,7 @@ Tham chiếu: [Xem phiên hiện tại](./reference/auth/authSession.mdx)
 
 Tham chiếu: [Danh sách cơ sở](./reference/auth/authWorkspaces.mdx)
 
-`GET /v1/auth/workspaces`. Dùng cho Chọn cơ sở (MH-06). Đọc `memberships` trong `withUser(userId, ...)` rồi nối với `tenants` ([ERD](../architecture/erd.md), T-07).
+`GET /v1/auth/workspaces`. Dùng cho Chọn cơ sở (MH-06). Đọc `memberships` chưa gỡ (`disabled_at` rỗng) trong `withUser(userId, ...)` rồi nối với `tenants` ([ERD](../architecture/erd.md), T-07). `branch` là tên chi nhánh khi phạm vi vào là một chi nhánh đang dùng, ngược lại là `null` ([Nhân sự](../features/staff.md), BR-95.5). Lời mời đang chờ của tài khoản đọc ở [Nhân sự #16](./staff.md#16-lời-mời-của-tài-khoản).
 
 ```json
 [
@@ -100,7 +100,7 @@ Khi chưa có bảng gói thì mọi cơ sở là `active`.
 
 Tham chiếu: [Vào một cơ sở](./reference/auth/authEnter.mdx)
 
-`POST /v1/auth/workspaces/{slug}/enter`. Ghi `users.last_tenant_id` rồi trả về `{ redirectTo }`, là trang đầu của cơ sở đó theo vai trò. Tài khoản không có membership ở cơ sở này thì trả **404** `NOT_FOUND`, không phải 403, để không lộ slug có tồn tại.
+`POST /v1/auth/workspaces/{slug}/enter`. Ghi `users.last_tenant_id` rồi trả về `{ redirectTo }`, là trang đầu của cơ sở đó theo vai trò. Tài khoản không có membership chưa gỡ ở cơ sở này thì trả **404** `NOT_FOUND`, không phải 403, để không lộ slug có tồn tại.
 
 ## 6. Quên mật khẩu
 

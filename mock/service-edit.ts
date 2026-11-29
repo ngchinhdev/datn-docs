@@ -2,7 +2,14 @@
 // Pure functions over fixtures; no React.
 import type { Service, ServiceSegment, ServiceVariant, SegmentKind, Staff } from './fixtures';
 import { visibleMinutes } from './occupation';
-import { LIMITS, MINUTES_PROBLEM, PRICE_PROBLEM, priceProblem } from './service-settings';
+import {
+  LIMITS,
+  MINUTES_PROBLEM,
+  PRICE_PROBLEM,
+  priceProblem,
+  SURCHARGE_PROBLEM,
+  surchargeProblem,
+} from './service-settings';
 
 export const MIN_MINUTES = 5;
 export const MAX_MINUTES = 480;
@@ -164,8 +171,8 @@ export function variantProblems(variant: DraftVariant): string[] {
   if (tooLong) problems.push(`${variant.name}: ${tooLong}`);
   if (!variant.shortName.trim()) problems.push(`${variant.name}: nhập tên trên lịch.`);
   if (priceProblem(variant.priceVnd)) problems.push(`${variant.name}: ${PRICE_PROBLEM}`);
-  if (variant.pricesByLevel?.some((p) => priceProblem(p))) {
-    problems.push(`${variant.name}: ${PRICE_PROBLEM}`);
+  if (variant.levelSurcharges?.some((p) => surchargeProblem(p))) {
+    problems.push(`${variant.name}: ${SURCHARGE_PROBLEM}`);
   }
   return problems;
 }
@@ -253,7 +260,10 @@ export function countChanges(
     if (v.name !== old.name) n++;
     if (v.shortName !== old.shortName) n++;
     if (v.priceVnd !== old.priceVnd) n++;
-    if (!same(v.pricesByLevel ?? null, old.pricesByLevel ?? null)) n++;
+    const levels = Math.max(v.levelSurcharges?.length ?? 0, old.levelSurcharges?.length ?? 0);
+    for (let i = 0; i < levels; i++) {
+      if ((v.levelSurcharges?.[i] ?? 0n) !== (old.levelSurcharges?.[i] ?? 0n)) n++;
+    }
     const keys = Object.keys({ ...v.cleanupMinutes, ...old.cleanupMinutes });
     n += keys.filter((k) => (v.cleanupMinutes[k] ?? 0) !== (old.cleanupMinutes[k] ?? 0)).length;
     const longest = Math.max(v.segments.length, old.segments.length);

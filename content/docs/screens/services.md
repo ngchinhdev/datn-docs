@@ -21,8 +21,7 @@ Mock có thêm phần chưa thuộc bước này, giữ để duyệt luồng; w
 
 | Phần | Ở mock | Ở web |
 |---|---|---|
-| Giá theo cấp nhân viên (BR-56) | Có, ở thẻ Giá | Cùng Nhân sự (MH-47, MH-48) |
-| "Ai làm được" (BR-03), cột "Người làm" ở danh sách, số người ở dòng dưới tiêu đề | Có | Cùng Nhân sự |
+| Phụ thu theo cấp (BR-56), "Ai làm được" (BR-03), cột "Người làm" ở danh sách, số người ở dòng dưới tiêu đề | Có; đặc tả ở [Nhân sự](./staff.md#mh-44-và-mh-45-phần-của-nhân-sự) | Làm cùng Nhân sự |
 | "Đặt cọc khi đặt online" (BR-29) | Có | Giai đoạn 4; API chưa trả trường này |
 | "Xem như khách" | Có | Khi có trang khách, giai đoạn 3 |
 | "{n} lịch đã đặt giữ thời gian và giá cũ", ô "Lịch sắp tới dùng biến thể" | Có, đếm từ dữ liệu mẫu | **Áp dụng khi có lịch hẹn** |
@@ -38,7 +37,7 @@ Mock có thêm phần chưa thuộc bước này, giữ để duyệt luồng; w
 | 5 | Tìm dịch vụ | Ô tìm | Gợi ý "Tên dịch vụ"; lọc theo tên không phân biệt hoa thường và dấu (BR-94.15); lưu ở `?q=` |
 | 6 | Nhóm | Bộ lọc | "Tất cả" (mặc định), từng nhóm, "Khác"; lưu ở `?group=` (`none` là "Khác") |
 | 7 | Trạng thái | Bộ lọc | Nhãn khi bỏ lọc là "Đang dùng"; các lựa chọn "Đã ngừng dùng", "Tất cả"; lưu ở `?status=` |
-| 8 | Bảng của một nhóm | `DataTable` | Tiêu đề "{tên nhóm} · {n}", nhóm theo thứ tự nhóm, "Khác" cuối. Cột: Thứ tự (hai nút "Lên", "Xuống"), Dịch vụ (tên là link tới MH-45; dịch vụ đã ngừng dùng có nhãn "Đã ngừng dùng"), Biến thể (số), Khách thấy (độ dài ngắn nhất đến dài nhất), Giá từ, Người làm (chỉ ở mock), Nhận đặt online (công tắc), Thao tác |
+| 8 | Bảng của một nhóm | `DataTable` | Tiêu đề "{tên nhóm} · {n}", nhóm theo thứ tự nhóm, "Khác" cuối. Cột: Thứ tự (hai nút "Lên", "Xuống"), Dịch vụ (tên là link tới MH-45; dịch vụ đã ngừng dùng có nhãn "Đã ngừng dùng"), Biến thể (số), Khách thấy (độ dài ngắn nhất đến dài nhất), Giá từ, Người làm, Nhận đặt online (công tắc), Thao tác. "Giá từ" và "Người làm" theo [Nhân sự](./staff.md#mh-44-và-mh-45-phần-của-nhân-sự) |
 | 9 | Thao tác | Nút | Dịch vụ đang dùng: "Ngừng dùng". Đã ngừng dùng: "Dùng lại" |
 | 10 | Chân bảng | Chữ | "{n} dịch vụ" |
 
@@ -124,7 +123,7 @@ Một biểu mẫu, một thanh lưu cho cả dịch vụ (BR-94.16). Máy tính
 | | **Thẻ "Biến thể"** | | | | |
 | 10 | Thêm biến thể | Nút nhỏ | | | Khóa khi đã có 10 biến thể, kèm gợi ý "Tối đa 10 biến thể." |
 | 11 | Cảnh báo thiếu tài nguyên | `Banner` loại warning | | Ẩn | Hiện khi có chi nhánh thiếu loại tài nguyên mà một biến thể cần (BR-94.30), mỗi dòng "Chi nhánh {X} không có {Y}, biến thể {Z} không đặt được ở đó." ({Y} nối nhiều loại bằng dấu phẩy) và link "Mở Tài nguyên" tới MH-46. Vẫn lưu được |
-| 12 | Bảng biến thể | Bảng | Ít nhất một | | Cột: Biến thể (tên là link chọn biến thể đang sửa, dòng phụ "Đang sửa bên dưới"), Tên trên lịch, Khách thấy, Giá. Giá hiện giá gốc; khi có giá riêng chi nhánh hoặc theo cấp thì hiện khoảng thấp đến cao |
+| 12 | Bảng biến thể | Bảng | Ít nhất một | | Cột: Biến thể (tên là link chọn biến thể đang sửa, dòng phụ "Đang sửa bên dưới"), Tên trên lịch, Khách thấy, Giá. Giá hiện giá gốc; khi có giá riêng chi nhánh hoặc phụ thu theo cấp thì hiện khoảng từ giá thấp nhất đến cao nhất khách có thể trả ([Nhân sự](./staff.md#mh-44-và-mh-45-phần-của-nhân-sự)) |
 | 13 | Tên biến thể, Tên trên lịch | Hai ô nhập, trong khung "Tên của {biến thể}" dưới bảng | Có | Giá trị hiện tại | Tối đa 40 và 20 ký tự. Tên trùng biến thể khác: "Tên này đã có ở biến thể khác." Đầu khung có bốn nút cho biến thể đang sửa: "Lên", "Xuống", "Nhân bản", "Xóa biến thể" |
 | | **Thẻ "Thời gian và tài nguyên · {biến thể}"** | | | | |
 | 14 | Thêm đoạn | Nút nhỏ | | | Khóa khi đã có 8 đoạn, kèm gợi ý "Tối đa 8 đoạn." |
@@ -134,8 +133,8 @@ Một biểu mẫu, một thanh lưu cho cả dịch vụ (BR-94.16). Máy tính
 | | **Thẻ "Giá · {biến thể}"** | | | | |
 | 18 | Giá gốc | Ô nhập số, hậu tố ₫ | Có | Giá hiện tại | 0 đến 100.000.000, bội của 1.000. Hiện `500.000` |
 | 19 | Giá riêng chi nhánh | Bảng | Không | Trống | Hiện khi cơ sở có từ hai chi nhánh đang dùng, hoặc khi biến thể đang sửa đã có giá riêng ở một chi nhánh đang dùng (để còn thấy và bấm "Dùng giá gốc"). Mỗi chi nhánh đang dùng một dòng: tên, ô giá (trống là dùng giá gốc, gợi ý trong ô "Giá gốc {giá}"), nút "Dùng giá gốc" khi ô có giá (BR-94.29) |
-| 20 | Giá theo cấp | Công tắc và bảng | | Tắt | Chỉ ở mock |
-| | **Thẻ "Ai làm được"** | | | | Chỉ ở mock |
+| 20 | Phụ thu theo cấp | Bảng | Không | 0 | Theo [Nhân sự](./staff.md#mh-44-và-mh-45-phần-của-nhân-sự); chỉ hiện khi cơ sở có từ hai cấp |
+| | **Thẻ "Ai làm được"** | | | | Theo [Nhân sự](./staff.md#mh-44-và-mh-45-phần-của-nhân-sự) |
 | 21 | Thanh lưu | `SaveBar` | | Ẩn khi chưa đổi | "{n} thay đổi chưa lưu" kèm, khi có lịch hẹn, " · {m} lịch đã đặt giữ thời gian và giá cũ (BR-12)"; hai nút "Bỏ thay đổi", "Lưu". Còn lỗi thì "Còn lỗi cần sửa trước khi lưu." và nút "Lưu" khóa |
 
 Bên phải (máy tính), mỗi khối đổi theo biến thể đang sửa và theo bản nháp:
@@ -143,7 +142,7 @@ Bên phải (máy tính), mỗi khối đổi theo biến thể đang sửa và 
 | Khối | Nội dung |
 |---|---|
 | "Trên lịch lễ tân" | Lịch nhỏ dựng từ các đoạn: cột nhân viên, cột từng loại tài nguyên, ví dụ hẹn 09:00; chú thích "Trong lúc chờ, {nhân viên} nhận được lịch ngắn khác." khi có đoạn Chờ |
-| "Khách thấy" | Mỗi biến thể một dòng: tên, độ dài phần khách thấy, giá. Lấy giá thấp nhất trong giá gốc và các giá riêng chi nhánh (giá theo cấp làm cùng Nhân sự) |
+| "Khách thấy" | Mỗi biến thể một dòng: tên, độ dài phần khách thấy, giá. Giá thấp nhất khách có thể trả theo BR-95.28: giá gốc hoặc giá riêng chi nhánh cộng phụ thu của cấp thấp nhất làm được; chưa ai làm được thì cấp 1 |
 | "Tóm tắt" | Mỗi loại tài nguyên: thời gian bận (kèm thời gian rảnh giữa chừng của nhân viên, kèm phần dọn dẹp); "Lịch sắp tới dùng biến thể" (**áp dụng khi có lịch hẹn**) |
 
 ### Kiểm trên máy
@@ -195,4 +194,4 @@ Hỏi trước khi rời trang chỉ bắt link trong ứng dụng và việc đ
 
 ### Điện thoại
 
-Tiêu đề nằm trong thanh trên cùng cùng nút quay về Dịch vụ. Các khối xếp dọc theo thứ tự: thẻ chọn biến thể (các tab), trục thời gian thu nhỏ (cột nhãn 44px), danh sách thẻ đoạn kèm "Thêm đoạn" và dọn dẹp, thẻ "Giá · {biến thể}" với nút "Sửa giá", "Thông tin chung", "Biến thể", "Ai làm được" (mock). Bấm một đoạn mở bảng trượt từ dưới lên để đưa đoạn lên hoặc xuống ("Lên", "Xuống"), sửa tên, loại, phút, loại tài nguyên chiếm, hoặc xóa đoạn. "Sửa giá" mở bảng trượt có giá gốc, giá riêng chi nhánh (khi mục 19 hiện) và giá theo cấp (mock). Cảnh báo thiếu tài nguyên (mục 11) hiện trong thẻ "Biến thể" như ở máy tính. Thanh lưu nằm trên thanh điều hướng dưới. Xem trước bên phải không có; trục thu nhỏ thay cho nó.
+Tiêu đề nằm trong thanh trên cùng cùng nút quay về Dịch vụ. Các khối xếp dọc theo thứ tự: thẻ chọn biến thể (các tab), trục thời gian thu nhỏ (cột nhãn 44px), danh sách thẻ đoạn kèm "Thêm đoạn" và dọn dẹp, thẻ "Giá · {biến thể}" với nút "Sửa giá", "Thông tin chung", "Biến thể", "Ai làm được". Bấm một đoạn mở bảng trượt từ dưới lên để đưa đoạn lên hoặc xuống ("Lên", "Xuống"), sửa tên, loại, phút, loại tài nguyên chiếm, hoặc xóa đoạn. "Sửa giá" mở bảng trượt có giá gốc, giá riêng chi nhánh (khi mục 19 hiện) và phụ thu theo cấp (khi cơ sở có từ hai cấp). Cảnh báo thiếu tài nguyên (mục 11) hiện trong thẻ "Biến thể" như ở máy tính. Thanh lưu nằm trên thanh điều hướng dưới. Xem trước bên phải không có; trục thu nhỏ thay cho nó.

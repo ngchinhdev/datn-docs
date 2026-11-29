@@ -12,7 +12,7 @@ import { formatVnd } from '@/mock/format';
 import { LIMITS, missingText } from '@/mock/service-settings';
 import { PREVIEW_START, timelineOf } from '@/mock/service-preview';
 import { visibleRange } from '@/mock/occupation';
-import { anyPrice, durationText, priceText, upcomingCount } from '@/mock/services';
+import { durationText, priceText, upcomingCount } from '@/mock/services';
 import type { ServiceEditor } from './use-service-editor';
 
 const PlusIcon = <Plus size={14} aria-hidden="true" />;
@@ -225,7 +225,7 @@ export function VariantsSection({ ed }: { ed: ServiceEditor }) {
                   </td>
                   <td className="sp-table__num">
                     <span className="sp-num whitespace-nowrap">
-                      {priceText(v, capable, ed.branchPriceList(v.id))}
+                      {priceText(ed.priceSummaryOf(v))}
                     </span>
                   </td>
                 </tr>
@@ -404,105 +404,93 @@ export function CleanupFields({ ed }: { ed: ServiceEditor }) {
   );
 }
 
-/** "Giá": the base price, the price by staff level (BR-56), and the price of each branch (BR-94.29). */
+/** "Giá": the base price, the surcharge by staff level (BR-95.26) and the price of each branch (BR-94.29). */
 export function PricingSection({ ed }: { ed: ServiceEditor }) {
-  const { variant, fixture, staff } = ed;
-  const levels = fixture.staffLevels;
-  const byLevel = Boolean(variant.pricesByLevel);
-  const lowest = anyPrice(variant, ed.capable);
-  const topName = ed.capable.find((s) => s.level === 2)?.profile.displayName;
+  const { variant, staff, levels } = ed;
+  const summary = ed.priceSummaryOf(variant);
+  const named = ed.capable.find((s) => (ed.personPrice(variant, s.resourceId) ?? 0n) > summary.low);
+  const named2 = named ? ed.personPrice(variant, named.resourceId) : undefined;
 
   return (
     <section className="sp-form-section sp-form-section--stack" aria-labelledby="sv-s4">
       <StackHead
         id="sv-s4"
         title={`Giá · ${variant.name}`}
-        desc="Chi nhánh không đặt giá riêng thì dùng giá gốc (BR-02). Cấp đặt trong hồ sơ nhân viên."
+        desc="Chi nhánh không đặt giá riêng thì dùng giá gốc (BR-02)."
       />
-      <label className="sp-switch">
-        <span>
-          Giá khác nhau theo cấp nhân viên
-          {!byLevel && (
-            <span className="sp-check__hint">
-              Tắt thì mọi cấp cùng một giá {formatVnd(variant.priceVnd)}.
-            </span>
-          )}
-        </span>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={byLevel}
-          onChange={(e) => ed.setByLevel(e.target.checked)}
+      <div className="flex items-start justify-between gap-3">
+        <span className="pt-2 text-sm font-medium">Giá gốc</span>
+        <PriceBox
+          value={ed.priceValue('flat')}
+          label="Giá gốc"
+          error={ed.priceError('flat')}
+          onChange={(text) => ed.setPrice('flat', text)}
         />
-      </label>
-      <div
-        className="sp-table-wrap"
-        tabIndex={0}
-        role="region"
-        aria-label={`Giá theo cấp, biến thể ${variant.name}, cuộn được`}
-      >
-        <table className="sp-table">
-          <caption className="sp-sr-only">Giá theo cấp, biến thể {variant.name}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Cấp</th>
-              <th scope="col" className="sp-table__num">
-                Giá
-              </th>
-              <th scope="col">Người ở cấp này</th>
-            </tr>
-          </thead>
-          <tbody>
-            {byLevel ? (
-              levels.map((name, i) => {
-                const people = staff.filter((s) => s.level === i + 1);
-                return (
-                  <tr key={name}>
-                    <td>
-                      Cấp {i + 1} · {name}
-                    </td>
-                    <td className="sp-table__num">
-                      <PriceBox
-                        value={ed.priceValue(i)}
-                        label={`Giá cấp ${name}`}
-                        error={ed.priceError(i)}
-                        onChange={(text) => ed.setPrice(i, text)}
-                      />
-                    </td>
-                    <td>
-                      {people.length ? (
-                        people.map((s) => s.profile.displayName).join(', ')
-                      ) : (
-                        <span className="sp-muted">Chưa có ai</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td>Mọi cấp</td>
-                <td className="sp-table__num">
-                  <PriceBox
-                    value={ed.priceValue('flat')}
-                    label="Giá cho mọi cấp"
-                    error={ed.priceError('flat')}
-                    onChange={(text) => ed.setPrice('flat', text)}
-                  />
-                </td>
-                <td>{staff.map((s) => s.profile.displayName).join(', ')}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
       </div>
-      {byLevel && (
-        <p className="sp-form-section__desc m-0">
-          Khách chọn &ldquo;Bất kỳ ai&rdquo; trả giá cấp thấp nhất làm được dịch vụ (
-          {formatVnd(lowest)}), hệ thống xếp ai cũng giữ giá đó.
-          {topName &&
-            ` Khách chọn đích danh ${topName} thì trả ${formatVnd(priceFor2(ed, topName))}.`}
-        </p>
+      {levels.length >= 2 && (
+        <div className="flex flex-col gap-(--space-2)">
+          <h3 className="sp-panel__title text-sm!">Phụ thu theo cấp</h3>
+          <p className="sp-form-section__desc m-0">
+            Giá của một người = giá chi nhánh (hoặc giá gốc) cộng phụ thu của cấp người đó. Cấp đặt
+            trong hồ sơ nhân viên.
+          </p>
+          <div
+            className="sp-table-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label={`Phụ thu theo cấp, biến thể ${variant.name}, cuộn được`}
+          >
+            <table className="sp-table">
+              <caption className="sp-sr-only">Phụ thu theo cấp, biến thể {variant.name}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Cấp</th>
+                  <th scope="col" className="sp-table__num">
+                    Phụ thu
+                  </th>
+                  <th scope="col">Người ở cấp này</th>
+                </tr>
+              </thead>
+              <tbody>
+                {levels.map((name, i) => {
+                  const people = staff.filter((s) => s.level === i + 1);
+                  return (
+                    <tr key={name}>
+                      <td>
+                        Cấp {i + 1} · {name}
+                      </td>
+                      <td className="sp-table__num">
+                        <PriceBox
+                          value={ed.surchargeValue(i)}
+                          label={`Phụ thu cấp ${name}`}
+                          placeholder="0"
+                          prefix="+"
+                          error={ed.surchargeError(i)}
+                          allowEmpty
+                          onChange={(text) => ed.setSurcharge(i, text)}
+                        />
+                      </td>
+                      <td>
+                        {people.length ? (
+                          people.map((s) => s.profile.displayName).join(', ')
+                        ) : (
+                          <span className="sp-muted">Chưa có ai</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {named && named2 !== undefined && (
+            <p className="sp-form-section__desc m-0">
+              Khách chọn &ldquo;Bất kỳ ai&rdquo; trả giá của cấp thấp nhất làm được dịch vụ (
+              {formatVnd(summary.low)}), hệ thống xếp ai cũng giữ giá đó. Khách chọn đích danh{' '}
+              {named.profile.displayName} thì trả {formatVnd(named2)}.
+            </p>
+          )}
+        </div>
       )}
       {ed.showBranchPrices && <BranchPrices ed={ed} />}
     </section>
@@ -571,17 +559,12 @@ function BranchPrices({ ed }: { ed: ServiceEditor }) {
   );
 }
 
-function priceFor2(ed: ServiceEditor, displayName: string) {
-  const member = ed.capable.find((s) => s.profile.displayName === displayName);
-  const prices = ed.variant.pricesByLevel;
-  return (member && prices?.[member.level - 1]) || ed.variant.priceVnd;
-}
-
 export function PriceBox({
   value,
   label,
   onChange,
   placeholder,
+  prefix,
   error,
   allowEmpty = false,
 }: {
@@ -589,6 +572,8 @@ export function PriceBox({
   label: string;
   onChange: (text: string) => void;
   placeholder?: string;
+  /** A sign before the box, like "+" for a surcharge. */
+  prefix?: string;
   error?: string | undefined;
   /** An empty box is a choice (the branch has no price of its own), not a mistake. */
   allowEmpty?: boolean;
@@ -597,6 +582,7 @@ export function PriceBox({
   return (
     <span className="flex flex-col items-end gap-1">
       <label className="sp-mins justify-end">
+        {prefix && <span aria-hidden="true">{prefix}</span>}
         <input
           type="text"
           inputMode="numeric"
@@ -618,10 +604,11 @@ export function PriceBox({
   );
 }
 
-/** "Ai làm được": the people with the skill (BR-03), shared with their profiles. */
+/** "Ai làm được": the people with the skill (BR-03, BR-95.25), shared with their profiles. */
 export function WhoSection({ ed }: { ed: ServiceEditor }) {
-  const { staff, variant, fixture, skills } = ed;
-  const byLevel = Boolean(variant.pricesByLevel);
+  const { staff, variant, fixture, skills, levels } = ed;
+  const appHref = useAppHref(fixture.tenant.slug);
+  const withSurcharge = levels.length >= 2 && (variant.levelSurcharges ?? []).some((p) => p > 0n);
   const upcomingFor = (resourceId: string) =>
     upcomingCount(
       fixture.appointments.filter((a) => a.items.some((i) => i.staffResourceId === resourceId)),
@@ -632,38 +619,47 @@ export function WhoSection({ ed }: { ed: ServiceEditor }) {
       <StackHead
         id="sv-s5"
         title="Ai làm được"
-        desc="Chỉ người được tick mới được xếp cho dịch vụ này (BR-03). Bỏ tick thì người đó không còn được xếp, kể cả khi lễ tân xếp tay. Sửa ở đây hay trong hồ sơ nhân viên đều như nhau."
+        desc="Chỉ người được tick mới được xếp cho dịch vụ này (BR-03). Sửa ở đây hay trong hồ sơ nhân viên đều như nhau."
       />
-      <div className="flex flex-col gap-(--space-3)">
-        {staff.map((s) => {
-          const on = skills.includes(s.resourceId);
-          const price = byLevel ? variant.pricesByLevel?.[s.level - 1] : undefined;
-          const pending = ed.saved.variants.length ? upcomingFor(s.resourceId) : 0;
-          const lowest = anyPrice(variant, ed.capable);
-          const hint = [
-            s.profile.bookableOnline ? 'Nhận đặt online' : 'Không nhận đặt online',
-            price !== undefined
-              ? price === lowest
-                ? formatVnd(price)
-                : `trả ${formatVnd(price)} khi khách chọn ${s.profile.displayName}`
-              : null,
-            !on && pending > 0 && ed.saved.variants.length
-              ? `còn ${pending} lịch sắp tới của ${s.profile.displayName}, cần đổi người`
-              : null,
-          ]
-            .filter(Boolean)
-            .join(' · ');
-          return (
-            <CheckRow
-              key={s.resourceId}
-              label={`${s.profile.displayName} · ${s.profile.title}`}
-              hint={hint}
-              checked={on}
-              onChange={(checked) => ed.toggleSkill(s.resourceId, checked)}
-            />
-          );
-        })}
-      </div>
+      {staff.length === 0 ? (
+        <p className="sp-panel__note m-0">
+          Chưa có nhân viên nào nhận khách trên lịch.{' '}
+          <Link href={appHref('settings/staff')}>Thêm ở Nhân sự.</Link>
+        </p>
+      ) : (
+        <div className="flex flex-col gap-(--space-3)">
+          {staff.map((s) => {
+            const on = skills.includes(s.resourceId);
+            const price = withSurcharge ? ed.personPrice(variant, s.resourceId) : undefined;
+            const pending = ed.saved.variants.length ? upcomingFor(s.resourceId) : 0;
+            const hint = [
+              ed.branchNameOf(s.resourceId),
+              s.profile.bookableOnline ? 'Nhận đặt online' : 'Không nhận đặt online',
+              price !== undefined
+                ? `trả ${formatVnd(price)} khi khách chọn ${s.profile.displayName}`
+                : null,
+              !on && pending > 0 && ed.saved.variants.length
+                ? `còn ${pending} lịch sắp tới của ${s.profile.displayName}, cần đổi người`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · ');
+            return (
+              <CheckRow
+                key={s.resourceId}
+                label={
+                  s.profile.title
+                    ? `${s.profile.displayName} · ${s.profile.title}`
+                    : s.profile.displayName
+                }
+                hint={hint}
+                checked={on}
+                onChange={(checked) => ed.toggleSkill(s.resourceId, checked)}
+              />
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

@@ -6,6 +6,7 @@
  */
 import { cleanName, isActive, nameKey } from './branch-settings.ts';
 import type { Branch, Resource, ResourceType, Service } from './fixtures/types.ts';
+import { formatVnd } from './format.ts';
 
 /** The heading of services that belong to no group (BR-94.7). */
 export const OTHER_GROUP = 'Khác';
@@ -34,6 +35,13 @@ export const priceProblem = (value: bigint | null): string | null =>
   value === null || value < 0n || value > PRICE_MAX || value % PRICE_STEP !== 0n
     ? PRICE_PROBLEM
     : null;
+
+/** BR-95.26: a surcharge follows the price rule; the sum with a price stays within the limit. */
+export const SURCHARGE_PROBLEM = 'Nhập phụ thu từ 0 đến 100.000.000 ₫, bội của 1.000.';
+export const surchargeProblem = (value: bigint | null): string | null =>
+  priceProblem(value) ? SURCHARGE_PROBLEM : null;
+export const surchargeTotalProblem = (price: bigint, surcharge: bigint): string | null =>
+  price + surcharge > PRICE_MAX ? `Giá ${formatVnd(price)} cộng phụ thu vượt 100.000.000 ₫.` : null;
 
 /** BR-94.22: minutes of a segment, 5 to 480 in steps of 5. */
 export const MINUTES_PROBLEM = 'Nhập số phút từ 5 đến 480, bước 5.';

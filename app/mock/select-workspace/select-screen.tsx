@@ -54,6 +54,7 @@ export function SelectScreen() {
     const result = accept(token, { fullName: '', password: '' });
     if (!result.ok) return;
     toast({ text: t.invite.accepted(name) });
+    if ('href' in result && result.href) router.push(result.href);
   }
 
   return (

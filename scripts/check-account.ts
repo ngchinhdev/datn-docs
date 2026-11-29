@@ -51,6 +51,22 @@ import {
 import { formatWait, inviteMail, resetMail } from '../mock/account-mail.ts';
 import { canOpenPage, homeOf, pageTitle } from '../mock/permissions.ts';
 import { tenantFixtures } from '../mock/fixtures/index.ts';
+import {
+  disableMember,
+  filterViews,
+  freeColumnName,
+  invitableBranches,
+  levelDeleteBlock,
+  levelNameProblem,
+  levelUse,
+  memberViews,
+  phoneOf,
+  profileProblems,
+  upcomingOf,
+  upcomingProblem,
+  visibleTo,
+} from '../mock/staff-settings.ts';
+import type { Invitation } from '../mock/fixtures/accounts.ts';
 import { addMinutes, localToUtc, MOCK_NOW } from '../mock/time.ts';
 
 let failures = 0;
@@ -337,7 +353,7 @@ const stateOf = (token: string, list = resent.invitations) =>
   inviteView(list, accounts, token, null, at(61));
 report(
   stateOf('moi-thao').kind === 'dead' &&
-    (stateOf('moi-thao') as { reason?: string }).reason === 'replaced' &&
+    (stateOf('moi-thao') as { reason?: string }).reason === 'unknown' &&
     stateOf('moi-thao-2').kind === 'new-account',
   'BR-78: gửi lại tạo link mới, link cũ hết hiệu lực',
 );
@@ -457,9 +473,9 @@ report(
 );
 report(
   [
-    ['moi-khoa', 'expired'],
-    ['moi-ngoc', 'revoked'],
-    ['moi-linh-sen', 'accepted'],
+    ['moi-khoa-het-han', 'expired'],
+    ['moi-ngoc-thu-hoi', 'revoked'],
+    ['moi-linh-da-nhan', 'accepted'],
     ['khong-co', 'unknown'],
   ].every(([token, reason]) => {
     const v = view(token!);
@@ -484,7 +500,7 @@ if (accepted.ok) {
     accepted.createdAccount &&
       accepted.account.email === 'thao.nguyen@email.vn' &&
       accepted.member.role === 'technician' &&
-      accepted.member.staffResourceId === 'may-staff-4',
+      accepted.member.staffResourceId === `may-staff-${accepted.account.id}`,
     'BR-78: nhận lời mời thì tạo tài khoản và thành viên có cột lịch',
     show(accepted.member),
   );
@@ -519,7 +535,7 @@ if (accepted.ok) {
 }
 const lateAccept = acceptInvitation(
   baseState,
-  'moi-khoa',
+  'moi-khoa-het-han',
   { fullName: 'A', password: 'x' },
   MOCK_NOW,
 );
@@ -852,6 +868,256 @@ report(
   'D-16: đăng ký có bốn bước: tài khoản, mã, cơ sở, xong',
   stepsList,
 );
+
+// ---- BR-95: staff, levels, invitations in detail ----
+{
+  const may = tenantFixtures.find((f) => f.tenant.id === 'may')!;
+  const mayBranches = may.branches;
+
+  // BR-95.32: one minute between two sendings; twenty new invitations a day; fifty waiting.
+  const inviter = {
+    accountId: 'acc-chinh',
+    label: 'Chính Nguyễn, chủ cơ sở',
+    role: 'owner' as const,
+  };
+  const input = (email: string) => ({
+    workspaceId: 'may',
+    email,
+    role: 'receptionist' as const,
+    branchId: 'may-q3',
+    takesBookings: false,
+    inviter,
+  });
+  const justSent = sendInvitation(invitations, [], input('moi.gui@email.vn'), MOCK_NOW, 'tg');
+  const sentList = justSent.ok ? justSent.invitations : invitations;
+  const sentId = justSent.ok ? justSent.invitation.id : '';
+  const tooSoon = resendInvitation(sentList, sentId, 'owner', at(0), 'x');
+  report(
+    tooSoon.invitation === null && tooSoon.waitSeconds > 0,
+    'BR-95.32: gửi lại trong vòng 60 giây bị chặn, báo số giây còn phải chờ',
+    show(tooSoon.waitSeconds),
+  );
+  const lateResend = resendInvitation(sentList, sentId, 'owner', at(2), 'y');
+  report(lateResend.invitation?.token === 'y', 'BR-95.32: sau 60 giây gửi lại được');
+  let flood: Invitation[] = [...invitations];
+  let lastError = '';
+  for (let i = 0; i < 25; i++) {
+    const sent = sendInvitation(flood, [], input(`khach${i}@email.vn`), MOCK_NOW, `t${i}`);
+    if (sent.ok) flood = sent.invitations;
+    else lastError = sent.error;
+  }
+  report(
+    flood.filter((i) => i.workspaceId === 'may' && i.createdAt.startsWith('2026-11-07')).length <=
+      20 && lastError.includes('20'),
+    'BR-95.32: một cơ sở gửi tối đa 20 lời mời mới mỗi ngày',
+    lastError,
+  );
+
+  // BR-95.31: an invitation that ran out is closed when a new one goes to the same email.
+  const reinvite = sendInvitation(
+    invitations,
+    [],
+    input('khoa.do@email.vn'),
+    MOCK_NOW,
+    'moi-khoa-2',
+  );
+  report(
+    reinvite.ok &&
+      reinvite.invitations.find((i) => i.id === 'inv-khoa')?.status === 'expired' &&
+      reinvite.invitation.staffBranchId === null,
+    'BR-95.31: mời lại email có lời mời hết hạn thì lời mời cũ đóng lại',
+  );
+  const techInvite = sendInvitation(
+    invitations,
+    [],
+    { ...input('moi@email.vn'), role: 'technician' },
+    MOCK_NOW,
+    'moi-kt',
+  );
+  report(
+    techInvite.ok &&
+      techInvite.invitation.takesBookings &&
+      techInvite.invitation.staffBranchId === 'may-q3',
+    'BR-95.12: kỹ thuật viên luôn nhận khách, cột lịch ở chi nhánh của phạm vi',
+  );
+  const allBranches = sendInvitation(
+    invitations,
+    [],
+    {
+      ...input('quan@email.vn'),
+      role: 'manager',
+      branchId: null,
+      takesBookings: true,
+      staffBranchId: 'may-q3',
+    },
+    MOCK_NOW,
+    'moi-ql',
+  );
+  report(
+    allBranches.ok &&
+      allBranches.invitation.branchId === null &&
+      allBranches.invitation.staffBranchId === 'may-q3',
+    'BR-95.12: phạm vi tất cả chi nhánh kèm chi nhánh có cột lịch',
+  );
+
+  // BR-95.7, BR-95.8: put out, then taken back by a new invitation.
+  const out = disableMember(members, 'may', 'acc-linh', MOCK_NOW);
+  report(
+    out.find((m) => m.accountId === 'acc-linh' && m.workspaceId === 'may')?.disabledAt ===
+      MOCK_NOW &&
+      !doorsWithLocks('acc-linh', out, workspaces).some((d) => d.workspaceId === 'may') &&
+      !memberEmails(accounts, out, 'may').includes(LINH) &&
+      memberForRole(out, 'may', 'receptionist') === undefined,
+    'BR-95.7: thành viên đã gỡ không còn cơ sở ở Chọn cơ sở, không còn là nhân viên, không được chọn theo vai',
+  );
+  report(
+    disableMember(members, 'may', 'acc-chinh', MOCK_NOW).every((m) => !m.disabledAt),
+    'BR-95.4: chủ cơ sở không bị gỡ',
+  );
+  const comeBack = acceptInvitation(
+    {
+      accounts: [...accounts],
+      members: out,
+      invitations: [
+        ...invitations,
+        {
+          ...invitations.find((i) => i.id === 'inv-thao')!,
+          id: 'inv-linh-lai',
+          email: LINH,
+          role: 'manager',
+          takesBookings: false,
+          staffBranchId: null,
+          token: 'moi-linh-lai',
+        },
+      ],
+    },
+    'moi-linh-lai',
+    { fullName: '', password: '' },
+    MOCK_NOW,
+  );
+  report(
+    comeBack.ok &&
+      comeBack.reopened &&
+      comeBack.state.members.filter((m) => m.workspaceId === 'may' && m.accountId === 'acc-linh')
+        .length === 1 &&
+      comeBack.member.role === 'manager' &&
+      comeBack.member.disabledAt === undefined,
+    'BR-95.8: mời lại người đã gỡ mở lại dòng cũ với vai trò mới, không có dòng thứ hai',
+    show(comeBack.ok ? comeBack.member : comeBack),
+  );
+
+  // BR-95.3: what a manager sees.
+  const mayViews = memberViews(accounts, members, 'may', may.staff, may.resources, mayBranches);
+  const hungMember = memberForRole(members, 'may', 'manager')!;
+  report(
+    mayViews.filter((v) => visibleTo(hungMember, v)).every((v) => v.member.branchId === 'may-q3') &&
+      mayViews.filter((v) => visibleTo(memberForRole(members, 'may', 'owner'), v)).length ===
+        mayViews.length,
+    'BR-95.3: quản lý một chi nhánh chỉ thấy thành viên của chi nhánh đó; chủ cơ sở thấy tất cả',
+  );
+  report(
+    mayViews[0]?.member.role === 'owner' &&
+      mayViews.find((v) => v.account.id === 'acc-mai')?.takesBookings === true &&
+      mayViews.find((v) => v.account.id === 'acc-linh')?.takesBookings === false,
+    'BR-95.10: danh sách xếp chủ cơ sở đầu; người có cột lịch đang dùng là "Có"',
+  );
+  const stoppedHung = memberViews(
+    accounts,
+    members,
+    'may',
+    may.staff.map((s) => (s.resourceId === 'may-hung' ? { ...s, archivedAt: MOCK_NOW } : s)),
+    may.resources,
+    mayBranches,
+  ).find((v) => v.account.id === 'acc-hung')!;
+  report(
+    stoppedHung.stopped && !stoppedHung.takesBookings && stoppedHung.profile !== undefined,
+    'BR-95.14: ngừng nhận khách giữ hồ sơ nhưng không còn cột lịch',
+  );
+  report(
+    filterViews(mayViews, { status: 'all', q: 'HÙNG', online: false }).length === 1 &&
+      filterViews(mayViews, { status: 'disabled', q: '', online: false }).length === 0,
+    'BR-95.39: tìm không phân biệt hoa thường và dấu; lọc đã gỡ',
+  );
+  const archivedQ3 = mayBranches.map((b) =>
+    b.id === 'may-q3' ? { ...b, archivedAt: MOCK_NOW } : b,
+  );
+  const maiArchived = memberViews(
+    accounts,
+    members,
+    'may',
+    may.staff,
+    may.resources,
+    archivedQ3,
+  ).find((v) => v.account.id === 'acc-mai')!;
+  report(
+    maiArchived.scopeArchived && maiArchived.columnArchived && !maiArchived.takesBookings,
+    'BR-95.9: chi nhánh ngừng dùng thì phạm vi có cờ, cột lịch ở đó không nhận khách',
+  );
+  report(
+    invitableBranches({ role: 'manager', branchId: 'may-q3' }, mayBranches).all === false &&
+      invitableBranches({ role: 'manager', branchId: null }, mayBranches).all === true,
+    'BR-95.3: quản lý một chi nhánh chỉ mời vào chi nhánh đó, không có "tất cả"',
+  );
+
+  // BR-95.15 to BR-95.17: levels.
+  const levelNames = ['Cấp 1', 'Thợ chính'];
+  report(
+    levelNameProblem(levelNames, ' thợ  CHÍNH ') !== null &&
+      levelNameProblem(levelNames, 'Thợ cả') === null &&
+      levelNameProblem(levelNames, 'Thợ chính', 'Thợ chính') === null &&
+      levelNameProblem(levelNames, '') !== null,
+    'BR-95.15, BR-95.16: tên cấp không trùng cấp khác (không phân biệt hoa thường), đổi hoa thường của chính nó thì được',
+  );
+  const useOf = levelUse(may.staff, may.services, 3);
+  report(
+    levelUse(may.staff, may.services, 2).people === 2 &&
+      useOf.variants === 2 &&
+      levelDeleteBlock(['Thợ', 'Thợ chính', 'Thợ cả'], useOf) !== null &&
+      levelDeleteBlock(['Thợ', 'Thợ chính', 'Thợ cả'], { people: 0, variants: 0 }) === null &&
+      levelDeleteBlock(['Cấp 1'], { people: 0, variants: 0 }) !== null,
+    'BR-95.17: không xóa cấp còn người hoặc phụ thu; cấp duy nhất không xóa',
+    show(useOf),
+  );
+
+  // BR-95.11, BR-95.20, BR-95.21: the profile.
+  const lan2 = freeColumnName(may.resources, 'may-q3', 'Lan');
+  report(
+    lan2 === 'Lan 2' && freeColumnName(may.resources, 'may-q3', 'Thu') === 'Thu',
+    'BR-95.11: tên cột trùng thì thêm số',
+  );
+  const draftOk = {
+    displayName: 'Mai Anh',
+    title: '',
+    specialty: '',
+    bookableOnline: false,
+    fullName: 'Trần Mai Anh',
+    employeeCode: '',
+    phone: '',
+  };
+  const maiRes = 'may-mai';
+  report(
+    Object.keys(profileProblems(draftOk, { branchId: 'may-q3', resourceId: maiRes }, may.resources))
+      .length === 0 &&
+      profileProblems(
+        { ...draftOk, displayName: ' lan ' },
+        { branchId: 'may-q3', resourceId: maiRes },
+        may.resources,
+      ).displayName !== undefined &&
+      profileProblems(
+        { ...draftOk, displayName: 'x'.repeat(41), phone: '123', fullName: '' },
+        { branchId: 'may-q3', resourceId: maiRes },
+        may.resources,
+      ).phone !== undefined &&
+      phoneOf('0912 345 678') === '+84912345678' &&
+      phoneOf('') === '',
+    'BR-95.20, BR-95.21: tên hiển thị không trùng người khác cùng chi nhánh, họ tên bắt buộc, số điện thoại tùy chọn nhưng đúng khuôn',
+  );
+  report(
+    upcomingOf(may.appointments, 'may-lan') + upcomingOf(may.appointments, 'may-mai') > 0 &&
+      upcomingProblem(3, 'Lan') === 'Còn 3 lịch sắp tới của Lan. Đổi người cho các lịch đó trước.',
+    'BR-95.7, BR-95.14: đếm lịch sắp tới của người trong dữ liệu mẫu để chặn gỡ, đổi chi nhánh',
+  );
+}
 
 console.log(failures === 0 ? '\nTất cả đạt.' : `\n${failures} lỗi.`);
 process.exit(failures === 0 ? 0 : 1);

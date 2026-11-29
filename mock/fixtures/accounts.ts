@@ -46,11 +46,14 @@ export interface Member {
   branchId: string | null;
   /** A member with a calendar column; the resource is a person of the tenant. */
   staffResourceId?: string;
+  /** ISO 8601, UTC. Put out of the tenant; the row stays so an invitation can open it again (BR-95.7). */
+  disabledAt?: string;
 }
 
 export type InviteRole = Exclude<StaffRoleId, 'owner'>;
 
-export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'revoked';
+/** `expired` is stored only when a newer invitation to the same email replaced one that ran out (BR-95.31). */
+export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired';
 
 export interface Invitation {
   id: string;
@@ -61,14 +64,16 @@ export interface Invitation {
   /** `null`: every branch. */
   branchId: string | null;
   takesBookings: boolean;
+  /** Where the calendar column stands; `null` without a column (BR-95.12). */
+  staffBranchId: string | null;
   /** The part of the link that names the invitation; sending again makes a new one. */
   token: string;
-  /** Links this invitation had before it was sent again; they no longer work. */
-  oldTokens: string[];
   /** Name and role of who invited, e.g. `Chính Nguyễn, chủ cơ sở`. */
   invitedBy: string;
   invitedByAccountId: string;
-  /** ISO 8601, UTC. */
+  /** ISO 8601, UTC: the first time it was sent; sending again does not move it. */
+  createdAt: string;
+  /** ISO 8601, UTC: the last time it was sent. */
   sentAt: string;
   /** ISO 8601, UTC: seven days after `sentAt`; there is no job that flips it (BR-78). */
   expiresAt: string;
@@ -217,7 +222,7 @@ const OWNER = { invitedBy: 'Chính Nguyễn, chủ cơ sở', invitedByAccountId
 const SENT = '2026-11-07T03:05:00Z';
 const EXPIRES = '2026-11-14T03:05:00Z';
 
-export const invitations: Invitation[] = [
+const sampleInvitations: Omit<Invitation, 'createdAt'>[] = [
   {
     id: 'inv-thao',
     workspaceId: 'may',
@@ -225,8 +230,8 @@ export const invitations: Invitation[] = [
     role: 'technician',
     branchId: 'may-q3',
     takesBookings: true,
+    staffBranchId: 'may-q3',
     token: 'moi-thao',
-    oldTokens: [],
     ...OWNER,
     sentAt: SENT,
     expiresAt: EXPIRES,
@@ -239,8 +244,8 @@ export const invitations: Invitation[] = [
     role: 'receptionist',
     branchId: 'may-q3',
     takesBookings: false,
-    token: 'moi-khoa',
-    oldTokens: [],
+    staffBranchId: null,
+    token: 'moi-khoa-het-han',
     invitedBy: 'Hùng, quản lý',
     invitedByAccountId: 'acc-hung',
     sentAt: '2026-10-29T09:20:00Z',
@@ -254,8 +259,8 @@ export const invitations: Invitation[] = [
     role: 'receptionist',
     branchId: 'sen-q7',
     takesBookings: false,
+    staffBranchId: null,
     token: 'moi-nam',
-    oldTokens: [],
     invitedBy: 'Lê Thu Hà, chủ cơ sở',
     invitedByAccountId: 'acc-ha',
     sentAt: SENT,
@@ -269,13 +274,28 @@ export const invitations: Invitation[] = [
     role: 'receptionist',
     branchId: 'may-q3',
     takesBookings: false,
-    token: 'moi-ngoc',
-    oldTokens: [],
+    staffBranchId: null,
+    token: 'moi-ngoc-thu-hoi',
     ...OWNER,
     sentAt: '2026-11-05T03:00:00Z',
     expiresAt: '2026-11-12T03:00:00Z',
     status: 'revoked',
     decidedAt: '2026-11-06T04:00:00Z',
+  },
+  {
+    id: 'inv-minh',
+    workspaceId: 'may',
+    email: 'minh.vu@email.vn',
+    role: 'technician',
+    branchId: 'may-q3',
+    takesBookings: true,
+    staffBranchId: 'may-q3',
+    token: 'moi-da-tu-choi',
+    ...OWNER,
+    sentAt: '2026-11-03T03:00:00Z',
+    expiresAt: '2026-11-10T03:00:00Z',
+    status: 'declined',
+    decidedAt: '2026-11-04T03:00:00Z',
   },
   {
     id: 'inv-linh-sen',
@@ -284,8 +304,8 @@ export const invitations: Invitation[] = [
     role: 'receptionist',
     branchId: 'sen-q7',
     takesBookings: false,
-    token: 'moi-linh-sen',
-    oldTokens: [],
+    staffBranchId: null,
+    token: 'moi-linh-da-nhan',
     invitedBy: 'Lê Thu Hà, chủ cơ sở',
     invitedByAccountId: 'acc-ha',
     sentAt: '2026-10-20T03:00:00Z',
@@ -300,8 +320,8 @@ export const invitations: Invitation[] = [
     role: 'receptionist',
     branchId: null,
     takesBookings: false,
+    staffBranchId: null,
     token: 'moi-linh-bong',
-    oldTokens: [],
     invitedBy: 'Bống Trần, chủ cơ sở',
     invitedByAccountId: 'acc-bong',
     sentAt: '2026-11-05T03:00:00Z',
@@ -309,3 +329,8 @@ export const invitations: Invitation[] = [
     status: 'pending',
   },
 ];
+
+export const invitations: Invitation[] = sampleInvitations.map((i) => ({
+  ...i,
+  createdAt: i.sentAt,
+}));

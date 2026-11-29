@@ -1,0 +1,116 @@
+# Kế hoạch: nhân sự
+
+Đặc tả chính thức:
+
+- Nghiệp vụ và tiêu chí chấp nhận: `content/docs/features/staff.md` (BR-95.1 đến BR-95.40, AC-157 đến AC-234)
+- API: `content/docs/api/staff.md`; phần đổi ở `content/docs/api/services.md` (#6, #8, #9) và `content/docs/api/auth.md` (#4, #5)
+- Màn hình: `content/docs/screens/staff.md` (MH-47, MH-48, MH-05, MH-06, phần của MH-44 và MH-45); `content/docs/screens/services.md`, `content/docs/screens/select-workspace.md`
+- Bảng: `content/docs/architecture/erd.md` mục 2, 4, 5 và 10
+- Quy tắc gốc: BR-03, BR-15, BR-56, BR-57, BR-78, BR-79 trong `content/docs/features/business-rules.md`
+- Quyết định: T-07, T-22, D-16
+
+Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạch thì làm theo trang đó, và báo lại.
+
+Xếp ca (MH-38), nghỉ phép (MH-39, MH-40), nhân viên không đăng nhập và một người có cột lịch ở nhiều chi nhánh nằm ngoài kế hoạch này (mục "Để sau" của `features/staff.md`).
+
+## Chia PR
+
+| Bước | Repo, nhánh | Nội dung |
+|---|---|---|
+| S0 | `datn-docs`, `docs/staff` | Đặc tả, sửa ERD và mock năm màn |
+| S1a | `datn-saas`, `feat/staff-members-api` | Thành viên và lời mời: bảng, endpoint #1 đến #8 và #13 đến #18, thư mời, dữ liệu mẫu, test |
+| S1b | `datn-saas`, `feat/staff-profiles-api` | Hồ sơ, kỹ năng, cấp, phụ thu theo cấp: bảng, endpoint #9 đến #12, phần hồ sơ của #3, phần đổi của Dịch vụ, test |
+| S2 | `datn-saas`, `feat/staff-web` | Năm màn ở web, e2e, axe |
+
+S1a trước S1b: S1b ghi lên thành viên và hồ sơ mà S1a tạo. S2 sau cả hai.
+
+## S0. Đặc tả và mock
+
+- Viết `features/staff.md`, `api/staff.md`, `screens/staff.md`; sửa `erd.md` (`memberships`, `invitations`, `staff_levels`, `staff_profiles`, `staff_skills`, `service_prices` chỉ còn giá chi nhánh, bảng `service_level_surcharges`), `business-rules.md` (BR-02, BR-03, BR-56, BR-78, BR-95), `screens/index.md`, `features/services.md`, `api/services.md`, `screens/services.md`, `screens/select-workspace.md`, `api/auth.md`, thuật ngữ.
+- Mock khớp đặc tả: danh sách thành viên với bộ lọc Đang làm, Đã gỡ; gỡ thành viên; hộp "Mời nhân viên" theo phạm vi, nhận khách, chi nhánh có cột lịch; bảng bên "Cấp nhân viên"; hồ sơ có vai trò, chi nhánh, công tắc nhận khách; phụ thu theo cấp và "Ai làm được" ở MH-45; "Giá từ", "Người làm" ở MH-44; trang nhận lời mời bỏ trạng thái "đã có lời mời mới hơn"; lời mời ở Chọn cơ sở. MH-05, MH-06, MH-47, MH-48 đổi thành "Đã chốt".
+
+### Xong khi
+
+- [ ] `pnpm typecheck`, `pnpm build`, `prettier --check` qua; `pnpm check:account`, `pnpm check:shop`, `pnpm check:availability` qua.
+- [ ] `/mock/app/toc-may/settings/staff`: "Cấp nhân viên" thêm, đổi tên, xóa cấp cuối (khóa khi còn người hoặc phụ thu); "Gỡ" một lễ tân thì dòng sang "Đã gỡ", "Mời lại" mở hộp mời với email điền sẵn; hộp mời của kỹ thuật viên có "Nhận khách" tick và khóa, không có "Tất cả chi nhánh".
+- [ ] `?role=manager`: không có "Cấp nhân viên", "Sửa", "Gỡ"; chỉ thấy thành viên và lời mời của chi nhánh mình.
+- [ ] `/mock/app/toc-may/settings/staff/acc-chinh`: bật "Nhận khách trên lịch" cho chủ cơ sở, chọn chi nhánh có cột lịch, điền hồ sơ, lưu thì chủ cơ sở có cột trên lịch. Kỹ thuật viên: công tắc khóa.
+- [ ] `/mock/app/la-sen/settings/staff/acc-thao`: một cấp thì không có ô "Cấp". `/mock/app/toc-may/settings/services/may-dye`: có bảng "Phụ thu theo cấp", đổi phụ thu thì "Khách thấy" đổi; `la-sen` không có bảng đó.
+- [ ] `/mock/invite/moi-thao`, `/mock/invite/moi-nam`, `/mock/select-workspace`: nhận, từ chối; link đã thay bằng lần gửi lại báo "Không tìm thấy lời mời".
+- [ ] Mỗi quy tắc BR-95.x của `features/staff.md` có ít nhất một dòng AC.
+- [ ] PR có mục "Tự quyết".
+
+## S1a. API thành viên và lời mời
+
+Đầu việc:
+
+- Migration mới (không sửa migration cũ): `memberships` thêm `branch_id`, `staff_resource_id`, `disabled_at` với khóa ngoại kèm `tenant_id`, `check` vai trò kỹ thuật viên có `staff_resource_id`, chủ cơ sở có `branch_id` rỗng, chỉ mục duy nhất `staff_resource_id` và một chủ cơ sở mỗi cơ sở; bảng `invitations`, `staff_levels`, `staff_profiles` theo ERD mục 2 và 4, kèm RLS (ENABLE và FORCE). Policy đọc `invitations` theo token (`withInvitation`) và theo email của tài khoản (`withUser`). Điền dòng "Cấp 1" cho cơ sở có sẵn; bước tạo cơ sở ở đăng ký tạo luôn dòng này. Trigger kiểm tài nguyên của `staff_profiles` và `staff_resource_id` thuộc loại nhân viên.
+- Guard theo cơ sở: bước 3 bỏ thành viên đã gỡ; `@Roles('owner', 'manager')` cho #1, #5 đến #8, kèm lọc theo phạm vi của quản lý (BR-95.3). `GET /v1/auth/workspaces` bỏ thành viên đã gỡ và trả `branch`.
+- Domain (hàm thuần): kiểm phạm vi và chi nhánh có cột lịch, đặt tên tài nguyên không trùng (thêm số), trạng thái lời mời suy từ `Clock`, quyền mời theo vai trò và phạm vi. Test thuộc tính cho kiểm phạm vi.
+- Endpoint #1 đến #8 và #13 đến #18 của `api/staff.md`. #3 xử lý vai trò, phạm vi, nhận khách trên lịch, tạo hồ sơ trống; phần `profile`, `level`, `serviceIds` của #3 để S1b. #2 trả `profile` và `level`; `serviceIds` rỗng cho tới S1b. Nhận lời mời (#14, #17): một transaction, mở lại thành viên đã gỡ, ghi đè tài khoản chưa xác thực, đếm sai mật khẩu chung với đăng nhập. Giới hạn: gửi lại 60 giây, 20 lời mời mới mỗi ngày, 50 lời mời chờ, 20 lần mỗi phút theo IP cho #13 đến #15.
+- Thư mời qua `MailQueue` và `renderMail` (tên cơ sở, vai trò, chi nhánh, người mời, hạn, nút "Xem lời mời"); test bằng bản ghi `MailQueue` của test, không gửi thật. Ghi nhật ký (BR-63) khi có `audit_logs`: để `TODO` kèm mã quy tắc.
+- Mục "áp dụng khi có lịch hẹn" (`STAFF_HAS_UPCOMING_APPOINTMENTS`, `upcomingAppointments`): không có lịch nên luôn qua, `upcomingAppointments` là 0; ghi `TODO` kèm mã quy tắc, làm ở giai đoạn 3.
+- Schema Zod (strict), mã lỗi ở `packages/shared`; kiểm phạm vi dùng chung với web.
+- Dữ liệu mẫu (`scripts/seed.ts`, id cố định) theo mục "Thử trong Scalar" của `api/staff.md`: tài khoản `thao@lasen.vn`, `ngan@lasen.vn`, `khoa@lasen.vn` (cùng mật khẩu mẫu); thành viên của `toc-may` và `la-sen` gắn tài nguyên nhân viên có sẵn (Mai, Lan, Hùng, Thảo, Ngân) kèm hồ sơ và phạm vi; `toc-may` có ba cấp Thợ, Thợ chính, Thợ cả (Mai cấp 2, Lan cấp 1, Hùng cấp 2), `la-sen` một cấp; lời mời mẫu với token cố định hạn một năm. Hai tài khoản `sapkhoa@tocmay.vn`, `dakhoa@tocmay.vn` hiện là kỹ thuật viên không có tài nguyên: đổi thành lễ tân. Ví dụ OpenAPI ở `openapi/examples/staff.ts`.
+- Xuất `openapi.json`, chạy `pnpm sync:openapi` ở `datn-docs`, thêm link "Tham chiếu" vào `api/staff.md`.
+- Test AC-157 đến AC-184, AC-212 đến AC-231, AC-234. Các ca chạy đồng thời (AC-215, AC-227) là integration test với Testcontainers, không mock DB; AC-177 ghi thẳng SQL bằng `app_user`.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration` qua.
+- [ ] Scalar chạy được các ca của `api/staff.md` thuộc #1 đến #8 và #13 đến #18 và cho đúng kết quả.
+- [ ] Đăng nhập `chinh@tocmay.vn`, `GET /v1/tenants/toc-may/members` có chủ cơ sở, Hùng, Linh, Lan, Mai; `hung@tocmay.vn` cùng lời gọi: không có chủ cơ sở; `linh.pham@email.vn`: 403.
+- [ ] Ghi thẳng một thành viên `technician` không có `staff_resource_id` bằng SQL với role `app_user`: bị `check` chặn.
+- [ ] Mời một email mới, lấy link từ Mailpit, nhận lời mời bằng `POST /v1/invitations/accept`: có tài khoản, thành viên, tài nguyên và hồ sơ trống.
+- [ ] PR có mục "Tự quyết".
+
+## S1b. API hồ sơ, kỹ năng, cấp, phụ thu
+
+Đầu việc:
+
+- Migration mới: bảng `staff_skills`, `service_level_surcharges`; `service_prices` bỏ cột `level`, đặt `branch_id` không rỗng, chỉ mục duy nhất `(variant_id, branch_id)` (chưa có dòng nào dùng `level`). RLS, khóa ngoại kèm `tenant_id`, `check` của phụ thu theo ERD mục 5.
+- Domain (hàm thuần, ở `packages/shared` khi web dùng): `priceAt(variant, branch, level)`, giá của "Bất kỳ ai" theo BR-95.28 (`anyonePrice`), `priceFrom` và khoảng giá của biến thể, kiểm tổng giá cộng phụ thu không quá 100.000.000 (BR-95.26), kiểm cấp cuối khi xóa. Test thuộc tính cho `priceFrom` đối chiếu với một bản vét cạn trên mọi cặp (chi nhánh, người).
+- Endpoint #9 đến #12; phần `profile`, `level`, `serviceIds` của #3 (tên hiển thị trùng, thay cả tập kỹ năng, khóa dịch vụ trước tài nguyên sau); xóa cấp (#12) kiểm nhân viên và phụ thu.
+- Dịch vụ: #6 thêm `staffCount`, `priceFromVnd` theo BR-95.28; #8 thêm `levelSurcharges`, `levels`, `staff`; #9 nhận `levelSurcharges` và `staffIds` (không bắt buộc, thiếu thì giữ nguyên), kiểm tổng giá, thay `staff_skills` phía dịch vụ. Sửa test của Dịch vụ cho `priceFromVnd`, `service_prices`.
+- Mục "áp dụng khi có lịch hẹn" (BR-95.24, `affectedAppointments`, AC-201, AC-211): luôn 0 hoặc bỏ trường, ghi `TODO` kèm mã quy tắc.
+- Schema Zod và mã lỗi mới ở `packages/shared`.
+- Dữ liệu mẫu: kỹ năng của nhân viên Tóc Mây và Lá Sen theo `mock/fixtures`; phụ thu của hai biến thể Nhuộm tóc (cấp 2 cộng 50.000 và 70.000, cấp 3 cộng 100.000 và 140.000); ca "Thử trong Scalar" của `api/staff.md` (#3, #9 đến #12) và của `api/services.md` (phụ thu, `staffIds`).
+- Xuất `openapi.json`, `pnpm sync:openapi`, link "Tham chiếu".
+- Test AC-185 đến AC-211, AC-232, AC-233. Đồng thời (AC-188, AC-192, AC-203) là integration với Testcontainers; AC-208 đến AC-210 là unit test.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration` qua.
+- [ ] Scalar chạy được các ca của `api/staff.md` thuộc #9 đến #12 và phần #3, và ca phụ thu, `staffIds` của `api/services.md`.
+- [ ] `GET /v1/tenants/toc-may/services` có `staffCount` và `priceFromVnd` 500.000 cho Nhuộm tóc; `GET` chi tiết có `levels`, `staff`, `levelSurcharges`.
+- [ ] PR có mục "Tự quyết".
+
+## S2. Web nhân sự
+
+Đầu việc:
+
+- Năm màn theo `screens/staff.md`: `/app/[slug]/settings/staff`, `.../staff/[id]`, `/invite/[token]`, thẻ "Lời mời đang chờ" ở `/select-workspace`, và phần của MH-44, MH-45. Chữ ở `apps/web/messages/*.json` (T-21); mã lỗi API xử lý theo các bảng "Xử lý".
+- Menu: chủ cơ sở có mục Nhân sự trong Cài đặt; quản lý có mục "Nhân viên" ở nhóm Nhân sự của thanh bên; vai trò khác mở thẳng thì thấy trang 403 trong khung; quản lý mở MH-48 thì 403.
+- MH-45: bảng "Phụ thu theo cấp" và thẻ "Ai làm được" trong cùng bản nháp và thanh lưu; "Khách thấy", "Giá từ" dùng hàm của `packages/shared`.
+- Chưa làm: nút "Xem lịch", ảnh đại diện, nhân viên không đăng nhập. Không hiện chỗ trống.
+- Chuyển hai chuỗi tạo sẵn ở `apps/web/src/features/services/draft.ts` (`'Biến thể mới'` ở dòng 210 và `' (bản sao)'` ở dòng 229) sang `messages/{vi,en}.json`, truyền vào hàm tạo biến thể và nhân bản; sửa `draft.test.ts` và `service-detail.test.tsx` theo.
+- e2e: mời một nhân viên rồi nhận lời mời bằng link ở Mailpit (tài khoản mới và tài khoản có sẵn); gửi lại, thu hồi; từ chối; nhận từ Chọn cơ sở; thêm cấp rồi đặt phụ thu và thấy "Khách thấy" đổi; bật nhận khách cho chủ cơ sở; đổi vai trò; gỡ rồi mời lại; quản lý chỉ mời và chỉ thấy chi nhánh của mình, mở hồ sơ bị 403; một cấp thì không có ô "Cấp". axe cho các trang, hộp, bảng bên, hai theme.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e` qua.
+- [ ] Đi hết các màn ở 1440px và 390px, hai theme, hai ngôn ngữ.
+- [ ] Hai chuỗi của `draft.ts` đã ở `messages/{vi,en}.json`.
+- [ ] PR có mục "Tự quyết".
+
+## Prompt S1a
+
+Viết sau khi S0 được duyệt.
+
+## Prompt S1b
+
+Viết sau khi S1a được duyệt.
+
+## Prompt S2
+
+Viết sau khi S1b được duyệt.

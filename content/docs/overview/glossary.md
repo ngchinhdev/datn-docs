@@ -8,7 +8,10 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Thuật ngữ | Tên trong code | Ý nghĩa |
 |---|---|---|
 | Khách thuê | `tenant` | Một cơ sở hoặc chuỗi cơ sở đăng ký dùng nền tảng |
-| Thành viên | `membership` | Gắn một tài khoản với một khách thuê và một vai trò |
+| Thành viên | `membership` | Gắn một tài khoản với một khách thuê và một vai trò; có phạm vi vào (chi nhánh), cột lịch (tùy chọn) và trạng thái đã gỡ (BR-95) |
+| Nhận khách trên lịch | `takesBookings` | Thành viên có tài nguyên nhân viên đang dùng, nên có cột trên lịch và được xếp vào lịch hẹn (BR-95.10) |
+| Lời mời | `invitation` | Một email, một vai trò, một phạm vi, link dùng một lần hết hạn sau 7 ngày (BR-78, BR-95.30) |
+| Đã gỡ | `disabledAt` | Thành viên không vào được cơ sở; dòng và dữ liệu giữ nguyên (BR-95.7) |
 | Chi nhánh | `branch` | Một địa điểm của khách thuê |
 | Khách hàng | `customer` | Người đặt lịch và trả tiền tại một khách thuê; nhận diện theo số điện thoại chuẩn hóa |
 | Tài nguyên | `resource` | Thứ có hạn cần đặt chỗ: nhân viên, ghế, giường, phòng, bồn, máy |
@@ -26,7 +29,8 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Dọn dẹp sau khi dùng | `cleanupMinutes` (theo loại tài nguyên của biến thể) | Số phút một tài nguyên còn bận sau đoạn cuối dùng nó (BR-52) |
 | Gốc | `origin` | Đầu đoạn đầu tiên của một mục; mọi đoạn tính phút từ gốc. Giờ khách thấy = gốc + thời lượng chuẩn bị |
 | Mẫu chiếm dụng | `occupation` | Các khoảng (tính từ gốc) mà một loại tài nguyên bị chiếm trong một biến thể, đã gồm dọn dẹp |
-| Cấp nhân viên | `staffLevel` | Bậc của nhân viên (Thợ, Thợ chính, Thợ cả); biến thể có thể có giá theo cấp (BR-56) |
+| Cấp nhân viên | `staffLevel` | Bậc của nhân viên, đánh số từ 1, tối đa 5 (Thợ, Thợ chính, Thợ cả); biến thể có thể có phụ thu theo cấp (BR-56, BR-95.15) |
+| Phụ thu theo cấp | `levelSurcharge` | Số tiền cộng vào giá của biến thể khi người làm ở một cấp (BR-95.26) |
 | Giờ trống | `availableSlot` | Thời điểm bắt đầu mà mọi đoạn chiếm dụng của dịch vụ đều xếp được |
 | Giữ chỗ | `hold` | Các đoạn chiếm dụng tạm thời trong 10 phút khi khách đang hoàn tất đặt lịch |
 | Lịch hẹn | `appointment` | Một lần khách đến, có thể gồm nhiều dịch vụ |

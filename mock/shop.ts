@@ -19,9 +19,8 @@ import { localMinutes, minutesOf } from './shifts.ts';
 import { localDate } from './time.ts';
 
 /**
- * BR-02, BR-56: a branch may price a variant on its own. The prices by staff level follow the
- * branch price in the same proportions, rounded down to whole VND; a variant without an entry
- * keeps the shared price.
+ * BR-02, BR-56: a branch may price a variant on its own; the surcharge of a level is added to that
+ * price, so it stays as it is. A variant without an entry keeps the shared price.
  */
 export function applyBranchPrices(
   services: readonly Service[],
@@ -32,16 +31,7 @@ export function applyBranchPrices(
     ...service,
     variants: service.variants.map((variant) => {
       const own = prices[variant.id];
-      if (own === undefined) return variant;
-      const levels = variant.pricesByLevel;
-      const lowest = levels?.[0] ?? variant.priceVnd;
-      return {
-        ...variant,
-        priceVnd: own,
-        ...(levels && lowest > 0n
-          ? { pricesByLevel: levels.map((price) => (own * price) / lowest) }
-          : {}),
-      };
+      return own === undefined ? variant : { ...variant, priceVnd: own };
     }),
   }));
 }
