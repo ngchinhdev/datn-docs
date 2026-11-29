@@ -7,7 +7,7 @@ description: Chủ cơ sở quản lý chi nhánh, giờ mở cửa, ngày đặ
 
 | Có trong tính năng này | Ở tính năng khác |
 |---|---|
-| Danh sách, thêm, sửa, ngừng dùng chi nhánh (MH-42, MH-43) | Nhân viên (tài nguyên `is_staff`), hồ sơ, kỹ năng, ca: Nhân sự (MH-47, MH-48), Xếp ca (MH-38) |
+| Danh sách, thêm, sửa, ngừng dùng chi nhánh (MH-42, MH-43) | Nhân viên (tài nguyên `is_staff`), hồ sơ, kỹ năng, gỡ thành viên khỏi chi nhánh bị ngừng dùng: [Nhân sự](./staff.md) (MH-47, MH-48); ca: Xếp ca (MH-38) |
 | Giờ mở cửa nhiều khung mỗi ngày, ngày đặc biệt (BR-02) | Giá của dịch vụ, kể cả giá riêng của chi nhánh: Dịch vụ (MH-44, MH-45) |
 | Giới hạn số chi nhánh theo gói (BR-83) | Mua, nâng, hạ gói: Gói Sapio (MH-61, BR-84, BR-85) |
 | Loại tài nguyên: thêm, đổi tên, xóa (MH-46) | Tên miền, thương hiệu: MH-50 |
@@ -23,7 +23,6 @@ description: Chủ cơ sở quản lý chi nhánh, giờ mở cửa, ngày đặ
 | Nhật ký thao tác | BR-63 không liệt kê các thao tác này | |
 | Dùng lại chi nhánh hoặc tài nguyên đã ngừng dùng | Dùng lại kéo theo kiểm lại giới hạn gói và tên trùng | |
 | Bước lưới giờ của chi nhánh (`slot_step_minutes`, BR-58) | Chỉ trang đặt lịch đọc nó; mặc định 15 phút | Lõi đặt lịch, giai đoạn 3 |
-| Gỡ thành viên và nhân viên khỏi chi nhánh bị ngừng dùng | Bảng gắn chi nhánh nằm ở Nhân sự | Nhân sự (MH-47) |
 | Quản lý, lễ tân, kỹ thuật viên đọc chi nhánh và tài nguyên | Nhóm endpoint này giữ chỉ chủ cơ sở (BR-93.1, AC-58); các vai trò đó đọc qua endpoint của tính năng dùng nó | Bộ chọn chi nhánh, Lịch, Xếp ca |
 
 ## Khái niệm

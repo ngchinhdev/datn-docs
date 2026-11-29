@@ -72,11 +72,12 @@ Một dòng của danh sách dịch vụ:
   "sort": 1,
   "variantCount": 2,
   "visibleMinutes": { "min": 105, "max": 120 },
-  "priceFromVnd": 500000
+  "priceFromVnd": 500000,
+  "staffCount": 3
 }
 ```
 
-`groupId` là `null` với dịch vụ không nhóm. `visibleMinutes` là độ dài phần khách thấy ngắn nhất và dài nhất của các biến thể (BR-51). `priceFromVnd` là giá gốc thấp nhất của các biến thể.
+`groupId` là `null` với dịch vụ không nhóm. `visibleMinutes` là độ dài phần khách thấy ngắn nhất và dài nhất của các biến thể (BR-51). `staffCount` là số nhân viên đang nhận khách, có kỹ năng của dịch vụ, ở chi nhánh đang dùng (BR-95.40). `priceFromVnd` là giá thấp nhất khách có thể trả theo BR-95.28: ở từng chi nhánh đang dùng có người làm được, giá riêng chi nhánh (không có thì giá gốc) cộng phụ thu của cấp thấp nhất trong số người đó, rồi lấy thấp nhất của các chi nhánh và các biến thể; chưa chi nhánh nào có người làm được thì lấy giá cấp 1.
 
 Chi tiết dịch vụ (đọc ở #8, trả về ở #7 và #9):
 
@@ -105,10 +106,13 @@ Chi tiết dịch vụ (đọc ở #8, trả về ở #7 và #9):
         { "kind": "work", "label": "Sấy, tạo kiểu", "minutes": 15, "resourceTypeIds": ["0193…", "0193…"] }
       ],
       "cleanups": [{ "resourceTypeId": "0193…", "minutes": 10 }],
-      "branchPrices": [{ "branchId": "0193…", "priceVnd": 520000 }]
+      "branchPrices": [{ "branchId": "0193…", "priceVnd": 520000 }],
+      "levelSurcharges": [{ "level": 2, "surchargeVnd": 50000 }, { "level": 3, "surchargeVnd": 100000 }]
     }
   ],
-  "branches": [{ "id": "0193…", "name": "Tóc Mây Quận 3", "resourceTypeIds": ["0193…", "0193…", "0193…"] }]
+  "branches": [{ "id": "0193…", "name": "Tóc Mây Quận 3", "resourceTypeIds": ["0193…", "0193…", "0193…"] }],
+  "levels": [{ "level": 1, "name": "Thợ" }, { "level": 2, "name": "Thợ chính" }, { "level": 3, "name": "Thợ cả" }],
+  "staff": [{ "id": "0193…", "displayName": "Mai", "title": "Thợ chính", "level": 2, "branchId": "0193…", "bookableOnline": true, "hasSkill": true }]
 }
 ```
 
@@ -116,7 +120,8 @@ Chi tiết dịch vụ (đọc ở #8, trả về ở #7 và #9):
 - `cleanups` chỉ gồm loại có dọn dẹp. `branchPrices` chỉ gồm chi nhánh đang dùng có giá riêng (BR-94.29).
 - `branches` là các chi nhánh đang dùng; `resourceTypeIds` là mọi loại (kể cả loại nhân viên) có ít nhất một tài nguyên đang dùng ở chi nhánh đó. Giao diện đối chiếu với đoạn của bản nháp để cảnh báo (BR-94.30).
 - `upcomingAppointments` là số lịch sắp tới dùng dịch vụ; **áp dụng khi có lịch hẹn**, trước đó luôn 0 (BR-94.31).
-- Giá không có trường `depositVnd`: đặt cọc làm ở giai đoạn 4. Giá theo cấp nhân viên chưa có trường nào: làm cùng Nhân sự.
+- `levelSurcharges` chỉ gồm cấp có phụ thu khác 0 (BR-95.26). `levels` là mọi cấp của cơ sở. `staff` là mọi nhân viên đang nhận khách của cơ sở (mọi chi nhánh đang dùng), sắp theo chi nhánh rồi tên; `hasSkill` cho biết người đó có kỹ năng của dịch vụ (BR-95.25).
+- Giá không có trường `depositVnd`: đặt cọc làm ở giai đoạn 4.
 - Tiền là số nguyên VND, tối đa 100.000.000, nên nằm trong dải số an toàn của JSON.
 
 ## 1. Danh sách nhóm dịch vụ
@@ -257,6 +262,10 @@ Một lần lưu cả thông tin chung, "Nhận đặt online", biến thể, đ
 | `variants[].branchPrices` | mảng | Có | `[]` nếu không có giá riêng |
 | `variants[].branchPrices[].branchId` | uuid | Có | Chi nhánh đang dùng, mỗi chi nhánh một lần |
 | `variants[].branchPrices[].priceVnd` | integer, 0 đến 100.000.000 | Có | Bội của 1.000 |
+| `variants[].levelSurcharges` | mảng | Không | Không gửi thì phụ thu của biến thể không đổi (biến thể mới không có phụ thu). Có thì thay cả phụ thu của biến thể |
+| `variants[].levelSurcharges[].level` | integer | Có | Cấp có trong `staff_levels`, mỗi cấp một lần |
+| `variants[].levelSurcharges[].surchargeVnd` | integer, 0 đến 100.000.000 | Có | Bội của 1.000; 0 là không phụ thu, không lưu dòng. Giá gốc và giá chi nhánh đang dùng cộng phụ thu không quá 100.000.000 (BR-95.26) |
+| `staffIds` | mảng uuid | Không | Id tài nguyên nhân viên đang nhận khách. Không gửi thì kỹ năng không đổi. Có thì thay phía dịch vụ của `staff_skills` (BR-95.25) |
 
 Xử lý, sau các bước chung:
 
@@ -275,16 +284,19 @@ Xử lý, sau các bước chung:
    | `variants.{i}.segments.{j}.kind` | `INVALID_VALUE` | Đoạn Chuẩn bị không ở vị trí đầu, hoặc không có Làm ngay sau (BR-94.23); đoạn Chờ không nằm giữa hai đoạn Làm (BR-94.25). Một dãy sai có thể báo ở nhiều đoạn |
    | `variants.{i}.segments.{j}.resourceTypeIds` | `REQUIRED`, `INVALID_VALUE` | Rỗng; một loại hai lần |
    | `variants.{i}.cleanups.{k}.minutes` | `INVALID_VALUE` | Ngoài 5 đến 120, hoặc không là bội của 5 |
-   | `variants.{i}.cleanups.{k}.resourceTypeId`, `…branchPrices.{k}.branchId` | `INVALID_VALUE` | Một giá trị hai lần trong cùng biến thể |
+   | `variants.{i}.cleanups.{k}.resourceTypeId`, `…branchPrices.{k}.branchId`, `…levelSurcharges.{k}.level` | `INVALID_VALUE` | Một giá trị hai lần trong cùng biến thể; cấp không có trong `staff_levels` |
+   | `variants.{i}.levelSurcharges.{k}.surchargeVnd` | `INVALID_VALUE` | Không là số nguyên, ngoài 0 đến 100.000.000, không là bội của 1.000, hoặc cộng với giá gốc hay giá chi nhánh đang dùng vượt 100.000.000 (BR-95.26) |
+   | `staffIds` | `INVALID_VALUE` | Một id hai lần |
 2. Khóa dòng dịch vụ (`SELECT ... FOR NO KEY UPDATE`); hai `PUT` cùng dịch vụ xếp hàng ở đây, và các bước sau đọc dữ liệu mà lần lưu trước để lại. Dịch vụ đã ngừng dùng: **409** `SERVICE_ARCHIVED`.
-3. Tìm các id trong body theo `tenant_id`: `groupId`, `resourceTypeId` của đoạn và dọn dẹp, `branchId` của giá, `variants[].id` không thuộc cơ sở hoặc không phải biến thể đang dùng của dịch vụ này: **404** `NOT_FOUND`. Nhóm đích được đọc bằng `SELECT ... FOR SHARE`, nên xóa nhóm chạy cùng lúc không để dịch vụ trỏ tới nhóm đã xóa (AC-116). `branchId` là chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`.
+3. Tìm các id trong body theo `tenant_id`: `groupId`, `resourceTypeId` của đoạn và dọn dẹp, `branchId` của giá, `variants[].id` không thuộc cơ sở hoặc không phải biến thể đang dùng của dịch vụ này: **404** `NOT_FOUND`. Nhóm đích được đọc bằng `SELECT ... FOR SHARE`, nên xóa nhóm chạy cùng lúc không để dịch vụ trỏ tới nhóm đã xóa (AC-116). `branchId` là chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`. `staffIds` không phải tài nguyên nhân viên đang nhận khách của cơ sở: **404** `NOT_FOUND`.
 4. Các luật cần biết loại nhân viên, báo **400** `VALIDATION_FAILED`: mọi đoạn Làm phải chiếm loại nhân viên, đoạn Chờ không chiếm loại nhân viên và phải chiếm ít nhất một loại khác (BR-94.26) báo ở `…segments.{j}.resourceTypeIds`; `…cleanups.{k}.resourceTypeId` là loại nhân viên hoặc không đoạn nào của biến thể chiếm (BR-94.28).
 5. Tên trùng dịch vụ đang dùng khác: **409** `NAME_TAKEN`.
 6. Ghi theo thứ tự, trong transaction đã khóa ở bước 2:
    1. Cập nhật `name`, `description`, `bookable_online`, `updated_at`; nếu `groupId` đổi thì `sort` bằng lớn nhất của nhóm mới cộng 1.
    2. Biến thể đang dùng không có trong `variants` thì đặt `archived_at` bằng `Clock.now()` (BR-94.21). Làm bước này trước khi ghi biến thể khác, để tên của biến thể vừa ẩn dùng lại được trong cùng lần lưu (BR-94.18).
    3. Biến thể có `id`: cập nhật `name`, `short_name`, `price_vnd`, `sort`; tên đổi chỗ giữa hai biến thể được giữ (A thành B, B thành A) thì mỗi biến thể lấy tạm id của nó làm tên trước, để chỉ mục duy nhất không thấy hai tên trùng. Biến thể không có `id`: tạo mới.
-   4. Với mỗi biến thể: thay toàn bộ đoạn và loại tài nguyên mỗi đoạn, thay toàn bộ dọn dẹp, thay các dòng `service_prices` có `branch_id` thuộc chi nhánh đang dùng và `level` rỗng. Dòng giá của chi nhánh đã ngừng dùng không bị chạm tới (BR-94.29).
+   4. Với mỗi biến thể: thay toàn bộ đoạn và loại tài nguyên mỗi đoạn, thay toàn bộ dọn dẹp, thay các dòng `service_prices` của chi nhánh đang dùng, và nếu gửi `levelSurcharges` thì thay các dòng `service_level_surcharges`. Dòng giá của chi nhánh đã ngừng dùng không bị chạm tới (BR-94.29).
+   5. Nếu gửi `staffIds`: thay các dòng `staff_skills` của dịch vụ cho nhân viên đang nhận khách; dòng của người đã ngừng nhận khách giữ nguyên (BR-95.25). Khóa dòng dịch vụ (bước 2) trước, rồi các dòng tài nguyên theo thứ tự `id`, cùng thứ tự với [Nhân sự #3](./staff.md#3-lưu-thành-viên).
 7. Vi phạm chỉ mục duy nhất của tên dịch vụ hoặc tên biến thể do hai yêu cầu cùng lúc: **409** `NAME_TAKEN`; vi phạm khóa ngoại của nhóm: **404** `NOT_FOUND`.
 
 Trả về 200 với [Chi tiết dịch vụ](#hình-dạng-dùng-chung). Lịch đã đặt không bị chạm tới (BR-94.31).
@@ -363,7 +375,7 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-m
 | `toc-may` | Cắt, Gội, Nhuộm và uốn | Cắt tóc (Tóc ngắn, Tóc dài); Gội sấy (Tiêu chuẩn); Nhuộm tóc (Tóc ngắn, Tóc dài; đoạn Chuẩn bị, Làm, Chờ, Làm, Làm; dọn Ghế cắt 10 phút) |
 | `la-sen` | Trị liệu, Massage, Chăm sóc da, Gội | Ngâm bùn, xông hơi (Tiêu chuẩn; Làm, Chờ, Làm; dọn Bồn ngâm 10 phút, Phòng xông 5 phút); Massage body (60 phút, 90 phút); Chăm sóc da mặt (Tiêu chuẩn; Làm, Chờ, Làm); Gội dưỡng sinh (Tiêu chuẩn) |
 
-Đoạn chiếm các loại tài nguyên mà dữ liệu mẫu của chi nhánh đã có: Thợ, Ghế cắt, Giường gội ở Tóc Mây; Kỹ thuật viên, Giường, Bồn ngâm, Phòng xông ở Lá Sen. Mọi dịch vụ mẫu nhận đặt online; "Ngâm bùn, xông hơi" và "Nhuộm tóc" có `deposit_vnd` 100.000 trong DB, API chưa trả trường này. Id nhóm, dịch vụ, loại, chi nhánh lấy từ phản hồi của #1, #6 và của [Chi nhánh và tài nguyên](./branch-settings.md). Danh sách ca nằm ở `apps/api/src/openapi/examples/services.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu.
+Đoạn chiếm các loại tài nguyên mà dữ liệu mẫu của chi nhánh đã có: Thợ, Ghế cắt, Giường gội ở Tóc Mây; Kỹ thuật viên, Giường, Bồn ngâm, Phòng xông ở Lá Sen. Mọi dịch vụ mẫu nhận đặt online; "Ngâm bùn, xông hơi" và "Nhuộm tóc" có `deposit_vnd` 100.000 trong DB, API chưa trả trường này. Id nhóm, dịch vụ, loại, chi nhánh lấy từ phản hồi của #1, #6 và của [Chi nhánh và tài nguyên](./branch-settings.md). Dữ liệu mẫu có phụ thu theo cấp của hai biến thể Nhuộm tóc (cấp 2 cộng 50.000 và 70.000, cấp 3 cộng 100.000 và 140.000) và người làm được theo hồ sơ mẫu của [Nhân sự](./staff.md#thử-trong-scalar). Danh sách ca nằm ở `apps/api/src/openapi/examples/services.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu.
 
 | Ca | Endpoint | Đăng nhập là | Đầu vào | Kết quả |
 |---|---|---|---|---|
@@ -387,6 +399,9 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-m
 | Làm ẩn biến thể rồi dùng lại tên | #9 | `chinh@tocmay.vn` | Bỏ "Tóc dài", thêm biến thể "Tóc dài" mới không có `id` | 200, biến thể mới có id khác |
 | Giá chi nhánh | #9 | `chinh@tocmay.vn` | Sau ca "Thêm chi nhánh" của [Chi nhánh và tài nguyên](./branch-settings.md#thử-trong-scalar): giá 520000 ở "Tóc Mây Quận 7" cho Tóc ngắn | 200, `branchPrices` có chi nhánh đó; `branches` có Quận 7 với `resourceTypeIds` rỗng |
 | Tắt đặt online | #10 | `chinh@tocmay.vn` | "Cắt tóc", `false` | 200 |
+| Đặt phụ thu theo cấp | #9 | `chinh@tocmay.vn` | Như chi tiết "Nhuộm tóc", `levelSurcharges` của Tóc ngắn: cấp 2 là 60000, cấp 3 là 120000 | 200, `levelSurcharges` có hai cấp với số mới |
+| Phụ thu sai | #9 | `chinh@tocmay.vn` | Phụ thu cấp 2 là 150500 | 400 `VALIDATION_FAILED`, `variants.0.levelSurcharges.0.surchargeVnd` |
+| Đổi người làm được | #9 | `chinh@tocmay.vn` | Như chi tiết, `staffIds` chỉ có Mai | 200; `GET` #8 cho `hasSkill` chỉ ở Mai |
 | Ngừng dùng | #11 | `chinh@tocmay.vn` | "Gội sấy" | 200, `archivedAt` có giá trị; mất khỏi #6 mặc định |
 | Sửa dịch vụ đã ngừng dùng | #9 | `chinh@tocmay.vn` | "Gội sấy", như chi tiết | 409 `SERVICE_ARCHIVED` |
 | Dùng lại | #12 | `chinh@tocmay.vn` | "Gội sấy" | 200, `archivedAt` rỗng |

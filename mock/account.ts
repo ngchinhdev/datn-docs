@@ -6,6 +6,7 @@
 import type { Account, Invitation, InviteRole, Member, Workspace } from './fixtures/accounts.ts';
 import type { Resource, Staff, StaffRoleId } from './fixtures/types.ts';
 import { tenantFixtures } from './fixtures/index.ts';
+import { freeColumnName } from './staff-settings.ts';
 import { addMinutes, localDate } from './time.ts';
 
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
@@ -249,13 +250,15 @@ export const takesBookingsFor = (role: InviteRole, chosen: boolean) =>
 
 export const isInviteEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
-/** The addresses that already belong to a tenant: its members. */
+/** The addresses that already belong to a tenant: its members still at work (BR-95.31). */
 export function memberEmails(
   accounts: readonly Account[],
   members: readonly Member[],
   workspaceId: string,
 ): string[] {
-  const ids = new Set(members.filter((m) => m.workspaceId === workspaceId).map((m) => m.accountId));
+  const ids = new Set(
+    members.filter((m) => m.workspaceId === workspaceId && !m.disabledAt).map((m) => m.accountId),
+  );
   return accounts.filter((a) => ids.has(a.id)).map((a) => a.email);
 }
 
@@ -269,6 +272,12 @@ export function inviteEmailError(email: string, existingMembers: readonly string
   return null;
 }
 
+/** BR-95.32: new invitations a tenant may send in a day, and invitations it may have waiting. */
+export const INVITE_DAILY_LIMIT = 20;
+export const INVITE_WAITING_LIMIT = 50;
+/** BR-95.32: seconds between two sendings of the same invitation. */
+export const INVITE_RESEND_SECONDS = 60;
+
 export interface InviteInput {
   workspaceId: string;
   email: string;
@@ -277,12 +286,22 @@ export interface InviteInput {
   branchId: string | null;
   /** Ignored for a technician, who always takes bookings. */
   takesBookings: boolean;
+  /** Where the column stands when the person takes bookings and the scope is every branch (BR-95.12). */
+  staffBranchId?: string | null;
   inviter: { accountId: string; label: string; role: StaffRoleId };
 }
 
 export type SendResult =
   | { ok: true; invitations: Invitation[]; invitation: Invitation }
-  | { ok: false; field: 'email' | 'role'; error: string };
+  | { ok: false; field: 'email' | 'role' | 'form'; error: string };
+
+/** The column of an invitation stands at the branch of the scope, or the one chosen for "all". */
+export const staffBranchOf = (
+  input: Pick<InviteInput, 'role' | 'branchId' | 'takesBookings' | 'staffBranchId'>,
+): string | null =>
+  takesBookingsFor(input.role, input.takesBookings)
+    ? (input.branchId ?? input.staffBranchId ?? null)
+    : null;
 
 /** A new invitation, valid for seven days from `now`. */
 export function sendInvitation(
@@ -313,22 +332,43 @@ export function sendInvitation(
   if (!invitableRoles(input.inviter.role).includes(input.role)) {
     return { ok: false, field: 'role', error: 'Vai trò này bạn chưa mời được.' };
   }
+  const ofTenant = invitations.filter((inv) => inv.workspaceId === input.workspaceId);
+  if (
+    ofTenant.filter((inv) => localDate(inv.createdAt) === localDate(now)).length >=
+    INVITE_DAILY_LIMIT
+  ) {
+    return { ok: false, field: 'form', error: `Hôm nay đã gửi đủ ${INVITE_DAILY_LIMIT} lời mời.` };
+  }
+  if (ofTenant.filter((inv) => inv.status === 'pending').length >= INVITE_WAITING_LIMIT) {
+    return {
+      ok: false,
+      field: 'form',
+      error: `Đang có ${INVITE_WAITING_LIMIT} lời mời chờ nhận, thu hồi bớt rồi mời tiếp.`,
+    };
+  }
   const invitation: Invitation = {
     id: `inv-${invitations.length + 1}`,
     workspaceId: input.workspaceId,
-    email: normalizeEmail(input.email),
+    email,
     role: input.role,
     branchId: input.branchId,
     takesBookings: takesBookingsFor(input.role, input.takesBookings),
+    staffBranchId: staffBranchOf(input),
     token,
-    oldTokens: [],
     invitedBy: input.inviter.label,
     invitedByAccountId: input.inviter.accountId,
+    createdAt: now,
     sentAt: now,
     expiresAt: inviteExpiry(now),
     status: 'pending',
   };
-  return { ok: true, invitations: [...invitations, invitation], invitation };
+  // An older invitation of the same email that ran out is closed, so it leaves the list (BR-95.31).
+  const kept = invitations.map((inv) =>
+    inv.workspaceId === input.workspaceId && inv.email === email && inv.status === 'pending'
+      ? { ...inv, status: 'expired' as const }
+      : inv,
+  );
+  return { ok: true, invitations: [...kept, invitation], invitation };
 }
 
 /**
@@ -341,22 +381,23 @@ export function resendInvitation(
   by: StaffRoleId,
   now: string,
   token: string,
-): { invitations: Invitation[]; invitation: Invitation | null } {
+): { invitations: Invitation[]; invitation: Invitation | null; waitSeconds: number } {
   let sent: Invitation | null = null;
+  let waitSeconds = 0;
   const next = invitations.map((inv) => {
     if (inv.id !== id || inv.status !== 'pending' || !invitableRoles(by).includes(inv.role)) {
       return inv;
     }
-    sent = {
-      ...inv,
-      token,
-      oldTokens: [...inv.oldTokens, inv.token],
-      sentAt: now,
-      expiresAt: inviteExpiry(now),
-    };
+    // BR-95.32: not again within a minute of the last sending.
+    const wait = INVITE_RESEND_SECONDS - (Date.parse(now) - Date.parse(inv.sentAt)) / 1000;
+    if (wait > 0) {
+      waitSeconds = Math.ceil(wait);
+      return inv;
+    }
+    sent = { ...inv, token, sentAt: now, expiresAt: inviteExpiry(now) };
     return sent;
   });
-  return { invitations: next, invitation: sent };
+  return { invitations: next, invitation: sent, waitSeconds };
 }
 
 /** The link of a revoked invitation says it was revoked. Same limit on the role as sending again. */
@@ -377,7 +418,8 @@ export function revokeInvitation(
   return { invitations: next, invitation: revoked };
 }
 
-export type DeadReason = 'unknown' | 'replaced' | 'expired' | 'revoked' | 'accepted' | 'declined';
+/** BR-95.35: a link that was sent again no longer exists, so it reads as `unknown`. */
+export type DeadReason = 'unknown' | 'expired' | 'revoked' | 'accepted' | 'declined';
 
 /** What the page of an invitation link shows. */
 export type InviteView =
@@ -395,11 +437,9 @@ export function inviteView(
   now: string,
 ): InviteView {
   const invitation = invitations.find((inv) => inv.token === token);
-  if (!invitation) {
-    const old = invitations.find((inv) => inv.oldTokens.includes(token));
-    return { kind: 'dead', reason: old ? 'replaced' : 'unknown', invitation: old ?? null };
-  }
+  if (!invitation) return { kind: 'dead', reason: 'unknown', invitation: null };
   const state = inviteState(invitation, now);
+  // A stored `expired` is an invitation another one to the same email took the place of.
   if (state !== 'pending') return { kind: 'dead', reason: state, invitation };
 
   const account = accounts.find((a) => a.email === invitation.email);
@@ -425,6 +465,8 @@ export type AcceptResult =
       account: Account;
       member: Member;
       createdAccount: boolean;
+      /** The account had a row at this tenant, put out; it is open again (BR-95.8). */
+      reopened: boolean;
       invitation: Invitation;
     };
 
@@ -445,30 +487,28 @@ export function acceptInvitation(
   if (current !== 'pending') return { ok: false, reason: current };
 
   const existing = state.accounts.find((a) => a.email === invitation.email);
-  if (
-    existing &&
-    state.members.some(
-      (m) => m.workspaceId === invitation.workspaceId && m.accountId === existing.id,
-    )
-  ) {
-    return { ok: false, reason: 'member' };
-  }
+  // The row of a member put out stays (BR-95.7); the invitation opens it again (BR-95.8).
+  const previous = existing
+    ? state.members.find(
+        (m) => m.workspaceId === invitation.workspaceId && m.accountId === existing.id,
+      )
+    : undefined;
+  if (previous && !previous.disabledAt) return { ok: false, reason: 'member' };
   const account: Account = existing ?? {
     id: `acc-${state.accounts.length + 1}`,
     email: invitation.email,
     fullName: details.fullName.trim(),
     password: details.password,
   };
-  const column = state.members.filter(
-    (m) => m.workspaceId === invitation.workspaceId && m.staffResourceId !== undefined,
-  ).length;
+  // The column is the person's own: a person who comes back finds theirs (BR-95.8).
+  const resourceId = previous?.staffResourceId ?? `${invitation.workspaceId}-staff-${account.id}`;
   const member: Member = {
     workspaceId: invitation.workspaceId,
     accountId: account.id,
     role: invitation.role,
     branchId: invitation.branchId,
-    ...(invitation.takesBookings
-      ? { staffResourceId: `${invitation.workspaceId}-staff-${column + 1}` }
+    ...(invitation.takesBookings || previous?.staffResourceId
+      ? { staffResourceId: resourceId }
       : {}),
   };
   const accepted: Invitation = { ...invitation, status: 'accepted', decidedAt: now };
@@ -477,10 +517,13 @@ export function acceptInvitation(
     account,
     member,
     createdAccount: !existing,
+    reopened: previous !== undefined,
     invitation: accepted,
     state: {
       accounts: existing ? state.accounts : [...state.accounts, account],
-      members: [...state.members, member],
+      members: previous
+        ? state.members.map((m) => (m === previous ? member : m))
+        : [...state.members, member],
       invitations: state.invitations.map((inv) => (inv.id === invitation.id ? accepted : inv)),
     },
   };
@@ -519,8 +562,11 @@ export function blankStaffMember(input: {
   account: Account;
   role: StaffRoleId;
   now: string;
+  /** The resources of the tenant: the name of the new column is not one of the branch (BR-95.11). */
+  resources?: readonly Resource[];
 }): { resource: Resource; staff: Staff } {
-  const displayName = input.account.fullName.trim().split(/\s+/).at(-1) ?? input.account.fullName;
+  const lastWord = input.account.fullName.trim().split(/\s+/).at(-1) ?? input.account.fullName;
+  const displayName = freeColumnName(input.resources ?? [], input.branchId, lastWord);
   return {
     resource: {
       id: input.resourceId,
@@ -567,7 +613,7 @@ export function memberRows(
 ): MemberRow[] {
   const order: StaffRoleId[] = ['owner', 'manager', 'receptionist', 'technician'];
   return members
-    .filter((m) => m.workspaceId === workspaceId)
+    .filter((m) => m.workspaceId === workspaceId && !m.disabledAt)
     .flatMap((member) => {
       const account = accounts.find((a) => a.id === member.accountId);
       return account
@@ -587,7 +633,9 @@ export function memberForRole(
   role: StaffRoleId,
   resourceId?: string | null,
 ): Member | undefined {
-  const of = members.filter((m) => m.workspaceId === workspaceId && m.role === role);
+  const of = members.filter(
+    (m) => m.workspaceId === workspaceId && m.role === role && !m.disabledAt,
+  );
   return (resourceId ? of.find((m) => m.staffResourceId === resourceId) : undefined) ?? of[0];
 }
 
@@ -657,7 +705,7 @@ export function doorsOf(
   overrides: Record<string, Workspace['status']> = {},
 ): Door[] {
   return members
-    .filter((m) => m.accountId === accountId)
+    .filter((m) => m.accountId === accountId && !m.disabledAt)
     .flatMap((member) => {
       const workspace = workspaces.find((w) => w.id === member.workspaceId);
       return workspace

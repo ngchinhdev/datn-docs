@@ -6,7 +6,6 @@ export default async function StaffProfilePage({
   params,
 }: PageProps<'/mock/app/[tenant]/settings/staff/[id]'>) {
   const { tenant, id } = await params;
-  const fixture = fixtureBySlug(tenant);
-  if (!fixture?.staff.some((s) => s.resourceId === id)) notFound();
-  return <StaffProfileScreen key={`${tenant}-${id}`} tenantSlug={tenant} staffId={id} />;
+  if (!fixtureBySlug(tenant)) notFound();
+  return <StaffProfileScreen key={`${tenant}-${id}`} tenantSlug={tenant} memberId={id} />;
 }

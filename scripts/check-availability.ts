@@ -25,7 +25,9 @@ import {
   ANY_STAFF,
   occupation,
   prepMinutes,
+  priceAtLevel,
   priceFor,
+  priceSummary,
   resourceTypesOf,
   visibleRange,
 } from '../mock/occupation.ts';
@@ -344,6 +346,43 @@ report(
     priceFor(dyeShort, 'Mai', staff) === 550_000n,
   'VD10: Bất kỳ ai 500.000 ₫, chọn Mai 550.000 ₫ (BR-56)',
 );
+
+// BR-95.27: price of a branch plus the surcharge of the level; BR-95.28: "from" price.
+{
+  const surcharged = { priceVnd: 500_000n, levelSurcharges: [0n, 50_000n, 100_000n] };
+  const q7 = { ...surcharged, priceVnd: 520_000n };
+  report(
+    [1, 2].map((l) => String(priceAtLevel(surcharged, l))).join() === '500000,550000' &&
+      [1, 2].map((l) => String(priceAtLevel(q7, l))).join() === '520000,570000',
+    'BR-95.27: giá = giá chi nhánh + phụ thu cấp: Quận 3 500.000 và 550.000; Quận 7 520.000 và 570.000 ₫',
+  );
+  const people = (list: [string, number, string][]) =>
+    list.map(([resourceId, level, branchId]) => ({ resourceId, level, branchId }));
+  const q7Prices = { q7: 520_000n };
+  const both = people([
+    ['Lan', 1, 'q3'],
+    ['Mai', 2, 'q3'],
+    ['Hùng', 3, 'q7'],
+  ]);
+  const from = (list: ReturnType<typeof people>) =>
+    priceSummary(surcharged, ['q3', 'q7'], q7Prices, list);
+  report(
+    from(both).low === 500_000n && from(both).high === 620_000n,
+    'BR-95.28: Giá từ là cấp thấp nhất của từng chi nhánh, thấp nhất trong các chi nhánh (500.000), cao nhất 620.000 ₫',
+  );
+  report(
+    from(both.filter((p) => p.resourceId !== 'Lan')).low === 550_000n,
+    'BR-95.28: Lan bỏ kỹ năng thì chi nhánh Quận 3 tính cấp 2: 550.000 ₫',
+  );
+  report(
+    from([]).low === 500_000n && from([]).high === 500_000n,
+    'BR-95.28: chưa ai làm được thì lấy giá cấp 1 của chi nhánh rẻ nhất',
+  );
+  report(
+    priceSummary(surcharged, ['q3'], {}, people([['Hùng', 3, 'q7']])).low === 500_000n,
+    'BR-95.28: người ở chi nhánh không dùng không được tính',
+  );
+}
 
 // ---- BR-07 through the fixture adapter: a hold that ran out does not block ----
 

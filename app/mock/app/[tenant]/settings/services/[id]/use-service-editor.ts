@@ -34,8 +34,11 @@ import {
   priceProblem,
   restoreService,
   serviceNameTaken,
+  surchargeProblem,
+  surchargeTotalProblem,
 } from '@/mock/service-settings';
-import { upcomingCount } from '@/mock/services';
+import { priceAtLevel } from '@/mock/occupation';
+import { pricedPeople, priceSummary, upcomingCount } from '@/mock/services';
 import { MOCK_NOW } from '@/mock/time';
 
 export const MAX_CLEANUP = LIMITS.cleanupMinutes;
@@ -77,7 +80,7 @@ function branchPriceChanges(a: BranchPrices, b: BranchPrices, variantIds: Readon
 export function useServiceEditor(tenantSlug: string, serviceId: string) {
   const fixture = tenantFixtures.find((f) => f.tenant.slug === tenantSlug) ?? tenantFixtures[0]!;
   const { services, groups, save, setServices } = useServiceStore();
-  const { staff, save: saveStaff } = useStaffStore();
+  const { staff, levels, save: saveStaff } = useStaffStore();
   const schedule = useScheduleStore();
   const toast = useToast();
   const router = useRouter();
@@ -155,11 +158,56 @@ export function useServiceEditor(tenantSlug: string, serviceId: string) {
       : undefined;
   const changes = countChanges(draft, saved, skills, savedSkills, branchChanges);
   const capable: Staff[] = staff.filter((s) => skills.includes(s.resourceId));
+  const people = useMemo(
+    () => pricedPeople(capable, schedule.resources),
+    [capable, schedule.resources],
+  );
   const upcoming = upcomingCount(fixture.appointments, new Set(saved.variants.map((v) => v.id)));
   const errors = segmentErrors(variant.segments, rules);
   const tooLong = visibleProblem(variant);
+  /** The highest price a variant has at a branch in use: the base price and the prices of the branches (BR-95.26). */
+  const topPriceOf = (v: DraftVariant) =>
+    Object.values(liveBranchPrices).reduce((top, byVariant) => {
+      const price = byVariant[v.id];
+      return price !== undefined && price > top ? price : top;
+    }, v.priceVnd);
+  const surchargeIssue = (v: DraftVariant, value: bigint) =>
+    surchargeProblem(value) ?? surchargeTotalProblem(topPriceOf(v), value);
+  const surchargeBad = draft.variants.some((v) =>
+    (v.levelSurcharges ?? []).some((value) => surchargeIssue(v, value) !== null),
+  );
   const blocked =
-    problems.any || cleanupErrors.length > 0 || priceEmpty || branchPriceBad || Boolean(nameError);
+    problems.any ||
+    cleanupErrors.length > 0 ||
+    priceEmpty ||
+    branchPriceBad ||
+    surchargeBad ||
+    Boolean(nameError);
+
+  /** BR-95.28: what a customer pays at the cheapest and at the dearest, for the table, the side and the list. */
+  const priceSummaryOf = (v: DraftVariant) =>
+    priceSummary(
+      v,
+      branches.map((b) => b.id),
+      Object.fromEntries(
+        Object.entries(liveBranchPrices).flatMap(([branchId, byVariant]) =>
+          byVariant[v.id] === undefined ? [] : [[branchId, byVariant[v.id]!] as const],
+        ),
+      ),
+      people,
+    );
+  /** The name of the branch where a person has a column. */
+  const branchNameOf = (resourceId: string) => {
+    const branchId = schedule.resources.find((r) => r.id === resourceId)?.branchId;
+    return [schedule.branch, ...schedule.extraBranches].find((b) => b.id === branchId)?.name ?? '';
+  };
+  /** BR-95.27: the price a named person charges: the price of their branch plus the surcharge of their level. */
+  const personPrice = (v: DraftVariant, resourceId: string): bigint | undefined => {
+    const person = people.find((p) => p.resourceId === resourceId);
+    if (!person) return undefined;
+    const own = liveBranchPrices[person.branchId]?.[v.id];
+    return priceAtLevel({ ...v, priceVnd: own ?? v.priceVnd }, person.level);
+  };
 
   /** BR-94.30: branches in use without a resource of a type a variant needs; saving is still allowed. */
   const missing = useMemo(
@@ -233,46 +281,45 @@ export function useServiceEditor(tenantSlug: string, serviceId: string) {
     return text !== undefined && text !== '' ? 'Nhập số phút từ 0 đến 120, bước 5.' : undefined;
   };
 
-  // ---- Prices (BR-94.19) ----
+  // ---- Prices (BR-94.19) and surcharges by level (BR-95.26) ----
 
-  /** Price boxes: `level` is an index into the levels, or `flat` when every level pays the same. */
+  /** The base price box, and one box per level for the surcharge; `level` is an index into the levels. */
   const priceKey = (level: number | 'flat') => `${variant.id}:${level}`;
-  const priceValueOf = (level: number | 'flat') =>
-    level === 'flat' ? variant.priceVnd : (variant.pricesByLevel?.[level] ?? 0n);
-  const priceValue = (level: number | 'flat') => {
+  const priceValue = (level: 'flat') => {
     const text = priceText[priceKey(level)];
-    return text !== undefined ? text : vnd.format(priceValueOf(level));
+    return text !== undefined ? text : vnd.format(variant.priceVnd);
   };
-  const priceError = (level: number | 'flat') => {
+  const priceError = (level: 'flat') => {
     const text = priceText[priceKey(level)];
     if (text === '') return PRICE_PROBLEM;
-    return priceProblem(priceValueOf(level)) ?? undefined;
+    return priceProblem(variant.priceVnd) ?? undefined;
   };
-  const setPrice = (level: number | 'flat', text: string) => {
+  const setPrice = (level: 'flat', text: string) => {
     const clean = digits(text);
     const value = clean === '' ? 0n : BigInt(clean);
     setPriceText((t) => ({ ...t, [priceKey(level)]: clean === '' ? '' : vnd.format(value) }));
-    updateCurrent((v) => {
-      if (level === 'flat') {
-        return v.pricesByLevel ? v : { ...v, priceVnd: value };
-      }
-      const prices = [...(v.pricesByLevel ?? [])];
-      prices[level] = value;
-      return { ...v, pricesByLevel: prices, priceVnd: prices[0] ?? v.priceVnd };
-    });
+    updateCurrent((v) => ({ ...v, priceVnd: value }));
   };
-  /** Turns the price by level on (every level starts at today's price) or off. */
-  const setByLevel = (on: boolean) => {
-    setPriceText({});
+  const surchargeOf = (i: number) => variant.levelSurcharges?.[i] ?? 0n;
+  /** An empty box is 0: there is no surcharge for the level. */
+  const surchargeValue = (i: number) => {
+    const text = priceText[priceKey(i)];
+    if (text !== undefined) return text;
+    const value = surchargeOf(i);
+    return value === 0n ? '' : vnd.format(value);
+  };
+  const surchargeError = (i: number): string | undefined => {
+    return surchargeIssue(variant, surchargeOf(i)) ?? undefined;
+  };
+  const setSurcharge = (i: number, text: string) => {
+    const clean = digits(text);
+    const value = clean === '' ? 0n : BigInt(clean);
+    setPriceText((t) => ({ ...t, [priceKey(i)]: clean === '' ? '' : vnd.format(value) }));
     updateCurrent((v) => {
-      if (!on) {
-        const { pricesByLevel: _levels, ...rest } = v;
-        return rest;
-      }
-      return {
-        ...v,
-        pricesByLevel: fixture.staffLevels.map(() => v.priceVnd),
-      };
+      const list = [...(v.levelSurcharges ?? [])];
+      while (list.length < levels.length) list.push(0n);
+      list[i] = value;
+      return { ...v, levelSurcharges: list };
     });
   };
 
@@ -492,16 +539,19 @@ export function useServiceEditor(tenantSlug: string, serviceId: string) {
     priceValue,
     priceError,
     setPrice,
-    setByLevel,
+    levels,
+    surchargeValue,
+    surchargeError,
+    setSurcharge,
+    priceSummaryOf,
+    personPrice,
+    branchNameOf,
+    people,
     branches,
     showBranchPrices,
     branchPriceValue,
     branchPriceError,
     setBranchPrice,
-    branchPriceList: (variantId: string) =>
-      Object.values(liveBranchPrices).flatMap((byVariant) =>
-        byVariant[variantId] === undefined ? [] : [byVariant[variantId]],
-      ),
     missing,
     depositText,
     setDeposit,

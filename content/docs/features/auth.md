@@ -8,7 +8,7 @@ description: Đăng nhập, phiên, khóa tạm khi sai nhiều lần, quên và
 | Có trong tính năng này | Ở tính năng khác |
 |---|---|
 | Đăng nhập nhân sự (MH-03) và quản trị nền tảng (MH-63) | Đăng ký cơ sở, xác thực email (MH-02, BR-74): [Đăng ký cơ sở](./signup.md) |
-| Phiên, đăng xuất | Lời mời nhân sự (MH-05, BR-78) |
+| Phiên, đăng xuất | Lời mời nhân sự (MH-05, BR-78): [Nhân sự](./staff.md) |
 | Khóa tạm khi sai nhiều lần | Đăng nhập khách bằng mã email (MH-16, BR-16, BR-17) |
 | Quên và đặt lại mật khẩu (MH-04) | Trang cơ sở bị khóa, hết gói (BR-79, BR-82) |
 | Vào cơ sở sau khi đăng nhập, Chọn cơ sở (MH-06) | |
@@ -18,7 +18,7 @@ description: Đăng nhập, phiên, khóa tạm khi sai nhiều lần, quên và
 | Tên | Trong code | Nghĩa |
 |---|---|---|
 | Tài khoản | `user` | Một email, một mật khẩu. Một người làm ở nhiều cơ sở vẫn chỉ có một tài khoản |
-| Thành viên | `membership` | Tài khoản có một vai trò ở một cơ sở |
+| Thành viên | `membership` | Tài khoản có một vai trò ở một cơ sở. Thành viên đã gỡ ([Nhân sự](./staff.md), BR-95.7) không còn vào được cơ sở và không hiện ở Chọn cơ sở |
 | Cửa đăng nhập | `door`: `staff`, `platform` | `staff` là `sapio.vn/login`, `platform` là `admin.sapio.vn/login` (T-18). Tài khoản quản trị nền tảng chỉ vào cửa `platform`, tài khoản khác chỉ vào cửa `staff` |
 | Phiên | `session` | Một lần đăng nhập trên một trình duyệt. Có hạn, thu hồi được |
 | Bộ đếm sai | `login_throttle` | Số lần sai liên tiếp và thời điểm hết khóa của một email |

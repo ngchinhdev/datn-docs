@@ -54,7 +54,7 @@ const staffList: Staff[] = [
       joinedAt: '2024-08',
     },
     role: 'technician',
-    level: 2,
+    level: 1,
     skillServiceIds: allServices,
   },
   {
@@ -401,8 +401,7 @@ export const spaLaSen: TenantFixture = {
   ],
   resources,
   staff: staffList,
-  staffTitles: ['Kỹ thuật viên chính', 'Kỹ thuật viên', 'Học việc'],
-  staffLevels: ['Kỹ thuật viên', 'Kỹ thuật viên chính', 'Chuyên gia'],
+  staffLevels: ['Cấp 1'],
   shifts,
   staffTimeOff,
   staffSeesCustomerPhone: false,

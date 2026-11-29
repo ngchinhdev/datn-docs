@@ -6,7 +6,7 @@ import { formatDuration, formatVnd } from '@/mock/format';
 import { busyMinutes } from '@/mock/occupation';
 import { fromDraft } from '@/mock/service-edit';
 import { previewCalendar, PREVIEW_DATE, PREVIEW_START } from '@/mock/service-preview';
-import { anyPrice, durationText } from '@/mock/services';
+import { durationText } from '@/mock/services';
 import { MOCK_NOW } from '@/mock/time';
 import type { ServiceEditor } from './use-service-editor';
 import { staffNounOf } from '@/mock/staff-noun';
@@ -32,9 +32,9 @@ export function ServiceSide({ ed }: { ed: ServiceEditor }) {
     }`,
   ]) as [string, string][];
 
-  // BR-56: a named person charges their level; the sentence shows only when that differs from the base price.
-  const levelPrice = (level: number) => current.pricesByLevel?.[level - 1] ?? current.priceVnd;
-  const topStaff = capable.find((s) => levelPrice(s.level) !== current.priceVnd);
+  // BR-56: a named person charges their level; the sentence shows only when that differs from "Bất kỳ ai".
+  const anyone = ed.priceSummaryOf(variant).low;
+  const topStaff = capable.find((s) => (ed.personPrice(variant, s.resourceId) ?? anyone) > anyone);
   const staffWord = staffNounOf(fixture);
 
   return (
@@ -68,7 +68,7 @@ export function ServiceSide({ ed }: { ed: ServiceEditor }) {
         note={
           topStaff
             ? `Giá khi khách để “Bất kỳ ai”. Chọn ${topStaff.profile.displayName} thì giá đổi thành ${formatVnd(
-                levelPrice(topStaff.level),
+                ed.personPrice(variant, topStaff.resourceId) ?? anyone,
               )} ngay ở bước chọn ${staffWord.toLowerCase()}.`
             : 'Giá khi khách để “Bất kỳ ai”.'
         }
@@ -79,7 +79,7 @@ export function ServiceSide({ ed }: { ed: ServiceEditor }) {
             checked={v.id === variant.id}
             name={v.name}
             meta={`${durationText([v])}${v.depositVnd ? ` · cọc ${formatVnd(v.depositVnd)}` : ''}`}
-            price={formatVnd(anyPrice(v, capable))}
+            price={formatVnd(ed.priceSummaryOf(v).low)}
           />
         ))}
       </Panel>

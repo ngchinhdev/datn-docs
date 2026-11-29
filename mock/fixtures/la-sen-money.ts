@@ -17,7 +17,7 @@ import type {
   Staff,
 } from './types.ts';
 
-/** BR-41: every service 10%, retail 5%, and a higher rate for the senior technician's massage from 01/12. */
+/** BR-41: every service 10%, retail 5%, and a higher rate for massage from 01/12. */
 export const laSenCommissionRules: CommissionRule[] = [
   { id: 'sen-rule-1', scope: 'all', percent: 10, effectiveFrom: '2026-10-01' },
   { id: 'sen-rule-2', scope: 'retail', percent: 5, effectiveFrom: '2026-10-01' },
@@ -25,7 +25,6 @@ export const laSenCommissionRules: CommissionRule[] = [
     id: 'sen-rule-3',
     scope: 'service',
     serviceId: 'sen-massage',
-    level: 2,
     percent: 12,
     effectiveFrom: '2026-12-01',
   },

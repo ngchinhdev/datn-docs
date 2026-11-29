@@ -830,7 +830,6 @@ export const salonTocMay: TenantFixture = {
   ],
   resources,
   staff: staffList,
-  staffTitles: ['Thợ chính', 'Thợ', 'Học việc'],
   staffLevels: ['Thợ', 'Thợ chính', 'Thợ cả'],
   shifts,
   staffTimeOff,

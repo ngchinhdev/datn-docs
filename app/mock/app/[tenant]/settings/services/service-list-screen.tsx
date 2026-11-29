@@ -29,7 +29,7 @@ import {
   serviceNameTaken,
   serviceNeighbour,
 } from '@/mock/service-settings';
-import { capableStaff, durationText, fromPrice } from '@/mock/services';
+import { capableStaff, durationText, fromPrice, pricedPeople } from '@/mock/services';
 import { MOCK_NOW } from '@/mock/time';
 import { AddServiceDialog } from './add-service-dialog';
 import { ServiceGroupsPanel } from './service-groups-panel';
@@ -57,6 +57,12 @@ export function ServiceListScreen({ tenantSlug }: { tenantSlug: string }) {
   const [focusKey, setFocusKey] = useState<string | null>(null);
 
   const activeCount = services.filter(isActive).length;
+  /** BR-95.40, BR-95.28: the people who take bookings in a branch in use and can do the service. */
+  const branchesInUse = [schedule.branch, ...schedule.extraBranches].filter(isActive);
+  const peopleOf = (s: Service) =>
+    pricedPeople(capableStaff(s, staff), schedule.resources).filter((p) =>
+      branchesInUse.some((b) => b.id === p.branchId),
+    );
   const open = (s: Service) => appHref(`settings/services/${s.id}`);
 
   // After a row moves up or down, the button that was pressed goes with it; keep it focused.
@@ -199,7 +205,7 @@ export function ServiceListScreen({ tenantSlug }: { tenantSlug: string }) {
       label: 'Giá từ',
       numeric: true,
       cell: (s) => (
-        <span className="sp-num">{formatVnd(fromPrice(s, capableStaff(s, staff)))}</span>
+        <span className="sp-num">{formatVnd(fromPrice(s, branchesInUse, peopleOf(s)))}</span>
       ),
     },
     {
@@ -207,7 +213,10 @@ export function ServiceListScreen({ tenantSlug }: { tenantSlug: string }) {
       width: '11%',
       label: 'Người làm',
       numeric: true,
-      cell: (s) => capableStaff(s, staff).length,
+      cell: (s) => {
+        const n = peopleOf(s).length;
+        return n === 0 ? <span className="sp-muted">Chưa có ai</span> : n;
+      },
     },
     { key: 'online', width: '17%', label: 'Nhận đặt online', cell: switchOf },
     {
@@ -312,7 +321,6 @@ export function ServiceListScreen({ tenantSlug }: { tenantSlug: string }) {
                   rows={section.rows}
                   rowKey={(s) => s.id}
                   cards={(s) => {
-                    const capable = capableStaff(s, staff);
                     return (
                       <div className="sp-cards__item">
                         <span className="sp-cards__body">
@@ -321,7 +329,7 @@ export function ServiceListScreen({ tenantSlug }: { tenantSlug: string }) {
                           </span>
                           <span className="sp-cards__meta">
                             {s.variants.length} biến thể · {durationText(s.variants)} · từ{' '}
-                            {formatVnd(fromPrice(s, capable))}
+                            {formatVnd(fromPrice(s, branchesInUse, peopleOf(s)))}
                             {!isActive(s) && ' · Đã ngừng dùng'}
                           </span>
                           <span className="flex flex-wrap items-center gap-2">

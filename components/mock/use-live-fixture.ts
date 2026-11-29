@@ -15,7 +15,7 @@ import { applyBranchPrices } from '@/mock/shop';
  */
 export function useLiveFixture(tenantSlug: string): TenantFixture {
   const base = tenantFixtures.find((f) => f.tenant.slug === tenantSlug) ?? tenantFixtures[0]!;
-  const { staff } = useStaffStore();
+  const { staff, everyone, levels } = useStaffStore();
   const { services } = useServiceStore();
   const store = useScheduleStore();
   const {
@@ -32,10 +32,15 @@ export function useLiveFixture(tenantSlug: string): TenantFixture {
     topupBonusTiers,
     config,
   } = store;
+  const stopped = useMemo(
+    () => new Set(everyone.filter((s) => s.archivedAt).map((s) => s.resourceId)),
+    [everyone],
+  );
   return useMemo(
     () => ({
       ...base,
       staff,
+      staffLevels: levels,
       // BR-02: the branch may price a variant on its own. A service out of use stays in the list,
       // so the appointments already booked keep their names, but no customer page offers it (BR-94.12).
       services: applyBranchPrices(
@@ -52,7 +57,8 @@ export function useLiveFixture(tenantSlug: string): TenantFixture {
       // in Cài đặt live in the store and show on Chi nhánh and Tài nguyên.
       branches: [branch],
       resourceTypes,
-      resources: resources.filter((r) => r.branchId === branch.id),
+      // A person who stopped taking bookings has no column (BR-95.14).
+      resources: resources.filter((r) => r.branchId === branch.id && !stopped.has(r.id)),
       packageCatalog,
       topupBonusTiers,
       config,
@@ -60,6 +66,8 @@ export function useLiveFixture(tenantSlug: string): TenantFixture {
     [
       base,
       staff,
+      levels,
+      stopped,
       services,
       appointments,
       customers,

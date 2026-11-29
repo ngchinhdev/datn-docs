@@ -43,8 +43,8 @@ Các bảng này **không có RLS theo tenant**: chúng là dữ liệu của n�
 
 | Bảng | Cột chính | Ràng buộc, ghi chú |
 |---|---|---|
-| `memberships` | `tenant_id`, `user_id` FK, `role` (`owner`, `manager`, `receptionist`, `technician`), `branch_id?`, `staff_resource_id?`, `disabled_at?` | U `(tenant_id, user_id)`. Có RLS theo `app.tenant_id`, thêm policy `SELECT` cho dòng có `user_id = app.user_id`: màn "Chọn cơ sở" (MH-06) đọc trong `withUser(userId, ...)` (T-07). `tenants` là bảng nền tảng, không có RLS |
-| `invitations` | `tenant_id`, `email`, `role`, `token_hash`, `expires_at`, `accepted_at?` | MH-05 |
+| `memberships` | `tenant_id`, `user_id` FK, `role` (`owner`, `manager`, `receptionist`, `technician`), `branch_id?`, `staff_resource_id?`, `disabled_at?` | U `(tenant_id, user_id)`. Có RLS theo `app.tenant_id`, thêm policy `SELECT` cho dòng có `user_id = app.user_id`: màn "Chọn cơ sở" (MH-06) đọc trong `withUser(userId, ...)` (T-07). `tenants` là bảng nền tảng, không có RLS. `branch_id` là phạm vi vào (rỗng là mọi chi nhánh, BR-95.5); FK `(tenant_id, branch_id)`. `staff_resource_id` là cột lịch (BR-95.10): U, FK `(tenant_id, staff_resource_id)` sang `resources`; `check (role <> 'technician' or staff_resource_id is not null)`; `check (role <> 'owner' or branch_id is null)`. `disabled_at` có giá trị là đã gỡ: dòng giữ nguyên, bước 3 của guard bỏ qua dòng này (BR-95.7). Một cơ sở một dòng `owner` (chỉ mục duy nhất một phần `(tenant_id) where role = 'owner'`) |
+| `invitations` | `tenant_id`, `email`, `role`, `branch_id?`, `takes_bookings bool`, `staff_branch_id?`, `invited_by` FK `users`, `token_hash`, `sent_at`, `expires_at`, `status` (`pending`, `accepted`, `declined`, `revoked`, `expired`), `decided_at?` | MH-05, BR-78, BR-95.30 đến 95.38. U `token_hash`. Chỉ mục duy nhất một phần `(tenant_id, email) where status = 'pending'` (BR-95.31). `check (role <> 'technician' or (takes_bookings and branch_id is not null))`; `staff_branch_id` có giá trị khi `takes_bookings` và `branch_id` rỗng. `created_at` là lúc gửi lần đầu, `sent_at` là lần gửi gần nhất. Gửi lại đổi `token_hash`, `sent_at`, `expires_at`. Hết hạn không có job: `status = 'pending'` mà `expires_at` đã qua là hết hạn; một lời mời mới của cùng email đặt `expired` cho dòng đó trước khi chèn. RLS theo `app.tenant_id`; thêm hai policy `SELECT` để đọc trước khi biết cơ sở: theo `token_hash = app.invitation_token_hash` (đọc bằng `withInvitation(tokenHash, ...)`, MH-05) và theo email của `app.user_id` (đọc bằng `withUser`, MH-06), cùng kiểu với `memberships_user_read` (T-07) |
 
 ```mermaid
 erDiagram
@@ -75,11 +75,11 @@ Nhân viên là một **tài nguyên** có loại `is_staff` (thuật ngữ). M�
 | Bảng | Cột chính | Ràng buộc, ghi chú |
 |---|---|---|
 | `resource_types` | `tenant_id`, `name`, `is_staff bool`, `sort` | Cơ sở mới có sẵn: Nhân viên, Ghế, Giường, Phòng. Loại `is_staff` không sửa, không xóa; loại khác thêm, đổi tên, xóa khi không còn tài nguyên và không đoạn hay dọn dẹp nào của dịch vụ chiếm (BR-93.16 đến 93.19, BR-94.32). U `(tenant_id, lower(name))`. Ví dụ Tóc Mây: Thợ, Ghế cắt, Giường gội; Lá Sen: Kỹ thuật viên, Giường, Bồn ngâm, Phòng xông |
-| `resources` | `tenant_id`, `branch_id` FK, `resource_type_id` FK, `name`, `sort`, `archived_at?` | Ghế 1, Phòng xông 2, Mai. U `(tenant_id, branch_id, lower(name))` trên các dòng `archived_at is null` (BR-93.21). `sort` là thứ tự trong nhóm (chi nhánh, loại) (BR-93.23). `archived_at` có giá trị là ngừng dùng, không dùng lại (BR-93.27) |
+| `resources` | `tenant_id`, `branch_id` FK, `resource_type_id` FK, `name`, `sort`, `archived_at?` | Ghế 1, Phòng xông 2, Mai. U `(tenant_id, branch_id, lower(name))` trên các dòng `archived_at is null` (BR-93.21). `sort` là thứ tự trong nhóm (chi nhánh, loại) (BR-93.23). `archived_at` có giá trị là ngừng dùng; tài nguyên không phải nhân viên không dùng lại (BR-93.27), tài nguyên nhân viên nhận khách lại được (BR-95.14). Tài nguyên nhân viên đổi `branch_id` được (BR-95.13) và thuộc đúng một `memberships` qua `staff_resource_id` |
 | `resource_pauses` | `tenant_id`, `resource_id` FK, `starts_at`, `ends_at`, `reason`, `created_at` | Tạm ngưng bảo trì (MH-46, BR-93.24). `check (starts_at < ends_at)`; exclusion constraint chống hai khoảng của một tài nguyên chồng nhau ([mục 10](#10-ràng-buộc-quan-trọng)). Mở lại đặt `ends_at` là lúc bấm hoặc xóa dòng chưa bắt đầu (BR-93.25). Trừ khỏi thời gian khả dụng |
-| `staff_levels` | `tenant_id`, `level smallint`, `name` | U `(tenant_id, level)`. Thợ, Thợ chính, Thợ cả (BR-56) |
-| `staff_profiles` | `tenant_id`, `resource_id` PK FK, `display_name`, `title`, `specialty?`, `avatar_url?`, `bookable_online bool`, `full_name`, `employee_code`, `phone`, `level smallint` | Hai lớp công khai, nội bộ (BR-15). FK `(tenant_id, level)` sang `staff_levels`. Tài nguyên phải có loại `is_staff` (trigger kiểm) |
-| `staff_skills` | `tenant_id`, `staff_resource_id` FK, `service_id` FK | PK `(staff_resource_id, service_id)` (BR-03) |
+| `staff_levels` | `tenant_id`, `level smallint`, `name` | U `(tenant_id, level)`, U `(tenant_id, lower(name))`, `check (level between 1 and 5)`, `check (char_length(name) between 1 and 40)`. Cơ sở mới có một dòng "Cấp 1"; Tóc Mây mẫu có Thợ, Thợ chính, Thợ cả (BR-95.15 đến 95.17). Số cấp là thứ tự; không đổi thứ tự. Xóa chỉ cấp cuối, do ứng dụng kiểm: chặn khi còn hồ sơ của thành viên đang làm hoặc phụ thu của biến thể đang dùng ở cấp đó; không thì cùng transaction đưa hồ sơ của thành viên đã gỡ về cấp 1 và xóa phụ thu của biến thể đã xóa ở cấp đó. Khóa ngoại từ `staff_profiles` và `service_level_surcharges` giữ cho không dòng nào trỏ tới cấp đã xóa |
+| `staff_profiles` | `tenant_id`, `resource_id` PK FK, `display_name`, `title`, `specialty`, `bookable_online bool`, `full_name`, `employee_code`, `phone?`, `level smallint` | Hai lớp công khai, nội bộ (BR-15, BR-95.20). `title`, `specialty`, `employee_code` là chuỗi, rỗng khi không có; `check` độ dài 40, 40, 20, `display_name` 1 đến 40, `full_name` 1 đến 80. `phone` E.164, rỗng khi không có. FK `(tenant_id, level)` sang `staff_levels`. Tài nguyên phải có loại `is_staff` (trigger kiểm). Không có cột ảnh: ảnh đại diện để sau |
+| `staff_skills` | `tenant_id`, `staff_resource_id` FK, `service_id` FK | PK `(staff_resource_id, service_id)` (BR-03, BR-95.23). Ghi từ hai phía: hồ sơ thay các dòng của một nhân viên, dịch vụ thay các dòng của một dịch vụ (BR-95.25). Khóa dòng dịch vụ trước, dòng tài nguyên sau. Dòng của dịch vụ đã ngừng dùng và của nhân viên đã ngừng nhận khách giữ nguyên |
 | `shifts` | `tenant_id`, `resource_id` FK, `starts_at`, `ends_at` | Exclusion: một người không có hai ca chồng nhau. Dùng `timestamptz` nên ca qua nửa đêm không cần xử lý riêng (T-05) |
 | `leave_requests` | `tenant_id`, `resource_id` FK, `starts_at`, `ends_at`, `reason`, `status`, `decided_by?`, `decided_at?` | BR-11. Chỉ đơn `approved` mới trừ khỏi thời gian khả dụng |
 
@@ -95,7 +95,8 @@ Nhân viên là một **tài nguyên** có loại `is_staff` (thuật ngữ). M�
 | `service_segments` | `tenant_id`, `variant_id` FK, `position smallint`, `kind` (`prep`, `work`, `wait`), `minutes`, `label` | U `(variant_id, position)`, `check (position between 1 and 8)`. `check (minutes between 5 and 480 and minutes % 5 = 0)`. `label` 1 đến 40 ký tự. Dãy đoạn của một biến thể kiểm bằng constraint trigger hoãn tới cuối transaction ([mục 10](#10-ràng-buộc-quan-trọng)); biến thể đã xóa không bị kiểm; vì lần lưu thay cả dãy (BR-94.22 đến 94.27) |
 | `segment_resource_types` | `tenant_id`, `segment_id` FK, `resource_type_id` FK | PK cặp hai cột. Kiểm lúc commit: mỗi đoạn có ít nhất một loại, đoạn `work` có loại `is_staff`, đoạn `wait` không có loại `is_staff` (BR-94.26, trigger) |
 | `variant_cleanups` | `tenant_id`, `variant_id` FK, `resource_type_id` FK, `minutes` | PK `(variant_id, resource_type_id)`. `check (minutes between 5 and 120 and minutes % 5 = 0)`. Loại không phải `is_staff` (trigger); loại phải có đoạn của biến thể chiếm (kiểm ở ứng dụng). Dọn dẹp sau khi dùng (BR-52, BR-94.28) |
-| `service_prices` | `tenant_id`, `variant_id` FK, `branch_id?`, `level?`, `price_vnd` | U `(variant_id, branch_id, level)` (coi rỗng là một giá trị: `nulls not distinct`). Giá theo chi nhánh và theo cấp, `price_vnd` cùng luật giá như `service_variants`. Giá áp dụng là dòng cụ thể nhất: chi nhánh và cấp, rồi cấp, rồi chi nhánh, rồi `price_vnd`. Màn Dịch vụ chỉ ghi dòng có `branch_id` và `level` rỗng (BR-94.29); dòng có `level` do Nhân sự ghi |
+| `service_prices` | `tenant_id`, `variant_id` FK, `branch_id` FK, `price_vnd` | Giá riêng của một chi nhánh (BR-02, BR-94.29). U `(variant_id, branch_id)`; `price_vnd` cùng luật giá như `service_variants`. Không có dòng là dùng `service_variants.price_vnd` |
+| `service_level_surcharges` | `tenant_id`, `variant_id` FK, `level smallint`, `surcharge_vnd` | Phụ thu theo cấp (BR-56, BR-95.26). U `(variant_id, level)`; FK `(tenant_id, level)` sang `staff_levels`; `check (surcharge_vnd between 0 and 100000000 and surcharge_vnd % 1000 = 0)`. Phụ thu 0 không có dòng. Giá ở một chi nhánh với người ở một cấp là giá chi nhánh (không có thì `price_vnd` của biến thể) cộng phụ thu của cấp. Tổng không quá 100.000.000 ở mọi chi nhánh đang dùng: kiểm ở ứng dụng lúc lưu (BR-95.26) |
 
 Một biến thể có mẫu chiếm dụng tính được hoàn toàn từ `service_segments`, `segment_resource_types` và `variant_cleanups` (thuật toán, mục 2.2). Không lưu sẵn kết quả tính.
 
@@ -106,7 +107,10 @@ erDiagram
   service_segments ||--o{ segment_resource_types : "chiếm"
   resource_types ||--o{ segment_resource_types : ""
   service_variants ||--o{ variant_cleanups : "dọn sau khi dùng"
-  service_variants ||--o{ service_prices : "giá theo chi nhánh, cấp"
+  service_variants ||--o{ service_prices : "giá theo chi nhánh"
+  service_variants ||--o{ service_level_surcharges : "phụ thu theo cấp"
+  staff_levels ||--o{ service_level_surcharges : ""
+  staff_levels ||--o{ staff_profiles : "cấp của"
   resources }o--|| resource_types : "thuộc"
   resources ||--o| staff_profiles : "nếu là nhân viên"
   staff_profiles ||--o{ staff_skills : "làm được"
@@ -240,7 +244,7 @@ alter table resource_pauses add constraint resource_pauses_no_overlap
 ```
 
 - Ngày `2000-01-01` chỉ để đổi `time` thành `timestamp`; `date + time` là phép toán bất biến nên dùng được trong chỉ mục. Khoảng nửa mở `[)` cho phép khung nối liền (đóng 12:00, mở 12:00).
-- Các ràng buộc duy nhất theo tên (BR-93.4, BR-93.17, BR-93.21, BR-94.3, BR-94.8, BR-94.18) là chỉ mục duy nhất trên `lower(name)`, một phần với điều kiện `archived_at is null` cho `branches`, `resources`, `services` và `service_variants`. Lúc hai yêu cầu cùng lúc, vi phạm chỉ mục báo `NAME_TAKEN`, không báo 500.
+- Các ràng buộc duy nhất theo tên (BR-93.4, BR-93.17, BR-93.21, BR-94.3, BR-94.8, BR-94.18, BR-95.15, BR-95.21) là chỉ mục duy nhất trên `lower(name)`, một phần với điều kiện `archived_at is null` cho `branches`, `resources`, `services` và `service_variants`. Tên của nhân viên là `resources.name`, nên BR-95.21 dùng chỉ mục của BR-93.21. Lúc hai yêu cầu cùng lúc, vi phạm chỉ mục báo `NAME_TAKEN`, không báo 500.
 
 **Khóa ngoại kèm tenant:** ví dụ
 
@@ -254,7 +258,7 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 - `ledger_transactions`: tổng bút toán bằng 0, kiểm lúc commit.
 - `service_segments` (constraint trigger hoãn, chạy lúc commit, kiểm cả dãy đoạn của biến thể có dòng bị đổi; thêm một biến thể cũng được kiểm): Chuẩn bị chỉ ở vị trí đầu và đoạn liền sau là Làm; Chờ nằm giữa hai đoạn Làm; có ít nhất một đoạn Làm; phần khách thấy, từ đầu đoạn Làm đầu đến cuối đoạn Làm cuối, tối đa 480 phút (BR-94.23 đến 94.27). Biến thể đã xóa (`archived_at`) không bị kiểm. Mỗi luật có tên constraint riêng (`service_segments_prep_check`, `_wait_check`, `_work_check`, `_visible_check`) để ứng dụng chuyển thành `VALIDATION_FAILED`.
 - `segment_resource_types` (hoãn, lúc commit): mỗi đoạn có ít nhất một loại; đoạn Làm có loại nhân viên; đoạn Chờ không có loại nhân viên (BR-94.26; `segment_resource_types_min_check`, `_work_staff_check`, `_wait_staff_check`). `variant_cleanups` (hoãn): loại không phải nhân viên (BR-94.28; `variant_cleanups_staff_check`).
-- `staff_profiles`: tài nguyên phải thuộc loại `is_staff`.
+- `staff_profiles`: tài nguyên phải thuộc loại `is_staff`. `memberships.staff_resource_id`: tài nguyên phải thuộc loại `is_staff` và cùng cơ sở (khóa ngoại kèm `tenant_id` lo phần cơ sở).
 - `appointment_items.staff_resource_id`: người đó có kỹ năng làm dịch vụ (BR-03). Kiểm ở ứng dụng, trigger chặn lần cuối.
 
 **Chỉ mục chính:**
@@ -263,7 +267,7 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 - `customers (tenant_id, phone_e164)`, `(tenant_id, lower(name) text_pattern_ops)`: tìm khách.
 - `outbox_events (available_at) where processed_at is null`.
 
-**RLS:** mọi bảng ở mục 3 đến 9 bật `ENABLE` và `FORCE ROW LEVEL SECURITY`, policy theo `app.tenant_id` (T-07). Cùng áp cho `memberships`, `invitations`. Bảng mục 2 (trừ hai bảng đó) không có RLS; `app_user` chỉ có quyền đọc trên `plans`, còn ghi thì chỉ qua API quản trị nền tảng.
+**RLS:** mọi bảng ở mục 3 đến 9 bật `ENABLE` và `FORCE ROW LEVEL SECURITY`, policy theo `app.tenant_id` (T-07). Cùng áp cho `memberships`, `invitations` (hai bảng này có thêm policy `SELECT` ở [mục 2](#2-nền-tảng-tài-khoản-khách-thuê)). Bảng mục 2 (trừ hai bảng đó) không có RLS; `app_user` chỉ có quyền đọc trên `plans`, còn ghi thì chỉ qua API quản trị nền tảng.
 
 ## 11. Vòng đời trạng thái
 
@@ -315,7 +319,7 @@ Tiêu chí của giai đoạn 1: mọi BR có chỗ đứng trong ERD.
 | BR-23, BR-24, BR-28 | `booking_policies.refund_rules`, `appointments.cancelled_by`, `refunds` |
 | BR-26, BR-27 | `package_usages`, `customer_packages.unit_price_vnd` |
 | BR-40 đến BR-42 | `commission_rules`, `commission_periods` |
-| BR-56, BR-57 | `service_prices`, `staff_levels`, `staff_profiles.level`; `appointment_items.staff_choice` |
+| BR-56, BR-57 | `service_level_surcharges`, `service_prices`, `staff_levels`, `staff_profiles.level`; `appointment_items.staff_choice` |
 | BR-58 | `branches.slot_step_minutes` |
 | BR-60, BR-61 | unique `(tenant_id, phone_e164)` |
 | BR-62 | `customer_notes` |
@@ -328,7 +332,8 @@ Tiêu chí của giai đoạn 1: mọi BR có chỗ đứng trong ERD.
 | BR-74 | `email_verifications`, `users.email_verified_at`, `trial_claims` |
 | BR-80 đến BR-88 | `plans`, `subscriptions`, `platform_payments` (T-17) |
 | BR-93 | `branches.archived_at`, `opening_hours`, `special_days`, `special_day_hours`, `resource_types`, `resources.archived_at`, `resources.sort`, `resource_pauses`; `plans.limits` |
-| BR-94 | `service_groups`, `services` (`archived_at`, `sort`, `bookable_online`), `service_variants` (`archived_at`, `sort`), `service_segments`, `segment_resource_types`, `variant_cleanups`, `service_prices` (dòng `level` rỗng); constraint trigger của dãy đoạn |
+| BR-94 | `service_groups`, `services` (`archived_at`, `sort`, `bookable_online`), `service_variants` (`archived_at`, `sort`), `service_segments`, `segment_resource_types`, `variant_cleanups`, `service_prices`; constraint trigger của dãy đoạn |
+| BR-78, BR-95 | `memberships` (`role`, `branch_id`, `staff_resource_id`, `disabled_at`), `invitations`, `staff_levels`, `staff_profiles`, `staff_skills`, `service_level_surcharges`, `resources` (loại nhân viên); `check` của vai trò kỹ thuật viên; chỉ mục duy nhất của lời mời đang chờ |
 
 ## 13. Câu hỏi còn mở
 
@@ -337,8 +342,7 @@ Mỗi câu có đề xuất. Khi chốt thì chuyển thành BR.
 1. (đã bỏ, D-16: không còn đối tượng được phục vụ.)
 2. **Nhận diện khách khi số điện thoại và email lệch nhau.** Email đã xác thực trỏ tới khách A, số điện thoại trùng khách B.
    - *Đề xuất:* email đã xác thực thắng, vì đó là thứ vừa được chứng minh. Số điện thoại mới được lưu cho khách A nếu A chưa có số. Nếu A đã có số khác thì ghi chú cho lễ tân, không tự đổi.
-3. **Bỏ kỹ năng khi nhân viên còn lịch sắp tới cho dịch vụ đó.**
-   - *Đề xuất:* cho bỏ. Hiện danh sách lịch bị ảnh hưởng, xử lý như nghỉ phép (BR-11): khách chọn đích danh thì hỏi ý, "Bất kỳ ai" thì hệ thống tự xếp người khác.
+3. (đã chốt, BR-95.24: bỏ kỹ năng khi còn lịch sắp tới được; các lịch đó xử lý như nghỉ phép.)
 4. (đã bỏ, BR-43: mỗi mục lịch hẹn có một người làm; mọi đoạn Làm chiếm loại nhân viên, BR-94.26.)
 5. **Giữ chỗ khi lễ tân đặt tại quầy** (câu hỏi mở cũ).
    - *Đề xuất:* không giữ chỗ. Lễ tân tạo thẳng lịch `confirmed`, exclusion constraint vẫn chặn trùng.

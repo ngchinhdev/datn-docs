@@ -15,8 +15,8 @@ description: Bảng quy tắc nghiệp vụ BR-xx của phạm vi đồ án. Tà
 | Mã | Quy tắc |
 |---|---|
 | BR-01 | Không có hai đoạn trạng thái `hold`/`active` chồng nhau trên cùng một tài nguyên |
-| BR-02 | Giờ trống chỉ nằm trong giờ mở cửa của chi nhánh; ngày đặc biệt ưu tiên hơn giờ thường lệ. Một ngày có nhiều khung, không chồng nhau. Đổi giờ mở cửa hay thêm ngày đóng cửa mà có lịch nằm ngoài giờ mới thì lưu xong các lịch đó vào "Cần xếp lại" (BR-35), giữ giá. Chi nhánh có giá riêng cho từng biến thể; để trống là giá chung, giá theo cấp (BR-56) tính trên giá của chi nhánh |
-| BR-03 | Nhân viên chỉ được xếp cho dịch vụ thuộc kỹ năng của mình |
+| BR-02 | Giờ trống chỉ nằm trong giờ mở cửa của chi nhánh; ngày đặc biệt ưu tiên hơn giờ thường lệ. Một ngày có nhiều khung, không chồng nhau. Đổi giờ mở cửa hay thêm ngày đóng cửa mà có lịch nằm ngoài giờ mới thì lưu xong các lịch đó vào "Cần xếp lại" (BR-35), giữ giá. Chi nhánh có giá riêng cho từng biến thể; để trống là giá gốc. Phụ thu theo cấp (BR-56) cộng lên giá đó |
+| BR-03 | Nhân viên chỉ được xếp cho dịch vụ thuộc kỹ năng của mình. Kỹ năng sửa ở hồ sơ nhân viên hoặc ở "Ai làm được" của dịch vụ (BR-95.23, BR-95.25) |
 | BR-04 | Thời gian chuẩn bị và dọn dẹp chiếm dụng tài nguyên như thời gian làm |
 | BR-05 | Đoạn "chờ" giải phóng nhân viên nhưng vẫn chiếm phòng/ghế/giường theo cấu hình dịch vụ |
 | BR-06 | Không cho đặt sớm hơn X giờ và xa hơn Y ngày so với hiện tại (cấu hình) |
@@ -60,7 +60,7 @@ Chi tiết và ví dụ tính tay ở [Thuật toán tính giờ trống](../arc
 | BR-53 | Một mục lịch hẹn dùng **cùng một tài nguyên** cho mỗi loại từ đầu đến cuối (cùng thợ, cùng ghế) |
 | BR-54 | Phần khách thấy nằm trong giờ mở cửa (BR-02). Tài nguyên không phải nhân viên chỉ dùng trong giờ mở cửa, nên dọn dẹp cũng phải xong trước giờ đóng. Nhân viên dùng được trong ca, nên chuẩn bị được phép trước giờ mở cửa |
 | BR-55 | Mỗi dịch vụ có từ 1 đến 10 biến thể; tên biến thể không trùng nhau trong một dịch vụ (biến thể đã xóa không tính). Biến thể do khách tự chọn (BR-13) |
-| BR-56 | Biến thể có thể đặt **giá theo cấp nhân viên**. Khách chọn đích danh trả giá cấp của người đó; "Bất kỳ ai" trả giá cấp thấp nhất trong số người làm được dịch vụ, hệ thống xếp ai cũng giữ giá đó |
+| BR-56 | Biến thể có thể đặt **phụ thu theo cấp nhân viên**: giá = giá của chi nhánh (không có thì giá gốc) + phụ thu của cấp người làm. Khách chọn đích danh trả giá theo cấp của người đó; "Bất kỳ ai" trả giá theo cấp thấp nhất trong số người nhận khách có kỹ năng làm dịch vụ ở chi nhánh đó, hệ thống xếp ai cũng giữ giá đó. Chi tiết BR-95.26 đến 95.29 ở [Nhân sự](./staff.md#phụ-thu-theo-cấp-br-9526-đến-br-9529) |
 | BR-57 | Phân công "Bất kỳ ai": nhân viên cấp thấp nhất trước, hòa thì người ít phút bận nhất trong ngày, hòa nữa theo thứ tự danh sách. Tài nguyên khác chọn theo thứ tự (Ghế 1 trước Ghế 2) |
 | BR-58 | Trang khách chỉ hiện giờ trên lưới g phút theo đồng hồ địa phương (mặc định 15, cấu hình theo chi nhánh). Lễ tân xếp được giờ lệch lưới nếu mọi ràng buộc vẫn đúng |
 | BR-59 | Sửa đoạn, thời lượng, giá hay dọn dẹp chỉ áp cho lịch đặt sau khi lưu; lịch đã đặt giữ thời gian và giá cũ |
@@ -120,10 +120,11 @@ Số liệu tính theo ngày giờ của chi nhánh, lọc theo chi nhánh và k
 | BR-75 | Quản trị nền tảng khóa hoặc mở khóa cơ sở vi phạm bất kỳ lúc nào, kèm lý do; bị khóa thì khu quản trị và trang đặt lịch đều dừng, không phụ thuộc gói. Mọi lần khóa, mở khóa, gia hạn thủ công ghi vào nhật ký |
 | BR-76 | Đăng nhập nhân sự: báo một câu chung; sai 5 lần liên tiếp thì khóa email 15 phút; thời hạn phiên. Chi tiết BR-76.1 đến 76.12 ở [Xác thực nhân sự](./auth.md#br-76-đăng-nhập-và-khóa-tạm) |
 | BR-77 | Quên mật khẩu: luôn báo cùng một câu; link một lần, 30 phút; đặt xong thu hồi mọi phiên. Chi tiết BR-77.1 đến 77.6 ở [Xác thực nhân sự](./auth.md#br-77-quên-và-đặt-lại-mật-khẩu) |
-| BR-78 | Lời mời nhân sự: chủ cơ sở mời được Quản lý, Lễ tân, Kỹ thuật viên; quản lý chỉ mời Lễ tân và Kỹ thuật viên. Lời mời gắn một email, một vai trò, một chi nhánh hoặc tất cả; link dùng một lần, hết hạn sau **7 ngày** tính từ lúc gửi. Gửi lại tạo link mới, link cũ hết hiệu lực; thu hồi thì link báo đã thu hồi. Không mời email đã là thành viên của cơ sở. Email đang có lời mời chờ nhận ở cơ sở đó thì không tạo lời mời thứ hai, dùng Gửi lại; lời mời đã hết hạn hoặc đã thu hồi thì mời mới được. Quản lý chỉ gửi lại, thu hồi lời mời của vai mình mời được. Nhận lời mời: email chưa có tài khoản thì tạo tài khoản (mật khẩu BR-73, email coi như đã xác thực); đã có tài khoản thì đăng nhập đúng email đó, đang đăng nhập email khác phải đăng xuất trước. Mỗi tài khoản có **một vai trò** ở mỗi cơ sở. Kỹ thuật viên luôn nhận khách trên lịch; quản lý, lễ tân chọn được. Người mới nhận khách có cột lịch với hồ sơ trống, chưa có kỹ năng nên chưa nhận khách được (BR-03). Gửi, gửi lại, thu hồi, nhận lời mời ghi nhật ký (BR-63) |
+| BR-78 | Lời mời nhân sự: chủ cơ sở mời được Quản lý, Lễ tân, Kỹ thuật viên; quản lý chỉ mời Lễ tân và Kỹ thuật viên. Lời mời gắn một email, một vai trò, một chi nhánh hoặc tất cả; link dùng một lần, hết hạn sau **7 ngày** tính từ lúc gửi. Gửi lại tạo link mới, link cũ hết hiệu lực; thu hồi thì link báo đã thu hồi. Không mời email đã là thành viên của cơ sở. Email đang có lời mời chờ nhận ở cơ sở đó thì không tạo lời mời thứ hai, dùng Gửi lại; lời mời đã hết hạn hoặc đã thu hồi thì mời mới được. Quản lý chỉ gửi lại, thu hồi lời mời của vai mình mời được. Nhận lời mời: email chưa có tài khoản thì tạo tài khoản (mật khẩu BR-73, email coi như đã xác thực); đã có tài khoản thì đăng nhập đúng email đó, đang đăng nhập email khác phải đăng xuất trước. Mỗi tài khoản có **một vai trò** ở mỗi cơ sở. Kỹ thuật viên luôn nhận khách trên lịch; quản lý, lễ tân chọn được. Người mới nhận khách có cột lịch với hồ sơ trống, chưa có kỹ năng nên chưa nhận khách được (BR-03). Gửi, gửi lại, thu hồi, nhận lời mời ghi nhật ký (BR-63). Chi tiết BR-95.1 đến 95.14 và BR-95.30 đến 95.38 ở [Nhân sự](./staff.md#quy-tắc) |
 | BR-79 | Vào cơ sở và trang lỗi: tài khoản thuộc một cơ sở thì vào thẳng; thuộc nhiều cơ sở thì qua trang Chọn cơ sở, cơ sở dùng gần nhất có nhãn; mỗi tab mở một cơ sở (đường dẫn có slug). Cơ sở hết hạn gói (BR-82): chủ cơ sở chỉ vào trang Gói Sapio, nhân viên thấy cơ sở ở trạng thái "Tạm dừng", không vào được. Cơ sở bị khóa (BR-75): chủ cơ sở thấy lý do và thời điểm khóa, nhân viên thấy cùng trang nhưng không kèm lý do và thời điểm khóa. Trang khách của cơ sở bị khóa hoặc hết hạn chỉ báo tạm dừng, không nói lý do; khách vẫn xem và hủy được lịch đã đặt. Mở trang ngoài quyền thì báo "Không có quyền" ngay trong khung, API trả 403 Problem Details. Lỗi máy chủ hiện `requestId` của Problem Details làm mã lỗi. Mất kết nối realtime thì hiện dải báo trên lịch; vẫn tạo, sửa được, hệ thống kiểm trùng khi lưu; nối lại thì tải lịch mới |
 | BR-93 | Chi nhánh và tài nguyên, chỉ chủ cơ sở: số chi nhánh đang dùng không vượt giới hạn của gói; giờ mở cửa nhiều khung không chồng nhau và ngày đặc biệt (BR-02); chi nhánh, tài nguyên chỉ ngừng dùng, không xóa và không dùng lại; không ngừng dùng chi nhánh cuối cùng; loại nhân viên không sửa, không xóa; tạm ngưng tài nguyên theo khoảng giờ (BR-37). Chi tiết BR-93.1 đến 93.27 ở [Chi nhánh và tài nguyên](./branch-settings.md#quy-tắc) |
 | BR-94 | Dịch vụ, chỉ chủ cơ sở: nhóm dịch vụ (tên không trùng, chỉ xóa khi không còn dịch vụ đang dùng); dịch vụ chỉ ngừng dùng và dùng lại, không xóa hẳn; 1 đến 10 biến thể, xóa biến thể là ẩn; 1 đến 8 đoạn mỗi biến thể theo thứ tự hợp lệ của Chuẩn bị, Làm, Chờ, mọi đoạn Làm có nhân viên, phần khách thấy tối đa 8 giờ (BR-50, BR-51); dọn dẹp theo loại tài nguyên (BR-52); giá gốc và giá riêng chi nhánh (BR-02); sửa chỉ áp cho lịch đặt sau (BR-59). Chi tiết BR-94.1 đến 94.32 ở [Dịch vụ](./services.md#quy-tắc) |
+| BR-95 | Nhân sự: chủ cơ sở làm mọi thao tác, quản lý chỉ mời và xem trong chi nhánh của mình (BR-78); một chủ cơ sở mỗi cơ sở; gỡ thành viên chỉ đánh dấu, không xóa; kỹ thuật viên luôn có cột lịch, người khác bật tắt được, mỗi người một cột ở một chi nhánh; cấp nhân viên tối đa 5, thêm và xóa ở cuối; hồ sơ hai lớp (BR-15), kỹ năng (BR-03); phụ thu theo cấp cộng lên giá chi nhánh (BR-56); lời mời giới hạn gửi (BR-78). Chi tiết BR-95.1 đến 95.40 ở [Nhân sự](./staff.md#quy-tắc) |
 
 ---
 
@@ -190,9 +191,14 @@ Quyết định ở [D-15](../decisions/d15-trial-and-two-plans.md). Thanh toán
 | Tạm ngưng Ghế 2 khi còn Ghế 1 trống cùng giờ | Lịch tự chuyển sang Ghế 1, không báo khách | BR-37 |
 | Chủ Nhật nghỉ trưa 12:00–14:00, đã có lịch 12:30 | Lưu xong lịch 12:30 vào "Cần xếp lại" | BR-02, BR-35 |
 | Đã chọn đổi Chị Ngọc sang Lan, trước lúc duyệt Lan có khách mới cùng giờ | Duyệt bị chặn, lịch Chị Ngọc trở về "chưa xử lý" kèm lý do | BR-34 |
+| Nhuộm ngắn giá gốc 500.000 ₫, Quận 7 giá riêng 520.000 ₫, phụ thu Thợ chính 50.000 ₫; khách chọn Mai (Thợ chính) ở Quận 7 | Trả 570.000 ₫ | BR-02, BR-56 |
+| Quận 3 có Lan (Thợ) và Mai (Thợ chính) cùng làm Nhuộm; khách để "Bất kỳ ai" | Trả giá cấp Thợ, 500.000 ₫, dù hệ thống xếp Mai | BR-56, BR-57 |
+| Chủ cơ sở gỡ thợ Lan khi Lan còn lịch sắp tới | Bị chặn kèm số lịch; đổi người cho các lịch đó trước | BR-95.7 |
+| Mời lại email của lễ tân đã gỡ | Nhận xong, dòng thành viên cũ mở lại với vai trò và chi nhánh của lời mời mới | BR-95.8 |
+| Lời mời gửi cho một email chưa xác thực tài khoản | Nhận lời mời thì đặt mật khẩu mới và coi email đã xác thực | BR-95.36 |
 
 ## Câu hỏi nghiệp vụ còn mở
 
 Ghi các điểm chưa rõ ở đây; chốt xong thì chuyển thành BR.
 
-- Email và số điện thoại trỏ tới hai khách khác nhau; bỏ kỹ năng khi còn lịch sắp tới. Đề xuất ở [ERD](../architecture/erd.md#13-câu-hỏi-còn-mở).
+- Email và số điện thoại trỏ tới hai khách khác nhau. Đề xuất ở [ERD](../architecture/erd.md#13-câu-hỏi-còn-mở).

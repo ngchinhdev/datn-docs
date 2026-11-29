@@ -86,9 +86,11 @@ export interface Staff {
   resourceId: string;
   profile: StaffProfile;
   role: StaffRoleId;
-  /** 1-based index into `TenantFixture.staffLevels`; services with a price per level use it. */
+  /** 1-based index into `TenantFixture.staffLevels`; a surcharge by level uses it (BR-56). */
   level: number;
   skillServiceIds: string[];
+  /** ISO 8601, UTC. Stopped taking bookings: no column on the calendar, profile and skills kept (BR-95.14). */
+  archivedAt?: string;
 }
 
 export type SegmentKind = 'prep' | 'work' | 'wait';
@@ -122,8 +124,11 @@ export interface ServiceVariant {
    * needs none.
    */
   cleanupMinutes: Record<string, number>;
-  /** Price per staff level, in the order of `TenantFixture.staffLevels` (BR-56); `priceVnd` is the lowest. */
-  pricesByLevel?: bigint[];
+  /**
+   * Surcharge per staff level, in the order of `TenantFixture.staffLevels`; a level past the end, or
+   * 0, has none. The price of a person is `priceVnd` plus the surcharge of their level (BR-56, BR-95.27).
+   */
+  levelSurcharges?: bigint[];
 }
 
 export interface Service {
@@ -365,9 +370,7 @@ export interface TenantFixture {
   resourceTypes: ResourceType[];
   resources: Resource[];
   staff: Staff[];
-  /** Public titles a profile can carry, e.g. "Thợ chính". */
-  staffTitles: string[];
-  /** Pay levels, lowest first, e.g. "Thợ", "Thợ chính", "Thợ cả". */
+  /** Staff levels, lowest first, e.g. "Thợ", "Thợ chính", "Thợ cả"; a new tenant has "Cấp 1" (BR-95.15). */
   staffLevels: string[];
   /** Working blocks. A date with no block for anybody means everyone works the opening hours. */
   shifts: Shift[];
