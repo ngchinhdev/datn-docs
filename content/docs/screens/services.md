@@ -143,7 +143,7 @@ Bên phải (máy tính), mỗi khối đổi theo biến thể đang sửa và 
 | Khối | Nội dung |
 |---|---|
 | "Trên lịch lễ tân" | Lịch nhỏ dựng từ các đoạn: cột nhân viên, cột từng loại tài nguyên, ví dụ hẹn 09:00; chú thích "Trong lúc chờ, {nhân viên} nhận được lịch ngắn khác." khi có đoạn Chờ |
-| "Khách thấy" | Mỗi biến thể một dòng: tên, độ dài phần khách thấy, giá. Lấy giá thấp nhất khi giá khác nhau theo cấp |
+| "Khách thấy" | Mỗi biến thể một dòng: tên, độ dài phần khách thấy, giá. Lấy giá thấp nhất trong giá gốc và các giá riêng chi nhánh (giá theo cấp làm cùng Nhân sự) |
 | "Tóm tắt" | Mỗi loại tài nguyên: thời gian bận (kèm thời gian rảnh giữa chừng của nhân viên, kèm phần dọn dẹp); "Lịch sắp tới dùng biến thể" (**áp dụng khi có lịch hẹn**) |
 
 ### Kiểm trên máy
@@ -174,7 +174,7 @@ Lỗi hiện dưới ô của nó khi ô đã được chạm hoặc đã bấm 
 |---|---|
 | Sửa bất kỳ ô nào | Chưa gọi API; thanh lưu hiện và đếm thay đổi. Rời trang khi còn thay đổi hỏi "Rời trang này?" |
 | Bấm "Thêm biến thể" | Thêm biến thể "Biến thể mới" ở cuối, là bản chép của biến thể đang sửa (đoạn, dọn dẹp, giá gốc), và chọn nó |
-| Bấm "Nhân bản" ở khung tên biến thể | Như "Thêm biến thể", tên "{tên} (bản sao)" cắt cho vừa 40 ký tự, "Tên trên lịch" "{tên trên lịch} 2" cắt cho vừa 20 ký tự. Không chép giá riêng chi nhánh |
+| Bấm "Nhân bản" ở khung tên biến thể | Như "Thêm biến thể", tên "{tên} (bản sao)" cắt cho vừa 40 ký tự, "Tên trên lịch" "{tên trên lịch} 2", phần tên cắt để cả chuỗi vừa 20 ký tự. Không chép giá riêng chi nhánh |
 | Bấm "Lên", "Xuống" của một đoạn | Đổi chỗ với đoạn liền trên hoặc dưới trong bản nháp; tiêu điểm ở nút vừa bấm theo đoạn đã đổi chỗ. Kiểm dãy đoạn chạy lại ngay (BR-94.23 đến 94.25) |
 | Bấm "Lên", "Xuống" ở khung tên biến thể | Đổi chỗ trong bản nháp; thứ tự này là thứ tự khách thấy (BR-94.20) |
 | Bấm "Xóa biến thể" | Bỏ khỏi bản nháp, không hỏi lại; biến thể bị ẩn khi lưu (BR-94.21). Khóa khi chỉ còn một biến thể |

@@ -259,7 +259,7 @@ Trả về 204.
 |---|---|---|
 | 409 | `NAME_TAKEN` | "Đã có loại tên này." |
 | 409 | `RESOURCE_TYPE_PROTECTED` | Không hiện: giao diện không có nút sửa, xóa cho loại nhân viên |
-| 409 | `RESOURCE_TYPE_IN_USE` | Có `serviceName`: "Dịch vụ {serviceName} đang dùng loại này." Không có: "Còn {n} tài nguyên thuộc loại này, kể cả đã ngừng dùng, nên không xóa được." |
+| 409 | `RESOURCE_TYPE_IN_USE` | Có `serviceName`: "Dịch vụ {serviceName} đang dùng loại này." Không có `serviceName` và loại còn tài nguyên (kể cả đã ngừng dùng): "Còn {n} tài nguyên thuộc loại này, kể cả đã ngừng dùng, nên không xóa được." Không có `serviceName` và không còn tài nguyên (xóa đúng lúc có người lưu dịch vụ, khóa ngoại chặn): "Một dịch vụ đang dùng loại này." |
 
 ## 10. Danh sách tài nguyên
 
