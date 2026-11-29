@@ -103,7 +103,7 @@ Rỗng:
 
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
-| 1 | Danh sách cấp | Danh sách | Mỗi dòng: "Cấp {n} · {tên}", "{k} người" (kể cả người ngừng nhận khách), nút "Đổi tên". Dòng cuối có thêm nút "Xóa". Cấp không có nút nào khác: không đổi thứ tự (BR-95.16) |
+| 1 | Danh sách cấp | Danh sách | Mỗi dòng: "Cấp {n} · {tên}", "{k} người" (thành viên đang làm, kể cả người ngừng nhận khách), nút "Đổi tên". Dòng cuối có thêm nút "Xóa". Cấp không có nút nào khác: không đổi thứ tự (BR-95.16) |
 | 2 | Thêm cấp | Ô nhập và nút "Thêm cấp" | Tối đa 40 ký tự; gợi ý trong ô "Ví dụ: Thợ chính". Đủ 5 cấp thì ô và nút khóa, dòng gợi ý "Tối đa 5 cấp." |
 | 3 | Ghi chú | Chữ | "Cấp 1 là cấp thấp nhất: khách chọn "Bất kỳ ai" trả giá của cấp thấp nhất làm được dịch vụ (BR-56). Phụ thu theo cấp đặt ở từng dịch vụ." |
 | 4 | Đóng | Nút | |
@@ -112,7 +112,7 @@ Rỗng:
 |---|---|
 | Bấm "Thêm cấp" | Trống: "Nhập tên cấp." Trùng cấp khác (không phân biệt hoa thường): "Đã có cấp tên này." Hết lỗi thì API #10; 201: cấp mới hiện cuối danh sách, hộp thông báo "Đã thêm cấp {tên}." |
 | Bấm "Đổi tên" | Tên thành ô nhập với "Lưu" và "Hủy"; lỗi như dòng trên. API #11 |
-| Bấm "Xóa" ở dòng cuối | Nút khóa khi chỉ có một cấp, hoặc khi còn người ở cấp (dòng phụ "Còn {k} người ở cấp này.") hoặc còn phụ thu (dòng phụ "Còn phụ thu của cấp này ở {m} biến thể."). Còn lại: hộp "Xóa cấp {tên}?" với nút "Xóa" (nguy hiểm) và "Quay lại". API #12. 204: hộp thông báo "Đã xóa cấp {tên}." |
+| Bấm "Xóa" ở dòng cuối | Nút khóa khi chỉ có một cấp, hoặc khi còn người ở cấp (dòng phụ "Còn {k} người ở cấp này.") hoặc còn phụ thu (dòng phụ "Còn phụ thu của cấp này ở {m} biến thể."). Còn lại: hộp "Xóa cấp {tên}?" với nút "Xóa" (nguy hiểm) và "Quay lại"; có hồ sơ của người đã gỡ ở cấp đó thì thêm nội dung "Hồ sơ của {k} người đã gỡ ở cấp này chuyển về Cấp 1." Người đã gỡ và phụ thu của biến thể đã xóa không chặn nút. API #12. 204: hộp thông báo "Đã xóa cấp {tên}." |
 | API trả 409 `STAFF_LEVEL_IN_USE`, `STAFF_LEVEL_NOT_LAST`, `STAFF_LEVEL_PROTECTED` | Tải lại bảng bên; hộp thông báo theo [API #12](../api/staff.md#12-xóa-cấp) |
 
 ### Điện thoại

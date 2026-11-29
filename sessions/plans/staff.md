@@ -70,7 +70,7 @@ S1a trước S1b: S1b ghi lên thành viên và hồ sơ mà S1a tạo. S2 sau c
 
 - Migration mới: bảng `staff_skills`, `service_level_surcharges`; `service_prices` bỏ cột `level`, đặt `branch_id` không rỗng, chỉ mục duy nhất `(variant_id, branch_id)` (chưa có dòng nào dùng `level`). RLS, khóa ngoại kèm `tenant_id`, `check` của phụ thu theo ERD mục 5.
 - Domain (hàm thuần, ở `packages/shared` khi web dùng): `priceAt(variant, branch, level)`, giá của "Bất kỳ ai" theo BR-95.28 (`anyonePrice`), `priceFrom` và khoảng giá của biến thể, kiểm tổng giá cộng phụ thu không quá 100.000.000 (BR-95.26), kiểm cấp cuối khi xóa. Test thuộc tính cho `priceFrom` đối chiếu với một bản vét cạn trên mọi cặp (chi nhánh, người).
-- Endpoint #9 đến #12; phần `profile`, `level`, `serviceIds` của #3 (tên hiển thị trùng, thay cả tập kỹ năng, khóa dịch vụ trước tài nguyên sau); xóa cấp (#12) kiểm nhân viên và phụ thu.
+- Endpoint #9 đến #12; phần `profile`, `level`, `serviceIds` của #3 (tên hiển thị trùng, thay cả tập kỹ năng, khóa dịch vụ trước tài nguyên sau); xóa cấp (#12) chặn khi còn nhân viên của thành viên đang làm hoặc phụ thu của biến thể đang dùng, rồi trong cùng transaction đưa hồ sơ của thành viên đã gỡ về cấp 1 và xóa phụ thu của biến thể đã xóa (BR-95.17).
 - Dịch vụ: #6 thêm `staffCount`, `priceFromVnd` theo BR-95.28; #8 thêm `levelSurcharges`, `levels`, `staff`; #9 nhận `levelSurcharges` và `staffIds` (không bắt buộc, thiếu thì giữ nguyên), kiểm tổng giá, thay `staff_skills` phía dịch vụ. Sửa test của Dịch vụ cho `priceFromVnd`, `service_prices`.
 - Mục "áp dụng khi có lịch hẹn" (BR-95.24, `affectedAppointments`, AC-201, AC-211): luôn 0 hoặc bỏ trường, ghi `TODO` kèm mã quy tắc.
 - Schema Zod và mã lỗi mới ở `packages/shared`.

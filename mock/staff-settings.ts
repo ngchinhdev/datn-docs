@@ -71,7 +71,19 @@ export function levelNameProblem(
     : null;
 }
 
-/** People and variants that still use a level: the level cannot go while there are any (BR-95.17). */
+/** BR-95.17: the profiles of members still at work; a member put out does not hold a level. */
+export const staffOfActiveMembers = (views: readonly MemberView[]): Staff[] =>
+  views.flatMap((v) => (!v.disabled && v.profile ? [v.profile] : []));
+
+/** BR-95.17: the profiles of members put out that stand at the level; they go to level 1 when it goes. */
+export const goneAtLevel = (views: readonly MemberView[], level: number): Staff[] =>
+  views.flatMap((v) => (v.disabled && v.profile?.level === level ? [v.profile] : []));
+
+/**
+ * People and variants that still use a level: the level cannot go while there are any (BR-95.17).
+ * `staff` are the profiles of members at work; variants of services out of use count, variants
+ * already deleted are not in the data and go with the level.
+ */
 export function levelUse(
   everyone: readonly Staff[],
   services: readonly Service[],

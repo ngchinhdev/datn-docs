@@ -68,7 +68,7 @@ Ba endpoint đổi của nhóm khác, ghi ở trang đó:
 | 409 | `STAFF_LEVEL_LIMIT` | | Đã đủ 5 cấp (BR-95.15) |
 | 409 | `STAFF_LEVEL_NOT_LAST` | | Xóa cấp không phải cấp cuối (BR-95.17) |
 | 409 | `STAFF_LEVEL_PROTECTED` | | Xóa cấp 1 khi chỉ còn một cấp (BR-95.17) |
-| 409 | `STAFF_LEVEL_IN_USE` | `staffCount`, `surchargeCount` | Còn nhân viên hoặc phụ thu ở cấp (BR-95.17) |
+| 409 | `STAFF_LEVEL_IN_USE` | `staffCount`, `surchargeCount` | Còn nhân viên của thành viên đang làm hoặc phụ thu của biến thể đang dùng ở cấp (BR-95.17) |
 | 409 | `ALREADY_MEMBER` | | Mời hoặc nhận lời mời của email đã là thành viên (BR-95.31, 95.36) |
 | 409 | `INVITATION_PENDING` | `invitationId` | Email đã có lời mời đang chờ (BR-95.31) |
 | 409 | `INVITATION_NOT_PENDING` | | Gửi lại, thu hồi lời mời đã nhận, từ chối, thu hồi (BR-95.34) |
@@ -160,7 +160,7 @@ Chi tiết (#2, trả về ở #3 và #4) là một dòng như trên, thêm:
 { "level": 2, "name": "Thợ chính", "staffCount": 2 }
 ```
 
-`staffCount` đếm nhân viên ở cấp, kể cả người đã ngừng nhận khách.
+`staffCount` đếm nhân viên của thành viên đang làm ở cấp, kể cả người đã ngừng nhận khách; hồ sơ của thành viên đã gỡ không tính.
 
 ## 1. Danh sách thành viên
 
@@ -322,8 +322,8 @@ Khóa các dòng cấp của cơ sở. Đã đủ 5 cấp: **409** `STAFF_LEVEL_
 
 1. Khóa các dòng cấp. Cấp không có: **404** `NOT_FOUND`.
 2. Cấp 1 khi chỉ còn một cấp: **409** `STAFF_LEVEL_PROTECTED`. Cấp không phải cấp lớn nhất: **409** `STAFF_LEVEL_NOT_LAST`.
-3. Đếm nhân viên ở cấp (kể cả đã ngừng nhận khách) và phụ thu của cấp (kể cả biến thể đã xóa, dịch vụ đã ngừng dùng). Còn: **409** `STAFF_LEVEL_IN_USE` kèm `staffCount`, `surchargeCount`. Khóa ngoại từ chối nếu một nhân viên được đặt vào cấp giữa lúc đếm và lúc xóa; lần xóa được làm lại và đếm thấy.
-4. Xóa dòng.
+3. Đếm nhân viên của thành viên đang làm ở cấp (kể cả đã ngừng nhận khách) và phụ thu của biến thể đang dùng ở cấp (kể cả biến thể của dịch vụ đã ngừng dùng). Còn: **409** `STAFF_LEVEL_IN_USE` kèm `staffCount`, `surchargeCount`. Khóa ngoại từ chối nếu một nhân viên được đặt vào cấp giữa lúc đếm và lúc xóa; lần xóa được làm lại và đếm thấy.
+4. Đặt `level` về 1 cho hồ sơ của thành viên đã gỡ ở cấp đó, xóa dòng phụ thu của biến thể đã xóa ở cấp đó (BR-95.17), rồi xóa dòng cấp. Lịch đã đặt không đổi (BR-95.29).
 
 Trả về 204.
 

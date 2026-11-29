@@ -36,10 +36,12 @@ import { staffRoleOf } from '@/mock/selection';
 import {
   disableMember,
   filterViews,
+  goneAtLevel,
   invitableBranches,
   memberViews,
   nameOf,
   scopeText,
+  staffOfActiveMembers,
   upcomingOf,
   upcomingProblem,
   visibleTo,
@@ -69,7 +71,7 @@ export function StaffListScreen({ tenantSlug }: { tenantSlug: string }) {
   const searchParams = useSearchParams();
   const appHref = useAppHref(tenantSlug);
   const toast = useToast();
-  const { everyone, levels, save, setLevels } = useStaffStore();
+  const { everyone, levels, save, saveMany, setLevels } = useStaffStore();
   const { services } = useServiceStore();
   const schedule = useScheduleStore();
   const { now, accounts, members, invitations, patch } = useAccountStore();
@@ -549,9 +551,14 @@ export function StaffListScreen({ tenantSlug }: { tenantSlug: string }) {
       {levelsOpen && (
         <StaffLevelsPanel
           levels={levels}
-          everyone={everyone}
+          everyone={staffOfActiveMembers(views)}
           services={services}
+          goneAtLast={goneAtLevel(views, levels.length).length}
           onChange={(next, text) => {
+            // BR-95.17: a level that goes takes the profiles of members put out to level 1.
+            if (next.length < levels.length) {
+              saveMany(goneAtLevel(views, levels.length).map((gone) => ({ ...gone, level: 1 })));
+            }
             setLevels(next);
             toast({ text });
           }}

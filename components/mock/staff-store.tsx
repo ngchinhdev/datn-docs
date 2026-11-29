@@ -12,6 +12,8 @@ interface StaffStore {
   everyone: Staff[];
   /** Replaces one member of staff by resource id, or adds a new one. */
   save: (member: Staff) => void;
+  /** Replaces several at once, so none overwrites another. */
+  saveMany: (members: Staff[]) => void;
   /** Staff level names, lowest first (BR-95.15). */
   levels: string[];
   setLevels: (names: string[]) => void;
@@ -51,14 +53,22 @@ export function StaffStoreProvider({
     },
     [setStaff, everyone, tenantSlug],
   );
+  const saveMany = useCallback(
+    (members: Staff[]) =>
+      setStaff(
+        tenantSlug,
+        everyone.map((s) => members.find((m) => m.resourceId === s.resourceId) ?? s),
+      ),
+    [setStaff, everyone, tenantSlug],
+  );
   const levels = root.levels[tenantSlug] ?? fixture.staffLevels;
   const setLevels = useCallback(
     (names: string[]) => setLevelsOf(tenantSlug, names),
     [setLevelsOf, tenantSlug],
   );
   const value = useMemo(
-    () => ({ staff, everyone, save, levels, setLevels }),
-    [staff, everyone, save, levels, setLevels],
+    () => ({ staff, everyone, save, saveMany, levels, setLevels }),
+    [staff, everyone, save, saveMany, levels, setLevels],
   );
   return <StaffContext.Provider value={value}>{children}</StaffContext.Provider>;
 }

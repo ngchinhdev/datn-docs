@@ -24,12 +24,16 @@ export function StaffLevelsPanel({
   levels,
   everyone,
   services,
+  goneAtLast,
   onChange,
   onClose,
 }: {
   levels: string[];
+  /** The profiles of members at work. */
   everyone: Staff[];
   services: Service[];
+  /** Profiles of members put out that stand at the last level: they go to level 1 (BR-95.17). */
+  goneAtLast: number;
   onChange: (levels: string[], toast: string) => void;
   onClose: () => void;
 }) {
@@ -182,6 +186,11 @@ export function StaffLevelsPanel({
         <ConfirmDialog
           open
           title={`Xóa cấp ${levels[last - 1]}?`}
+          body={
+            goneAtLast > 0
+              ? `Hồ sơ của ${goneAtLast} người đã gỡ ở cấp này chuyển về Cấp 1.`
+              : undefined
+          }
           confirmLabel="Xóa"
           backLabel="Quay lại"
           tone="danger"

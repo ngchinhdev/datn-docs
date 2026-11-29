@@ -55,6 +55,8 @@ import {
   disableMember,
   filterViews,
   freeColumnName,
+  goneAtLevel,
+  staffOfActiveMembers,
   invitableBranches,
   levelDeleteBlock,
   levelNameProblem,
@@ -1077,6 +1079,24 @@ report(
       levelDeleteBlock(['Cấp 1'], { people: 0, variants: 0 }) !== null,
     'BR-95.17: không xóa cấp còn người hoặc phụ thu; cấp duy nhất không xóa',
     show(useOf),
+  );
+
+  // BR-95.17: a member put out does not hold a level; the profile goes to level 1 with it.
+  const maiOut = memberViews(
+    accounts,
+    disableMember(members, 'may', 'acc-mai', MOCK_NOW),
+    'may',
+    may.staff,
+    may.resources,
+    mayBranches,
+  );
+  report(
+    levelUse(staffOfActiveMembers(maiOut), may.services, 2).people === 1 &&
+      goneAtLevel(maiOut, 2)
+        .map((p) => p.resourceId)
+        .join() === 'may-mai' &&
+      goneAtLevel(maiOut, 1).length === 0,
+    'BR-95.17: cấp không đếm hồ sơ của thành viên đã gỡ; hồ sơ đó về cấp 1 khi cấp bị xóa',
   );
 
   // BR-95.11, BR-95.20, BR-95.21: the profile.
