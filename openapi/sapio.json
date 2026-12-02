@@ -266,7 +266,7 @@
                       "user": {
                         "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e11",
                         "email": "chinh@tocmay.vn",
-                        "name": "Chính Nguyễn"
+                        "name": "Nguyễn Ngọc Chính"
                       },
                       "redirectTo": "/app/toc-may/calendar"
                     }
@@ -850,7 +850,7 @@
                       "user": {
                         "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e11",
                         "email": "chinh@tocmay.vn",
-                        "name": "Chính Nguyễn"
+                        "name": "Nguyễn Ngọc Chính"
                       },
                       "remember": false,
                       "expiresAt": "2026-11-24T15:00:00.000Z",
@@ -26305,7 +26305,7 @@
                       "items": [
                         {
                           "id": "01930000-0000-7000-8000-000000000301",
-                          "name": "Chính Nguyễn",
+                          "name": "Nguyễn Ngọc Chính",
                           "email": "chinh@tocmay.vn",
                           "role": "owner",
                           "branchId": null,
@@ -28015,7 +28015,7 @@
                     "summary": "Chủ bật nhận khách",
                     "value": {
                       "id": "01930000-0000-7000-8000-000000000301",
-                      "name": "Chính Nguyễn",
+                      "name": "Nguyễn Ngọc Chính",
                       "email": "chinh@tocmay.vn",
                       "role": "owner",
                       "branchId": null,
@@ -28028,18 +28028,18 @@
                         "resourceId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
                         "branchId": "01930000-0000-7000-8000-000000000101",
                         "branchName": "Tóc Mây Quận 3",
-                        "displayName": "Nguyễn",
+                        "displayName": "Chính",
                         "title": "",
                         "bookableOnline": false,
                         "level": 1,
                         "archived": false
                       },
                       "profile": {
-                        "displayName": "Nguyễn",
+                        "displayName": "Chính",
                         "title": "",
                         "specialty": "",
                         "bookableOnline": false,
-                        "fullName": "Chính Nguyễn",
+                        "fullName": "Nguyễn Ngọc Chính",
                         "employeeCode": "",
                         "phone": null
                       },
@@ -29666,7 +29666,7 @@
                           "takesBookings": true,
                           "staffBranchId": null,
                           "invitedBy": {
-                            "name": "Chính Nguyễn",
+                            "name": "Nguyễn Ngọc Chính",
                             "role": "owner"
                           },
                           "sentAt": "2026-11-24T03:00:00.000Z",
@@ -29682,7 +29682,7 @@
                           "takesBookings": false,
                           "staffBranchId": null,
                           "invitedBy": {
-                            "name": "Chính Nguyễn",
+                            "name": "Nguyễn Ngọc Chính",
                             "role": "owner"
                           },
                           "sentAt": "2026-11-24T02:00:00.000Z",
@@ -29698,7 +29698,7 @@
                           "takesBookings": true,
                           "staffBranchId": null,
                           "invitedBy": {
-                            "name": "Chính Nguyễn",
+                            "name": "Nguyễn Ngọc Chính",
                             "role": "owner"
                           },
                           "sentAt": "2026-11-23T03:00:00.000Z",
@@ -30335,7 +30335,7 @@
                       "takesBookings": true,
                       "staffBranchId": null,
                       "invitedBy": {
-                        "name": "Chính Nguyễn",
+                        "name": "Nguyễn Ngọc Chính",
                         "role": "owner"
                       },
                       "sentAt": "2026-11-24T03:00:00.000Z",
@@ -31805,7 +31805,7 @@
                       "takesBookings": true,
                       "staffBranchId": null,
                       "invitedBy": {
-                        "name": "Chính Nguyễn",
+                        "name": "Nguyễn Ngọc Chính",
                         "role": "owner"
                       },
                       "sentAt": "2026-11-24T03:00:00.000Z",
@@ -32374,7 +32374,7 @@
                     },
                     "invitedBy": {
                       "type": "string",
-                      "example": "Chính Nguyễn, chủ cơ sở"
+                      "example": "Nguyễn Ngọc Chính, chủ cơ sở"
                     },
                     "expiresAt": {
                       "type": "string",
@@ -32425,7 +32425,7 @@
                       "email": "thao.nguyen@email.vn",
                       "role": "technician",
                       "branchName": "Tóc Mây Quận 3",
-                      "invitedBy": "Chính Nguyễn, chủ cơ sở",
+                      "invitedBy": "Nguyễn Ngọc Chính, chủ cơ sở",
                       "expiresAt": "2027-11-23T03:00:00.000Z",
                       "account": "new",
                       "session": "none"

@@ -145,7 +145,7 @@ Chi tiết (#2, trả về ở #3 và #4) là một dòng như trên, thêm:
   "branchName": "Tóc Mây Quận 3",
   "takesBookings": true,
   "staffBranchId": "0193…",
-  "invitedBy": { "name": "Chính Nguyễn", "role": "owner" },
+  "invitedBy": { "name": "Nguyễn Ngọc Chính", "role": "owner" },
   "sentAt": "2026-11-07T03:05:00.000Z",
   "expiresAt": "2026-11-14T03:05:00.000Z",
   "status": "pending"
@@ -277,7 +277,7 @@ Xử lý, sau các bước chung:
 1. Schema. Lỗi theo trường: `email` (`REQUIRED`, `INVALID_VALUE`), `role` (`INVALID_VALUE`), `branchId`, `takesBookings`, `staffBranchId` như BR-95.30 và BR-95.12.
 2. Quản lý gửi `role = manager`, hoặc `branchId` ngoài phạm vi của mình (BR-95.3): **403** `FORBIDDEN`.
 3. `branchId`, `staffBranchId` không thuộc cơ sở: **404**; chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`.
-4. Khóa dòng `subscriptions` của cơ sở để các yêu cầu mời cùng cơ sở xếp hàng. Đếm lời mời mới hôm nay (giờ chi nhánh đầu tiên) và lời mời đang chờ: vượt thì **409** `INVITATION_LIMIT`.
+4. Khóa dòng `tenants` của cơ sở (`FOR NO KEY UPDATE`) để các yêu cầu mời cùng cơ sở xếp hàng. Đếm lời mời mới hôm nay (giờ chi nhánh đầu tiên) và lời mời đang chờ: vượt thì **409** `INVITATION_LIMIT`.
 5. Email là thành viên chưa gỡ: **409** `ALREADY_MEMBER`. Có lời mời đang chờ chưa quá hạn: **409** `INVITATION_PENDING` kèm `invitationId`. Lời mời quá hạn của email đó được đặt `expired`.
 6. Tạo lời mời: token ngẫu nhiên 32 byte, lưu bản băm, `expires_at` bằng `Clock.now()` cộng 7 ngày. Đưa thư vào hàng đợi (BR-95.33) sau khi transaction ghi xong. Vi phạm chỉ mục duy nhất lời mời đang chờ của `(tenant_id, email)`: **409** `INVITATION_PENDING`.
 
@@ -362,7 +362,7 @@ Trả về 200:
   "email": "thao.nguyen@email.vn",
   "role": "technician",
   "branchName": "Tóc Mây Quận 3",
-  "invitedBy": "Chính Nguyễn, chủ cơ sở",
+  "invitedBy": "Nguyễn Ngọc Chính, chủ cơ sở",
   "expiresAt": "2026-11-14T03:05:00.000Z",
   "account": "new",
   "session": "none"
@@ -475,7 +475,7 @@ Danh sách ca nằm ở `apps/api/src/openapi/examples/staff.ts`, và một test
 | Đổi vai lễ tân sang quản lý | #3 | `chinh@tocmay.vn` | Linh, `role` `manager`, Quận 3, `takesBookings` `false` | 200 |
 | Chủ cơ sở đổi vai | #3 | `chinh@tocmay.vn` | Chính, `role` `manager` | 409 `OWNER_PROTECTED` |
 | Tắt nhận khách của kỹ thuật viên | #3 | `chinh@tocmay.vn` | Mai, `takesBookings` `false` | 409 `TECHNICIAN_MUST_TAKE_BOOKINGS` |
-| Chủ bật nhận khách | #3 | `chinh@tocmay.vn` | Chính, `takesBookings` `true`, `staffBranchId` Quận 3 | 200, `staff.displayName` "Nguyễn" (từ cuối của "Chính Nguyễn", BR-95.11), cấp 1, không kỹ năng |
+| Chủ bật nhận khách | #3 | `chinh@tocmay.vn` | Chính, `takesBookings` `true`, `staffBranchId` Quận 3 | 200, `staff.displayName` "Chính", cấp 1, không kỹ năng |
 | Đổi hồ sơ và kỹ năng | #3 | `chinh@tocmay.vn` | Mai, thế mạnh mới, `serviceIds` Cắt tóc và Nhuộm tóc | 200, `serviceIds` có hai dịch vụ |
 | Tên hiển thị trùng | #3 | `chinh@tocmay.vn` | Mai, `displayName` "lan" | 409 `NAME_TAKEN` |
 | Gỡ lễ tân | #4 | `chinh@tocmay.vn` | Linh | 200, `disabledAt` có giá trị |
