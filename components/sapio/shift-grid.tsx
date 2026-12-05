@@ -15,8 +15,12 @@ export interface ShiftCellData {
   leave?: { status: 'pending' | 'approved' };
   /** Leave for a few hours of the day, shown under the blocks. */
   partialLeave?: string;
-  /** No shifts and not editable: the day has no rota, or the branch is closed. */
+  /** No shifts and not editable: the branch is closed that day (BR-96.10). */
   fixed?: string;
+  /** Nobody has a block that day, so this person works the opening hours (BR-96.8). */
+  openHours?: boolean;
+  /** The day has gone by: the cell is text, not a button (BR-96.10). */
+  past?: boolean;
 }
 
 export interface ShiftRowData {
@@ -108,6 +112,27 @@ export function ShiftGrid({
                       >
                         {cell.fixed}
                       </span>
+                    ) : cell.past ? (
+                      <>
+                        {cell.blocks.length > 0 ? (
+                          cell.blocks.map((block) => (
+                            <span
+                              key={block.text}
+                              className="sp-shift cursor-default justify-start bg-transparent! px-0"
+                              aria-label={`${aria}, đã qua, ${block.text}`}
+                            >
+                              {block.text}
+                            </span>
+                          ))
+                        ) : (
+                          <span
+                            className="sp-shift sp-shift--off cursor-default justify-start bg-transparent! px-0 shadow-none!"
+                            aria-label={`${aria}, đã qua, ${cell.openHours ? 'giờ mở cửa' : 'nghỉ'}`}
+                          >
+                            {cell.openHours ? 'Giờ mở cửa' : 'Nghỉ'}
+                          </span>
+                        )}
+                      </>
                     ) : cell.leave ? (
                       <>
                         <button
@@ -133,10 +158,12 @@ export function ShiftGrid({
                       <button
                         type="button"
                         className="sp-shift sp-shift--off"
-                        aria-label={`${aria}, nghỉ, thêm ca`}
+                        aria-label={
+                          cell.openHours ? `${aria}, giờ mở cửa, xếp ca` : `${aria}, nghỉ, thêm ca`
+                        }
                         onClick={() => onSelect(row.id, cell.date)}
                       >
-                        Nghỉ
+                        {cell.openHours ? 'Giờ mở cửa' : 'Nghỉ'}
                       </button>
                     ) : (
                       <>

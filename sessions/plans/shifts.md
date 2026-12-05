@@ -1,0 +1,83 @@
+# Kế hoạch: xếp ca
+
+Đặc tả chính thức:
+
+- Nghiệp vụ và tiêu chí chấp nhận: `content/docs/features/shifts.md` (BR-96.1 đến BR-96.18, AC-236 đến AC-296)
+- API: `content/docs/api/shifts.md`; phần đổi ở `content/docs/api/staff.md` (#3, #4)
+- Màn hình: `content/docs/screens/shifts.md` (MH-38)
+- Bảng và thuật toán: `content/docs/architecture/erd.md` mục 4 và 10 (`shifts`), `content/docs/architecture/availability-algorithm.md` mục 2.3
+- Quy tắc gốc: BR-02, BR-11, BR-34, BR-35, BR-47, BR-54, BR-93, BR-95 trong `content/docs/features/business-rules.md`
+- Quyết định: T-05, T-07, D-16
+
+Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạch thì làm theo trang đó, và báo lại.
+
+Nghỉ phép (MH-39, MH-40, xin nghỉ của kỹ thuật viên), danh sách "Cần xếp lại" và số lịch bị ảnh hưởng khi bớt ca nằm ngoài kế hoạch này (mục "Để sau" của `features/shifts.md`); API trả `affectedAppointments` bằng 0.
+
+## Chia PR
+
+| Bước | Repo, nhánh | Nội dung |
+|---|---|---|
+| S0 | `datn-docs`, `docs/shifts` | Đặc tả, sửa ERD, thuật toán giờ trống, Nhân sự; sửa mock MH-38 |
+| S1 | `datn-saas`, `feat/shifts-api` | Bảng `shifts`, hàm thuần ở `packages/shared`, endpoint #1 và #2, xóa ca ở Nhân sự #3 và #4, dữ liệu mẫu, test |
+| S2 | `datn-saas`, `feat/shifts-web` | MH-38 ở web, menu, e2e, axe |
+
+S1 trước S2: web gọi API thật. Hàm thuần của S1 là nơi web và API cùng lấy, nên S2 không viết lại.
+
+## S0. Đặc tả và mock
+
+- Viết `features/shifts.md`, `api/shifts.md`, `screens/shifts.md`; sửa `erd.md` (`shifts`, exclusion constraint), `business-rules.md` (BR-35, BR-96, tình huống), `glossary.md`, `screens/index.md` (MH-38), `availability-algorithm.md` (mục 2.3), `features/staff.md` và `api/staff.md` (xóa ca chưa bắt đầu).
+- Mock khớp đặc tả: bộ chọn chi nhánh khi có từ hai chi nhánh; quản lý chỉ thấy chi nhánh của mình; hàng là nhân viên đang nhận khách của chi nhánh; ngày đã qua và ngày đóng cửa không bấm được; ô "Giờ mở cửa" ở ngày chưa xếp ca và bảng bên bắt đầu từ giờ mở cửa; ngày chỉ sửa tới 12 tuần sau; "Áp cho mọi Thứ X trong n tuần"; bản nháp "Chép tuần trước" và "Lưu ca tuần"; dải báo ngày chưa xếp ca và ngày hết ca. Hàm thuần ở `mock/shift-rules.ts`, có kiểm ở `pnpm check:shop`. MH-38 đổi thành "Đã chốt".
+
+### Xong khi
+
+- [ ] `pnpm typecheck`, `pnpm build`, `prettier --check` qua; `pnpm check:availability`, `pnpm check:shop`, `pnpm check:account`, `pnpm check:money`, `pnpm check:reports`, `pnpm check:platform`, `pnpm check:assistant`, `pnpm check:flow` qua.
+- [ ] `/mock/app/toc-may/shifts`: hôm nay 07/11; 02/11 đến 06/11 là chữ, không bấm được; Chủ Nhật 08/11 chưa xếp ca nên cả ba người ghi "Giờ mở cửa"; tuần 09/11 có Thứ Hai đóng cửa.
+- [ ] Bấm ô "Giờ mở cửa" của Mai ngày 08/11: bảng bên có khung 09:00–20:00 và dải "chưa xếp ca"; lưu thì Lan và Hùng thành "Nghỉ".
+- [ ] Bảng bên: gõ `10:03`, `15:00` đến `10:00`, hai khung chồng nhau thì báo lỗi dưới ô; hai khung liền nhau lưu thành một; tick "Áp cho mọi Thứ" thì ô số tuần là 4 và dòng tóm tắt nêu các ngày.
+- [ ] "Chép tuần trước" ở tuần 16/11: dải bản nháp, "Lưu ca tuần" mở, đổi tuần thì hỏi bỏ bản nháp.
+- [ ] `?role=manager`: không có bộ chọn chi nhánh khi chỉ có một chi nhánh; `?role=receptionist` và `?role=technician`: trang 403.
+- [ ] Mỗi quy tắc BR-96.x của `features/shifts.md` có ít nhất một dòng AC.
+- [ ] PR có mục "Tự quyết".
+
+## S1. API xếp ca
+
+Đầu việc:
+
+- Migration mới (không sửa migration cũ): bảng `shifts` theo ERD mục 4 và 10: `check (starts_at < ends_at)` và hai thời điểm tròn 5 phút, exclusion constraint `shifts_no_overlap`, chỉ mục `(tenant_id, resource_id, starts_at)`, khóa ngoại kèm `tenant_id` sang `resources`, trigger tài nguyên loại `is_staff`, RLS (ENABLE và FORCE). Chưa có dòng nào nên không cần điền dữ liệu cũ.
+- Hàm thuần ở `packages/shared` (BR-96.17): `normalizeDayBlocks`, `hasRota`, `staffHours`, `uncoveredOpenHours`, `weekMinutes`, `repeatDates`, `editableRange`, `weekOf`, kèm hàm tuần có thể xem. Bản mock ở `mock/shift-rules.ts` và các ví dụ của `scripts/check-shop.ts` là hình mẫu. Test thuộc tính cho `normalizeDayBlocks` (AC-280). Không import Nest hay Drizzle, không gọi `Date.now()`.
+- Endpoint #1 và #2 của `api/shifts.md` đúng thứ tự xử lý. #2 khóa `resources` theo `id`, thay khung theo ô trong một transaction, chỉ ghi ô đã đổi; mọi vi phạm ràng buộc chuyển thành mã nghiệp vụ, không lọt 500. Quyền: `@Roles('owner', 'manager')`, quản lý lọc theo phạm vi ở repository (BR-95.3), không ở controller.
+- Nhân sự: #3 (ngừng nhận khách, đổi chi nhánh có cột lịch) và #4 (gỡ) xóa các dòng `shifts` của tài nguyên có `starts_at` sau `Clock.now()`, trong cùng transaction với việc ghi cột lịch (BR-96.18). Sửa test của Nhân sự nếu cần.
+- Mục "áp dụng khi có lịch hẹn" (BR-96.16, `affectedAppointments`, AC-278): luôn 0, ghi `TODO` kèm mã quy tắc.
+- Schema Zod (strict) và mã lỗi `SHIFT_DATE_PAST`, `SHIFT_DATE_TOO_FAR`, `SHIFT_DAY_CLOSED`, `SHIFT_STAFF_NOT_IN_BRANCH` ở `packages/shared`.
+- Dữ liệu mẫu (`scripts/seed.ts`, id cố định): ca của Tóc Mây và Lá Sen theo `mock/fixtures` ở tuần của ngày chạy seed và tuần sau; Thứ Tư tuần sau của Tóc Mây chưa xếp ca. Ví dụ OpenAPI ở `openapi/examples/shifts.ts` theo mục "Thử trong Scalar" của `api/shifts.md`. Seed chạy lại vẫn ra cùng dữ liệu theo ngày chạy.
+- Xuất `openapi.json`, chạy `pnpm sync:openapi` ở `datn-docs`, thêm link "Tham chiếu" vào `api/shifts.md`.
+- Test AC-236 đến AC-288, tên test bắt đầu bằng mã BR. Đồng thời (AC-276, AC-277) là integration với Testcontainers, không mock DB; AC-248, AC-249 ghi thẳng SQL bằng `app_user`. AC-278 là `todo` vì cần lịch hẹn.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration` qua.
+- [ ] Scalar chạy được các ca của `api/shifts.md` theo thứ tự và cho đúng kết quả.
+- [ ] `GET /v1/tenants/toc-may/shifts` bằng `chinh@tocmay.vn` có hàng Mai, Lan, Hùng và Thứ Tư tuần sau không có khung nào; `hung@tocmay.vn` cùng lời gọi chỉ thấy Quận 3; `linh.pham@email.vn`: 403.
+- [ ] Ghi thẳng hai khung chồng nhau của một người bằng SQL với role `app_user`: bị exclusion constraint chặn.
+- [ ] Gỡ Hùng (Nhân sự #4): ca chưa bắt đầu của Hùng mất, ca đã qua còn.
+- [ ] PR có mục "Tự quyết".
+
+## S2. Web xếp ca
+
+Đầu việc:
+
+- `/app/[slug]/shifts` theo `screens/shifts.md`: lưới tuần, bảng bên, bộ chọn chi nhánh, bản nháp "Chép tuần trước", "Lưu ca tuần", hàng "Mở cửa". `?branch=` và `?week=` trên URL. Chữ ở `apps/web/messages/*.json` (T-21); mã lỗi API xử lý theo bảng ở `api/shifts.md` #2. Hàm thuần lấy từ `@datn/shared`, không viết lại ở web.
+- Menu: chủ cơ sở và quản lý có mục "Xếp ca" ở nhóm Nhân sự của thanh bên; lễ tân, kỹ thuật viên mở thẳng thì thấy trang 403 trong khung.
+- Chưa làm: ô "Nghỉ phép", dải "Cần xếp lại", cảnh báo lịch bị ảnh hưởng. Không hiện chỗ trống.
+- e2e: chủ cơ sở sửa một ô, thêm khung thứ hai, lưu; áp cho 4 tuần; chép tuần trước rồi lưu cả tuần; ngày chưa xếp ca rồi xếp cho một người và thấy người khác nghỉ; ngày đã qua và ngày đóng cửa không bấm được; nhiều chi nhánh thì có bộ chọn, quản lý một chi nhánh không có; lễ tân mở thẳng thì 403. axe cho trang, bảng bên, hai theme. Test tạo dữ liệu riêng hoặc chạy trên cơ sở không bị test khác đếm.
+- Tự so với bản vẽ: `e2e/shifts-shots.spec.ts` theo khuôn `staff-shots.spec.ts`, chụp 1440 và 390, hai theme; so với `design/screens/XepCa.dc.html`; chỗ cố ý khác bản vẽ ghi "Tự quyết". Không commit ảnh.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e` qua.
+- [ ] Đi hết MH-38 ở 1440px và 390px, hai theme, hai ngôn ngữ.
+- [ ] PR có mục "Tự quyết".
+
+## Prompt S1
+
+## Prompt S2

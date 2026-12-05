@@ -50,6 +50,17 @@ import { openingTerms, termsOfAppointment } from '../mock/terms.ts';
 import { activeOutage, outageImpact, touchedBy, upcomingCount } from '../mock/outage.ts';
 import { localDate, MOCK_NOW } from '../mock/time.ts';
 import { minutesOf } from '../mock/shifts.ts';
+import {
+  editableRange,
+  normalizeDayBlocks,
+  repeatDates,
+  staffHours,
+  uncoveredOpenHours,
+  viewableWeeks,
+  weekMinutes,
+  weekOf,
+  type DayBlock,
+} from '../mock/shift-rules.ts';
 
 let failures = 0;
 const report = (ok: boolean, name: string, detail = '') => {
@@ -781,6 +792,195 @@ const inRange = (times: string[], from: string, to: string) =>
   report(
     away.length === 1 && away[0]![0] === m('15:00') && away[0]![1] === m('16:00'),
     'BR-35: nghỉ phép đã duyệt 15:00–16:00 trong khung chiều thì báo đúng giờ đó',
+  );
+}
+
+// ---- BR-96: the rules of a rota ----
+
+{
+  const block = (start: string, end: string): DayBlock => ({ start, end });
+  const problems = (blocks: DayBlock[]) => {
+    const r = normalizeDayBlocks(blocks);
+    return r.ok ? '' : r.errors.map((e) => `${e.index}.${e.field}`).join(',');
+  };
+  const text = (xs: readonly Interval[]) => JSON.stringify(xs);
+
+  // AC-251: the field the API names for each wrong block.
+  const wrong: [string, DayBlock, string][] = [
+    ['10:00–10:00', block('10:00', '10:00'), '0.end'],
+    ['12:00–10:00', block('12:00', '10:00'), '0.end'],
+    ['10:03–12:00', block('10:03', '12:00'), '0.start'],
+    ['10:00–24:05', block('10:00', '24:05'), '0.end'],
+    ['9:00–12:00', block('9:00', '12:00'), '0.start'],
+    ['10:00–25:00', block('10:00', '25:00'), '0.end'],
+  ];
+  for (const [name, b, field] of wrong) {
+    report(problems([b]) === field, `BR-96.6: khung ${name} báo lỗi ở ${field}`, problems([b]));
+  }
+  report(
+    normalizeDayBlocks([block('00:00', '24:00')]).ok &&
+      normalizeDayBlocks([block('23:00', '24:00')]).ok,
+    'BR-96.6: 00:00–24:00 và 23:00–24:00 hợp lệ',
+  );
+  const spaced = (n: number) =>
+    Array.from({ length: n }, (_, i) =>
+      block(`${8 + 2 * i}:00`.padStart(5, '0'), `${9 + 2 * i}:00`.padStart(5, '0')),
+    );
+  const four = normalizeDayBlocks(spaced(4));
+  report(
+    !four.ok && four.errors[0]?.field === 'blocks' && normalizeDayBlocks(spaced(3)).ok,
+    'BR-96.6: bốn khung cách nhau báo ở blocks, ba khung hợp lệ',
+  );
+  report(
+    problems([block('09:00', '12:00'), block('11:00', '15:00')]) === '1.start',
+    'BR-96.6: hai khung chồng nhau báo ở start của khung sau',
+  );
+  const touching = normalizeDayBlocks([
+    block('13:00', '17:00'),
+    block('09:00', '12:00'),
+    block('12:00', '13:00'),
+  ]);
+  report(
+    touching.ok &&
+      touching.blocks.length === 1 &&
+      touching.blocks[0]!.start === '09:00' &&
+      touching.blocks[0]!.end === '17:00',
+    'BR-96.6: khung dính liền gộp thành một, sắp theo giờ',
+  );
+  const joined = normalizeDayBlocks([
+    block('08:00', '09:00'),
+    block('09:00', '10:00'),
+    block('10:00', '11:00'),
+    block('11:00', '12:00'),
+  ]);
+  report(
+    joined.ok && joined.blocks.length === 1 && joined.blocks[0]!.end === '12:00',
+    'BR-96.6: bốn khung liền nhau gộp thành một trước khi đếm',
+  );
+
+  // AC-256: who works when on a day.
+  const open: Interval[] = [[540, 1200]];
+  const mai = [block('10:00', '15:00')];
+  report(
+    text(staffHours({ blocks: [], rota: false, open })) === text(open) &&
+      text(staffHours({ blocks: mai, rota: true, open })) === text([[600, 900]]) &&
+      staffHours({ blocks: [], rota: true, open }).length === 0 &&
+      staffHours({ blocks: mai, rota: true, open: [] }).length === 0,
+    'BR-96.8: ngày chưa xếp ca làm theo giờ mở cửa; ngày đã xếp ca theo khung, người không có khung nghỉ; ngày đóng cửa rỗng',
+  );
+
+  // AC-281, AC-282: the hours nobody covers.
+  const lunch: Interval[] = [
+    [540, 720],
+    [840, 1200],
+  ];
+  const gaps = uncoveredOpenHours({
+    open: lunch,
+    staff: [
+      staffHours({ blocks: [block('08:45', '11:00')], rota: true, open: lunch }),
+      staffHours({ blocks: [block('15:00', '20:00')], rota: true, open: lunch }),
+    ],
+  });
+  report(
+    text(gaps) ===
+      text([
+        [660, 720],
+        [840, 900],
+      ]),
+    'BR-35: mở 09:00–12:00 và 14:00–20:00, ca 08:45–11:00 và 15:00–20:00 thì 11:00–12:00 và 14:00–15:00 không ai trực',
+    text(gaps),
+  );
+  report(
+    uncoveredOpenHours({
+      open: lunch,
+      staff: [staffHours({ blocks: [], rota: false, open: lunch })],
+    }).length === 0 && uncoveredOpenHours({ open: [], staff: [[]] }).length === 0,
+    'BR-35: ngày chưa xếp ca và ngày đóng cửa không có giờ không ai trực',
+  );
+
+  // AC-283: hours of a week.
+  const day: Interval[] = [[540, 1200]];
+  const lan = (firstDayArranged: boolean) => [
+    staffHours({ blocks: [], rota: firstDayArranged, open: day }),
+    staffHours({ blocks: [block('12:00', '20:00')], rota: true, open: [] }),
+    ...[0, 1, 2, 3].map(() =>
+      staffHours({ blocks: [block('12:00', '20:00')], rota: true, open: day }),
+    ),
+    staffHours({
+      blocks: [block('09:00', '13:00'), block('15:00', '20:00')],
+      rota: true,
+      open: day,
+    }),
+  ];
+  report(
+    weekMinutes(lan(true)) === 41 * 60 && weekMinutes(lan(false)) === 52 * 60,
+    'BR-96.11: ngày đóng cửa có khung cũ không tính; ngày chưa xếp ca tính theo giờ mở cửa (41 giờ, rồi 52 giờ)',
+    `${weekMinutes(lan(true)) / 60}, ${weekMinutes(lan(false)) / 60}`,
+  );
+
+  // AC-267: repeat.
+  const closed25 = (d: string) => d === '2026-12-25';
+  const fourWeeks = repeatDates({
+    date: '2026-11-13',
+    weeks: 4,
+    lastDate: '2027-01-30',
+    isClosed: closed25,
+  });
+  report(
+    fourWeeks.dates.join() === '2026-11-13,2026-11-20,2026-11-27,2026-12-04' &&
+      fourWeeks.skipped.length === 0,
+    'BR-96.13: Thứ Sáu 13/11 trong 4 tuần là 13/11, 20/11, 27/11, 04/12',
+    fourWeeks.dates.join(),
+  );
+  const far = repeatDates({
+    date: '2027-01-16',
+    weeks: 12,
+    lastDate: '2027-01-30',
+    isClosed: () => false,
+  });
+  report(
+    far.dates.join() === '2027-01-16,2027-01-23,2027-01-30' &&
+      far.skipped.length === 9 &&
+      far.skipped.every((x) => x.reason === 'too_far'),
+    'BR-96.13: ngày quá ngày cuối sửa được bị bỏ, ghi lý do too_far',
+  );
+  const holiday = repeatDates({
+    date: '2026-12-11',
+    weeks: 4,
+    lastDate: '2027-01-30',
+    isClosed: closed25,
+  });
+  report(
+    holiday.dates.join() === '2026-12-11,2026-12-18,2027-01-01' &&
+      holiday.skipped.length === 1 &&
+      holiday.skipped[0]!.date === '2026-12-25' &&
+      holiday.skipped[0]!.reason === 'closed',
+    'BR-96.13: ngày đóng cửa bị bỏ qua, ghi lý do closed',
+    holiday.dates.join(),
+  );
+  const badWeeks = (weeks: number) => {
+    try {
+      repeatDates({ date: '2026-11-13', weeks, lastDate: '2027-01-30', isClosed: () => false });
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  report(badWeeks(0) && badWeeks(13), 'BR-96.13: số tuần ngoài 1 đến 12 báo lỗi');
+
+  // AC-259, AC-260: the weeks that can be looked at and the dates that can be changed.
+  const editable = editableRange('2026-11-07');
+  const viewable = viewableWeeks('2026-11-07');
+  report(
+    weekOf('2026-11-07') === '2026-11-02' &&
+      weekOf('2026-11-08') === '2026-11-02' &&
+      weekOf('2026-11-09') === '2026-11-09' &&
+      editable.first === '2026-11-07' &&
+      editable.last === '2027-01-30' &&
+      viewable.first === '2025-11-03' &&
+      viewable.last === '2027-01-25',
+    'BR-96.9, BR-96.10: tuần bắt đầu Thứ Hai; sửa tới 2027-01-30; xem từ 2025-11-03 tới tuần 2027-01-25',
+    `${editable.last} ${viewable.first} ${viewable.last}`,
   );
 }
 

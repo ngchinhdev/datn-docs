@@ -197,7 +197,10 @@ const built: Record<string, ScreenLink[]> = {
   'MH-35': [{ label: 'Lịch của tôi', href: app('my/schedule?role=technician') }],
   'MH-36': [{ label: 'Xin nghỉ', href: app('my/time-off?role=technician') }],
   'MH-37': [{ label: 'Hoa hồng của tôi', href: app('my/commission?role=technician') }],
-  'MH-38': [{ label: 'Xếp ca', href: app('shifts?role=manager') }],
+  'MH-38': [
+    { label: 'Xếp ca, vai Quản lý', href: app('shifts?role=manager') },
+    { label: 'Xếp ca, vai Chủ cơ sở', href: app('shifts') },
+  ],
   'MH-39': [{ label: 'Nghỉ phép', href: app('time-off?role=manager') }],
   'MH-40': [
     {
@@ -635,7 +638,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Vẽ',
     routes: ['/app/[tenant]/shifts'],
-    note: 'Lưới tuần × nhân viên, nhiều khung mỗi ngày, chép tuần trước; bớt ca mà còn lịch thì cảnh báo',
+    note: 'Lưới tuần × nhân viên đang nhận khách của một chi nhánh (bộ chọn chi nhánh khi có từ hai), nhiều khung mỗi ngày, ngày chưa xếp ca làm theo giờ mở cửa; chỉ sửa ngày từ hôm nay tới 12 tuần sau; áp cho mọi Thứ X trong 1 đến 12 tuần, chép tuần trước rồi lưu cả tuần; hàng "Mở cửa" cảnh báo giờ không ai trực (BR-35, BR-96). Bớt ca mà còn lịch thì cảnh báo: áp dụng khi có lịch hẹn',
   },
   {
     code: 'MH-39',
@@ -884,6 +887,7 @@ const APPROVED = new Set([
   'MH-02',
   'MH-05',
   'MH-06',
+  'MH-38',
   'MH-42',
   'MH-43',
   'MH-44',

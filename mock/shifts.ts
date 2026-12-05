@@ -73,9 +73,12 @@ export function staffWindows(args: {
   resourceId: string;
   date: string;
   open: readonly Interval[];
+  /** Whether the day is arranged for this person's branch; by default any shift of the tenant that day. */
+  rota?: boolean;
 }): Interval[] {
   const { shifts, timeOff, resourceId, date, open } = args;
-  const base = hasRota(shifts, date) ? shiftIntervals(shifts, resourceId, date) : normalize(open);
+  const rota = args.rota ?? hasRota(shifts, date);
+  const base = rota ? shiftIntervals(shifts, resourceId, date) : normalize(open);
   const away = normalize(
     timeOff
       .filter((t) => t.resourceId === resourceId && t.date === date && blocksStaff(t))
