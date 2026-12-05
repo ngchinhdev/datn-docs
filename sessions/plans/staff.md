@@ -238,4 +238,70 @@ Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại h�
 
 ## Prompt S2
 
-Viết sau khi S1b được duyệt.
+```text
+Làm trong datn-saas: git checkout main && git pull && git checkout -b feat/staff-web.
+datn-docs: git checkout main && git pull && git checkout -b docs/staff-s2.
+Trước khi bắt đầu, kiểm CI của main ở cả hai repo đã xanh (sau merge #16 và #35); chưa xanh thì dừng báo.
+
+Đọc: datn-docs/CLAUDE.md, datn-saas/CLAUDE.md, apps/web/AGENTS.md, mục mới nhất của sessions/progress/,
+sessions/plans/staff.md (mục S2 là danh sách việc), screens/staff.md (cả file, kể cả bảng "Mock và web",
+"Xử lý", "Kiểm trên máy", "Điện thoại"), screens/services.md (phần MH-44, MH-45 mà Nhân sự thêm),
+screens/select-workspace.md, features/staff.md (BR-95.x, AC giao diện như AC-193), api/staff.md,
+api/services.md (#6, #8, #9), T-21. Bản vẽ: design/screens/{QuanTriNhanVien,MoiNhanVien,NhanLoiMoi,
+NhanLoiMoiCoTaiKhoan}.dc.html; MH-48 và bảng bên "Cấp nhân viên" chưa có bản vẽ riêng thì theo mock
+datn-docs/app/mock/app/[tenant]/settings/staff/** và app/mock/invite/[token]/*.
+Làm theo khuôn đã có: apps/web/src/features/{services,branch-settings,auth,workspace,settings}/*,
+app/app/[slug]/settings/**, messages/{vi,en}.json, e2e/{services,services-shots,a11y,support}.ts.
+Hàm giá ("Khách thấy", "Giá từ") dùng priceAt, anyonePrice, priceFrom, servicePriceFrom của
+@datn/shared, không viết lại ở web.
+
+Việc (chỗ plan và đặc tả khác nhau thì theo đặc tả):
+1. MH-47 /app/[slug]/settings/staff: danh sách thành viên với cột "Nhận khách trên lịch", cột cấp (ẩn khi
+   một cấp, BR-95.18), bộ lọc Đang làm / Đã gỡ / tìm. Lời mời đang chờ: gửi lại kèm đếm ngược
+   Retry-After, thu hồi, mời lại với email điền sẵn. Hộp "Mời nhân viên" (phạm vi, nhận khách, chi nhánh
+   có cột lịch; kỹ thuật viên thì "Nhận khách" tick và khóa; quản lý chỉ mời lễ tân và kỹ thuật viên ở
+   chi nhánh mình, không có "Tất cả chi nhánh"). Gỡ thành viên. Bảng bên "Cấp nhân viên" (chỉ chủ cơ sở:
+   thêm, đổi tên, xóa cấp cuối, hiện lý do khóa theo STAFF_LEVEL_IN_USE, NOT_LAST, PROTECTED, LIMIT).
+2. MH-48 /app/[slug]/settings/staff/[id]: vai trò, phạm vi, công tắc nhận khách (kể cả chủ cơ sở; kỹ
+   thuật viên khóa), chi nhánh có cột lịch, hai lớp hồ sơ, cấp (ẩn khi một cấp), kỹ năng, gỡ khỏi cơ
+   sở. Một thanh lưu gửi #3 một lần. Lỗi dưới ô đúng bảng "Kiểm trên máy". Mã lỗi API theo bảng "Xử
+   lý" (NAME_TAKEN về ô tên hiển thị, SERVICE_ARCHIVED, BRANCH_ARCHIVED, MEMBER_DISABLED,
+   OWNER_PROTECTED...).
+3. MH-05 /invite/[token] (ngoài khung /app, như /login): thẻ lời mời. Email chưa có tài khoản thì điền
+   tên và tạo mật khẩu; đã có thì đăng nhập đúng email đó; từ chối. Các trang hết hạn, thu hồi, đã
+   nhận, đã từ chối, link lạ.
+4. MH-06 /select-workspace: thẻ "Lời mời đang chờ", nhận (#17) và từ chối (#18) tại chỗ; tài khoản chưa
+   xác thực email theo đặc tả (EMAIL_NOT_VERIFIED).
+5. MH-44: cột "Giá từ" (priceFromVnd) và "Người làm" (staffCount, 0 thì "Chưa có ai"). MH-45: bảng
+   "Phụ thu theo cấp" (ẩn khi một cấp) và thẻ "Ai làm được" trong cùng bản nháp và thanh lưu, gửi
+   levelSurcharges và staffIds trong #9; "Khách thấy" đổi theo phụ thu; lỗi ở variants.{i}.priceVnd và
+   ...levelSurcharges.{k}.surchargeVnd hiện đúng ô.
+6. Menu: chủ cơ sở có mục Nhân sự trong Cài đặt; quản lý có mục "Nhân viên" ở nhóm Nhân sự của thanh
+   bên; vai trò khác mở thẳng thì trang 403 trong khung; quản lý mở MH-48 thì 403.
+7. Mọi chữ ở messages/{vi,en}.json (T-21). Chuyển hai chuỗi tạo sẵn ở features/services/draft.ts
+   ('Biến thể mới' và ' (bản sao)') sang messages, truyền vào hàm tạo biến thể và nhân bản; sửa
+   draft.test.ts và service-detail.test.tsx theo.
+8. Chưa làm: nút "Xem lịch", ảnh tải lên (chỉ chữ cái đầu), nhân viên không đăng nhập, số lịch sắp tới ở
+   các cảnh báo (ghi TODO kèm mã quy tắc).
+9. Hai chỗ nhỏ từ S1b: apps/api/src/staff/staff-levels.repository.ts: lỗi trùng staff_levels_pkey đổi
+   thành throw thay vì trả 'limit', kèm chú thích. Ở datn-docs: dòng service_level_surcharges của erd.md
+   bỏ "U (variant_id, level)" trùng với "Khóa chính".
+10. Test: unit/component (Testing Library + MSW) cho các màn và hộp. e2e theo danh sách plan S2: mời rồi
+    nhận bằng link ở Mailpit với tài khoản mới và tài khoản có sẵn; gửi lại, thu hồi; từ chối; nhận từ
+    Chọn cơ sở; thêm cấp rồi đặt phụ thu và thấy "Khách thấy" đổi; bật nhận khách cho chủ cơ sở; đổi vai
+    trò; gỡ rồi mời lại; quản lý chỉ mời và chỉ thấy chi nhánh mình, mở hồ sơ bị 403; một cấp thì không
+    có ô "Cấp" (AC-193). axe cho các trang, hộp, bảng bên, hai theme. Test e2e tạo dữ liệu riêng hoặc
+    chạy trên cơ sở không bị test khác đếm (tránh lặp lỗi "Linh có 3 cơ sở" của S1a).
+11. Tự so với bản vẽ: thêm e2e/staff-shots.spec.ts theo khuôn services-shots.spec.ts, chụp 1440 và 390,
+    hai theme; mở từng ảnh so với bản vẽ hoặc mock, sửa chỗ lệch; chỗ cố ý khác ghi "Tự quyết". Không
+    commit ảnh.
+
+Xong datn-saas: pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm test:e2e qua.
+Mở PR feat/staff-web, mục "Tự quyết", không merge.
+
+datn-docs, nhánh docs/staff-s2: sửa erd.md (việc 9); ghi prompt này vào mục "Prompt S2" của
+sessions/plans/staff.md; chỗ web buộc phải khác đặc tả màn thì sửa đặc tả và ghi lý do trong PR; đổi
+trạng thái MH-44, MH-45 nếu đặc tả coi phần Nhân sự là điều kiện; thêm mục tiến độ. pnpm build,
+prettier --check, pnpm audit --audit-level=high. Mở PR, không merge.
+Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại hỏi mình.
+```

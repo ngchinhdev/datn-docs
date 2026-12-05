@@ -74,7 +74,7 @@ Ba endpoint đổi của nhóm khác, ghi ở trang đó:
 | 409 | `INVITATION_NOT_PENDING` | | Gửi lại, thu hồi lời mời đã nhận, từ chối, thu hồi (BR-95.34) |
 | 409 | `INVITATION_LIMIT` | `limit`, `max` | `limit` là `daily` hoặc `pending` (BR-95.32) |
 | 409 | `INVITATION_OTHER_ACCOUNT` | `sessionEmail` | Nhận lời mời khi đang đăng nhập email khác (BR-95.36) |
-| 410 | `INVITATION_INVALID` | `reason` | `expired`, `revoked`, `accepted`, `declined`, `unknown` (BR-95.35). `detail`: "Link không còn dùng được." |
+| 410 | `INVITATION_INVALID` | `reason`, `inviter`, `expiresAt` | `reason` là `expired`, `revoked`, `accepted`, `declined` hoặc `unknown` (BR-95.35). `inviter` là `{ name, email }` của người mời, có khi link có lời mời phía sau; `expiresAt` có với `expired`, `revoked`, `declined`. `unknown` không có hai trường kia. `detail`: "Link không còn dùng được." |
 
 ## Hình dạng dùng chung
 
@@ -174,7 +174,7 @@ Tham chiếu: [Danh sách thành viên](./reference/staff/membersList.mdx)
 | `q` | Tối đa 80 ký tự; khớp họ tên, tên hiển thị hoặc email, chứa chuỗi, không phân biệt hoa thường và dấu |
 | `online` | `1` là chỉ người có hồ sơ nhận đặt online |
 
-Trả về 200 `{ "items": [...] }`, mỗi phần tử như [Một dòng của danh sách](#hình-dạng-dùng-chung). Quản lý chỉ nhận phần trong phạm vi của họ (BR-95.3). Không phân trang: một cơ sở có vài chục thành viên; giao diện phân trang trên máy.
+Trả về 200 `{ "items": [...], "branches": [{ "id", "name" }] }`, mỗi phần tử của `items` như [Một dòng của danh sách](#hình-dạng-dùng-chung). Quản lý chỉ nhận phần trong phạm vi của họ (BR-95.3). `branches` là các chi nhánh đang dùng mà người gọi làm việc ở đó, sắp theo ngày tạo: mọi chi nhánh với chủ cơ sở và quản lý phạm vi tất cả, một chi nhánh với quản lý phạm vi một chi nhánh. Quản lý không đọc được API chi nhánh (BR-93.1), nên hộp mời lấy danh sách chi nhánh từ đây. Không phân trang: một cơ sở có vài chục thành viên; giao diện phân trang trên máy.
 
 ## 2. Chi tiết thành viên
 
@@ -380,7 +380,7 @@ Trả về 200:
 - `account`: `new` khi email chưa có tài khoản hoặc tài khoản chưa xác thực email; `existing` khi đã xác thực (BR-95.36).
 - `session`: `none` khi chưa đăng nhập; `same` khi đang đăng nhập đúng email; `other` khi đang đăng nhập email khác (kèm `sessionEmail`).
 - `branchName` là `null` với phạm vi "tất cả".
-- Link không dùng được: **410** `INVITATION_INVALID` với `reason` (BR-95.35). Cùng một thân lỗi cho mọi `reason`, chỉ khác `reason`.
+- Link không dùng được: **410** `INVITATION_INVALID` với `reason` (BR-95.35). Link có lời mời phía sau thêm `inviter` (`{ name, email }`) và, trừ `accepted`, `expiresAt`; link không có lời mời (`unknown`) không có hai trường đó. Trang lời mời không dùng được dùng chúng cho nút "Liên hệ {người mời}" và dòng giờ hết hạn.
 
 ## 14. Nhận lời mời bằng link
 
