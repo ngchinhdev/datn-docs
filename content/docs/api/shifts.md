@@ -132,11 +132,11 @@ Trả về 200:
 
 | Status | `code` | Câu hiển thị (MH-38) |
 |---|---|---|
-| 409 | `SHIFT_DATE_PAST`, `SHIFT_DATE_TOO_FAR`, `SHIFT_DAY_CLOSED` | Hộp thông báo "Ngày {dd/mm} không còn sửa được. Tải lại trang." và tải lại lưới |
+| 409 | `SHIFT_DATE_PAST`, `SHIFT_DATE_TOO_FAR`, `SHIFT_DAY_CLOSED` | Hộp thông báo "Ngày {dd/mm} không còn sửa được. Tải lại trang." (`date` của lỗi), đóng bảng bên, tải lại lưới; bản nháp bỏ ngày đó |
 | 409 | `SHIFT_STAFF_NOT_IN_BRANCH` | Hộp thông báo "Danh sách nhân viên vừa đổi. Tải lại trang." và tải lại lưới |
-| 409 | `BRANCH_ARCHIVED` | Hộp thông báo "Chi nhánh {tên} đã ngừng dùng." và tải lại lưới |
+| 409 | `BRANCH_ARCHIVED` | Hộp thông báo "Chi nhánh {tên} đã ngừng dùng.", bỏ bản nháp, trang chuyển sang chi nhánh đầu tiên (bỏ `?branch=`) |
 | 400 | `VALIDATION_FAILED` | Bảng bên đang mở: dưới ô Từ hoặc Đến của khung `j` ([bảng kiểm trên máy](../screens/shifts.md#kiểm-trên-máy)). "Lưu ca tuần": hộp thông báo "Có ô chưa hợp lệ. Tải lại trang." |
-| 404 | `NOT_FOUND` | Trang 404 trong khung nếu là `branchId`; còn lại tải lại lưới |
+| 404 | `NOT_FOUND` | Hộp thông báo như `SHIFT_STAFF_NOT_IN_BRANCH` và tải lại lưới; chi nhánh không còn thì lần tải lại báo "Không tìm thấy chi nhánh này." thay lưới |
 
 ## Thử trong Scalar
 
