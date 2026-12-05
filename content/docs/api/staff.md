@@ -198,7 +198,7 @@ Một lần lưu vai trò, phạm vi, nhận khách trên lịch, hồ sơ, cấ
 | `branchId` | uuid hoặc `null` | Có | Phạm vi vào. `null` không dùng cho kỹ thuật viên; chủ cơ sở chỉ nhận `null` (BR-95.5) |
 | `takesBookings` | boolean | Có | `false` với kỹ thuật viên: 409 `TECHNICIAN_MUST_TAKE_BOOKINGS` |
 | `staffBranchId` | uuid hoặc `null` | Không | Chi nhánh có cột lịch. Bắt buộc khi `takesBookings` và `branchId` là `null`; có thì phải bằng `branchId` nếu `branchId` có giá trị (BR-95.12) |
-| `profile` | đối tượng | Không | Không gửi thì hồ sơ không đổi. Gửi khi không nhận khách: bỏ qua. Trường bên dưới |
+| `profile` | đối tượng | Không | Không gửi thì hồ sơ không đổi. Gửi khi `takesBookings` là `false` thì bỏ qua, cả `level` và `serviceIds` cũng vậy: người không có cột lịch không có hồ sơ, cấp, kỹ năng. Trường bên dưới |
 | `profile.displayName` | string, 1 đến 40 | Có (khi có `profile`) | Bỏ khoảng trắng hai đầu và thừa ở giữa (NFC) |
 | `profile.title` | string, 0 đến 40 | Có | |
 | `profile.specialty` | string, 0 đến 40 | Có | |
@@ -212,8 +212,8 @@ Một lần lưu vai trò, phạm vi, nhận khách trên lịch, hồ sơ, cấ
 Xử lý, sau các bước chung (#3):
 
 1. Schema (bước chung 2). Lỗi theo trường: `role` (`INVALID_VALUE`), `branchId` (`INVALID_VALUE`: `null` với kỹ thuật viên, khác `null` với chủ cơ sở, BR-95.5), `staffBranchId` (`REQUIRED`, `INVALID_VALUE`), `profile.displayName` (`REQUIRED`, `TOO_LONG`), `profile.title`, `profile.specialty`, `profile.employeeCode` (`TOO_LONG`), `profile.fullName` (`REQUIRED`, `TOO_LONG`), `profile.phone` (`INVALID_VALUE`), `level` (`INVALID_VALUE`), `serviceIds` (`INVALID_VALUE` khi một id hai lần).
-2. Khóa dòng thành viên (`SELECT ... FOR NO KEY UPDATE`), rồi dòng tài nguyên nhân viên nếu có. Thành viên đã gỡ: **409** `MEMBER_DISABLED`. Chủ cơ sở gửi `role` khác `owner`: **409** `OWNER_PROTECTED`.
-3. Tìm id trong body theo `tenant_id`: `branchId`, `staffBranchId`, `serviceIds` không thuộc cơ sở: **404** `NOT_FOUND`. Chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`. Dịch vụ đã ngừng dùng trong `serviceIds`: **409** `SERVICE_ARCHIVED`. `level` không có trong `staff_levels`: **400** `VALIDATION_FAILED` ở `level`.
+2. Khóa dòng thành viên (`SELECT ... FOR NO KEY UPDATE`). Có `serviceIds` (và người đó nhận khách) thì khóa mọi dịch vụ của cơ sở (`FOR SHARE`, theo `id`), rồi mới khóa dòng tài nguyên nhân viên nếu có; không thì khóa luôn dòng tài nguyên. Thành viên đã gỡ: **409** `MEMBER_DISABLED`. Chủ cơ sở gửi `role` khác `owner`: **409** `OWNER_PROTECTED`.
+3. Tìm id trong body theo `tenant_id`: `branchId`, `staffBranchId`, `serviceIds` không thuộc cơ sở: **404** `NOT_FOUND`. Rồi chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`; dịch vụ đã ngừng dùng trong `serviceIds`: **409** `SERVICE_ARCHIVED`. `level` không có trong `staff_levels`: **400** `VALIDATION_FAILED` ở `level` (dòng cấp được khóa `FOR KEY SHARE` tới hết transaction, nên xóa cấp chạy cùng lúc phải chờ).
 4. Kiểm luật phạm vi và chi nhánh có cột lịch (BR-95.5, 95.12), báo **400** `VALIDATION_FAILED` ở `branchId` hoặc `staffBranchId`.
 5. Vai trò `technician` mà `takesBookings = false`: **409** `TECHNICIAN_MUST_TAKE_BOOKINGS`.
 6. Nhận khách trên lịch:
@@ -222,8 +222,8 @@ Xử lý, sau các bước chung (#3):
    - Có tài nguyên đã ngừng dùng, `takesBookings`: nhận khách lại (BR-95.14).
    - Đổi chi nhánh có cột lịch (BR-95.13).
    - **Áp dụng khi có lịch hẹn:** ngừng nhận khách, hoặc đổi chi nhánh có cột lịch, khi còn lịch sắp tới: **409** `STAFF_HAS_UPCOMING_APPOINTMENTS` kèm `count`.
-7. Hồ sơ, cấp, kỹ năng (nếu gửi): tên hiển thị trùng tài nguyên đang dùng khác cùng chi nhánh: **409** `NAME_TAKEN`. Thay cả tập `staff_skills` của người đó cho dịch vụ đang dùng (BR-95.23); dòng của dịch vụ đã ngừng dùng không bị chạm tới. Thứ tự khóa khi ghi kỹ năng: dịch vụ trước, tài nguyên sau, cùng thứ tự với [Dịch vụ #9](./services.md#9-lưu-cả-dịch-vụ).
-8. Ghi vai trò, phạm vi, `updated_at` của thành viên. Vi phạm chỉ mục duy nhất của tên tài nguyên do hai yêu cầu cùng lúc: **409** `NAME_TAKEN`; vi phạm khóa ngoại của cấp: **400** ở `level`.
+7. Hồ sơ, cấp, kỹ năng (nếu gửi): tên hiển thị trùng tài nguyên đang dùng khác cùng chi nhánh: **409** `NAME_TAKEN`. Mọi điều có thể từ chối được xét trước khi ghi dòng nào, nên một lần bị từ chối không để lại gì. Thay cả tập `staff_skills` của người đó cho dịch vụ đang dùng (BR-95.23); dòng của dịch vụ đã ngừng dùng không bị chạm tới. Thứ tự khóa khi ghi kỹ năng: dịch vụ trước, tài nguyên sau, cùng thứ tự với [Dịch vụ #9](./services.md#9-lưu-cả-dịch-vụ).
+8. Ghi vai trò, phạm vi, `updated_at` của thành viên và của hồ sơ. Vi phạm chỉ mục duy nhất của tên tài nguyên do hai yêu cầu cùng lúc: **409** `NAME_TAKEN`; vi phạm khóa ngoại của cấp: **400** ở `level`.
 
 Trả về 200 với [Chi tiết thành viên](#chi-tiết-thành-viên). **Áp dụng khi có lịch hẹn:** bỏ kỹ năng của người còn lịch sắp tới thì phản hồi có thêm `affectedAppointments` (số lịch cần xử lý, BR-95.24).
 
@@ -313,15 +313,19 @@ Lời mời đang chờ thì đặt `revoked`. Hết hạn, đã nhận, từ ch
 
 ## 9. Danh sách cấp nhân viên
 
+Tham chiếu: [Danh sách cấp nhân viên](./reference/staff/staffLevelsList.mdx)
+
 `GET /v1/tenants/{slug}/staff-levels`
 
 Trả về 200 `{ "items": [...] }`, mỗi phần tử như [Cấp nhân viên](#cấp-nhân-viên), sắp theo `level`.
 
 ## 10. Thêm cấp
 
+Tham chiếu: [Thêm cấp nhân viên](./reference/staff/staffLevelsAdd.mdx)
+
 `POST /v1/tenants/{slug}/staff-levels`, body `{ "name": "..." }`, 1 đến 40 ký tự.
 
-Khóa các dòng cấp của cơ sở. Đã đủ 5 cấp: **409** `STAFF_LEVEL_LIMIT`. Tên trùng cấp khác (không phân biệt hoa thường): **409** `NAME_TAKEN`. Tạo cấp có `level` bằng lớn nhất cộng 1. Trả về 201 với một phần tử như [Cấp nhân viên](#cấp-nhân-viên).
+Khóa dòng `tenants` của cơ sở (`FOR NO KEY UPDATE`) để hai lần thêm xếp hàng: khóa các dòng cấp hiện có không đủ, vì lần chờ không thấy cấp mà lần kia vừa thêm. Đã đủ 5 cấp: **409** `STAFF_LEVEL_LIMIT`. Tên trùng cấp khác (không phân biệt hoa thường): **409** `NAME_TAKEN`. Tạo cấp có `level` bằng lớn nhất cộng 1. Trả về 201 với một phần tử như [Cấp nhân viên](#cấp-nhân-viên).
 
 | Status | `code` | Câu hiển thị (MH-47) |
 |---|---|---|
@@ -330,15 +334,19 @@ Khóa các dòng cấp của cơ sở. Đã đủ 5 cấp: **409** `STAFF_LEVEL_
 
 ## 11. Đổi tên cấp
 
-`PATCH /v1/tenants/{slug}/staff-levels/{level}`, body `{ "name": "..." }`. Giữ nguyên tên và chỉ đổi hoa thường không phải trùng. Cấp không có: 404. Trả về 200 với một phần tử như [Cấp nhân viên](#cấp-nhân-viên).
+Tham chiếu: [Đổi tên cấp nhân viên](./reference/staff/staffLevelsRename.mdx)
+
+`PATCH /v1/tenants/{slug}/staff-levels/{level}`, body `{ "name": "..." }`. Giữ nguyên tên và chỉ đổi hoa thường không phải trùng. Cấp không có, hoặc `level` không phải số từ 1 đến 5: 404. Trả về 200 với một phần tử như [Cấp nhân viên](#cấp-nhân-viên).
 
 ## 12. Xóa cấp
 
+Tham chiếu: [Xóa cấp nhân viên](./reference/staff/staffLevelsRemove.mdx)
+
 `DELETE /v1/tenants/{slug}/staff-levels/{level}`
 
-1. Khóa các dòng cấp. Cấp không có: **404** `NOT_FOUND`.
+1. Khóa dòng `tenants` của cơ sở, rồi các dòng cấp (`FOR UPDATE`). Cấp không có: **404** `NOT_FOUND`.
 2. Cấp 1 khi chỉ còn một cấp: **409** `STAFF_LEVEL_PROTECTED`. Cấp không phải cấp lớn nhất: **409** `STAFF_LEVEL_NOT_LAST`.
-3. Đếm nhân viên của thành viên đang làm ở cấp (kể cả đã ngừng nhận khách) và phụ thu của biến thể đang dùng ở cấp (kể cả biến thể của dịch vụ đã ngừng dùng). Còn: **409** `STAFF_LEVEL_IN_USE` kèm `staffCount`, `surchargeCount`. Khóa ngoại từ chối nếu một nhân viên được đặt vào cấp giữa lúc đếm và lúc xóa; lần xóa được làm lại và đếm thấy.
+3. Đếm nhân viên của thành viên đang làm ở cấp (kể cả đã ngừng nhận khách) và phụ thu của biến thể đang dùng ở cấp (kể cả biến thể của dịch vụ đã ngừng dùng). Còn: **409** `STAFF_LEVEL_IN_USE` kèm `staffCount`, `surchargeCount`. Khóa ngoại chờ khóa `FOR UPDATE` của dòng cấp: một nhân viên được đặt vào cấp trước đó thì được đếm; sau đó thì lần lưu nhân viên chờ rồi báo lỗi ở `level` ([#3](#3-lưu-thành-viên) bước 8).
 4. Đặt `level` về 1 cho hồ sơ của thành viên đã gỡ ở cấp đó, xóa dòng phụ thu của biến thể đã xóa ở cấp đó (BR-95.17), rồi xóa dòng cấp. Lịch đã đặt không đổi (BR-95.29).
 
 Trả về 204.
@@ -451,6 +459,8 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu của `toc
 | `la-sen` | `ha.le@lasen.vn` chủ; `khoa@lasen.vn` quản lý; `thao@lasen.vn` (cột "Thảo") và `ngan@lasen.vn` (cột "Ngân") kỹ thuật viên; `linh.pham@email.vn` lễ tân. Một cấp "Cấp 1" |
 | `nail-ha-vy` | `havy.nail@email.vn` chủ; `linh.pham@email.vn` lễ tân; `nam.tran@email.vn` kỹ thuật viên, cột "Nam". Một cấp "Cấp 1" |
 
+Mai, Lan và Hùng làm được cả ba dịch vụ của Tóc Mây (Cắt tóc, Gội sấy, Nhuộm tóc); Thảo và Ngân làm được cả bốn dịch vụ của Lá Sen. Phụ thu theo cấp của hai biến thể Nhuộm tóc ở [Dịch vụ](./services.md#thử-trong-scalar).
+
 Lời mời mẫu, với token cố định để Scalar dùng được (hạn một năm, như link đặt lại mật khẩu mẫu):
 
 | Token | Cơ sở | Email | Trạng thái |
@@ -471,12 +481,12 @@ Danh sách ca nằm ở `apps/api/src/openapi/examples/staff.ts`, và một test
 | Quản lý xem trong phạm vi | #1 | `hung@tocmay.vn` | `slug = toc-may` | 200, chỉ thành viên có phạm vi Quận 3, không có chủ cơ sở |
 | Lễ tân xem | #1 | `linh.pham@email.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
 | Không thuộc cơ sở | #1 | `ha.le@lasen.vn` | `slug = toc-may` | 404 `NOT_FOUND` |
-| Chi tiết Mai | #2 | `chinh@tocmay.vn` | Mai | 200, hồ sơ, `level` 2 |
+| Chi tiết Mai | #2 | `chinh@tocmay.vn` | Mai | 200, hồ sơ, `level` 2, `serviceIds` có ba dịch vụ của Tóc Mây |
 | Đổi vai lễ tân sang quản lý | #3 | `chinh@tocmay.vn` | Linh, `role` `manager`, Quận 3, `takesBookings` `false` | 200 |
 | Chủ cơ sở đổi vai | #3 | `chinh@tocmay.vn` | Chính, `role` `manager` | 409 `OWNER_PROTECTED` |
 | Tắt nhận khách của kỹ thuật viên | #3 | `chinh@tocmay.vn` | Mai, `takesBookings` `false` | 409 `TECHNICIAN_MUST_TAKE_BOOKINGS` |
 | Chủ bật nhận khách | #3 | `chinh@tocmay.vn` | Chính, `takesBookings` `true`, `staffBranchId` Quận 3 | 200, `staff.displayName` "Chính", cấp 1, không kỹ năng |
-| Đổi hồ sơ và kỹ năng | #3 | `chinh@tocmay.vn` | Mai, thế mạnh mới, `serviceIds` Cắt tóc và Nhuộm tóc | 200, `serviceIds` có hai dịch vụ |
+| Đổi hồ sơ và kỹ năng | #3 | `chinh@tocmay.vn` | Mai, thế mạnh "Nhuộm, uốn, tạo kiểu", `serviceIds` Cắt tóc và Nhuộm tóc | 200, `serviceIds` có hai dịch vụ, Gội sấy mất khỏi kỹ năng |
 | Tên hiển thị trùng | #3 | `chinh@tocmay.vn` | Mai, `displayName` "lan" | 409 `NAME_TAKEN` |
 | Gỡ lễ tân | #4 | `chinh@tocmay.vn` | Linh | 200, `disabledAt` có giá trị |
 | Gỡ chủ cơ sở | #4 | `chinh@tocmay.vn` | Chính | 409 `OWNER_PROTECTED` |
@@ -495,10 +505,15 @@ Danh sách ca nằm ở `apps/api/src/openapi/examples/staff.ts`, và một test
 | Mời lại lời mời hết hạn | #7 | `chinh@tocmay.vn` | Lời mời của `khoa.do@email.vn` | 200, `status` `pending`; link `moi-khoa-het-han` thành `unknown` |
 | Thu hồi | #8 | `chinh@tocmay.vn` | Lời mời vừa gửi cho `moi@email.vn` | 200, `revoked` |
 | Thu hồi lần nữa | #8 | `chinh@tocmay.vn` | Lời mời đó | 409 `INVITATION_NOT_PENDING` |
+| Danh sách cấp | #9 | `chinh@tocmay.vn` | `slug = toc-may` | 200, ba cấp Thợ, Thợ chính, Thợ cả; `staffCount` 2, 2, 0 |
 | Thêm cấp | #10 | `chinh@tocmay.vn` | "Chuyên gia" | 201, `level` 4 |
-| Đủ 5 cấp | #10 | `chinh@tocmay.vn` | Thêm hai lần nữa | 201, rồi 409 `STAFF_LEVEL_LIMIT` |
+| Đổi tên cấp trùng tên cấp khác | #11 | `chinh@tocmay.vn` | Cấp 4, "thợ chính" | 409 `NAME_TAKEN` |
+| Đổi tên cấp | #11 | `chinh@tocmay.vn` | Cấp 4, "Chuyên viên" | 200, `level` 4, `name` "Chuyên viên" |
+| Đặt Mai ở cấp cuối | #3 | `chinh@tocmay.vn` | Mai, `level` 4 | 200, `level` 4 |
+| Xóa cấp cuối còn người | #12 | `chinh@tocmay.vn` | Cấp 4 | 409 `STAFF_LEVEL_IN_USE`, `staffCount` 1, `surchargeCount` 0 |
 | Xóa cấp không phải cấp cuối | #12 | `chinh@tocmay.vn` | Cấp 2 | 409 `STAFF_LEVEL_NOT_LAST` |
-| Xóa cấp cuối còn người | #12 | `chinh@tocmay.vn` | Cấp 3 sau khi đặt Mai ở cấp 3 | 409 `STAFF_LEVEL_IN_USE` |
+| Thêm cấp thứ năm | #10 | `chinh@tocmay.vn` | "Chuyên gia cao cấp" | 201, `level` 5 |
+| Đủ 5 cấp | #10 | `chinh@tocmay.vn` | "Cấp thứ sáu" | 409 `STAFF_LEVEL_LIMIT` |
 | Lời mời của tài khoản | #16 | `nam.tran@email.vn` | | 200, lời mời của `la-sen` và `toc-may` |
 | Nhận từ Chọn cơ sở | #17 | `nam.tran@email.vn` | Lời mời của `toc-may` | 200, `redirectTo` là `/app/toc-may/calendar` |
 | Nhận, mật khẩu ngắn | #14 | Chưa đăng nhập | `moi-thao`, mật khẩu `123456` | 400 `VALIDATION_FAILED`, `password` `TOO_SHORT` |

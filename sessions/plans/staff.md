@@ -2,7 +2,7 @@
 
 Đặc tả chính thức:
 
-- Nghiệp vụ và tiêu chí chấp nhận: `content/docs/features/staff.md` (BR-95.1 đến BR-95.40, AC-157 đến AC-234)
+- Nghiệp vụ và tiêu chí chấp nhận: `content/docs/features/staff.md` (BR-95.1 đến BR-95.40, AC-157 đến AC-235)
 - API: `content/docs/api/staff.md`; phần đổi ở `content/docs/api/services.md` (#6, #8, #9) và `content/docs/api/auth.md` (#4, #5)
 - Màn hình: `content/docs/screens/staff.md` (MH-47, MH-48, MH-05, MH-06, phần của MH-44 và MH-45); `content/docs/screens/services.md`, `content/docs/screens/select-workspace.md`
 - Bảng: `content/docs/architecture/erd.md` mục 2, 4, 5 và 10
@@ -163,7 +163,78 @@ Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại h�
 
 ## Prompt S1b
 
-Viết sau khi S1a được duyệt.
+```text
+Làm trong datn-saas: git checkout main && git pull && git checkout -b feat/staff-profiles-api.
+datn-docs: git checkout main && git pull && git checkout -b docs/staff-s1b.
+
+Bước 0, sửa CI của hai PR S1a đã merge (mỗi repo một commit riêng, làm trước mọi việc khác):
+a. datn-saas, e2e fail vì seed S1a cho linh.pham@email.vn thêm thành viên ở la-sen (lời mời mẫu
+   moi-linh-da-nhan), nên Linh có 3 cơ sở. Đặc tả cố ý như vậy: sửa test, không sửa seed.
+   apps/web/e2e/login.spec.ts AC-23: toHaveCount(3), đổi tên test cho khớp ("an account of several
+   workspaces..."). apps/web/e2e/language.spec.ts: "works at 3 businesses". Tìm thêm chỗ nào trong e2e
+   còn giả định Linh có 2 cơ sở. Chạy pnpm test:e2e (hoặc ít nhất login.spec và language.spec) cho qua.
+   Commit: test(web): Linh works at three businesses since the staff seed.
+b. Cả hai repo: pnpm audit --audit-level=high báo critical cross-spawn <7.1.0 (GHSA-ghv9-86vm-4v8m,
+   qua shadcn > execa). Thêm vào pnpm-workspace.yaml:
+     overrides:
+       cross-spawn: ^7.1.0
+   kèm một dòng chú thích lý do, pnpm install, pnpm audit --audit-level=high qua. Nếu minimumReleaseAge
+   chặn bản vá thì dừng lại báo mình, không hạ minimumReleaseAge. Commit: chore(deps): override
+   cross-spawn to 7.1 for GHSA-ghv9-86vm-4v8m. Ở datn-saas commit này vào feat/staff-profiles-api, ở
+   datn-docs vào docs/staff-s1b.
+
+Đọc: datn-docs/CLAUDE.md, datn-saas/CLAUDE.md, mục mới nhất của sessions/progress/,
+sessions/plans/staff.md (mục S1b là danh sách việc), features/staff.md (BR-95.15 đến 95.29, 95.40;
+AC-185 đến AC-211, AC-232, AC-233), api/staff.md (#2, #3, #9 đến #12, "Thử trong Scalar"),
+features/services.md và api/services.md (#6, #8, #9, BR-94.29), erd.md mục 4, 5 và 10, T-07. Làm theo
+khuôn S1a đã merge: apps/api/src/staff/*, services/*, packages/shared/src/{staff,services}.ts,
+openapi/examples/{staff,sample-staff}.ts, scripts/seed.ts, test/support/*.
+
+Việc (chi tiết ở plan S1b; chỗ nào plan và đặc tả khác nhau thì theo đặc tả):
+1. Migration mới, không sửa migration cũ: bảng staff_skills, service_level_surcharges (RLS ENABLE +
+   FORCE, khóa ngoại kèm tenant_id, check phụ thu 0 < x ≤ 100.000.000 và bội 1.000, mỗi (biến thể, cấp)
+   một dòng, khóa ngoại tới staff_levels theo (tenant_id, level)); service_prices bỏ cột level,
+   branch_id not null, U (variant_id, branch_id). Kiểm trước trong migration là không có dòng nào dùng
+   level hoặc branch_id rỗng; có thì dừng báo mình.
+2. Domain thuần ở packages/shared (web dùng lại): priceAt(variant, branch, level?) mở rộng hàm của
+   BR-94.29, anyonePrice (BR-95.28), priceFrom và khoảng giá của dịch vụ, kiểm tổng giá cộng phụ thu
+   ≤ 100.000.000 ở mọi chi nhánh đang dùng (BR-95.26), kiểm xóa cấp (cuối, cấp 1 duy nhất, còn dùng).
+   fast-check: priceFrom đối chiếu bản vét cạn trên mọi cặp (chi nhánh, người).
+3. #9 đến #12 đúng thứ tự xử lý của api/staff.md. Thêm cấp: tối đa 5, tên không trùng (không phân biệt
+   hoa thường), hai lần thêm cùng lúc không ra hai cấp cùng số. Xóa cấp (#12): 409 STAFF_LEVEL_NOT_LAST,
+   STAFF_LEVEL_PROTECTED, STAFF_LEVEL_IN_USE kèm staffCount, surchargeCount; cùng transaction đưa hồ sơ
+   của thành viên đã gỡ về cấp 1 và xóa phụ thu của biến thể đã xóa (BR-95.17).
+4. #3 thêm profile, level, serviceIds (schema strict của S1a đang không có các trường này): tên hiển
+   thị trùng trong chi nhánh 409 NAME_TAKEN (không tự thêm số khi sửa tay), level phải có trong
+   staff_levels, serviceIds thay cả tập (id lạ 404, dịch vụ đã ngừng dùng 409 SERVICE_ARCHIVED, dòng cũ
+   của dịch vụ đã ngừng dùng giữ nguyên). Khóa dịch vụ trước, tài nguyên sau, cùng thứ tự với #9 của
+   Dịch vụ để hai lần lưu chạm cùng dòng xếp hàng, không deadlock. #2 trả serviceIds thật; bỏ TODO ở
+   members.service.ts.
+5. Dịch vụ: #6 thêm staffCount (BR-95.40) và priceFromVnd (BR-95.28); #8 thêm levelSurcharges, levels,
+   staff; #9 nhận levelSurcharges và staffIds (thiếu thì giữ nguyên), kiểm tổng giá, thay phía dịch vụ
+   của staff_skills (chỉ nhân viên đang nhận khách). Sửa test cũ của Dịch vụ theo service_prices mới.
+6. "Áp dụng khi có lịch hẹn" (BR-95.24, BR-95.29, affectedAppointments, AC-201, AC-211): luôn 0 hoặc
+   bỏ trường theo đặc tả, ghi TODO kèm mã quy tắc.
+7. Schema Zod strict, mã lỗi mới ở packages/shared.
+8. Seed id cố định: kỹ năng của nhân viên Tóc Mây và Lá Sen theo datn-docs/mock/fixtures; phụ thu hai
+   biến thể Nhuộm tóc (cấp 2 +50.000 và +70.000, cấp 3 +100.000 và +140.000). Ví dụ Scalar cho #3, #9
+   đến #12 của api/staff.md và ca phụ thu, staffIds của api/services.md. Seed chạy lại nhiều lần vẫn ra
+   cùng dữ liệu.
+9. Test AC-185 đến AC-211, AC-232, AC-233, tên test bắt đầu bằng mã BR. Đồng thời (AC-188, AC-192,
+   AC-203) là integration với Testcontainers, không mock DB; AC-208 đến AC-210 là unit. Có ca RLS: id
+   cấp, dịch vụ của la-sen trả 404. Test cũ của staff, services, auth vẫn qua.
+
+Xong datn-saas: pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm test:e2e
+qua (e2e vì #6, #8 đổi hình dạng mà web Dịch vụ đang dùng). Mở PR feat/staff-profiles-api, mục "Tự
+quyết", ghi rõ bước 0 trong mô tả, không merge.
+
+datn-docs, nhánh docs/staff-s1b: pnpm sync:openapi với openapi.json mới; link "Tham chiếu" cho #9 đến
+#12 ở api/staff.md và các endpoint đổi ở api/services.md; ghi prompt này vào mục "Prompt S1b" của
+sessions/plans/staff.md; chỗ code buộc phải khác đặc tả thì sửa đặc tả và ghi lý do trong PR; thêm mục
+tiến độ (ghi cả việc sửa CI của S1a). pnpm build, prettier --check, pnpm audit --audit-level=high.
+Mở PR, không merge.
+Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại hỏi mình.
+```
 
 ## Prompt S2
 

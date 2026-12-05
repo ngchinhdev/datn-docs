@@ -277,7 +277,7 @@ Xử lý, sau các bước chung:
    | `variants` | `INVALID_VALUE` | Không có biến thể nào, hoặc hơn 10 |
    | `variants.{i}.name` | `REQUIRED`, `TOO_LONG`, `INVALID_VALUE` | Rỗng, quá dài, hoặc trùng một biến thể đứng trước nó trong mảng |
    | `variants.{i}.shortName` | `REQUIRED`, `TOO_LONG` | Rỗng, hoặc quá 20 ký tự |
-   | `variants.{i}.priceVnd`, `…branchPrices.{k}.priceVnd` | `INVALID_VALUE` | Không là số nguyên, ngoài 0 đến 100.000.000, không là bội của 1.000 |
+   | `variants.{i}.priceVnd`, `…branchPrices.{k}.priceVnd` | `INVALID_VALUE` | Không là số nguyên, ngoài 0 đến 100.000.000, không là bội của 1.000; hoặc `variants.{i}.priceVnd` khi biến thể giữ phụ thu có sẵn (không gửi `levelSurcharges`) mà giá mới cộng phụ thu vượt 100.000.000 ở một chi nhánh đang dùng (BR-95.26) |
    | `variants.{i}.segments` | `INVALID_VALUE` | Không có đoạn nào, hơn 8 đoạn, không có đoạn Làm (BR-94.24), hoặc phần khách thấy quá 480 phút (BR-94.27) |
    | `variants.{i}.segments.{j}.label` | `REQUIRED`, `TOO_LONG` | Rỗng, hoặc quá 40 ký tự |
    | `variants.{i}.segments.{j}.minutes` | `INVALID_VALUE` | Ngoài 5 đến 480, hoặc không là bội của 5 |
@@ -288,7 +288,7 @@ Xử lý, sau các bước chung:
    | `variants.{i}.levelSurcharges.{k}.surchargeVnd` | `INVALID_VALUE` | Không là số nguyên, ngoài 0 đến 100.000.000, không là bội của 1.000, hoặc cộng với giá gốc hay giá chi nhánh đang dùng vượt 100.000.000 (BR-95.26) |
    | `staffIds` | `INVALID_VALUE` | Một id hai lần |
 2. Khóa dòng dịch vụ (`SELECT ... FOR NO KEY UPDATE`); hai `PUT` cùng dịch vụ xếp hàng ở đây, và các bước sau đọc dữ liệu mà lần lưu trước để lại. Dịch vụ đã ngừng dùng: **409** `SERVICE_ARCHIVED`.
-3. Tìm các id trong body theo `tenant_id`: `groupId`, `resourceTypeId` của đoạn và dọn dẹp, `branchId` của giá, `variants[].id` không thuộc cơ sở hoặc không phải biến thể đang dùng của dịch vụ này: **404** `NOT_FOUND`. Nhóm đích được đọc bằng `SELECT ... FOR SHARE`, nên xóa nhóm chạy cùng lúc không để dịch vụ trỏ tới nhóm đã xóa (AC-116). `branchId` là chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`. `staffIds` không phải tài nguyên nhân viên đang nhận khách của cơ sở: **404** `NOT_FOUND`.
+3. Tìm các id trong body theo `tenant_id`: `groupId`, `resourceTypeId` của đoạn và dọn dẹp, `branchId` của giá, `variants[].id` không thuộc cơ sở hoặc không phải biến thể đang dùng của dịch vụ này: **404** `NOT_FOUND`. Nhóm đích được đọc bằng `SELECT ... FOR SHARE`, nên xóa nhóm chạy cùng lúc không để dịch vụ trỏ tới nhóm đã xóa (AC-116). `branchId` là chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`. `staffIds` không phải tài nguyên nhân viên đang nhận khách của cơ sở (cột lịch đang dùng, ở chi nhánh đang dùng): **404** `NOT_FOUND`. Có `staffIds` thì khóa mọi tài nguyên nhân viên đang nhận khách (`FOR NO KEY UPDATE`, theo `id`) ngay sau khi khóa dịch vụ, trước khi ghi dòng nào.
 4. Các luật cần biết loại nhân viên, báo **400** `VALIDATION_FAILED`: mọi đoạn Làm phải chiếm loại nhân viên, đoạn Chờ không chiếm loại nhân viên và phải chiếm ít nhất một loại khác (BR-94.26) báo ở `…segments.{j}.resourceTypeIds`; `…cleanups.{k}.resourceTypeId` là loại nhân viên hoặc không đoạn nào của biến thể chiếm (BR-94.28).
 5. Tên trùng dịch vụ đang dùng khác: **409** `NAME_TAKEN`.
 6. Ghi theo thứ tự, trong transaction đã khóa ở bước 2:
@@ -296,7 +296,7 @@ Xử lý, sau các bước chung:
    2. Biến thể đang dùng không có trong `variants` thì đặt `archived_at` bằng `Clock.now()` (BR-94.21). Làm bước này trước khi ghi biến thể khác, để tên của biến thể vừa ẩn dùng lại được trong cùng lần lưu (BR-94.18).
    3. Biến thể có `id`: cập nhật `name`, `short_name`, `price_vnd`, `sort`; tên đổi chỗ giữa hai biến thể được giữ (A thành B, B thành A) thì mỗi biến thể lấy tạm id của nó làm tên trước, để chỉ mục duy nhất không thấy hai tên trùng. Biến thể không có `id`: tạo mới.
    4. Với mỗi biến thể: thay toàn bộ đoạn và loại tài nguyên mỗi đoạn, thay toàn bộ dọn dẹp, thay các dòng `service_prices` của chi nhánh đang dùng, và nếu gửi `levelSurcharges` thì thay các dòng `service_level_surcharges`. Dòng giá của chi nhánh đã ngừng dùng không bị chạm tới (BR-94.29).
-   5. Nếu gửi `staffIds`: thay các dòng `staff_skills` của dịch vụ cho nhân viên đang nhận khách; dòng của người đã ngừng nhận khách giữ nguyên (BR-95.25). Khóa dòng dịch vụ (bước 2) trước, rồi các dòng tài nguyên theo thứ tự `id`, cùng thứ tự với [Nhân sự #3](./staff.md#3-lưu-thành-viên).
+   5. Nếu gửi `staffIds`: thay các dòng `staff_skills` của dịch vụ cho nhân viên đang nhận khách; dòng của người đã ngừng nhận khách giữ nguyên (BR-95.25). Khóa dòng dịch vụ (bước 2) trước, rồi các dòng tài nguyên theo thứ tự `id` (bước 3); [Nhân sự #3](./staff.md#3-lưu-thành-viên) khóa mọi dịch vụ (`FOR SHARE`) trước tài nguyên, nên hai lần lưu chạm cùng một người xếp hàng ở dòng dịch vụ, không khóa chết.
 7. Vi phạm chỉ mục duy nhất của tên dịch vụ hoặc tên biến thể do hai yêu cầu cùng lúc: **409** `NAME_TAKEN`; vi phạm khóa ngoại của nhóm: **404** `NOT_FOUND`.
 
 Trả về 200 với [Chi tiết dịch vụ](#hình-dạng-dùng-chung). Lịch đã đặt không bị chạm tới (BR-94.31).
@@ -387,7 +387,7 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-m
 | Thứ tự nhóm thiếu id | #5 | `chinh@tocmay.vn` | Chỉ Gội và Cắt | 409 `ORDER_MISMATCH` |
 | Xóa nhóm còn dịch vụ | #4 | `chinh@tocmay.vn` | Nhóm "Cắt" | 409 `SERVICE_GROUP_IN_USE`, `count` 1 |
 | Xóa nhóm trống | #4 | `chinh@tocmay.vn` | Nhóm "Phục hồi" | 204 |
-| Danh sách dịch vụ | #6 | `chinh@tocmay.vn` | `slug = toc-may` | 200, ba dịch vụ; Nhuộm tóc có `variantCount` 2, `visibleMinutes` 105 đến 120 |
+| Danh sách dịch vụ | #6 | `chinh@tocmay.vn` | `slug = toc-may` | 200, ba dịch vụ; Nhuộm tóc có `variantCount` 2, `visibleMinutes` 105 đến 120, `priceFromVnd` 500000, `staffCount` 3 |
 | Tìm không dấu | #6 | `chinh@tocmay.vn` | `q = nhuom` | 200, chỉ "Nhuộm tóc" |
 | Danh sách Lá Sen | #6 | `ha.le@lasen.vn` | `slug = la-sen` | 200, bốn dịch vụ |
 | Thêm dịch vụ | #7 | `chinh@tocmay.vn` | "Uốn tóc", nhóm "Nhuộm và uốn", biến thể "Tóc ngắn", 600000, 90 phút | 201, một đoạn Làm 90 phút chiếm loại Thợ, `bookableOnline` `false` |

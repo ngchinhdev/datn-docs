@@ -101,7 +101,7 @@ description: Thành viên của cơ sở, lời mời, vai trò, chi nhánh, nh�
 
 | Mã | Quy tắc |
 |---|---|
-| BR-95.26 | Mỗi biến thể có thể đặt phụ thu cho từng cấp: số nguyên VND từ 0 đến 100.000.000, bội của 1.000; không đặt là 0. Phụ thu 0 không lưu dòng. Cấp phải có trong `staff_levels`, mỗi cấp một lần. Với mọi chi nhánh đang dùng, giá gốc hoặc giá riêng chi nhánh cộng phụ thu không quá 100.000.000: sai thì 400 `VALIDATION_FAILED` ở `variants.{i}.levelSurcharges.{k}.surchargeVnd` |
+| BR-95.26 | Mỗi biến thể có thể đặt phụ thu cho từng cấp: số nguyên VND từ 0 đến 100.000.000, bội của 1.000; không đặt là 0. Phụ thu 0 không lưu dòng. Cấp phải có trong `staff_levels`, mỗi cấp một lần. Với mọi chi nhánh đang dùng, giá gốc hoặc giá riêng chi nhánh cộng phụ thu không quá 100.000.000: sai thì 400 `VALIDATION_FAILED` ở `variants.{i}.levelSurcharges.{k}.surchargeVnd`. Biến thể giữ phụ thu có sẵn (lần lưu không gửi `levelSurcharges`) mà giá mới làm tổng vượt thì lỗi ở `variants.{i}.priceVnd` |
 | BR-95.27 | Giá của biến thể ở một chi nhánh với người làm ở một cấp = giá riêng chi nhánh (không có thì giá gốc) + phụ thu của cấp đó (không có là 0) (BR-02, BR-56). Hàm `priceAt(variant, branch, level)` là hàm thuần ở `packages/shared`; bỏ `level` thì không có phụ thu, như `priceAt(variant, branch)` của [BR-94.29](./services.md) |
 | BR-95.28 | "Bất kỳ ai" (BR-56) trả giá của cấp thấp nhất, theo số cấp, trong số nhân viên đang nhận khách có kỹ năng ở chi nhánh đang tính. "Giá từ" (MH-44) và "Khách thấy" (MH-45) tính giá đó ở từng chi nhánh đang dùng có ít nhất một người làm được, rồi lấy thấp nhất; biến thể có nhiều giá thì lấy thấp nhất của các biến thể. Chưa chi nhánh nào có người làm được thì lấy giá cấp 1 ở mọi chi nhánh đang dùng |
 | BR-95.29 | Sửa phụ thu, cấp của nhân viên, hay xóa cấp chỉ áp cho lịch đặt sau (BR-12, BR-59). **Áp dụng khi có lịch hẹn:** lịch đã đặt giữ giá lúc đặt |
@@ -275,6 +275,7 @@ Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy t�
 | AC-209 | Cùng biến thể, phụ thu [0, 50.000, 100.000]; Quận 3 có Lan (cấp 1) và Mai (cấp 2); Quận 7 có Hùng (cấp 3) | `GET` danh sách dịch vụ; Lan bỏ kỹ năng; không ai còn kỹ năng | `priceFromVnd` là 500.000; 550.000; 500.000 (cấp 1 ở chi nhánh rẻ nhất) | BR-95.28 |
 | AC-210 | Hàm "Bất kỳ ai" (hàm thuần) | Chi nhánh có người cấp 3, 2; chi nhánh có người cấp 3 | Giá của cấp 2; giá của cấp 3. Phụ thu cấp 1 lớn hơn cấp 2 thì vẫn lấy cấp nhỏ nhất theo số cấp | BR-95.28 |
 | AC-211 | **Áp dụng khi có lịch hẹn.** Dịch vụ có 6 lịch sắp tới | Sửa phụ thu, đổi cấp của một nhân viên | 6 lịch giữ giá lúc đặt | BR-95.29 |
+| AC-235 | Biến thể giá gốc 99.000.000, phụ thu cấp 2 là 500.000 | `PUT` giá 99.800.000 không gửi `levelSurcharges`; `PUT` giá 99.400.000 | 400 ở `variants.0.priceVnd`; 200 | BR-95.26 |
 
 ### Lời mời
 

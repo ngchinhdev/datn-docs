@@ -19124,6 +19124,11 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 9007199254740991
+                          },
+                          "staffCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
                           }
                         },
                         "required": [
@@ -19135,7 +19140,8 @@
                           "sort",
                           "variantCount",
                           "visibleMinutes",
-                          "priceFromVnd"
+                          "priceFromVnd",
+                          "staffCount"
                         ],
                         "additionalProperties": false
                       }
@@ -19163,7 +19169,8 @@
                             "min": 30,
                             "max": 30
                           },
-                          "priceFromVnd": 80000
+                          "priceFromVnd": 80000,
+                          "staffCount": 3
                         },
                         {
                           "id": "01930000-0000-7000-8000-000000000311",
@@ -19177,7 +19184,8 @@
                             "min": 45,
                             "max": 60
                           },
-                          "priceFromVnd": 150000
+                          "priceFromVnd": 150000,
+                          "staffCount": 3
                         },
                         {
                           "id": "01930000-0000-7000-8000-000000000313",
@@ -19191,7 +19199,8 @@
                             "min": 105,
                             "max": 120
                           },
-                          "priceFromVnd": 500000
+                          "priceFromVnd": 500000,
+                          "staffCount": 3
                         }
                       ]
                     }
@@ -19212,7 +19221,8 @@
                             "min": 105,
                             "max": 120
                           },
-                          "priceFromVnd": 500000
+                          "priceFromVnd": 500000,
+                          "staffCount": 3
                         }
                       ]
                     }
@@ -19233,7 +19243,8 @@
                             "min": 90,
                             "max": 90
                           },
-                          "priceFromVnd": 450000
+                          "priceFromVnd": 450000,
+                          "staffCount": 2
                         },
                         {
                           "id": "01930000-0000-7000-8000-000000000412",
@@ -19247,7 +19258,8 @@
                             "min": 60,
                             "max": 90
                           },
-                          "priceFromVnd": 350000
+                          "priceFromVnd": 350000,
+                          "staffCount": 2
                         },
                         {
                           "id": "01930000-0000-7000-8000-000000000413",
@@ -19261,7 +19273,8 @@
                             "min": 60,
                             "max": 60
                           },
-                          "priceFromVnd": 400000
+                          "priceFromVnd": 400000,
+                          "staffCount": 2
                         },
                         {
                           "id": "01930000-0000-7000-8000-000000000414",
@@ -19275,7 +19288,8 @@
                             "min": 45,
                             "max": 45
                           },
-                          "priceFromVnd": 200000
+                          "priceFromVnd": 200000,
+                          "staffCount": 2
                         }
                       ]
                     }
@@ -20062,6 +20076,30 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "levelSurcharges": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "level": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 5,
+                                  "example": 2
+                                },
+                                "surchargeVnd": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "level",
+                                "surchargeVnd"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -20072,7 +20110,8 @@
                           "visibleMinutes",
                           "segments",
                           "cleanups",
-                          "branchPrices"
+                          "branchPrices",
+                          "levelSurcharges"
                         ],
                         "additionalProperties": false
                       }
@@ -20109,6 +20148,79 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5,
+                            "example": 2
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Thợ"
+                          }
+                        },
+                        "required": [
+                          "level",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "staff": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "displayName": {
+                            "type": "string",
+                            "example": "Mai"
+                          },
+                          "title": {
+                            "type": "string",
+                            "example": "Thợ chính"
+                          },
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5,
+                            "example": 2
+                          },
+                          "branchId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "bookableOnline": {
+                            "type": "boolean"
+                          },
+                          "hasSkill": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "displayName",
+                          "title",
+                          "level",
+                          "branchId",
+                          "bookableOnline",
+                          "hasSkill"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -20121,7 +20233,9 @@
                     "updatedAt",
                     "upcomingAppointments",
                     "variants",
-                    "branches"
+                    "branches",
+                    "levels",
+                    "staff"
                   ],
                   "additionalProperties": false
                 },
@@ -20155,7 +20269,8 @@
                             }
                           ],
                           "cleanups": [],
-                          "branchPrices": []
+                          "branchPrices": [],
+                          "levelSurcharges": []
                         }
                       ],
                       "branches": [
@@ -20167,6 +20282,49 @@
                             "01930000-0000-7000-8000-000000000112",
                             "01930000-0000-7000-8000-000000000113"
                           ]
+                        }
+                      ],
+                      "levels": [
+                        {
+                          "level": 1,
+                          "name": "Thợ"
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính"
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả"
+                        }
+                      ],
+                      "staff": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": false
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "level": 1,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": false
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": false
                         }
                       ]
                     }
@@ -21379,7 +21537,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Thông tin, biến thể, đoạn, dọn dẹp, giá chi nhánh và các chi nhánh đang dùng với loại tài nguyên của chúng; xem được cả dịch vụ đã ngừng dùng",
+            "description": "Thông tin, biến thể, đoạn, dọn dẹp, giá chi nhánh, phụ thu theo cấp, các chi nhánh đang dùng với loại tài nguyên của chúng, các cấp và nhân viên đang nhận khách kèm ai làm được dịch vụ; xem được cả dịch vụ đã ngừng dùng",
             "content": {
               "application/json": {
                 "schema": {
@@ -21543,6 +21701,30 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "levelSurcharges": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "level": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 5,
+                                  "example": 2
+                                },
+                                "surchargeVnd": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "level",
+                                "surchargeVnd"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -21553,7 +21735,8 @@
                           "visibleMinutes",
                           "segments",
                           "cleanups",
-                          "branchPrices"
+                          "branchPrices",
+                          "levelSurcharges"
                         ],
                         "additionalProperties": false
                       }
@@ -21590,6 +21773,79 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5,
+                            "example": 2
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Thợ"
+                          }
+                        },
+                        "required": [
+                          "level",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "staff": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "displayName": {
+                            "type": "string",
+                            "example": "Mai"
+                          },
+                          "title": {
+                            "type": "string",
+                            "example": "Thợ chính"
+                          },
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5,
+                            "example": 2
+                          },
+                          "branchId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "bookableOnline": {
+                            "type": "boolean"
+                          },
+                          "hasSkill": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "displayName",
+                          "title",
+                          "level",
+                          "branchId",
+                          "bookableOnline",
+                          "hasSkill"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -21602,7 +21858,9 @@
                     "updatedAt",
                     "upcomingAppointments",
                     "variants",
-                    "branches"
+                    "branches",
+                    "levels",
+                    "staff"
                   ],
                   "additionalProperties": false
                 },
@@ -21676,6 +21934,16 @@
                             }
                           ],
                           "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 50000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 100000
+                            }
+                          ],
                           "visibleMinutes": 105
                         },
                         {
@@ -21735,6 +22003,16 @@
                             }
                           ],
                           "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 70000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 140000
+                            }
+                          ],
                           "visibleMinutes": 120
                         }
                       ],
@@ -21747,6 +22025,49 @@
                             "01930000-0000-7000-8000-000000000112",
                             "01930000-0000-7000-8000-000000000113"
                           ]
+                        }
+                      ],
+                      "levels": [
+                        {
+                          "level": 1,
+                          "name": "Thợ"
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính"
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả"
+                        }
+                      ],
+                      "staff": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "level": 1,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
                         }
                       ]
                     }
@@ -22166,6 +22487,18 @@
                 "summary": "Giá chi nhánh",
                 "value": "01930000-0000-7000-8000-000000000313"
               },
+              "dat-phu-thu-theo-cap": {
+                "summary": "Đặt phụ thu theo cấp",
+                "value": "01930000-0000-7000-8000-000000000313"
+              },
+              "phu-thu-sai": {
+                "summary": "Phụ thu sai",
+                "value": "01930000-0000-7000-8000-000000000313"
+              },
+              "doi-nguoi-lam-duoc": {
+                "summary": "Đổi người làm được",
+                "value": "01930000-0000-7000-8000-000000000313"
+              },
               "sua-dich-vu-da-ngung": {
                 "summary": "Sửa dịch vụ đã ngừng dùng",
                 "value": "01930000-0000-7000-8000-000000000312"
@@ -22341,6 +22674,32 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "levelSurcharges": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "level": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 5,
+                                "example": 2
+                              },
+                              "surchargeVnd": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100000000,
+                                "multipleOf": 1000,
+                                "example": 50000
+                              }
+                            },
+                            "required": [
+                              "level",
+                              "surchargeVnd"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -22355,6 +22714,15 @@
                     },
                     "minItems": 1,
                     "maxItems": 10
+                  },
+                  "staffIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    }
                   }
                 },
                 "required": [
@@ -22431,7 +22799,17 @@
                             "minutes": 10
                           }
                         ],
-                        "branchPrices": []
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 50000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 100000
+                          }
+                        ]
                       },
                       {
                         "id": "01930000-0000-7000-8000-000000000325",
@@ -22489,7 +22867,17 @@
                             "minutes": 10
                           }
                         ],
-                        "branchPrices": []
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ]
                       }
                     ]
                   }
@@ -22566,7 +22954,17 @@
                             "minutes": 10
                           }
                         ],
-                        "branchPrices": []
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 50000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 100000
+                          }
+                        ]
                       },
                       {
                         "id": "01930000-0000-7000-8000-000000000325",
@@ -22624,7 +23022,17 @@
                             "minutes": 10
                           }
                         ],
-                        "branchPrices": []
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ]
                       }
                     ]
                   }
@@ -22693,7 +23101,17 @@
                             "minutes": 10
                           }
                         ],
-                        "branchPrices": []
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 50000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 100000
+                          }
+                        ]
                       },
                       {
                         "name": "Tóc dài",
@@ -22750,7 +23168,17 @@
                             "minutes": 10
                           }
                         ],
-                        "branchPrices": []
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ]
                       }
                     ]
                   }
@@ -22824,6 +23252,16 @@
                             "branchId": "<id lấy từ phản hồi của ca trước (newBranch)>",
                             "priceVnd": 520000
                           }
+                        ],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 50000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 100000
+                          }
                         ]
                       },
                       {
@@ -22882,8 +23320,473 @@
                           }
                         ],
                         "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ],
                         "id": "<id lấy từ phản hồi của ca trước (dyeLong)>"
                       }
+                    ]
+                  }
+                },
+                "dat-phu-thu-theo-cap": {
+                  "summary": "Đặt phụ thu theo cấp",
+                  "value": {
+                    "name": "Nhuộm tóc",
+                    "groupId": "01930000-0000-7000-8000-000000000303",
+                    "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "bookableOnline": true,
+                    "variants": [
+                      {
+                        "id": "01930000-0000-7000-8000-000000000324",
+                        "name": "Tóc ngắn",
+                        "shortName": "Nhuộm ngắn",
+                        "priceVnd": 500000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 30,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [
+                          {
+                            "branchId": "<id lấy từ phản hồi của ca trước (newBranch)>",
+                            "priceVnd": 520000
+                          }
+                        ],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 60000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 120000
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Tóc dài",
+                        "shortName": "Nhuộm dài",
+                        "priceVnd": 700000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 40,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 20,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ],
+                        "id": "<id lấy từ phản hồi của ca trước (dyeLong)>"
+                      }
+                    ]
+                  }
+                },
+                "phu-thu-sai": {
+                  "summary": "Phụ thu sai",
+                  "value": {
+                    "name": "Nhuộm tóc",
+                    "groupId": "01930000-0000-7000-8000-000000000303",
+                    "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "bookableOnline": true,
+                    "variants": [
+                      {
+                        "id": "01930000-0000-7000-8000-000000000324",
+                        "name": "Tóc ngắn",
+                        "shortName": "Nhuộm ngắn",
+                        "priceVnd": 500000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 30,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [
+                          {
+                            "branchId": "<id lấy từ phản hồi của ca trước (newBranch)>",
+                            "priceVnd": 520000
+                          }
+                        ],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 150500
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Tóc dài",
+                        "shortName": "Nhuộm dài",
+                        "priceVnd": 700000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 40,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 20,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ],
+                        "id": "<id lấy từ phản hồi của ca trước (dyeLong)>"
+                      }
+                    ]
+                  }
+                },
+                "doi-nguoi-lam-duoc": {
+                  "summary": "Đổi người làm được",
+                  "value": {
+                    "name": "Nhuộm tóc",
+                    "groupId": "01930000-0000-7000-8000-000000000303",
+                    "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "bookableOnline": true,
+                    "variants": [
+                      {
+                        "id": "01930000-0000-7000-8000-000000000324",
+                        "name": "Tóc ngắn",
+                        "shortName": "Nhuộm ngắn",
+                        "priceVnd": 500000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 30,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [
+                          {
+                            "branchId": "<id lấy từ phản hồi của ca trước (newBranch)>",
+                            "priceVnd": 520000
+                          }
+                        ],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 60000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 120000
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Tóc dài",
+                        "shortName": "Nhuộm dài",
+                        "priceVnd": 700000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 40,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 20,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ],
+                        "id": "<id lấy từ phản hồi của ca trước (dyeLong)>"
+                      }
+                    ],
+                    "staffIds": [
+                      "01930000-0000-7000-8000-000000000121"
                     ]
                   }
                 },
@@ -22912,7 +23815,8 @@
                           }
                         ],
                         "cleanups": [],
-                        "branchPrices": []
+                        "branchPrices": [],
+                        "levelSurcharges": []
                       }
                     ]
                   }
@@ -22923,7 +23827,7 @@
         },
         "responses": {
           "200": {
-            "description": "Đã lưu một lần thông tin chung, biến thể, đoạn, dọn dẹp và giá chi nhánh (BR-94.16)",
+            "description": "Đã lưu một lần thông tin chung, biến thể, đoạn, dọn dẹp, giá chi nhánh, phụ thu theo cấp và ai làm được (BR-94.16, BR-95.25, BR-95.26)",
             "content": {
               "application/json": {
                 "schema": {
@@ -23087,6 +23991,30 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "levelSurcharges": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "level": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 5,
+                                  "example": 2
+                                },
+                                "surchargeVnd": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "level",
+                                "surchargeVnd"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -23097,7 +24025,8 @@
                           "visibleMinutes",
                           "segments",
                           "cleanups",
-                          "branchPrices"
+                          "branchPrices",
+                          "levelSurcharges"
                         ],
                         "additionalProperties": false
                       }
@@ -23134,6 +24063,79 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5,
+                            "example": 2
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Thợ"
+                          }
+                        },
+                        "required": [
+                          "level",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "staff": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "displayName": {
+                            "type": "string",
+                            "example": "Mai"
+                          },
+                          "title": {
+                            "type": "string",
+                            "example": "Thợ chính"
+                          },
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5,
+                            "example": 2
+                          },
+                          "branchId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "bookableOnline": {
+                            "type": "boolean"
+                          },
+                          "hasSkill": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "displayName",
+                          "title",
+                          "level",
+                          "branchId",
+                          "bookableOnline",
+                          "hasSkill"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -23146,7 +24148,9 @@
                     "updatedAt",
                     "upcomingAppointments",
                     "variants",
-                    "branches"
+                    "branches",
+                    "levels",
+                    "staff"
                   ],
                   "additionalProperties": false
                 },
@@ -23220,6 +24224,16 @@
                             }
                           ],
                           "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 50000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 100000
+                            }
+                          ],
                           "visibleMinutes": 110
                         },
                         {
@@ -23279,6 +24293,16 @@
                             }
                           ],
                           "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 70000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 140000
+                            }
+                          ],
                           "visibleMinutes": 120
                         }
                       ],
@@ -23291,6 +24315,49 @@
                             "01930000-0000-7000-8000-000000000112",
                             "01930000-0000-7000-8000-000000000113"
                           ]
+                        }
+                      ],
+                      "levels": [
+                        {
+                          "level": 1,
+                          "name": "Thợ"
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính"
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả"
+                        }
+                      ],
+                      "staff": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "level": 1,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
                         }
                       ]
                     }
@@ -23364,6 +24431,16 @@
                             }
                           ],
                           "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 50000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 100000
+                            }
+                          ],
                           "visibleMinutes": 105
                         },
                         {
@@ -23422,6 +24499,16 @@
                             }
                           ],
                           "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 70000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 140000
+                            }
+                          ],
                           "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
                           "visibleMinutes": 120
                         }
@@ -23435,6 +24522,49 @@
                             "01930000-0000-7000-8000-000000000112",
                             "01930000-0000-7000-8000-000000000113"
                           ]
+                        }
+                      ],
+                      "levels": [
+                        {
+                          "level": 1,
+                          "name": "Thợ"
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính"
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả"
+                        }
+                      ],
+                      "staff": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "level": 1,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
                         }
                       ]
                     }
@@ -23513,6 +24643,16 @@
                               "priceVnd": 520000
                             }
                           ],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 50000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 100000
+                            }
+                          ],
                           "visibleMinutes": 105
                         },
                         {
@@ -23571,6 +24711,16 @@
                             }
                           ],
                           "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 70000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 140000
+                            }
+                          ],
                           "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
                           "visibleMinutes": 120
                         }
@@ -23590,6 +24740,483 @@
                           "name": "Tóc Mây Quận 7",
                           "resourceTypeIds": []
                         }
+                      ],
+                      "levels": [
+                        {
+                          "level": 1,
+                          "name": "Thợ"
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính"
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả"
+                        }
+                      ],
+                      "staff": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "level": 1,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        }
+                      ]
+                    }
+                  },
+                  "dat-phu-thu-theo-cap": {
+                    "summary": "Đặt phụ thu theo cấp",
+                    "value": {
+                      "id": "01930000-0000-7000-8000-000000000313",
+                      "name": "Nhuộm tóc",
+                      "groupId": "01930000-0000-7000-8000-000000000303",
+                      "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "bookableOnline": true,
+                      "archivedAt": null,
+                      "updatedAt": "2026-11-24T03:00:00.000Z",
+                      "upcomingAppointments": 0,
+                      "variants": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000324",
+                          "name": "Tóc ngắn",
+                          "shortName": "Nhuộm ngắn",
+                          "priceVnd": 500000,
+                          "segments": [
+                            {
+                              "kind": "prep",
+                              "label": "Pha thuốc",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Bôi thuốc",
+                              "minutes": 30,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "wait",
+                              "label": "Chờ lên màu",
+                              "minutes": 45,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Xả thuốc, gội",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000113"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Sấy, tạo kiểu",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            }
+                          ],
+                          "cleanups": [
+                            {
+                              "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                              "minutes": 10
+                            }
+                          ],
+                          "branchPrices": [
+                            {
+                              "branchId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "priceVnd": 520000
+                            }
+                          ],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 60000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 120000
+                            }
+                          ],
+                          "visibleMinutes": 105
+                        },
+                        {
+                          "name": "Tóc dài",
+                          "shortName": "Nhuộm dài",
+                          "priceVnd": 700000,
+                          "segments": [
+                            {
+                              "kind": "prep",
+                              "label": "Pha thuốc",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Bôi thuốc",
+                              "minutes": 40,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "wait",
+                              "label": "Chờ lên màu",
+                              "minutes": 45,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Xả thuốc, gội",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000113"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Sấy, tạo kiểu",
+                              "minutes": 20,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            }
+                          ],
+                          "cleanups": [
+                            {
+                              "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                              "minutes": 10
+                            }
+                          ],
+                          "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 70000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 140000
+                            }
+                          ],
+                          "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                          "visibleMinutes": 120
+                        }
+                      ],
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3",
+                          "resourceTypeIds": [
+                            "01930000-0000-7000-8000-000000000111",
+                            "01930000-0000-7000-8000-000000000112",
+                            "01930000-0000-7000-8000-000000000113"
+                          ]
+                        },
+                        {
+                          "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                          "name": "Tóc Mây Quận 7",
+                          "resourceTypeIds": []
+                        }
+                      ],
+                      "levels": [
+                        {
+                          "level": 1,
+                          "name": "Thợ"
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính"
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả"
+                        }
+                      ],
+                      "staff": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "level": 1,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        }
+                      ]
+                    }
+                  },
+                  "doi-nguoi-lam-duoc": {
+                    "summary": "Đổi người làm được",
+                    "value": {
+                      "id": "01930000-0000-7000-8000-000000000313",
+                      "name": "Nhuộm tóc",
+                      "groupId": "01930000-0000-7000-8000-000000000303",
+                      "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "bookableOnline": true,
+                      "archivedAt": null,
+                      "updatedAt": "2026-11-24T03:00:00.000Z",
+                      "upcomingAppointments": 0,
+                      "variants": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000324",
+                          "name": "Tóc ngắn",
+                          "shortName": "Nhuộm ngắn",
+                          "priceVnd": 500000,
+                          "segments": [
+                            {
+                              "kind": "prep",
+                              "label": "Pha thuốc",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Bôi thuốc",
+                              "minutes": 30,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "wait",
+                              "label": "Chờ lên màu",
+                              "minutes": 45,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Xả thuốc, gội",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000113"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Sấy, tạo kiểu",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            }
+                          ],
+                          "cleanups": [
+                            {
+                              "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                              "minutes": 10
+                            }
+                          ],
+                          "branchPrices": [
+                            {
+                              "branchId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "priceVnd": 520000
+                            }
+                          ],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 60000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 120000
+                            }
+                          ],
+                          "visibleMinutes": 105
+                        },
+                        {
+                          "name": "Tóc dài",
+                          "shortName": "Nhuộm dài",
+                          "priceVnd": 700000,
+                          "segments": [
+                            {
+                              "kind": "prep",
+                              "label": "Pha thuốc",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Bôi thuốc",
+                              "minutes": 40,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "wait",
+                              "label": "Chờ lên màu",
+                              "minutes": 45,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Xả thuốc, gội",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000113"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Sấy, tạo kiểu",
+                              "minutes": 20,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            }
+                          ],
+                          "cleanups": [
+                            {
+                              "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                              "minutes": 10
+                            }
+                          ],
+                          "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 70000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 140000
+                            }
+                          ],
+                          "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                          "visibleMinutes": 120
+                        }
+                      ],
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3",
+                          "resourceTypeIds": [
+                            "01930000-0000-7000-8000-000000000111",
+                            "01930000-0000-7000-8000-000000000112",
+                            "01930000-0000-7000-8000-000000000113"
+                          ]
+                        },
+                        {
+                          "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                          "name": "Tóc Mây Quận 7",
+                          "resourceTypeIds": []
+                        }
+                      ],
+                      "levels": [
+                        {
+                          "level": 1,
+                          "name": "Thợ"
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính"
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả"
+                        }
+                      ],
+                      "staff": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": false
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "level": 1,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": false
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        }
                       ]
                     }
                   }
@@ -23598,7 +25225,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED: trường không hợp lệ; `errors` chỉ đúng trường, như `variants.0.segments.2.kind` (BR-94.17 đến BR-94.28)",
+            "description": "VALIDATION_FAILED: trường không hợp lệ; `errors` chỉ đúng trường, như `variants.0.segments.2.kind` hoặc `variants.0.levelSurcharges.1.surchargeVnd` (BR-94.17 đến BR-94.28, BR-95.26)",
             "content": {
               "application/json": {
                 "schema": {
@@ -23695,6 +25322,22 @@
                       "errors": [
                         {
                           "field": "variants.0.segments.5.kind",
+                          "code": "INVALID_VALUE",
+                          "message": "Giá trị chưa hợp lệ."
+                        }
+                      ]
+                    }
+                  },
+                  "phu-thu-sai": {
+                    "summary": "Phụ thu sai",
+                    "value": {
+                      "status": 400,
+                      "code": "VALIDATION_FAILED",
+                      "detail": "Thông tin chưa hợp lệ.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "errors": [
+                        {
+                          "field": "variants.0.levelSurcharges.0.surchargeVnd",
                           "code": "INVALID_VALUE",
                           "message": "Giá trị chưa hợp lệ."
                         }
@@ -24360,6 +26003,11 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "staffCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -24371,7 +26019,8 @@
                     "sort",
                     "variantCount",
                     "visibleMinutes",
-                    "priceFromVnd"
+                    "priceFromVnd",
+                    "staffCount"
                   ],
                   "additionalProperties": false
                 },
@@ -24390,7 +26039,8 @@
                         "min": 45,
                         "max": 60
                       },
-                      "priceFromVnd": 150000
+                      "priceFromVnd": 150000,
+                      "staffCount": 3
                     }
                   }
                 }
@@ -25020,6 +26670,11 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "staffCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -25031,7 +26686,8 @@
                     "sort",
                     "variantCount",
                     "visibleMinutes",
-                    "priceFromVnd"
+                    "priceFromVnd",
+                    "staffCount"
                   ],
                   "additionalProperties": false
                 },
@@ -25050,7 +26706,8 @@
                         "min": 30,
                         "max": 30
                       },
-                      "priceFromVnd": 80000
+                      "priceFromVnd": 80000,
+                      "staffCount": 3
                     }
                   }
                 }
@@ -25590,6 +27247,11 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "staffCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -25601,7 +27263,8 @@
                     "sort",
                     "variantCount",
                     "visibleMinutes",
-                    "priceFromVnd"
+                    "priceFromVnd",
+                    "staffCount"
                   ],
                   "additionalProperties": false
                 },
@@ -25620,7 +27283,8 @@
                         "min": 30,
                         "max": 30
                       },
-                      "priceFromVnd": 80000
+                      "priceFromVnd": 80000,
+                      "staffCount": 3
                     }
                   }
                 }
@@ -27285,7 +28949,11 @@
                         "phone": null
                       },
                       "level": 2,
-                      "serviceIds": [],
+                      "serviceIds": [
+                        "01930000-0000-7000-8000-000000000311",
+                        "01930000-0000-7000-8000-000000000312",
+                        "01930000-0000-7000-8000-000000000313"
+                      ],
                       "upcomingAppointments": 0
                     }
                   }
@@ -27703,6 +29371,18 @@
               "chu-bat-nhan-khach": {
                 "summary": "Chủ bật nhận khách",
                 "value": "01930000-0000-7000-8000-000000000301"
+              },
+              "doi-ho-so-va-ky-nang": {
+                "summary": "Đổi hồ sơ và kỹ năng",
+                "value": "01930000-0000-7000-8000-000000000303"
+              },
+              "ten-hien-thi-trung": {
+                "summary": "Tên hiển thị trùng",
+                "value": "01930000-0000-7000-8000-000000000303"
+              },
+              "dat-mai-o-cap-cuoi": {
+                "summary": "Đặt Mai ở cấp cuối",
+                "value": "01930000-0000-7000-8000-000000000303"
               }
             },
             "schema": {
@@ -27751,6 +29431,74 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  },
+                  "profile": {
+                    "type": "object",
+                    "properties": {
+                      "displayName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "example": "Lan"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 40,
+                        "example": "Thợ"
+                      },
+                      "specialty": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 40,
+                        "example": "Cắt layer, uốn"
+                      },
+                      "bookableOnline": {
+                        "type": "boolean"
+                      },
+                      "fullName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "example": "Phạm Ngọc Lan"
+                      },
+                      "employeeCode": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 20,
+                        "example": "NV02"
+                      },
+                      "phone": {
+                        "nullable": true,
+                        "example": "0912 345 678",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "displayName",
+                      "title",
+                      "specialty",
+                      "bookableOnline",
+                      "fullName",
+                      "employeeCode",
+                      "phone"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "example": 2
+                  },
+                  "serviceIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    }
                   }
                 },
                 "required": [
@@ -27793,6 +29541,53 @@
                     "takesBookings": true,
                     "staffBranchId": "01930000-0000-7000-8000-000000000101"
                   }
+                },
+                "doi-ho-so-va-ky-nang": {
+                  "summary": "Đổi hồ sơ và kỹ năng",
+                  "value": {
+                    "role": "technician",
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "takesBookings": true,
+                    "profile": {
+                      "displayName": "Mai",
+                      "title": "Thợ chính",
+                      "specialty": "Nhuộm, uốn, tạo kiểu",
+                      "bookableOnline": true,
+                      "fullName": "Trần Thị Mai",
+                      "employeeCode": "NV01",
+                      "phone": ""
+                    },
+                    "serviceIds": [
+                      "01930000-0000-7000-8000-000000000311",
+                      "01930000-0000-7000-8000-000000000313"
+                    ]
+                  }
+                },
+                "ten-hien-thi-trung": {
+                  "summary": "Tên hiển thị trùng",
+                  "value": {
+                    "role": "technician",
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "takesBookings": true,
+                    "profile": {
+                      "displayName": "lan",
+                      "title": "Thợ chính",
+                      "specialty": "Nhuộm, uốn, tạo kiểu",
+                      "bookableOnline": true,
+                      "fullName": "Trần Thị Mai",
+                      "employeeCode": "NV01",
+                      "phone": ""
+                    }
+                  }
+                },
+                "dat-mai-o-cap-cuoi": {
+                  "summary": "Đặt Mai ở cấp cuối",
+                  "value": {
+                    "role": "technician",
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "takesBookings": true,
+                    "level": 4
+                  }
                 }
               }
             }
@@ -27800,7 +29595,7 @@
         },
         "responses": {
           "200": {
-            "description": "Đã lưu vai trò, phạm vi và nhận khách trên lịch (BR-95.4 đến 95.14)",
+            "description": "Đã lưu vai trò, phạm vi, nhận khách trên lịch, hồ sơ, cấp và kỹ năng (BR-95.4 đến 95.25)",
             "content": {
               "application/json": {
                 "schema": {
@@ -28047,13 +29842,93 @@
                       "serviceIds": [],
                       "upcomingAppointments": 0
                     }
+                  },
+                  "doi-ho-so-va-ky-nang": {
+                    "summary": "Đổi hồ sơ và kỹ năng",
+                    "value": {
+                      "id": "01930000-0000-7000-8000-000000000303",
+                      "name": "Trần Thị Mai",
+                      "email": "mai@tocmay.vn",
+                      "role": "technician",
+                      "branchId": "01930000-0000-7000-8000-000000000101",
+                      "branchName": "Tóc Mây Quận 3",
+                      "branchArchived": false,
+                      "createdAt": "2026-11-24T03:00:00.000Z",
+                      "disabledAt": null,
+                      "takesBookings": true,
+                      "staff": {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "branchId": "01930000-0000-7000-8000-000000000101",
+                        "branchName": "Tóc Mây Quận 3",
+                        "displayName": "Mai",
+                        "title": "Thợ chính",
+                        "bookableOnline": true,
+                        "level": 2,
+                        "archived": false
+                      },
+                      "profile": {
+                        "displayName": "Mai",
+                        "title": "Thợ chính",
+                        "specialty": "Nhuộm, uốn, tạo kiểu",
+                        "bookableOnline": true,
+                        "fullName": "Trần Thị Mai",
+                        "employeeCode": "NV01",
+                        "phone": null
+                      },
+                      "level": 2,
+                      "serviceIds": [
+                        "01930000-0000-7000-8000-000000000311",
+                        "01930000-0000-7000-8000-000000000313"
+                      ],
+                      "upcomingAppointments": 0
+                    }
+                  },
+                  "dat-mai-o-cap-cuoi": {
+                    "summary": "Đặt Mai ở cấp cuối",
+                    "value": {
+                      "id": "01930000-0000-7000-8000-000000000303",
+                      "name": "Trần Thị Mai",
+                      "email": "mai@tocmay.vn",
+                      "role": "technician",
+                      "branchId": "01930000-0000-7000-8000-000000000101",
+                      "branchName": "Tóc Mây Quận 3",
+                      "branchArchived": false,
+                      "createdAt": "2026-11-24T03:00:00.000Z",
+                      "disabledAt": null,
+                      "takesBookings": true,
+                      "staff": {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "branchId": "01930000-0000-7000-8000-000000000101",
+                        "branchName": "Tóc Mây Quận 3",
+                        "displayName": "Mai",
+                        "title": "Thợ chính",
+                        "bookableOnline": true,
+                        "level": 4,
+                        "archived": false
+                      },
+                      "profile": {
+                        "displayName": "Mai",
+                        "title": "Thợ chính",
+                        "specialty": "Nhuộm, uốn, tạo kiểu",
+                        "bookableOnline": true,
+                        "fullName": "Trần Thị Mai",
+                        "employeeCode": "NV01",
+                        "phone": null
+                      },
+                      "level": 4,
+                      "serviceIds": [
+                        "01930000-0000-7000-8000-000000000311",
+                        "01930000-0000-7000-8000-000000000313"
+                      ],
+                      "upcomingAppointments": 0
+                    }
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED: `role` sai (BR-95.4), `branchId` sai với vai trò (BR-95.5), `staffBranchId` thiếu hoặc ngoài phạm vi (BR-95.12), hoặc có trường lạ",
+            "description": "VALIDATION_FAILED: `role` sai (BR-95.4), `branchId` sai với vai trò (BR-95.5), `staffBranchId` thiếu hoặc ngoài phạm vi (BR-95.12), `profile` sai (BR-95.20), `level` không có trong `staff_levels` (BR-95.19), `serviceIds` có id hai lần, hoặc có trường lạ",
             "content": {
               "application/json": {
                 "schema": {
@@ -28462,7 +30337,7 @@
             }
           },
           "409": {
-            "description": "OWNER_PROTECTED: đổi vai trò của chủ cơ sở; MEMBER_DISABLED: thành viên đã gỡ; TECHNICIAN_MUST_TAKE_BOOKINGS: tắt nhận khách của kỹ thuật viên; BRANCH_ARCHIVED: chi nhánh đã ngừng dùng; NAME_TAKEN: tên hiển thị trùng ở chi nhánh có cột lịch",
+            "description": "OWNER_PROTECTED: đổi vai trò của chủ cơ sở; MEMBER_DISABLED: thành viên đã gỡ; TECHNICIAN_MUST_TAKE_BOOKINGS: tắt nhận khách của kỹ thuật viên; BRANCH_ARCHIVED: chi nhánh đã ngừng dùng; NAME_TAKEN: tên hiển thị trùng ở chi nhánh có cột lịch (BR-95.21); SERVICE_ARCHIVED: kỹ năng có dịch vụ đã ngừng dùng (BR-95.23)",
             "content": {
               "application/json": {
                 "schema": {
@@ -28671,6 +30546,47 @@
                         "detail": "Tên này đã được dùng.",
                         "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
                       }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "SERVICE_ARCHIVED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Dịch vụ đã ngừng dùng."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "SERVICE_ARCHIVED",
+                        "detail": "Dịch vụ đã ngừng dùng.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
                     }
                   ]
                 },
@@ -28690,6 +30606,15 @@
                       "status": 409,
                       "code": "TECHNICIAN_MUST_TAKE_BOOKINGS",
                       "detail": "Kỹ thuật viên luôn có cột trên lịch.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    }
+                  },
+                  "ten-hien-thi-trung": {
+                    "summary": "Tên hiển thị trùng",
+                    "value": {
+                      "status": 409,
+                      "code": "NAME_TAKEN",
+                      "detail": "Tên này đã được dùng.",
                       "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
                     }
                   }
@@ -29501,6 +31426,2410 @@
           }
         ],
         "summary": "Gỡ thành viên",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/v1/tenants/{slug}/staff-levels": {
+      "get": {
+        "operationId": "staffLevelsList",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Theo số cấp; `staffCount` đếm nhân viên của thành viên đang làm (BR-95.15)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "level": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5,
+                            "example": 2
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Thợ chính"
+                          },
+                          "staffCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "level",
+                          "name",
+                          "staffCount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "danh-sach-cap": {
+                    "summary": "Danh sách cấp",
+                    "value": {
+                      "items": [
+                        {
+                          "level": 1,
+                          "name": "Thợ",
+                          "staffCount": 2
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính",
+                          "staffCount": 2
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả",
+                          "staffCount": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: vai trò này không được gọi: chủ cơ sở làm mọi thao tác, quản lý xem danh sách và mời Lễ tân, Kỹ thuật viên (BR-95.1); hoặc mời ra ngoài phạm vi (BR-95.3); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Danh sách cấp nhân viên",
+        "tags": [
+          "staff"
+        ]
+      },
+      "post": {
+        "operationId": "staffLevelsAdd",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "example": "Chuyên gia"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "them-cap": {
+                  "summary": "Thêm cấp",
+                  "value": {
+                    "name": "Chuyên gia"
+                  }
+                },
+                "them-cap-thu-nam": {
+                  "summary": "Thêm cấp thứ năm",
+                  "value": {
+                    "name": "Chuyên gia cao cấp"
+                  }
+                },
+                "du-nam-cap": {
+                  "summary": "Đủ 5 cấp",
+                  "value": {
+                    "name": "Cấp thứ sáu"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã thêm ở cuối: số cấp bằng số lớn nhất cộng 1 (BR-95.15)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "level": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5,
+                      "example": 2
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "Thợ chính"
+                    },
+                    "staffCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "name",
+                    "staffCount"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "them-cap": {
+                    "summary": "Thêm cấp",
+                    "value": {
+                      "level": 4,
+                      "name": "Chuyên gia",
+                      "staffCount": 0
+                    }
+                  },
+                  "them-cap-thu-nam": {
+                    "summary": "Thêm cấp thứ năm",
+                    "value": {
+                      "level": 5,
+                      "name": "Chuyên gia cao cấp",
+                      "staffCount": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: tên rỗng hoặc quá 40 ký tự, hoặc có trường lạ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                },
+                "examples": {}
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: vai trò này không được gọi: chủ cơ sở làm mọi thao tác, quản lý xem danh sách và mời Lễ tân, Kỹ thuật viên (BR-95.1); hoặc mời ra ngoài phạm vi (BR-95.3); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAFF_LEVEL_LIMIT: đã đủ 5 cấp; NAME_TAKEN: đã có cấp tên này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "NAME_TAKEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Tên này đã được dùng."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "NAME_TAKEN",
+                        "detail": "Tên này đã được dùng.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "STAFF_LEVEL_LIMIT"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Đã đủ 5 cấp nhân viên."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "STAFF_LEVEL_LIMIT",
+                        "detail": "Đã đủ 5 cấp nhân viên.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "du-nam-cap": {
+                    "summary": "Đủ 5 cấp",
+                    "value": {
+                      "status": 409,
+                      "code": "STAFF_LEVEL_LIMIT",
+                      "detail": "Đã đủ 5 cấp nhân viên.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Thêm cấp nhân viên",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/v1/tenants/{slug}/staff-levels/{level}": {
+      "patch": {
+        "operationId": "staffLevelsRename",
+        "parameters": [
+          {
+            "name": "level",
+            "required": true,
+            "in": "path",
+            "description": "Số của cấp, từ 1 đến 5, lấy từ danh sách cấp",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "examples": {
+              "ten-cap-trung": {
+                "summary": "Đổi tên cấp trùng tên cấp khác",
+                "value": 4
+              },
+              "doi-ten-cap": {
+                "summary": "Đổi tên cấp",
+                "value": 4
+              }
+            }
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "example": "Chuyên gia"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "ten-cap-trung": {
+                  "summary": "Đổi tên cấp trùng tên cấp khác",
+                  "value": {
+                    "name": "thợ chính"
+                  }
+                },
+                "doi-ten-cap": {
+                  "summary": "Đổi tên cấp",
+                  "value": {
+                    "name": "Chuyên viên"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã đổi tên; số cấp không đổi (BR-95.16)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "level": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5,
+                      "example": 2
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "Thợ chính"
+                    },
+                    "staffCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "name",
+                    "staffCount"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "doi-ten-cap": {
+                    "summary": "Đổi tên cấp",
+                    "value": {
+                      "level": 4,
+                      "name": "Chuyên viên",
+                      "staffCount": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: tên rỗng hoặc quá 40 ký tự, hoặc có trường lạ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: vai trò này không được gọi: chủ cơ sở làm mọi thao tác, quản lý xem danh sách và mời Lễ tân, Kỹ thuật viên (BR-95.1); hoặc mời ra ngoài phạm vi (BR-95.3); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NAME_TAKEN: đã có cấp khác tên này, không phân biệt hoa thường",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        409
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NAME_TAKEN"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Tên này đã được dùng."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 409,
+                    "code": "NAME_TAKEN",
+                    "detail": "Tên này đã được dùng.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                },
+                "examples": {
+                  "ten-cap-trung": {
+                    "summary": "Đổi tên cấp trùng tên cấp khác",
+                    "value": {
+                      "status": 409,
+                      "code": "NAME_TAKEN",
+                      "detail": "Tên này đã được dùng.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Đổi tên cấp nhân viên",
+        "tags": [
+          "staff"
+        ]
+      },
+      "delete": {
+        "operationId": "staffLevelsRemove",
+        "parameters": [
+          {
+            "name": "level",
+            "required": true,
+            "in": "path",
+            "description": "Số của cấp, từ 1 đến 5, lấy từ danh sách cấp",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "examples": {
+              "xoa-cap-cuoi-con-nguoi": {
+                "summary": "Xóa cấp cuối còn người",
+                "value": 4
+              },
+              "xoa-cap-khong-phai-cap-cuoi": {
+                "summary": "Xóa cấp không phải cấp cuối",
+                "value": 2
+              }
+            }
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Đã xóa cấp cuối (BR-95.17)"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: vai trò này không được gọi: chủ cơ sở làm mọi thao tác, quản lý xem danh sách và mời Lễ tân, Kỹ thuật viên (BR-95.1); hoặc mời ra ngoài phạm vi (BR-95.3); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "STAFF_LEVEL_NOT_LAST: không phải cấp cuối; STAFF_LEVEL_PROTECTED: cấp duy nhất còn lại; STAFF_LEVEL_IN_USE: còn nhân viên hoặc phụ thu ở cấp, kèm `staffCount` và `surchargeCount`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "STAFF_LEVEL_NOT_LAST"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Chỉ xóa được cấp cuối cùng."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "STAFF_LEVEL_NOT_LAST",
+                        "detail": "Chỉ xóa được cấp cuối cùng.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "STAFF_LEVEL_PROTECTED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở cần giữ ít nhất một cấp."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "STAFF_LEVEL_PROTECTED",
+                        "detail": "Cơ sở cần giữ ít nhất một cấp.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "STAFF_LEVEL_IN_USE"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cấp còn nhân viên hoặc phụ thu."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "staffCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "surchargeCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "staffCount",
+                        "surchargeCount"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "STAFF_LEVEL_IN_USE",
+                        "detail": "Cấp còn nhân viên hoặc phụ thu.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "staffCount": 1,
+                        "surchargeCount": 2
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "xoa-cap-cuoi-con-nguoi": {
+                    "summary": "Xóa cấp cuối còn người",
+                    "value": {
+                      "status": 409,
+                      "code": "STAFF_LEVEL_IN_USE",
+                      "detail": "Cấp còn nhân viên hoặc phụ thu.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "staffCount": 1,
+                      "surchargeCount": 0
+                    }
+                  },
+                  "xoa-cap-khong-phai-cap-cuoi": {
+                    "summary": "Xóa cấp không phải cấp cuối",
+                    "value": {
+                      "status": 409,
+                      "code": "STAFF_LEVEL_NOT_LAST",
+                      "detail": "Chỉ xóa được cấp cuối cùng.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Xóa cấp nhân viên",
         "tags": [
           "staff"
         ]
