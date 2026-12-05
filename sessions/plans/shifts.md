@@ -45,6 +45,7 @@ S1 trước S2: web gọi API thật. Hàm thuần của S1 là nơi web và API
 
 - Migration mới (không sửa migration cũ): bảng `shifts` và `rota_days` theo ERD mục 4 và 10. `shifts`: `check (starts_at < ends_at)` và hai thời điểm tròn 5 phút, exclusion constraint `shifts_no_overlap`, chỉ mục `(tenant_id, resource_id, starts_at)`, khóa ngoại kèm `tenant_id` sang `resources`, trigger tài nguyên loại `is_staff`. `rota_days`: PK `(branch_id, date)`, khóa ngoại kèm `tenant_id` sang `branches`. Cả hai bảng có RLS (ENABLE và FORCE). Chưa có dòng nào nên không cần điền dữ liệu cũ.
 - Hàm thuần ở `packages/shared` (BR-96.17): `normalizeDayBlocks`, `hasRota` (đọc `days[].rota`), `staffHours`, `uncoveredOpenHours`, `weekMinutes`, `repeatDates`, `editableRange`, `weekOf`, kèm hàm tuần có thể xem. Bản mock ở `mock/shift-rules.ts` và các ví dụ của `scripts/check-shop.ts` là hình mẫu. Test thuộc tính cho `normalizeDayBlocks` (AC-280). Không import Nest hay Drizzle, không gọi `Date.now()`.
+- Giờ mở cửa của một ngày: `openingWindowsOn(date, openingHours, specialDays)` ở `packages/shared/src/opening-hours.ts` (BR-02), cho API xếp ca và thuật toán giờ trống.
 - Endpoint #1 và #2 của `api/shifts.md` đúng thứ tự xử lý. #2 khóa `resources` theo `id`, thay khung theo ô trong một transaction, chỉ ghi ô đã đổi, và thêm `rota_days` cho mọi ngày có ô gửi lên (BR-96.8); mọi vi phạm ràng buộc chuyển thành mã nghiệp vụ, không lọt 500. Quyền: `@Roles('owner', 'manager')`, quản lý lọc theo phạm vi ở repository (BR-95.3), không ở controller.
 - Nhân sự: #3 (ngừng nhận khách, đổi chi nhánh có cột lịch) và #4 (gỡ) xóa các dòng `shifts` của tài nguyên có `starts_at` sau `Clock.now()`, trong cùng transaction với việc ghi cột lịch (BR-96.18). Sửa test của Nhân sự nếu cần.
 - Mục "áp dụng khi có lịch hẹn" (BR-96.16, `affectedAppointments`, AC-278): luôn 0, ghi `TODO` kèm mã quy tắc.
@@ -79,5 +80,38 @@ S1 trước S2: web gọi API thật. Hàm thuần của S1 là nơi web và API
 - [ ] PR có mục "Tự quyết".
 
 ## Prompt S1
+
+```text
+Làm trong datn-saas: git checkout main && git pull && git checkout -b feat/shifts-api.
+datn-docs: git checkout main && git pull && git checkout -b docs/shifts-s1.
+Trước khi bắt đầu, kiểm CI của main ở cả hai repo đã xanh (sau merge datn-docs #37); chưa xanh thì dừng báo.
+
+Đọc: datn-docs/CLAUDE.md, datn-saas/CLAUDE.md, mục mới nhất của sessions/progress/,
+sessions/plans/shifts.md (mục S1 là danh sách việc), features/shifts.md (cả file, kể cả "Hàm thuần
+dùng chung" và mọi AC), api/shifts.md, api/staff.md (#3, #4), api/index.md, erd.md (shifts, rota_days,
+mục 10), availability-algorithm.md mục 2.3, T-05, T-07. Hình mẫu hàm thuần: datn-docs/mock/shift-rules.ts
+và scripts/check-shop.ts. Làm theo khuôn đã có ở apps/api/src/{staff,branch-settings,services}/*,
+test/integration, openapi/examples, scripts/seed.ts.
+
+Việc (chỗ plan và đặc tả khác nhau thì theo đặc tả):
+1. Mọi đầu việc của mục S1 trong sessions/plans/shifts.md.
+2. Giờ mở cửa của một ngày (giờ thường lệ, ngày đặc biệt thay thế, BR-02): nếu đã có hàm dùng chung từ
+   Chi nhánh và tài nguyên thì dùng lại, không viết lần hai; chưa có thì đặt ở packages/shared để S2 và
+   thuật toán giờ trống (BT1) cùng dùng.
+3. Việc nhỏ còn từ S2 Nhân sự: apps/web/src/features/services/draft.ts có ceilingOf tính lại giá trần
+   giống surchargeOverflows của @datn/shared. Cho shared xuất hàm giá trần (hoặc để surchargeOverflows
+   trả kèm giá trần), draft.ts dùng hàm đó; sửa test theo. Một commit riêng.
+4. Seed tính ngày theo ngày chạy: test Scalar dùng Clock giả cùng mốc với seed, để ca "Ngày đã qua",
+   "Quá 12 tuần" không phụ thuộc ngày chạy CI.
+
+Xong datn-saas: pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm test:e2e qua.
+Mở PR feat/shifts-api, mục "Tự quyết", không merge.
+
+datn-docs, nhánh docs/shifts-s1: pnpm sync:openapi, link "Tham chiếu" ở api/shifts.md; ghi prompt này
+vào mục "Prompt S1" của sessions/plans/shifts.md; chỗ code buộc phải khác đặc tả thì sửa đặc tả và ghi
+lý do trong PR; thêm mục tiến độ. pnpm build, prettier --check, pnpm audit --audit-level=high. Mở PR,
+không merge.
+Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại hỏi mình.
+```
 
 ## Prompt S2
