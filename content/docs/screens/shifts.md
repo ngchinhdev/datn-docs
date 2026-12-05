@@ -25,6 +25,8 @@ Chủ cơ sở và quản lý thấy mục "Xếp ca" ở nhóm Nhân sự của
 | Bộ chọn chi nhánh | Hiện khi cơ sở có từ hai chi nhánh (thêm ở Cài đặt › Chi nhánh) | Theo phạm vi người dùng |
 | Hôm nay | 07/11/2026 | Ngày của `Clock` theo giờ chi nhánh |
 | Lưu | Lưu trong bộ nhớ trang; tải lại về dữ liệu mẫu | API #2 |
+| Ngày đóng cửa của các tuần sau, cho "Áp cho mọi {Thứ}" | Tính từ giờ mở cửa mẫu | Đọc từng tuần sau bằng API #1: API không trả giờ thường lệ và ngày đặc biệt, và quản lý không đọc được API chi nhánh (BR-93.1) |
+| Ngày sau ngày cuối sửa được (chỉ ở tuần cuối xem được) | Là nút | Là chữ, không bấm được (BR-96.10) |
 
 ## MH-38 Xếp ca
 
@@ -52,6 +54,7 @@ Mỗi hàng một nhân viên đang nhận khách của chi nhánh, theo thứ t
 | Ngày sửa được, chưa xếp ca | Nút "Giờ mở cửa", màu nhạt: người này làm theo giờ mở cửa (BR-96.8). Bấm mở bảng bên |
 | Ngày đã qua | Chữ, không phải nút: các khung, hoặc "Nghỉ" khi ngày đã xếp ca, hoặc "Giờ mở cửa" khi chưa xếp ca. Đọc bằng trình đọc màn hình kèm "đã qua" |
 | Ngày đóng cửa | Chữ "Đóng cửa", không bấm được (BR-96.10, BR-96.11) |
+| Ngày sau ngày cuối sửa được | Chữ, không phải nút, như ngày đã qua. Đọc bằng trình đọc màn hình kèm "chưa mở sửa" |
 
 Hàng "Mở cửa": các khung giờ mở cửa của từng ngày (`09:00–20:00`, hai khung thì "09:00–12:00, 14:00–20:00"), hoặc "Đóng cửa". Ngày đã xếp ca, từ hôm nay trở đi, mà có khoảng giờ mở cửa không ai trực thì dưới giờ mở cửa có dòng đỏ "{từ}–{đến} không ai trực" cho mỗi khoảng (BR-35, BR-96.17). Ngày chưa xếp ca, ngày đóng cửa và ngày đã qua không có dòng này.
 
@@ -77,7 +80,7 @@ Tiêu đề "{tên hiển thị} · {Thứ} {dd/mm}" kèm nút đóng.
 
 ### Kiểm trên máy
 
-Lỗi hiện dưới ô khi ô đã được chạm hoặc đã bấm "Lưu"; "Lưu" khóa khi còn lỗi.
+Lỗi hiện dưới ô khi khung đã được chạm (rời ô "Từ" hoặc "Đến" của khung); lỗi "Hai khung chồng nhau" hiện ngay, vì ô gây ra nó có thể là ô khác. "Lưu" khóa khi còn lỗi, nên không có chuyện bấm "Lưu" mà lỗi chưa hiện.
 
 | Ô | Lỗi |
 |---|---|
@@ -94,16 +97,19 @@ Hai khung dính liền không phải lỗi: khi lưu hai khung thành một và 
 | Khi | Xử lý |
 |---|---|
 | Mở trang | API #1 với `branch`, `week` trên URL; dùng `today` và `lastEditableDate` của phản hồi để khóa nút tuần. Mock đọc dữ liệu mẫu |
+| Địa chỉ có `week` hoặc `branch` sai | `week` không phải Thứ Hai: đọc tuần của Thứ Hai đó và sửa địa chỉ. `week` không phải ngày, hoặc API trả 400 ở `week` hay `branchId`: bỏ tham số đó. 404: thay lưới bằng "Không tìm thấy chi nhánh này." kèm link "Về Xếp ca". 409 `BRANCH_ARCHIVED`: bỏ `branch`, hộp thông báo "Chi nhánh này đã ngừng dùng." |
+| Tick "Áp cho mọi {Thứ}" | Đọc các tuần sau của dãy bằng API #1 (lần đầu; lần sau lấy từ bộ nhớ) để biết ngày nào đóng cửa. Trong lúc đọc, dòng tóm tắt là "Đang xem các ngày đóng cửa…" và "Lưu" khóa; đọc không được thì "Chưa xem được các ngày đóng cửa, thử lại sau." và "Lưu" khóa |
 | Bấm ô sửa được | Mở bảng bên với các khung hiện có; không có thay đổi nào ghi cho tới khi bấm "Lưu" |
 | Bấm "Lưu" ở bảng bên, chưa có bản nháp | Với "Áp cho mọi {Thứ}" thì gồm cả các ngày áp (BR-96.13). API #2 một lần. 200: đóng bảng bên, hộp thông báo "Đã lưu ca." (thêm " {n} lịch vào danh sách "Cần xếp lại"." khi `affectedAppointments` lớn hơn 0); lưới đọc lại từ phản hồi của #1 |
 | Bấm "Lưu" ở bảng bên, đang có bản nháp | Cập nhật ô trong bản nháp và thêm ngày đó vào các ngày của bản nháp, đóng bảng bên; chưa gọi API |
 | Bấm "Chép tuần trước" | Đọc tuần trước bằng API #1. Có ít nhất một ngày đã xếp ca thì dựng bản nháp cho các ngày đó (BR-96.14), hộp thông báo "Đã chép ca tuần trước. Bấm "Lưu ca tuần" để áp dụng." Không có ngày nào đã xếp ca: hộp thông báo "Tuần {dd/mm}–{dd/mm} chưa xếp ca nên chưa có gì để chép." và không có bản nháp |
 | Bấm "Lưu ca tuần" | API #2 với mọi ô của các ngày trong bản nháp (mọi hàng, mỗi ngày đã chép). 200: bản nháp mất, hộp thông báo "Đã lưu ca tuần {dd/mm}–{dd/mm}." |
 | Bấm "Bỏ bản nháp" | Lưới về dữ liệu đã lưu |
-| Đổi tuần hoặc chi nhánh khi có bản nháp | Hộp "Bỏ bản nháp chưa lưu?" với nút "Bỏ bản nháp" (nguy hiểm) và "Quay lại" |
-| Rời trang khi có bản nháp | Hỏi "Rời trang này?" |
-| API trả lỗi | Theo bảng ở [API #2](../api/shifts.md#2-lưu-ca) |
+| Đổi tuần hoặc chi nhánh khi có bản nháp | Hộp "Bỏ bản nháp chưa lưu?" với nút "Bỏ bản nháp" (nguy hiểm) và "Quay lại". Cũng áp cho bộ chọn chi nhánh của thanh bên, vì nó đổi `?branch=` của trang này |
+| Rời trang khi có bản nháp | Hộp "Rời trang này?" với nút "Rời trang" (nguy hiểm) và "Ở lại"; đóng hoặc tải lại thẻ thì trình duyệt hỏi |
+| Bản nháp không còn khớp tuần hoặc chi nhánh đang xem (Quay lại, Tiến của trình duyệt) | Bản nháp bị bỏ |
+| API trả lỗi | Theo bảng ở [API #2](../api/shifts.md#2-lưu-ca). Khi bản nháp đang lưu gặp 409 của một ngày, ngày đó bị bỏ khỏi bản nháp, các ngày khác còn và "Lưu ca tuần" bấm lại được |
 
 ### Điện thoại
 
-Lưới thành danh sách theo ngày: mỗi ngày một khối có tiêu đề "{Thứ} {dd/mm}" kèm giờ mở cửa; mỗi nhân viên một dòng với tên và các khung ("Nghỉ", "Giờ mở cửa", "Đóng cửa" như ô của lưới). Bấm dòng sửa được thì mở bảng bên dạng bảng trượt từ dưới lên. Bộ chọn chi nhánh và nút tuần nằm trên danh sách; "Chép tuần trước" và "Lưu ca tuần" nằm cạnh nhau dưới tiêu đề.
+Lưới thành danh sách theo ngày: mỗi ngày một khối có tiêu đề "{Thứ} {dd/mm}" kèm giờ mở cửa và, nếu có, các dòng đỏ "{từ}–{đến} không ai trực" như hàng "Mở cửa" của lưới; mỗi nhân viên một dòng với tên và các khung ("Nghỉ", "Giờ mở cửa", "Đóng cửa" như ô của lưới). Bấm dòng sửa được thì mở bảng bên dạng bảng trượt từ dưới lên. Bộ chọn chi nhánh và nút tuần nằm trên danh sách; "Chép tuần trước" và "Lưu ca tuần" nằm cạnh nhau dưới tiêu đề.

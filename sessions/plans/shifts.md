@@ -115,3 +115,41 @@ Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại h�
 ```
 
 ## Prompt S2
+
+```text
+Làm trong datn-saas: git checkout main && git pull && git checkout -b feat/shifts-web.
+datn-docs: git checkout main && git pull && git checkout -b docs/shifts-s2.
+Trước khi bắt đầu, kiểm CI của main ở cả hai repo đã xanh (sau merge datn-saas #18 và datn-docs #38);
+chưa xanh thì dừng báo.
+
+Đọc: datn-docs/CLAUDE.md, datn-saas/CLAUDE.md, apps/web/AGENTS.md, mục mới nhất của sessions/progress/,
+sessions/plans/shifts.md (mục S2 là danh sách việc), screens/shifts.md (cả file, kể cả "Xử lý",
+"Kiểm trên máy", "Điện thoại"), features/shifts.md (AC giao diện: AC-266, AC-269 đến AC-272, AC-289
+đến AC-296), api/shifts.md, T-21. Bản vẽ design/screens/XepCa.dc.html; chỗ bản vẽ khác đặc tả (bản
+vẽ còn "từ nay", chưa có bộ chọn chi nhánh, chưa có bản nháp) thì theo đặc tả và mock
+datn-docs/app/mock/app/[tenant]/shifts/*, components/sapio/shift-grid.tsx.
+Làm theo khuôn đã có: apps/web/src/features/{staff,services,branch-settings}/*, app/app/[slug]/**,
+permissions.ts, nav.ts, messages/{vi,en}.json, e2e/{staff,staff-shots,a11y,support}.ts.
+Hàm thuần (normalizeDayBlocks, hasRota, staffHours, uncoveredOpenHours, weekMinutes, repeatDates,
+editableRange, weekOf, openingWindowsOn) lấy từ @datn/shared, không viết lại ở web.
+
+Việc (chỗ plan và đặc tả khác nhau thì theo đặc tả):
+1. Mọi đầu việc của mục S2 trong sessions/plans/shifts.md.
+2. Bản nháp "Chép tuần trước" và bảng bên đang sửa: rời trang hoặc đổi tuần, đổi chi nhánh khi còn bản
+   nháp thì hỏi lại như AC-271.
+3. Lỗi 409 của #2 (SHIFT_DATE_PAST, SHIFT_DATE_TOO_FAR, SHIFT_DAY_CLOSED, SHIFT_STAFF_NOT_IN_BRANCH,
+   BRANCH_ARCHIVED) hiện câu theo bảng của api/shifts.md rồi tải lại lưới; 400 về đúng ô Từ, Đến của
+   khung khi bảng bên đang mở.
+4. e2e chạy với giờ thật nên ngày phải tính theo hôm nay (tuần sau, Thứ X tuần sau), không ghi cứng
+   ngày; các luồng đổi dữ liệu chạy trên cơ sở tạo mới bằng đăng ký như e2e Nhân sự.
+5. Chưa làm: ô "Nghỉ phép", dải "Cần xếp lại", cảnh báo số lịch bị ảnh hưởng (ghi TODO kèm mã quy
+   tắc BR-96.16).
+
+Xong datn-saas: pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm test:e2e qua.
+Mở PR feat/shifts-web, mục "Tự quyết", không merge.
+
+datn-docs, nhánh docs/shifts-s2: ghi prompt này vào mục "Prompt S2" của sessions/plans/shifts.md; chỗ
+web buộc phải khác đặc tả màn thì sửa đặc tả và ghi lý do trong PR; thêm mục tiến độ. pnpm build,
+prettier --check, pnpm audit --audit-level=high. Mở PR, không merge.
+Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại hỏi mình.
+```
