@@ -9,7 +9,7 @@ import type { TenantFixture } from '../mock/fixtures/types.ts';
 import { openingHours, openingWindows } from '../mock/hours.ts';
 import { subtract, type Interval } from '../mock/intervals.ts';
 import { openIntervals, uncoveredHours } from '../mock/rota.ts';
-import { localMinutes, localTimeOf } from '../mock/shifts.ts';
+import { localMinutes, localTimeOf, staffWindows } from '../mock/shifts.ts';
 import { topupBonus } from '../mock/money.ts';
 import { addAudit, addAudits, SYSTEM_ACTOR } from '../mock/audit.ts';
 import { chatbotPreview, chatbotProblem, limitExample } from '../mock/chatbot.ts';
@@ -52,6 +52,7 @@ import { localDate, MOCK_NOW } from '../mock/time.ts';
 import { minutesOf } from '../mock/shifts.ts';
 import {
   editableRange,
+  hasRota,
   normalizeDayBlocks,
   repeatDates,
   staffHours,
@@ -967,6 +968,41 @@ const inRange = (times: string[], from: string, to: string) =>
     }
   };
   report(badWeeks(0) && badWeeks(13), 'BR-96.13: số tuần ngoài 1 đến 12 báo lỗi');
+
+  // BR-96.8: an arranged day is a mark of its own, not a block somebody has.
+  const probe = (
+    rotaDays: string[] | undefined,
+    shifts: {
+      resourceId: string;
+      date: string;
+      start: `${number}:${number}`;
+      end: `${number}:${number}`;
+    }[],
+  ) =>
+    staffWindows({
+      shifts,
+      timeOff: [],
+      resourceId: 'a',
+      date: '2026-11-10',
+      open: [[540, 1200]],
+      rotaDays,
+    });
+  report(
+    probe(['2026-11-10'], []).length === 0 &&
+      text(probe([], [])) === text([[540, 1200]]) &&
+      text(
+        probe(
+          ['2026-11-10'],
+          [{ resourceId: 'a', date: '2026-11-10', start: '10:00', end: '11:00' }],
+        ),
+      ) !== text([[540, 1200]]) &&
+      text(probe(undefined, [])) === text([[540, 1200]]),
+    'BR-96.8: ngày đã đánh dấu mà người đó không có khung thì nghỉ; ngày chưa đánh dấu thì làm theo giờ mở cửa',
+  );
+  report(
+    hasRota({ rota: true }) && !hasRota({ rota: false }),
+    'BR-96.8: hasRota đọc cờ rota của ngày',
+  );
 
   // AC-259, AC-260: the weeks that can be looked at and the dates that can be changed.
   const editable = editableRange('2026-11-07');

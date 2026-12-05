@@ -57,7 +57,7 @@ Xử lý, sau các bước chung:
 2. Chọn chi nhánh như bước chung 3.
 3. Đọc, theo giờ chi nhánh và `Clock.now()`:
    - `branches`: chi nhánh đang dùng trong phạm vi của người gọi, theo ngày tạo. Quản lý không đọc được API chi nhánh (BR-93.1), nên bộ chọn lấy danh sách từ đây.
-   - `days`: bảy ngày của tuần với khung giờ mở cửa của từng ngày (ngày đặc biệt thay giờ thường lệ, BR-02) và `editable` (BR-96.10).
+   - `days`: bảy ngày của tuần với khung giờ mở cửa của từng ngày (ngày đặc biệt thay giờ thường lệ, BR-02), `editable` (BR-96.10) và `rota` (có dòng `rota_days` của chi nhánh, BR-96.8).
    - `rows`: nhân viên đang nhận khách của chi nhánh theo thứ tự cột trên lịch (BR-96.4), mỗi hàng có bảy ô. Ô của ngày đóng cửa có `blocks` rỗng (BR-96.11).
 
 Trả về 200:
@@ -70,8 +70,8 @@ Trả về 200:
   "today": "2026-11-07",
   "lastEditableDate": "2027-01-30",
   "days": [
-    { "date": "2026-11-02", "editable": false, "open": [{ "opens": "09:00", "closes": "20:00" }] },
-    { "date": "2026-11-09", "editable": false, "open": [] }
+    { "date": "2026-11-02", "editable": false, "rota": true, "open": [{ "opens": "09:00", "closes": "20:00" }] },
+    { "date": "2026-11-08", "editable": true, "rota": false, "open": [{ "opens": "09:00", "closes": "20:00" }] }
   ],
   "rows": [
     {
@@ -80,7 +80,7 @@ Trả về 200:
       "title": "Thợ chính",
       "cells": [
         { "date": "2026-11-02", "blocks": [{ "start": "08:45", "end": "17:00" }] },
-        { "date": "2026-11-09", "blocks": [] }
+        { "date": "2026-11-08", "blocks": [] }
       ]
     }
   ]
@@ -89,7 +89,8 @@ Trả về 200:
 
 - `days` và `cells` có đủ bảy phần tử, từ Thứ Hai đến Chủ Nhật; ví dụ trên rút gọn. Giờ là `HH:mm` theo giờ chi nhánh; `end` có thể là `24:00`.
 - `open` rỗng là ngày đóng cửa. `editable` là `true` khi `date` từ `today` tới `lastEditableDate` và `open` không rỗng.
-- `title` là chức danh trong hồ sơ, chuỗi rỗng khi không có. Ngày chưa xếp ca không có dấu hiệu riêng: ngày mà mọi `blocks` của mọi hàng đều rỗng (BR-96.8, hàm `hasRota`).
+- `rota` là `true` khi chi nhánh có dòng `rota_days` cho ngày đó (BR-96.8); `false` là ngày chưa xếp ca, mọi hàng làm theo giờ mở cửa. Hàm `hasRota` đọc trường này.
+- `title` là chức danh trong hồ sơ, chuỗi rỗng khi không có.
 - `rows` rỗng khi chi nhánh chưa có ai nhận khách (BR-96.4).
 
 ## 2. Lưu ca
@@ -114,7 +115,7 @@ Xử lý, sau các bước chung:
 2. Chi nhánh như bước chung 3.
 3. Khóa dòng `resources` của các `resourceId` trong `cells` theo thứ tự `id` (`FOR NO KEY UPDATE`). `resourceId` không thuộc cơ sở: **404** `NOT_FOUND`. Tài nguyên không phải loại nhân viên, đã ngừng dùng, hoặc ở chi nhánh khác: **409** `SHIFT_STAFF_NOT_IN_BRANCH` kèm `resourceId`.
 4. Với từng ô theo thứ tự trong `cells`, lỗi đầu tiên dừng cả yêu cầu: ngày trước hôm nay: **409** `SHIFT_DATE_PAST`; ngày sau `lastEditableDate`: **409** `SHIFT_DATE_TOO_FAR` kèm `lastDate`; chi nhánh không mở cửa ngày đó: **409** `SHIFT_DAY_CLOSED`. Hôm nay là ngày theo giờ chi nhánh của `Clock.now()` (BR-96.10).
-5. Đọc khung hiện có của các ô. Ô có tập khung (đã gộp) khác với đang lưu là ô đã đổi (BR-96.12): xóa dòng `shifts` của (tài nguyên, ngày) rồi thêm dòng mới, đặt `starts_at`, `ends_at` bằng giờ chi nhánh đổi sang UTC. Ô không đổi không bị ghi. Vi phạm `shifts_no_overlap` (không xảy ra khi bước 3 đã khóa, giữ để không trả 500): **400** `VALIDATION_FAILED` ở `cells.{i}.blocks`.
+5. Đọc khung hiện có của các ô. Ô có tập khung (đã gộp) khác với đang lưu là ô đã đổi (BR-96.12): xóa dòng `shifts` của (tài nguyên, ngày) rồi thêm dòng mới, đặt `starts_at`, `ends_at` bằng giờ chi nhánh đổi sang UTC. Ô không đổi không bị ghi. Với mọi ngày có ô gửi lên, kể cả ô không đổi và `blocks` rỗng, thêm dòng `rota_days` của (chi nhánh, ngày) nếu chưa có (`ON CONFLICT DO NOTHING`), cùng transaction (BR-96.8). Vi phạm `shifts_no_overlap` (không xảy ra khi bước 3 đã khóa, giữ để không trả 500): **400** `VALIDATION_FAILED` ở `cells.{i}.blocks`.
 6. **Áp dụng khi có lịch hẹn:** đếm lịch sắp tới nằm ngoài ca mới của các ô đã đổi, đưa vào "Cần xếp lại" (BR-96.16). Chưa có lịch hẹn thì bỏ qua bước này.
 
 Trả về 200:
@@ -139,7 +140,7 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu của `toc
 
 | Cơ sở | Ca mẫu |
 |---|---|
-| `toc-may` | Thứ Hai đến Thứ Bảy: Mai 08:45–17:00, Lan 12:00–20:00, Hùng 10:00–20:00. Chủ Nhật: Lan 09:00–13:00 và 15:00–20:00, Hùng 08:00–12:00, Mai nghỉ. **Thứ Tư của tuần sau chưa xếp ca**: không ai có khung, nên ba người làm theo giờ mở cửa (BR-96.8) |
+| `toc-may` | Thứ Hai đến Thứ Bảy: Mai 08:45–17:00, Lan 12:00–20:00, Hùng 10:00–20:00. Chủ Nhật: Lan 09:00–13:00 và 15:00–20:00, Hùng 08:00–12:00, Mai nghỉ. **Thứ Tư của tuần sau chưa xếp ca**: không có dòng `rota_days`, nên ba người làm theo giờ mở cửa (BR-96.8). Mọi ngày khác có ca mẫu có dòng `rota_days` |
 | `la-sen` | Thứ Hai đến Thứ Bảy: Thảo 08:00–18:00, Ngân 09:00–18:00. Chủ Nhật: Thảo 08:00–12:00, Ngân nghỉ |
 
 Danh sách ca nằm ở `apps/api/src/openapi/examples/shifts.ts`, và một test chạy từng ca theo thứ tự của bảng trên dữ liệu mẫu với `Clock` giả để kiểm kết quả ghi dưới đây. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu.
@@ -147,15 +148,14 @@ Danh sách ca nằm ở `apps/api/src/openapi/examples/shifts.ts`, và một tes
 | Ca | Endpoint | Đăng nhập là | Đầu vào | Kết quả |
 |---|---|---|---|---|
 | Xem tuần này | #1 | `chinh@tocmay.vn` | `slug = toc-may`, không tham số | 200, `branch` Quận 3, `rows` Mai, Lan, Hùng, mỗi hàng bảy ô; ngày trước hôm nay có `editable` là `false` |
-| Xem tuần sau | #1 | `chinh@tocmay.vn` | `week` là Thứ Hai tuần sau | 200; ô của Thứ Tư tuần sau đều rỗng |
+| Xem tuần sau | #1 | `chinh@tocmay.vn` | `week` là Thứ Hai tuần sau | 200; `rota` của Thứ Tư tuần sau là `false`, các ngày khác là `true` |
 | Tuần không phải Thứ Hai | #1 | `chinh@tocmay.vn` | `week` là một Thứ Ba | 400 `VALIDATION_FAILED` ở `week` |
 | Quản lý xem | #1 | `hung@tocmay.vn` | `slug = toc-may` | 200, `branches` chỉ có Quận 3 |
 | Lễ tân xem | #1 | `linh.pham@email.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
 | Không thuộc cơ sở | #1 | `ha.le@lasen.vn` | `slug = toc-may` | 404 `NOT_FOUND` |
 | Sửa một ô | #2 | `chinh@tocmay.vn` | Mai, Thứ Sáu tuần sau, 09:00–12:00 và 13:00–17:00 | 200, `changedCells` 1, `affectedAppointments` 0 |
 | Giữ nguyên ô | #2 | `chinh@tocmay.vn` | Như ca "Sửa một ô" | 200, `changedCells` 0 |
-| Xếp ca một ngày chưa xếp | #2 | `chinh@tocmay.vn` | Mai, Thứ Tư tuần sau, 10:00–15:00 | 200, `changedCells` 1; `GET` tuần sau thì Lan và Hùng không có khung ở ngày đó, tức nghỉ |
-| Trả ngày về chưa xếp ca | #2 | `chinh@tocmay.vn` | Mai, Thứ Tư tuần sau, `blocks` rỗng | 200, `changedCells` 1; ngày đó chưa xếp ca trở lại |
+| Xếp ca một ngày chưa xếp | #2 | `chinh@tocmay.vn` | Mai, Thứ Tư tuần sau, 10:00–15:00 | 200, `changedCells` 1; `GET` tuần sau thì `rota` của ngày đó là `true`, Lan và Hùng không có khung ở ngày đó, tức nghỉ |
 | Lặp bốn tuần | #2 | `chinh@tocmay.vn` | Hùng, bốn ô Thứ Sáu liền từ Thứ Sáu tuần sau, 10:00–15:00 | 200, `changedCells` 4 |
 | Khung không chia hết 5 | #2 | `chinh@tocmay.vn` | Mai, Thứ Sáu tuần sau, 10:03–12:00 | 400 `VALIDATION_FAILED` ở `cells.0.blocks.0.start` |
 | Quá ba khung | #2 | `chinh@tocmay.vn` | Mai, Thứ Sáu tuần sau, bốn khung cách nhau | 400 `VALIDATION_FAILED` ở `cells.0.blocks` |

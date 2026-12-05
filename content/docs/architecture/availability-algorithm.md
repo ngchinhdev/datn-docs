@@ -84,7 +84,7 @@ Biến thể nào được dùng thì đã chọn xong trước khi gọi thuậ
 Với mỗi tài nguyên `r`:
 
 - **Khả dụng** `avail_r`:
-  - Nhân viên: giờ của nhân viên trong ngày (`staffHours`, [BR-96.8](../features/shifts.md#quy-tắc)) trừ nghỉ phép đã duyệt. Ngày **đã xếp ca** (chi nhánh có ít nhất một khung ca của nhân viên nhận khách nào): các khung ca của người đó, và người không có khung là nghỉ. Ngày **chưa xếp ca** (không ai có khung): giờ mở cửa của ngày, cho mọi nhân viên nhận khách của chi nhánh. Ngày đóng cửa: rỗng.
+  - Nhân viên: giờ của nhân viên trong ngày (`staffHours`, [BR-96.8](../features/shifts.md#quy-tắc)) trừ nghỉ phép đã duyệt. Ngày **đã xếp ca** (chi nhánh có dòng `rota_days` cho ngày đó): các khung ca của người đó, và người không có khung là nghỉ. Ngày **chưa xếp ca** (không có dòng `rota_days`): giờ mở cửa của ngày, cho mọi nhân viên nhận khách của chi nhánh. Ngày đóng cửa: rỗng.
   - Tài nguyên khác: giờ mở cửa trừ thời gian tạm ngưng (bảo trì).
 - **Bận** `busy_r`: các `resourceBooking` của `r` có trạng thái `active`, cộng các `hold` còn hạn (`expiresAt > now`).
 - **Rảnh** `free_r = subtract(avail_r, busy_r)`.

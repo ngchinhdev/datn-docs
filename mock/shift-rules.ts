@@ -111,12 +111,8 @@ export const blockHours = (blocks: readonly DayBlock[]): Interval[] =>
     }),
   );
 
-/**
- * BR-96.8: a day is arranged when somebody has a block. `blocksOfDay` holds the blocks of every
- * person of the branch for that day.
- */
-export const hasRota = (blocksOfDay: readonly (readonly DayBlock[])[]) =>
-  blocksOfDay.some((blocks) => blocks.length > 0);
+/** BR-96.8: whether the branch has arranged the day; `rota` is the flag of a day of the week. */
+export const hasRota = (day: { rota: boolean }) => day.rota;
 
 /**
  * BR-96.8: when a person works on a day. An arranged day is their blocks; a day nobody has

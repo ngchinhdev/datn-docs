@@ -34,7 +34,6 @@ import {
   clockMinutes,
   clockText,
   editableRange,
-  hasRota,
   staffHours,
   uncoveredOpenHours,
   viewableWeeks,
@@ -65,6 +64,8 @@ export function ShiftsScreen({ tenantSlug }: { tenantSlug: string }) {
     appointments,
     shifts,
     setShifts,
+    rotaDays,
+    markRota,
     requeues,
     addRequeues,
     removeRequeue,
@@ -112,9 +113,13 @@ export function ShiftsScreen({ tenantSlug }: { tenantSlug: string }) {
   const rowIds = useMemo(() => people.map((p) => p.resourceId), [people]);
 
   /** A copy of last week that is not saved yet. */
-  const [draft, setDraft] = useState<{ week: string; branchId: string; shifts: Shift[] } | null>(
-    null,
-  );
+  const [draft, setDraft] = useState<{
+    week: string;
+    branchId: string;
+    shifts: Shift[];
+    /** The days the copy arranges (BR-96.14). */
+    days: string[];
+  } | null>(null);
   const draftOn = draft !== null && draft.week === weekStart && draft.branchId === branch?.id;
   const current = draftOn ? draft.shifts : shifts;
   const [selected, setSelected] = useState<{ rowId: string; date: string } | null>(null);
@@ -164,7 +169,9 @@ export function ShiftsScreen({ tenantSlug }: { tenantSlug: string }) {
       closed,
       past: date < today,
       editable: !closed && date >= today && date <= lastDate,
-      rota: !closed && hasRota(rowIds.map(blocksOf)),
+      rota:
+        !closed &&
+        (rotaDays.includes(`${branch.id}|${date}`) || (draftOn && draft.days.includes(date))),
       blocksOf,
       open: normalize(
         windows.flatMap((w): Interval[] => {
@@ -281,13 +288,14 @@ export function ShiftsScreen({ tenantSlug }: { tenantSlug: string }) {
     return made.reduce((sum, r) => sum + r.appointmentIds.length, 0);
   }
 
-  function savePanel(next: Shift[], changes: CellChange[]) {
+  function savePanel(next: Shift[], changes: CellChange[], dates: string[]) {
     setSelected(null);
     if (draftOn) {
-      setDraft({ week: draft.week, branchId: draft.branchId, shifts: next });
+      setDraft({ ...draft, shifts: next, days: [...new Set([...draft.days, ...dates])] });
       return;
     }
     setShifts(next);
+    markRota(activeBranch.id, dates);
     const waiting = makeRequeues(changes);
     toast({
       text: `Đã lưu ca.${waiting > 0 ? ` ${waiting} lịch vào danh sách "Cần xếp lại".` : ''}`,
@@ -297,23 +305,21 @@ export function ShiftsScreen({ tenantSlug }: { tenantSlug: string }) {
   function saveWeek() {
     if (!draftOn) return;
     const changes: CellChange[] = [];
-    for (const d of dayInfo) {
-      if (!d.editable) continue;
-      const rota = hasRota(rowIds.map((id) => shiftsOf(draft.shifts, id, d.date)));
-      const open = branchOpenIntervals(activeBranch, d.date);
+    for (const date of draft.days) {
+      const open = branchOpenIntervals(activeBranch, date);
       for (const id of rowIds) {
         const affected = affectedByShifts({
           appointments,
           shiftsAfter: draft.shifts,
           resourceId: id,
-          date: d.date,
+          date,
           open,
-          rota,
+          rota: true,
         });
         if (affected.length > 0) {
           changes.push({
             resourceId: id,
-            date: d.date,
+            date,
             appointments: affected,
             reason: 'Ca tuần mới',
           });
@@ -321,6 +327,7 @@ export function ShiftsScreen({ tenantSlug }: { tenantSlug: string }) {
       }
     }
     setShifts(draft.shifts);
+    markRota(activeBranch.id, draft.days);
     setDraft(null);
     const waiting = makeRequeues(changes);
     toast({
@@ -328,24 +335,30 @@ export function ShiftsScreen({ tenantSlug }: { tenantSlug: string }) {
     });
   }
 
-  // BR-96.14: each editable cell takes the blocks of the same weekday of last week.
+  // BR-96.14: a day takes the blocks of the same weekday of last week when that day was arranged.
   function copyLastWeek() {
     const previous = days.map((d) => addDays(d, -7));
-    const hasSource = previous.some((p) => rowIds.some((id) => shiftsOf(shifts, id, p).length > 0));
-    if (!hasSource) {
+    const target = dayInfo
+      .filter((d) => d.editable && rotaDays.includes(`${activeBranch.id}|${addDays(d.date, -7)}`))
+      .map((d) => d.date);
+    if (target.length === 0) {
       toast({
         text: `Tuần ${dayMonth(previous[0]!)}–${dayMonth(previous[6]!)} chưa xếp ca nên chưa có gì để chép.`,
       });
       return;
     }
-    const target = dayInfo.filter((d) => d.editable).map((d) => d.date);
     const kept = shifts.filter((s) => !(rowIds.includes(s.resourceId) && target.includes(s.date)));
     const copied = target.flatMap((date) =>
       rowIds.flatMap((id) =>
         shiftsOf(shifts, id, addDays(date, -7)).map((s): Shift => ({ ...s, date })),
       ),
     );
-    setDraft({ week: weekStart, branchId: activeBranch.id, shifts: [...kept, ...copied] });
+    setDraft({
+      week: weekStart,
+      branchId: activeBranch.id,
+      shifts: [...kept, ...copied],
+      days: target,
+    });
     setSelected(null);
     toast({ text: 'Đã chép ca tuần trước. Bấm "Lưu ca tuần" để áp dụng.' });
   }
@@ -507,6 +520,7 @@ export function ShiftsScreen({ tenantSlug }: { tenantSlug: string }) {
               fixture={fixture}
               branch={branch}
               rowIds={rowIds}
+              rota={dayInfo.find((d) => d.date === selected.date)?.rota ?? false}
               current={current}
               appointments={appointments}
               resourceId={selected.rowId}

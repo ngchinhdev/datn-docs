@@ -73,11 +73,13 @@ export function staffWindows(args: {
   resourceId: string;
   date: string;
   open: readonly Interval[];
-  /** Whether the day is arranged for this person's branch; by default any shift of the tenant that day. */
+  /** Whether the day is arranged for this person's branch; overrides `rotaDays`. */
   rota?: boolean;
+  /** The dates arranged for the branch; absent: any date with a shift of the tenant. */
+  rotaDays?: readonly string[] | undefined;
 }): Interval[] {
   const { shifts, timeOff, resourceId, date, open } = args;
-  const rota = args.rota ?? hasRota(shifts, date);
+  const rota = args.rota ?? (args.rotaDays ? args.rotaDays.includes(date) : hasRota(shifts, date));
   const base = rota ? shiftIntervals(shifts, resourceId, date) : normalize(open);
   const away = normalize(
     timeOff

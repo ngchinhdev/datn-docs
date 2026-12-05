@@ -22,6 +22,7 @@ export function useLiveFixture(tenantSlug: string): TenantFixture {
     appointments,
     customers,
     shifts,
+    rotaDays,
     leaves,
     staffSeesCustomerPhone,
     policies,
@@ -50,6 +51,10 @@ export function useLiveFixture(tenantSlug: string): TenantFixture {
       appointments,
       customers,
       shifts,
+      // Calendar and free times know the first branch only.
+      rotaDays: rotaDays
+        .filter((k) => k.startsWith(`${branch.id}|`))
+        .map((k) => k.slice(branch.id.length + 1)),
       staffTimeOff: leaves,
       staffSeesCustomerPhone,
       policies,
@@ -72,6 +77,7 @@ export function useLiveFixture(tenantSlug: string): TenantFixture {
       appointments,
       customers,
       shifts,
+      rotaDays,
       leaves,
       staffSeesCustomerPhone,
       policies,

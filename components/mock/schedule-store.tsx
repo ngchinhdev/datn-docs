@@ -5,6 +5,7 @@ import { usePersistedState } from '@/components/mock/use-persisted-state';
 import {
   tenantFixtures,
   type Appointment,
+  type TenantFixture,
   type BonusTier,
   type Branch,
   type Customer,
@@ -56,6 +57,9 @@ export interface ScheduleStore {
   removeCustomer: (id: string) => void;
   shifts: Shift[];
   setShifts: (shifts: Shift[]) => void;
+  /** The days a branch has arranged, `<branch id>|<date>` (BR-96.8); a day is never taken off. */
+  rotaDays: string[];
+  markRota: (branchId: string, dates: readonly string[]) => void;
   /** Leave requests; a technician's new one is pending until a manager decides (BR-11). */
   leaves: StaffTimeOff[];
   addLeaves: (leaves: StaffTimeOff[]) => void;
@@ -93,6 +97,7 @@ interface TenantScheduleData {
   appointments: Appointment[];
   customers: Customer[];
   shifts: Shift[];
+  rotaDays: string[];
   leaves: StaffTimeOff[];
   requeues: Requeue[];
   staffSeesCustomerPhone: boolean;
@@ -118,12 +123,23 @@ interface ScheduleRootContextValue {
 const ScheduleRootContext = createContext<ScheduleRootContextValue | null>(null);
 const ScheduleContext = createContext<ScheduleStore | null>(null);
 
+/** BR-96.8: the dates the fixture arranged, or the dates that have a block, for each branch. */
+function initialRotaDays(fixture: TenantFixture): string[] {
+  if (fixture.rotaDays) return fixture.rotaDays.map((d) => `${fixture.branches[0]!.id}|${d}`);
+  const branchOf = new Map(fixture.resources.map((r) => [r.id, r.branchId]));
+  return [...new Set(fixture.shifts.map((s) => `${branchOf.get(s.resourceId) ?? ''}|${s.date}`))];
+}
+
+const fixtureOf = (slug: string) =>
+  tenantFixtures.find((f) => f.tenant.slug === slug) ?? tenantFixtures[0]!;
+
 function initialTenantData(slug: string): TenantScheduleData {
-  const fixture = tenantFixtures.find((f) => f.tenant.slug === slug) ?? tenantFixtures[0]!;
+  const fixture = fixtureOf(slug);
   return {
     appointments: fixture.appointments,
     customers: fixture.customers,
     shifts: fixture.shifts,
+    rotaDays: initialRotaDays(fixture),
     leaves: fixture.staffTimeOff,
     requeues: [],
     staffSeesCustomerPhone: fixture.staffSeesCustomerPhone,
@@ -267,6 +283,19 @@ export function ScheduleStoreProvider({
     [update],
   );
 
+  const markRota = useCallback(
+    (branchId: string, dates: readonly string[]) => {
+      update((prev) => {
+        const known = prev.rotaDays ?? initialRotaDays(fixtureOf(tenantSlug));
+        const added = dates.map((d) => `${branchId}|${d}`).filter((k) => !known.includes(k));
+        return added.length === 0
+          ? { ...prev, rotaDays: known }
+          : { ...prev, rotaDays: [...known, ...added] };
+      });
+    },
+    [update, tenantSlug],
+  );
+
   const addLeaves = useCallback(
     (added: StaffTimeOff[]) => {
       update((prev) => ({ ...prev, leaves: [...prev.leaves, ...added] }));
@@ -391,6 +420,8 @@ export function ScheduleStoreProvider({
       removeCustomer,
       shifts: data.shifts,
       setShifts,
+      rotaDays: data.rotaDays ?? initialRotaDays(fixtureOf(tenantSlug)),
+      markRota,
       leaves: data.leaves,
       addLeaves,
       replaceLeave,
@@ -425,6 +456,7 @@ export function ScheduleStoreProvider({
       replaceCustomer,
       removeCustomer,
       setShifts,
+      markRota,
       addLeaves,
       replaceLeave,
       addRequeues,

@@ -31,7 +31,7 @@ export function branchOpenIntervals(
  * leave is off (BR-35). Time between two windows is closed, so it is never a gap.
  */
 export function uncoveredHours(args: {
-  fixture: Pick<TenantFixture, 'branches' | 'staff'>;
+  fixture: Pick<TenantFixture, 'branches' | 'staff' | 'rotaDays'>;
   shifts: readonly Shift[];
   timeOff: readonly StaffTimeOff[];
   date: string;
@@ -48,6 +48,7 @@ export function uncoveredHours(args: {
           resourceId: member.resourceId,
           date,
           open,
+          rotaDays: fixture.rotaDays,
         }),
       ),
     [],

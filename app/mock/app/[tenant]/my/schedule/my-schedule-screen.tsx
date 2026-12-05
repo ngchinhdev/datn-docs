@@ -147,7 +147,10 @@ export function MyScheduleScreen({ tenantSlug }: { tenantSlug: string }) {
     );
     if (off) return 'nghỉ phép';
     if (mine.length > 0) return `ca ${mine.map((s) => `${s.start}–${s.end}`).join(', ')}`;
-    return hasRota(fixture.shifts, day) ? 'không có ca' : 'theo giờ mở cửa';
+    const arranged = fixture.rotaDays
+      ? fixture.rotaDays.includes(day)
+      : hasRota(fixture.shifts, day);
+    return arranged ? 'không có ca' : 'theo giờ mở cửa';
   };
 
   const act = (card: Card, action: 'start' | 'resume' | 'finish') => {

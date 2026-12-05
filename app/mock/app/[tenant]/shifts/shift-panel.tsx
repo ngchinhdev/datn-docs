@@ -15,7 +15,6 @@ import { lookups } from '@/mock/reception';
 import {
   clockText,
   DEFAULT_REPEAT_WEEKS,
-  hasRota,
   MAX_BLOCKS_PER_DAY,
   MAX_REPEAT_WEEKS,
   normalizeDayBlocks,
@@ -66,6 +65,7 @@ export function ShiftPanel({
   fixture,
   branch,
   rowIds,
+  rota: rotaNow,
   current,
   appointments,
   resourceId,
@@ -80,6 +80,8 @@ export function ShiftPanel({
   branch: Branch;
   /** The people on the grid: a day is arranged when one of them has a block (BR-96.8). */
   rowIds: readonly string[];
+  /** Whether the branch has arranged this day, a copy not yet saved included (BR-96.8). */
+  rota: boolean;
   /** The shifts as they stand, with any copy not yet saved. */
   current: Shift[];
   appointments: Appointment[];
@@ -90,7 +92,7 @@ export function ShiftPanel({
   /** A copy of last week is waiting: the panel changes it, and nothing is saved yet. */
   draftMode: boolean;
   onClose: () => void;
-  onSave: (next: Shift[], changes: CellChange[]) => void;
+  onSave: (next: Shift[], changes: CellChange[], dates: string[]) => void;
 }) {
   const uid = useId();
   const L = lookups(fixture);
@@ -98,7 +100,6 @@ export function ShiftPanel({
   const name = person?.profile.displayName ?? '';
   const weekday = formatDay(date).split(',')[0] ?? '';
 
-  const rotaNow = hasRota(rowIds.map((id) => shiftsOf(current, id, date)));
   const opening = branchWindows(branch, date);
   const own = useMemo(() => {
     const saved = shiftsOf(current, resourceId, date);
@@ -180,14 +181,13 @@ export function ShiftPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, resourceId, dates, JSON.stringify(newBlocks)]);
 
-  // A day that was nobody's to arrange makes the others rest once one person has a block, so the
+  // Saving a cell arranges the day, so on a day nobody had arranged the others rest too: the
   // people of the grid are all looked at, not only the one being edited.
   const changes: CellChange[] = useMemo(() => {
     if (!valid || draftMode) return [];
     return dates.flatMap((d) => {
       const open = branchOpenIntervals(branch, d);
       if (open.length === 0) return [];
-      const rota = hasRota(rowIds.map((id) => shiftsOf(next, id, d)));
       return rowIds.flatMap((id) => {
         const affected = affectedByShifts({
           appointments,
@@ -195,7 +195,7 @@ export function ShiftPanel({
           resourceId: id,
           date: d,
           open,
-          rota,
+          rota: true,
         });
         if (affected.length === 0) return [];
         return [
@@ -224,13 +224,6 @@ export function ShiftPanel({
   const nameOf = (id: string) =>
     fixture.staff.find((s) => s.resourceId === id)?.profile.displayName ?? '';
 
-  // BR-96.8: the last block of the day goes, so the day returns to the opening hours.
-  const emptiesDay =
-    valid &&
-    newBlocks.length === 0 &&
-    rotaNow &&
-    !hasRota(rowIds.filter((id) => id !== resourceId).map((id) => shiftsOf(current, id, date)));
-
   const saveLabel = draftMode
     ? 'Cập nhật bản nháp'
     : affected.length > 0
@@ -248,7 +241,11 @@ export function ShiftPanel({
           <Button variant="ghost" onClick={onClose}>
             Hủy
           </Button>
-          <Button variant="primary" disabled={!canSave} onClick={() => onSave(next, changes)}>
+          <Button
+            variant="primary"
+            disabled={!canSave}
+            onClick={() => onSave(next, changes, dates)}
+          >
             {saveLabel}
           </Button>
         </>
@@ -324,13 +321,6 @@ export function ShiftPanel({
           <Plus size={16} aria-hidden="true" />
           Thêm khung trong ngày
         </Button>
-      )}
-      {emptiesDay && (
-        <div className="sp-banner sp-banner--warning rounded-(--radius-md)!" role="note">
-          <span className="sp-banner__text">
-            Không còn ai có ca ngày này, nên mọi người làm theo giờ mở cửa.
-          </span>
-        </div>
       )}
       {affected.length > 0 && (
         <>

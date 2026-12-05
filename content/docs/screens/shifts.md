@@ -71,10 +71,9 @@ Tiêu đề "{tên hiển thị} · {Thứ} {dd/mm}" kèm nút đóng.
 | 2 | Thêm khung trong ngày | Nút ghost | Thêm khung 09:00–12:00; ẩn khi đủ 3 khung (BR-96.6) |
 | 3 | Lỗi khung | Chữ đỏ | Theo [Kiểm trên máy](#kiểm-trên-máy) |
 | 4 | Dải ngày chưa xếp ca | `Notice` loại warning | Khi ô thuộc ngày chưa xếp ca: khung bắt đầu bằng một khung từ giờ mở cửa đầu đến giờ đóng cửa cuối của ngày, và dải "{Thứ} {dd/mm} chưa xếp ca nên mọi người làm theo giờ mở cửa. Lưu ca cho {tên} thì những người khác nghỉ ngày này cho tới khi bạn xếp ca cho họ." (BR-96.8) |
-| 5 | Dải ngày hết ca | `Notice` loại warning | Khi lưu làm ngày không còn khung nào của ai: "Không còn ai có ca ngày này, nên mọi người làm theo giờ mở cửa." |
-| 6 | Dải lịch bị ảnh hưởng | `Notice` loại warning | Chỉ ở mock, như bản vẽ: "{n} lịch của {tên} sau {giờ} sẽ không còn người làm:" kèm từng lịch, và dòng "Lưu ca này thì {n} lịch trên chuyển sang danh sách "Cần xếp lại", xử lý như nghỉ phép (BR-35)." |
-| 7 | Lặp theo tuần | Ô tick "Áp cho mọi {Thứ}" và ô số "trong {n} tuần" | Không có khi đang có bản nháp. Ô số khóa khi chưa tick; mặc định 4, nhận 1 đến 12 (BR-96.13). Dòng tóm tắt khi tick: "Áp cho {k} ngày: {dd/mm}, {dd/mm}." và, nếu có, "Bỏ qua {dd/mm} (đóng cửa)." hoặc "Bỏ qua {dd/mm} (quá 12 tuần)." |
-| 8 | Hủy, Lưu | Hai nút | "Lưu"; có lịch bị ảnh hưởng: "Lưu và xếp lại {n} lịch"; đang có bản nháp: "Cập nhật bản nháp" (chỉ đổi bản nháp, chưa gọi API) |
+| 5 | Dải lịch bị ảnh hưởng | `Notice` loại warning | Chỉ ở mock, như bản vẽ: "{n} lịch của {tên} sau {giờ} sẽ không còn người làm:" kèm từng lịch, và dòng "Lưu ca này thì {n} lịch trên chuyển sang danh sách "Cần xếp lại", xử lý như nghỉ phép (BR-35)." |
+| 6 | Lặp theo tuần | Ô tick "Áp cho mọi {Thứ}" và ô số "trong {n} tuần" | Không có khi đang có bản nháp. Ô số khóa khi chưa tick; mặc định 4, nhận 1 đến 12 (BR-96.13). Dòng tóm tắt khi tick: "Áp cho {k} ngày: {dd/mm}, {dd/mm}." và, nếu có, "Bỏ qua {dd/mm} (đóng cửa)." hoặc "Bỏ qua {dd/mm} (quá 12 tuần)." |
+| 7 | Hủy, Lưu | Hai nút | "Lưu"; có lịch bị ảnh hưởng: "Lưu và xếp lại {n} lịch"; đang có bản nháp: "Cập nhật bản nháp" (chỉ đổi bản nháp, chưa gọi API) |
 
 ### Kiểm trên máy
 
@@ -97,9 +96,9 @@ Hai khung dính liền không phải lỗi: khi lưu hai khung thành một và 
 | Mở trang | API #1 với `branch`, `week` trên URL; dùng `today` và `lastEditableDate` của phản hồi để khóa nút tuần. Mock đọc dữ liệu mẫu |
 | Bấm ô sửa được | Mở bảng bên với các khung hiện có; không có thay đổi nào ghi cho tới khi bấm "Lưu" |
 | Bấm "Lưu" ở bảng bên, chưa có bản nháp | Với "Áp cho mọi {Thứ}" thì gồm cả các ngày áp (BR-96.13). API #2 một lần. 200: đóng bảng bên, hộp thông báo "Đã lưu ca." (thêm " {n} lịch vào danh sách "Cần xếp lại"." khi `affectedAppointments` lớn hơn 0); lưới đọc lại từ phản hồi của #1 |
-| Bấm "Lưu" ở bảng bên, đang có bản nháp | Cập nhật ô trong bản nháp, đóng bảng bên; chưa gọi API |
-| Bấm "Chép tuần trước" | Đọc tuần trước bằng API #1. Có khung thì dựng bản nháp (BR-96.14), hộp thông báo "Đã chép ca tuần trước. Bấm "Lưu ca tuần" để áp dụng." Không có khung nào: hộp thông báo "Tuần {dd/mm}–{dd/mm} chưa xếp ca nên chưa có gì để chép." và không có bản nháp |
-| Bấm "Lưu ca tuần" | API #2 với mọi ô sửa được của tuần (mọi hàng, mọi ngày từ hôm nay trở đi mà chi nhánh mở cửa). 200: bản nháp mất, hộp thông báo "Đã lưu ca tuần {dd/mm}–{dd/mm}." |
+| Bấm "Lưu" ở bảng bên, đang có bản nháp | Cập nhật ô trong bản nháp và thêm ngày đó vào các ngày của bản nháp, đóng bảng bên; chưa gọi API |
+| Bấm "Chép tuần trước" | Đọc tuần trước bằng API #1. Có ít nhất một ngày đã xếp ca thì dựng bản nháp cho các ngày đó (BR-96.14), hộp thông báo "Đã chép ca tuần trước. Bấm "Lưu ca tuần" để áp dụng." Không có ngày nào đã xếp ca: hộp thông báo "Tuần {dd/mm}–{dd/mm} chưa xếp ca nên chưa có gì để chép." và không có bản nháp |
+| Bấm "Lưu ca tuần" | API #2 với mọi ô của các ngày trong bản nháp (mọi hàng, mỗi ngày đã chép). 200: bản nháp mất, hộp thông báo "Đã lưu ca tuần {dd/mm}–{dd/mm}." |
 | Bấm "Bỏ bản nháp" | Lưới về dữ liệu đã lưu |
 | Đổi tuần hoặc chi nhánh khi có bản nháp | Hộp "Bỏ bản nháp chưa lưu?" với nút "Bỏ bản nháp" (nguy hiểm) và "Quay lại" |
 | Rời trang khi có bản nháp | Hỏi "Rời trang này?" |

@@ -2,7 +2,7 @@
 
 Đặc tả chính thức:
 
-- Nghiệp vụ và tiêu chí chấp nhận: `content/docs/features/shifts.md` (BR-96.1 đến BR-96.18, AC-236 đến AC-296)
+- Nghiệp vụ và tiêu chí chấp nhận: `content/docs/features/shifts.md` (BR-96.1 đến BR-96.18, AC-236 đến AC-299)
 - API: `content/docs/api/shifts.md`; phần đổi ở `content/docs/api/staff.md` (#3, #4)
 - Màn hình: `content/docs/screens/shifts.md` (MH-38)
 - Bảng và thuật toán: `content/docs/architecture/erd.md` mục 4 và 10 (`shifts`), `content/docs/architecture/availability-algorithm.md` mục 2.3
@@ -18,7 +18,7 @@ Nghỉ phép (MH-39, MH-40, xin nghỉ của kỹ thuật viên), danh sách "C�
 | Bước | Repo, nhánh | Nội dung |
 |---|---|---|
 | S0 | `datn-docs`, `docs/shifts` | Đặc tả, sửa ERD, thuật toán giờ trống, Nhân sự; sửa mock MH-38 |
-| S1 | `datn-saas`, `feat/shifts-api` | Bảng `shifts`, hàm thuần ở `packages/shared`, endpoint #1 và #2, xóa ca ở Nhân sự #3 và #4, dữ liệu mẫu, test |
+| S1 | `datn-saas`, `feat/shifts-api` | Bảng `shifts` và `rota_days`, hàm thuần ở `packages/shared`, endpoint #1 và #2, xóa ca ở Nhân sự #3 và #4, dữ liệu mẫu, test |
 | S2 | `datn-saas`, `feat/shifts-web` | MH-38 ở web, menu, e2e, axe |
 
 S1 trước S2: web gọi API thật. Hàm thuần của S1 là nơi web và API cùng lấy, nên S2 không viết lại.
@@ -26,7 +26,7 @@ S1 trước S2: web gọi API thật. Hàm thuần của S1 là nơi web và API
 ## S0. Đặc tả và mock
 
 - Viết `features/shifts.md`, `api/shifts.md`, `screens/shifts.md`; sửa `erd.md` (`shifts`, exclusion constraint), `business-rules.md` (BR-35, BR-96, tình huống), `glossary.md`, `screens/index.md` (MH-38), `availability-algorithm.md` (mục 2.3), `features/staff.md` và `api/staff.md` (xóa ca chưa bắt đầu).
-- Mock khớp đặc tả: bộ chọn chi nhánh khi có từ hai chi nhánh; quản lý chỉ thấy chi nhánh của mình; hàng là nhân viên đang nhận khách của chi nhánh; ngày đã qua và ngày đóng cửa không bấm được; ô "Giờ mở cửa" ở ngày chưa xếp ca và bảng bên bắt đầu từ giờ mở cửa; ngày chỉ sửa tới 12 tuần sau; "Áp cho mọi Thứ X trong n tuần"; bản nháp "Chép tuần trước" và "Lưu ca tuần"; dải báo ngày chưa xếp ca và ngày hết ca. Hàm thuần ở `mock/shift-rules.ts`, có kiểm ở `pnpm check:shop`. MH-38 đổi thành "Đã chốt".
+- Mock khớp đặc tả: bộ chọn chi nhánh khi có từ hai chi nhánh; quản lý chỉ thấy chi nhánh của mình; hàng là nhân viên đang nhận khách của chi nhánh; ngày đã qua và ngày đóng cửa không bấm được; ô "Giờ mở cửa" ở ngày chưa xếp ca và bảng bên bắt đầu từ giờ mở cửa; ngày chỉ sửa tới 12 tuần sau; "Áp cho mọi Thứ X trong n tuần"; bản nháp "Chép tuần trước" và "Lưu ca tuần"; dải báo ngày chưa xếp ca; ngày đã xếp ca lưu ở `rota_days`. Hàm thuần ở `mock/shift-rules.ts`, có kiểm ở `pnpm check:shop`. MH-38 đổi thành "Đã chốt".
 
 ### Xong khi
 
@@ -43,23 +43,23 @@ S1 trước S2: web gọi API thật. Hàm thuần của S1 là nơi web và API
 
 Đầu việc:
 
-- Migration mới (không sửa migration cũ): bảng `shifts` theo ERD mục 4 và 10: `check (starts_at < ends_at)` và hai thời điểm tròn 5 phút, exclusion constraint `shifts_no_overlap`, chỉ mục `(tenant_id, resource_id, starts_at)`, khóa ngoại kèm `tenant_id` sang `resources`, trigger tài nguyên loại `is_staff`, RLS (ENABLE và FORCE). Chưa có dòng nào nên không cần điền dữ liệu cũ.
-- Hàm thuần ở `packages/shared` (BR-96.17): `normalizeDayBlocks`, `hasRota`, `staffHours`, `uncoveredOpenHours`, `weekMinutes`, `repeatDates`, `editableRange`, `weekOf`, kèm hàm tuần có thể xem. Bản mock ở `mock/shift-rules.ts` và các ví dụ của `scripts/check-shop.ts` là hình mẫu. Test thuộc tính cho `normalizeDayBlocks` (AC-280). Không import Nest hay Drizzle, không gọi `Date.now()`.
-- Endpoint #1 và #2 của `api/shifts.md` đúng thứ tự xử lý. #2 khóa `resources` theo `id`, thay khung theo ô trong một transaction, chỉ ghi ô đã đổi; mọi vi phạm ràng buộc chuyển thành mã nghiệp vụ, không lọt 500. Quyền: `@Roles('owner', 'manager')`, quản lý lọc theo phạm vi ở repository (BR-95.3), không ở controller.
+- Migration mới (không sửa migration cũ): bảng `shifts` và `rota_days` theo ERD mục 4 và 10. `shifts`: `check (starts_at < ends_at)` và hai thời điểm tròn 5 phút, exclusion constraint `shifts_no_overlap`, chỉ mục `(tenant_id, resource_id, starts_at)`, khóa ngoại kèm `tenant_id` sang `resources`, trigger tài nguyên loại `is_staff`. `rota_days`: PK `(branch_id, date)`, khóa ngoại kèm `tenant_id` sang `branches`. Cả hai bảng có RLS (ENABLE và FORCE). Chưa có dòng nào nên không cần điền dữ liệu cũ.
+- Hàm thuần ở `packages/shared` (BR-96.17): `normalizeDayBlocks`, `hasRota` (đọc `days[].rota`), `staffHours`, `uncoveredOpenHours`, `weekMinutes`, `repeatDates`, `editableRange`, `weekOf`, kèm hàm tuần có thể xem. Bản mock ở `mock/shift-rules.ts` và các ví dụ của `scripts/check-shop.ts` là hình mẫu. Test thuộc tính cho `normalizeDayBlocks` (AC-280). Không import Nest hay Drizzle, không gọi `Date.now()`.
+- Endpoint #1 và #2 của `api/shifts.md` đúng thứ tự xử lý. #2 khóa `resources` theo `id`, thay khung theo ô trong một transaction, chỉ ghi ô đã đổi, và thêm `rota_days` cho mọi ngày có ô gửi lên (BR-96.8); mọi vi phạm ràng buộc chuyển thành mã nghiệp vụ, không lọt 500. Quyền: `@Roles('owner', 'manager')`, quản lý lọc theo phạm vi ở repository (BR-95.3), không ở controller.
 - Nhân sự: #3 (ngừng nhận khách, đổi chi nhánh có cột lịch) và #4 (gỡ) xóa các dòng `shifts` của tài nguyên có `starts_at` sau `Clock.now()`, trong cùng transaction với việc ghi cột lịch (BR-96.18). Sửa test của Nhân sự nếu cần.
 - Mục "áp dụng khi có lịch hẹn" (BR-96.16, `affectedAppointments`, AC-278): luôn 0, ghi `TODO` kèm mã quy tắc.
 - Schema Zod (strict) và mã lỗi `SHIFT_DATE_PAST`, `SHIFT_DATE_TOO_FAR`, `SHIFT_DAY_CLOSED`, `SHIFT_STAFF_NOT_IN_BRANCH` ở `packages/shared`.
-- Dữ liệu mẫu (`scripts/seed.ts`, id cố định): ca của Tóc Mây và Lá Sen theo `mock/fixtures` ở tuần của ngày chạy seed và tuần sau; Thứ Tư tuần sau của Tóc Mây chưa xếp ca. Ví dụ OpenAPI ở `openapi/examples/shifts.ts` theo mục "Thử trong Scalar" của `api/shifts.md`. Seed chạy lại vẫn ra cùng dữ liệu theo ngày chạy.
+- Dữ liệu mẫu (`scripts/seed.ts`, id cố định): ca của Tóc Mây và Lá Sen theo `mock/fixtures` ở tuần của ngày chạy seed và tuần sau; mỗi ngày có ca mẫu có dòng `rota_days`, trừ Thứ Tư tuần sau của Tóc Mây (chưa xếp ca). Ví dụ OpenAPI ở `openapi/examples/shifts.ts` theo mục "Thử trong Scalar" của `api/shifts.md`. Seed chạy lại vẫn ra cùng dữ liệu theo ngày chạy.
 - Xuất `openapi.json`, chạy `pnpm sync:openapi` ở `datn-docs`, thêm link "Tham chiếu" vào `api/shifts.md`.
-- Test AC-236 đến AC-288, tên test bắt đầu bằng mã BR. Đồng thời (AC-276, AC-277) là integration với Testcontainers, không mock DB; AC-248, AC-249 ghi thẳng SQL bằng `app_user`. AC-278 là `todo` vì cần lịch hẹn.
+- Test AC-236 đến AC-288 và AC-297 đến AC-299, tên test bắt đầu bằng mã BR. Đồng thời (AC-276, AC-277) là integration với Testcontainers, không mock DB; AC-248, AC-249, AC-299 ghi thẳng SQL bằng `app_user`. AC-278 là `todo` vì cần lịch hẹn.
 
 ### Xong khi
 
 - [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration` qua.
 - [ ] Scalar chạy được các ca của `api/shifts.md` theo thứ tự và cho đúng kết quả.
-- [ ] `GET /v1/tenants/toc-may/shifts` bằng `chinh@tocmay.vn` có hàng Mai, Lan, Hùng và Thứ Tư tuần sau không có khung nào; `hung@tocmay.vn` cùng lời gọi chỉ thấy Quận 3; `linh.pham@email.vn`: 403.
+- [ ] `GET /v1/tenants/toc-may/shifts` bằng `chinh@tocmay.vn` có hàng Mai, Lan, Hùng và `rota` là `false` ở Thứ Tư tuần sau; `hung@tocmay.vn` cùng lời gọi chỉ thấy Quận 3; `linh.pham@email.vn`: 403.
 - [ ] Ghi thẳng hai khung chồng nhau của một người bằng SQL với role `app_user`: bị exclusion constraint chặn.
-- [ ] Gỡ Hùng (Nhân sự #4): ca chưa bắt đầu của Hùng mất, ca đã qua còn.
+- [ ] Gỡ Hùng (Nhân sự #4): ca chưa bắt đầu của Hùng mất, ca đã qua còn, các ngày đã xếp ca vẫn `rota` là `true`.
 - [ ] PR có mục "Tự quyết".
 
 ## S2. Web xếp ca

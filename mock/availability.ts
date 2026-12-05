@@ -254,6 +254,7 @@ function resourcesFor(
           resourceId: r.id,
           date,
           open: day.open,
+          rotaDays: fixture.rotaDays,
         })
       : day.open;
     resources.push({
