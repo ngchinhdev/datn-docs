@@ -24,6 +24,9 @@ MH-47 và MH-48 nằm trong Cài đặt của chủ cơ sở, mở được cả
 | Link "hộp thư mẫu" dưới bảng lời mời | Có: thư mời ở `/mock/mailbox` | Thư gửi qua Mailpit khi dev |
 | Số lịch sắp tới ở các cảnh báo gỡ, ngừng nhận khách, đổi chi nhánh, bỏ kỹ năng | Có, đếm từ dữ liệu mẫu | **Áp dụng khi có lịch hẹn** |
 | Ảnh đại diện | Chữ cái đầu, không có nút tải ảnh | Như mock |
+| Cột "Cấp" ở danh sách khi quản lý xem | Có | Không: chỉ chủ cơ sở đọc được danh sách cấp (API #9) |
+| Tiêu đề thẻ ở Chọn cơ sở và dòng phụ | "Lời mời chờ bạn", "Mời làm {vai trò}" | "Lời mời đang chờ", "{vai trò} · hết hạn {dd}/{mm}" |
+| Bảng "Phụ thu theo cấp" ở MH-45 | Trước "Giá riêng chi nhánh" | Sau "Giá riêng chi nhánh", đúng thứ tự mục 19, 20 |
 
 ## MH-47 Nhân sự
 
@@ -36,7 +39,7 @@ MH-47 và MH-48 nằm trong Cài đặt của chủ cơ sở, mở được cả
 | 5 | Tìm nhân viên | Ô tìm | Gợi ý "Tên hoặc email"; không phân biệt hoa thường và dấu; lưu ở `?q=` |
 | 6 | Nhận đặt online | Chip bật tắt | Chỉ người có hồ sơ nhận đặt online; lưu ở `?online=1` |
 | 7 | Trạng thái | Bộ lọc | Nhãn khi bỏ lọc là "Đang làm"; các lựa chọn "Đã gỡ", "Tất cả"; lưu ở `?status=` |
-| 8 | Bảng thành viên | `DataTable` | Cột: Nhân viên, Vai trò, Chi nhánh, Nhận khách trên lịch, Cấp (chỉ khi cơ sở có từ hai cấp), Thao tác. Sắp theo chủ, quản lý, lễ tân, kỹ thuật viên rồi tên (BR-95.39) |
+| 8 | Bảng thành viên | `DataTable` | Cột: Nhân viên, Vai trò, Chi nhánh, Nhận khách trên lịch, Cấp (chỉ chủ cơ sở thấy, và chỉ khi cơ sở có từ hai cấp), Thao tác. Sắp theo chủ, quản lý, lễ tân, kỹ thuật viên rồi tên (BR-95.39) |
 | 9 | Chân bảng | Chữ, phân trang | "Hiển thị {a}–{b} trong {n} nhân viên"; 20, 50, 100 mỗi trang; lưu ở `?page=`, `?size=` |
 | 10 | Lời mời đang chờ | Bảng | Tiêu đề "Lời mời đang chờ". Cột: Email, Vai trò, Chi nhánh, Gửi lúc ("{ngày giờ} · {người mời}"), Trạng thái, Thao tác |
 | 11 | Ghi chú dưới bảng lời mời | Chữ | "Quản lý chỉ mời được Lễ tân và Kỹ thuật viên; mời Quản lý thì cần chủ cơ sở. Link lời mời dùng một lần, hết hạn sau 7 ngày." |
@@ -49,7 +52,7 @@ MH-47 và MH-48 nằm trong Cài đặt của chủ cơ sở, mở được cả
 | Vai trò | Chủ cơ sở, Quản lý, Lễ tân, Kỹ thuật viên |
 | Chi nhánh | Tên chi nhánh phạm vi, hoặc "Tất cả chi nhánh". Chi nhánh đã ngừng dùng: nhãn "Ngừng dùng" cạnh tên (BR-95.9) |
 | Nhận khách trên lịch | "Có" kèm tên chi nhánh có cột lịch khi phạm vi là "tất cả"; "Không" chữ mờ; "Không" kèm dòng phụ "Đã ngừng nhận khách" cho tài nguyên đã ngừng dùng; "Không" kèm dòng phụ "Chi nhánh đã ngừng dùng" khi chi nhánh có cột lịch đã ngừng dùng |
-| Cấp | Tên cấp của nhân viên; trống với người không có cột lịch |
+| Cấp | Chỉ chủ cơ sở thấy: quản lý không đọc được danh sách cấp nên không có cột này. Tên cấp của nhân viên; trống với người không có cột lịch |
 | Thao tác | Chủ cơ sở xem: "Sửa" (link tới MH-48) và "Gỡ" (không có ở dòng chủ cơ sở); với người đã gỡ chỉ có "Mời lại". "Xem lịch" ở mock (có hồ sơ và đang nhận khách). Quản lý xem: không có thao tác nào |
 
 Nút "Mời lại" ở dòng người đã gỡ và ở dòng lời mời hết hạn: ở dòng người đã gỡ mở hộp "Mời nhân viên" với email đã điền sẵn (BR-95.8); ở dòng lời mời hết hạn gửi lại ngay (BR-95.34).
@@ -218,7 +221,7 @@ Trang "Link không dùng được" theo `reason` (BR-95.35): tiêu đề, dòng 
 | `declined` | "Lời mời đã bị từ chối" | "Cần tham gia thì nhờ người mời gửi lời mời mới." | "Liên hệ {người mời}" |
 | `unknown` | "Không tìm thấy lời mời" | "Link có thể đã cũ, gõ sai, hoặc đã được thay bằng link mới hơn. Mở link trong email mới nhất, hoặc hỏi người mời." | "Liên hệ hỗ trợ" |
 
-Với `unknown` không có tên người mời nên nút chính là "Liên hệ hỗ trợ"; các trường hợp còn lại, nút chính mở thư tới người mời.
+Với `unknown` không có tên người mời nên nút chính là "Liên hệ hỗ trợ"; các trường hợp còn lại, nút chính mở thư tới người mời, và tên, email người mời cùng giờ hết hạn lấy từ thân lỗi 410 của [API #13](../api/staff.md#13-xem-lời-mời). Thiếu `inviter` thì bỏ nút "Liên hệ".
 
 ### Điện thoại
 

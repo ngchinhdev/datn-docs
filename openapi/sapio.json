@@ -27955,10 +27955,34 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "branches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Tóc Mây Quận 3"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
-                    "items"
+                    "items",
+                    "branches"
                   ],
                   "additionalProperties": false
                 },
@@ -28098,6 +28122,12 @@
                             "archived": false
                           }
                         }
+                      ],
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        }
                       ]
                     }
                   },
@@ -28209,6 +28239,12 @@
                             "level": 2,
                             "archived": false
                           }
+                        }
+                      ],
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
                         }
                       ]
                     }
@@ -36820,6 +36856,28 @@
                         "declined",
                         "unknown"
                       ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-14T03:05:00.000Z"
+                    },
+                    "inviter": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "email"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -36835,7 +36893,12 @@
                     "code": "INVITATION_INVALID",
                     "detail": "Link không còn dùng được.",
                     "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                    "reason": "expired"
+                    "reason": "expired",
+                    "expiresAt": "2026-11-14T03:05:00.000Z",
+                    "inviter": {
+                      "name": "Nguyễn Ngọc Chính",
+                      "email": "chinh@tocmay.vn"
+                    }
                   }
                 },
                 "examples": {
@@ -36846,7 +36909,12 @@
                       "code": "INVITATION_INVALID",
                       "detail": "Link không còn dùng được.",
                       "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                      "reason": "expired"
+                      "reason": "expired",
+                      "expiresAt": "2026-11-21T03:00:00.000Z",
+                      "inviter": {
+                        "name": "Lê Văn Hùng",
+                        "email": "hung@tocmay.vn"
+                      }
                     }
                   },
                   "link-da-thu-hoi": {
@@ -36856,7 +36924,12 @@
                       "code": "INVITATION_INVALID",
                       "detail": "Link không còn dùng được.",
                       "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                      "reason": "revoked"
+                      "reason": "revoked",
+                      "expiresAt": "2027-11-19T03:00:00.000Z",
+                      "inviter": {
+                        "name": "Nguyễn Ngọc Chính",
+                        "email": "chinh@tocmay.vn"
+                      }
                     }
                   },
                   "link-da-nhan": {
@@ -36866,7 +36939,11 @@
                       "code": "INVITATION_INVALID",
                       "detail": "Link không còn dùng được.",
                       "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                      "reason": "accepted"
+                      "reason": "accepted",
+                      "inviter": {
+                        "name": "Lê Thu Hà",
+                        "email": "ha.le@lasen.vn"
+                      }
                     }
                   },
                   "link-la": {
@@ -37424,6 +37501,28 @@
                         "declined",
                         "unknown"
                       ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-14T03:05:00.000Z"
+                    },
+                    "inviter": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "email"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -37439,7 +37538,12 @@
                     "code": "INVITATION_INVALID",
                     "detail": "Link không còn dùng được.",
                     "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                    "reason": "expired"
+                    "reason": "expired",
+                    "expiresAt": "2026-11-14T03:05:00.000Z",
+                    "inviter": {
+                      "name": "Nguyễn Ngọc Chính",
+                      "email": "chinh@tocmay.vn"
+                    }
                   }
                 }
               }
@@ -37623,6 +37727,28 @@
                         "declined",
                         "unknown"
                       ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-14T03:05:00.000Z"
+                    },
+                    "inviter": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "email"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -37638,7 +37764,12 @@
                     "code": "INVITATION_INVALID",
                     "detail": "Link không còn dùng được.",
                     "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                    "reason": "expired"
+                    "reason": "expired",
+                    "expiresAt": "2026-11-14T03:05:00.000Z",
+                    "inviter": {
+                      "name": "Nguyễn Ngọc Chính",
+                      "email": "chinh@tocmay.vn"
+                    }
                   }
                 }
               }
@@ -38104,6 +38235,28 @@
                         "declined",
                         "unknown"
                       ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-14T03:05:00.000Z"
+                    },
+                    "inviter": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "email"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -38119,7 +38272,12 @@
                     "code": "INVITATION_INVALID",
                     "detail": "Link không còn dùng được.",
                     "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                    "reason": "expired"
+                    "reason": "expired",
+                    "expiresAt": "2026-11-14T03:05:00.000Z",
+                    "inviter": {
+                      "name": "Nguyễn Ngọc Chính",
+                      "email": "chinh@tocmay.vn"
+                    }
                   }
                 }
               }
@@ -38289,6 +38447,28 @@
                         "declined",
                         "unknown"
                       ]
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-14T03:05:00.000Z"
+                    },
+                    "inviter": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "email"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -38304,7 +38484,12 @@
                     "code": "INVITATION_INVALID",
                     "detail": "Link không còn dùng được.",
                     "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                    "reason": "expired"
+                    "reason": "expired",
+                    "expiresAt": "2026-11-14T03:05:00.000Z",
+                    "inviter": {
+                      "name": "Nguyễn Ngọc Chính",
+                      "email": "chinh@tocmay.vn"
+                    }
                   }
                 }
               }
