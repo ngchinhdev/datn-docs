@@ -211,6 +211,7 @@ function problemOf(
       resourceId,
       date,
       open,
+      rotaDays: fixture.rotaDays,
     });
     if (subtract([at], own).length > 0) return { kind: 'shift', text: 'không có ca' };
     const free = staffWindows({
@@ -219,6 +220,7 @@ function problemOf(
       resourceId,
       date,
       open,
+      rotaDays: fixture.rotaDays,
     });
     if (subtract([at], free).length > 0) return { kind: 'leave', text: 'xin nghỉ' };
   } else if (subtract([at], open).length > 0) {

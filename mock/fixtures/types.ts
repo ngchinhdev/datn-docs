@@ -372,8 +372,13 @@ export interface TenantFixture {
   staff: Staff[];
   /** Staff levels, lowest first, e.g. "Thợ", "Thợ chính", "Thợ cả"; a new tenant has "Cấp 1" (BR-95.15). */
   staffLevels: string[];
-  /** Working blocks. A date with no block for anybody means everyone works the opening hours. */
+  /** Working blocks. */
   shifts: Shift[];
+  /**
+   * Dates the first branch has arranged (BR-96.8); on any other date everyone works the opening
+   * hours. Absent: every date that has a block.
+   */
+  rotaDays?: string[];
   staffTimeOff: StaffTimeOff[];
   /** Whether technicians see the customer's phone number (BR-36); off by default. */
   staffSeesCustomerPhone: boolean;

@@ -3,15 +3,23 @@
  * windows, and "nobody on shift" is only looked for inside them. Pure; imports only types and pure
  * modules, so Node can run it (scripts/check-shop.ts).
  */
-import type { Shift, StaffTimeOff, TenantFixture } from './fixtures/types.ts';
-import { openingWindows, type OpenWindow } from './hours.ts';
+import type { Branch, Shift, StaffTimeOff, TenantFixture } from './fixtures/types.ts';
+import { branchWindows, type OpenWindow } from './hours.ts';
 import { normalize, subtract, union, type Interval } from './intervals.ts';
 import { localMinutes, staffWindows } from './shifts.ts';
 
 /** The opening windows of a date as minute ranges, in time order; empty when closed. */
 export function openIntervals(fixture: Pick<TenantFixture, 'branches'>, date: string): Interval[] {
+  return branchOpenIntervals(fixture.branches[0], date);
+}
+
+/** The same for one branch: the windows of `date` as minutes since the epoch. */
+export function branchOpenIntervals(
+  branch: Pick<Branch, 'businessHours' | 'specialDays'> | undefined,
+  date: string,
+): Interval[] {
   return normalize(
-    openingWindows(fixture, date).map((w: OpenWindow): Interval => [
+    branchWindows(branch, date).map((w: OpenWindow): Interval => [
       localMinutes(date, w.open),
       localMinutes(date, w.close),
     ]),
@@ -23,7 +31,7 @@ export function openIntervals(fixture: Pick<TenantFixture, 'branches'>, date: st
  * leave is off (BR-35). Time between two windows is closed, so it is never a gap.
  */
 export function uncoveredHours(args: {
-  fixture: Pick<TenantFixture, 'branches' | 'staff'>;
+  fixture: Pick<TenantFixture, 'branches' | 'staff' | 'rotaDays'>;
   shifts: readonly Shift[];
   timeOff: readonly StaffTimeOff[];
   date: string;
@@ -40,6 +48,7 @@ export function uncoveredHours(args: {
           resourceId: member.resourceId,
           date,
           open,
+          rotaDays: fixture.rotaDays,
         }),
       ),
     [],

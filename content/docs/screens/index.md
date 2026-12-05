@@ -113,7 +113,7 @@ Route trong bảng là đường dẫn trên tên miền con của cơ sở (ví
 
 | Mã | Màn hình | Route | Vai trò | Đợt | Mức | Ghi chú |
 |---|---|---|---|---|---|---|
-| MH-38 | Xếp ca | `/app/[tenant]/shifts?week=` | QL, CCS | 1 | Vẽ | **Đã chọn.** Lưới tuần × nhân viên, nhiều khung mỗi ngày, chép tuần trước; bớt ca mà còn lịch thì cảnh báo |
+| MH-38 | Xếp ca | `/app/[tenant]/shifts?branch=&week=` | QL, CCS | 1 | Vẽ | **Đã chốt.** Lưới tuần × nhân viên đang nhận khách của một chi nhánh (bộ chọn chi nhánh khi có từ hai); nhiều khung mỗi ngày, ngày chưa xếp ca làm theo giờ mở cửa; chỉ sửa ngày từ hôm nay tới 12 tuần sau; áp cho mọi Thứ X trong 1 đến 12 tuần, chép tuần trước rồi lưu cả tuần; hàng "Mở cửa" cảnh báo giờ không ai trực (BR-35, BR-96). Bớt ca mà còn lịch thì cảnh báo: áp dụng khi có lịch hẹn. [Đặc tả](./shifts.md) |
 | MH-39 | Đơn nghỉ phép | `/app/[tenant]/time-off` | QL, CCS | 1 | DS | **Đã chọn.** Cột: nhân viên, thời gian, số lịch bị ảnh hưởng, trạng thái |
 | MH-40 | Xử lý lịch bị ảnh hưởng | `/app/[tenant]/time-off/[id]` | QL, CCS | 1 | Vẽ | **Đã chọn.** BR-11: từng lịch bị ảnh hưởng, gợi ý người thay còn trống, khách chọn đích danh thì gửi hỏi ý; chỉ duyệt được khi mọi lịch đã xử lý |
 

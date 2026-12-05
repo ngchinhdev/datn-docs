@@ -1,4 +1,4 @@
-import type { TenantFixture } from './fixtures';
+import type { Branch, TenantFixture } from './fixtures';
 
 /** A window of open time on one local date, `HH:mm`. */
 export interface OpenWindow {
@@ -14,7 +14,14 @@ export function openingWindows(
   fixture: Pick<TenantFixture, 'branches'>,
   date: string,
 ): OpenWindow[] {
-  const branch = fixture.branches[0];
+  return branchWindows(fixture.branches[0], date);
+}
+
+/** The windows of one branch on a local date, as `openingWindows` for the first branch (BR-02). */
+export function branchWindows(
+  branch: Pick<Branch, 'businessHours' | 'specialDays'> | undefined,
+  date: string,
+): OpenWindow[] {
   if (!branch) return [];
   const special = branch.specialDays.find((d) => d.date === date);
   if (special) {

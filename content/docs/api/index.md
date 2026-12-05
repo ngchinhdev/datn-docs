@@ -133,3 +133,4 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Chi nhánh, giờ mở cửa, ngày đặc biệt, loại tài nguyên, tài nguyên | [Chi nhánh và tài nguyên](./branch-settings.md) |
 | Nhóm dịch vụ, dịch vụ, biến thể, đoạn, dọn dẹp, giá chi nhánh, phụ thu theo cấp | [Dịch vụ](./services.md) |
 | Thành viên, lời mời, cấp nhân viên, hồ sơ và kỹ năng | [Nhân sự](./staff.md) |
+| Lưới ca tuần của chi nhánh, lưu ca theo ô (nhân viên, ngày) | [Xếp ca](./shifts.md) |

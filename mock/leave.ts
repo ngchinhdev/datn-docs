@@ -66,9 +66,18 @@ export function affectedByShifts(args: {
   resourceId: string;
   date: string;
   open: readonly Interval[];
+  /** Whether the day is arranged for the person's branch; see `staffWindows`. */
+  rota?: boolean;
 }): Appointment[] {
   const { appointments, shiftsAfter, resourceId, date, open } = args;
-  const windows = staffWindows({ shifts: shiftsAfter, timeOff: [], resourceId, date, open });
+  const windows = staffWindows({
+    shifts: shiftsAfter,
+    timeOff: [],
+    resourceId,
+    date,
+    open,
+    ...(args.rota === undefined ? {} : { rota: args.rota }),
+  });
   return appointments
     .filter(
       (a) =>

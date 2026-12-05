@@ -84,12 +84,14 @@ Biến thể nào được dùng thì đã chọn xong trước khi gọi thuậ
 Với mỗi tài nguyên `r`:
 
 - **Khả dụng** `avail_r`:
-  - Nhân viên: ca làm trong ngày trừ nghỉ phép.
+  - Nhân viên: giờ của nhân viên trong ngày (`staffHours`, [BR-96.8](../features/shifts.md#quy-tắc)) trừ nghỉ phép đã duyệt. Ngày **đã xếp ca** (chi nhánh có dòng `rota_days` cho ngày đó): các khung ca của người đó, và người không có khung là nghỉ. Ngày **chưa xếp ca** (không có dòng `rota_days`): giờ mở cửa của ngày, cho mọi nhân viên nhận khách của chi nhánh. Ngày đóng cửa: rỗng.
   - Tài nguyên khác: giờ mở cửa trừ thời gian tạm ngưng (bảo trì).
 - **Bận** `busy_r`: các `resourceBooking` của `r` có trạng thái `active`, cộng các `hold` còn hạn (`expiresAt > now`).
 - **Rảnh** `free_r = subtract(avail_r, busy_r)`.
 
 Mỗi tài nguyên thuộc đúng một loại. Trong một mục, mỗi loại dùng **đúng một tài nguyên suốt mục đó**: cùng một thợ, cùng một ghế ([mục 7](#7-đã-chốt), ý A).
+
+Ca không bị cắt theo giờ mở cửa: ca được bắt đầu trước giờ mở cửa và kết thúc sau giờ đóng cửa (BR-54, BR-96.7). Giờ mở cửa giới hạn phần khách thấy ở bước 1 của mục 3. Ca không qua nửa đêm (BR-96.6), nên ca của một nhân viên trong một ngày là một đến ba khoảng nửa mở `[từ, đến)` trong ngày đó; đổi sang phút từ mốc Unix ở rìa như mục 2.1.
 
 ### 2.4. Phép "vừa" (fit)
 

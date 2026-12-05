@@ -26,7 +26,7 @@ export interface DateRange {
 }
 
 export interface ReportInput {
-  fixture: Pick<TenantFixture, 'branches' | 'staff' | 'config'>;
+  fixture: Pick<TenantFixture, 'branches' | 'staff' | 'config' | 'rotaDays'>;
   services: readonly Service[];
   money: MoneyState;
   appointments: readonly Appointment[];
@@ -256,6 +256,7 @@ export function shiftMinutes(input: ReportInput, staffResourceId: string, date: 
       resourceId: staffResourceId,
       date,
       open,
+      rotaDays: input.fixture.rotaDays,
     }),
   );
 }

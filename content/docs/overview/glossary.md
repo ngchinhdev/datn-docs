@@ -29,6 +29,8 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Dọn dẹp sau khi dùng | `cleanupMinutes` (theo loại tài nguyên của biến thể) | Số phút một tài nguyên còn bận sau đoạn cuối dùng nó (BR-52) |
 | Gốc | `origin` | Đầu đoạn đầu tiên của một mục; mọi đoạn tính phút từ gốc. Giờ khách thấy = gốc + thời lượng chuẩn bị |
 | Mẫu chiếm dụng | `occupation` | Các khoảng (tính từ gốc) mà một loại tài nguyên bị chiếm trong một biến thể, đã gồm dọn dẹp |
+| Ca làm, khung ca | `shift` | Một khoảng giờ làm của một nhân viên trong một ngày; tối đa 3 khung mỗi người mỗi ngày (BR-96.6) |
+| Ngày chưa xếp ca | `rota = false` | Ngày chi nhánh không có dòng `rota_days`; mọi nhân viên làm theo giờ mở cửa (BR-96.8) |
 | Cấp nhân viên | `staffLevel` | Bậc của nhân viên, đánh số từ 1, tối đa 5 (Thợ, Thợ chính, Thợ cả); biến thể có thể có phụ thu theo cấp (BR-56, BR-95.15) |
 | Phụ thu theo cấp | `levelSurcharge` | Số tiền cộng vào giá của biến thể khi người làm ở một cấp (BR-95.26) |
 | Giờ trống | `availableSlot` | Thời điểm bắt đầu mà mọi đoạn chiếm dụng của dịch vụ đều xếp được |

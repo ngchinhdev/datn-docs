@@ -80,7 +80,8 @@ Nhân viên là một **tài nguyên** có loại `is_staff` (thuật ngữ). M�
 | `staff_levels` | `tenant_id`, `level smallint`, `name` | U `(tenant_id, level)`, U `(tenant_id, lower(name))`, `check (level between 1 and 5)`, `check (char_length(name) between 1 and 40)`. Cơ sở mới có một dòng "Cấp 1"; Tóc Mây mẫu có Thợ, Thợ chính, Thợ cả (BR-95.15 đến 95.17). Số cấp là thứ tự; không đổi thứ tự. Xóa chỉ cấp cuối, do ứng dụng kiểm: chặn khi còn hồ sơ của thành viên đang làm hoặc phụ thu của biến thể đang dùng ở cấp đó; không thì cùng transaction đưa hồ sơ của thành viên đã gỡ về cấp 1 và xóa phụ thu của biến thể đã xóa ở cấp đó. Khóa ngoại từ `staff_profiles` và `service_level_surcharges` giữ cho không dòng nào trỏ tới cấp đã xóa |
 | `staff_profiles` | `tenant_id`, `resource_id` PK FK, `display_name`, `title`, `specialty`, `bookable_online bool`, `full_name`, `employee_code`, `phone?`, `level smallint` | Hai lớp công khai, nội bộ (BR-15, BR-95.20). `title`, `specialty`, `employee_code` là chuỗi, rỗng khi không có; `check` độ dài 40, 40, 20, `display_name` 1 đến 40, `full_name` 1 đến 80. `phone` E.164, rỗng khi không có. FK `(tenant_id, level)` sang `staff_levels`. Tài nguyên phải có loại `is_staff` (trigger kiểm). Không có cột ảnh: ảnh đại diện để sau |
 | `staff_skills` | `tenant_id`, `staff_resource_id` FK, `service_id` FK | PK `(staff_resource_id, service_id)` (BR-03, BR-95.23). Ghi từ hai phía: hồ sơ thay các dòng của một nhân viên, dịch vụ thay các dòng của một dịch vụ (BR-95.25). Khóa dòng dịch vụ trước, dòng tài nguyên sau. Dòng của dịch vụ đã ngừng dùng và của nhân viên đã ngừng nhận khách giữ nguyên |
-| `shifts` | `tenant_id`, `resource_id` FK, `starts_at`, `ends_at` | Exclusion: một người không có hai ca chồng nhau. Dùng `timestamptz` nên ca qua nửa đêm không cần xử lý riêng (T-05) |
+| `shifts` | `tenant_id`, `resource_id` FK, `starts_at`, `ends_at` | Mỗi khung ca một dòng (BR-96.5). `check (starts_at < ends_at)` và hai thời điểm tròn 5 phút (`extract(epoch from ...)::bigint % 300 = 0`). Exclusion constraint `shifts_no_overlap` ở [mục 10](#10-ràng-buộc-quan-trọng): một người không có hai khung chồng nhau. Khung nằm trong một ngày địa phương, tối đa 3 khung mỗi người mỗi ngày và hai khung không dính liền do ứng dụng giữ (BR-96.6). Chỉ mục `(tenant_id, resource_id, starts_at)`. Tài nguyên phải thuộc loại `is_staff` (trigger). `timestamptz` để đổi thẳng sang phút từ mốc Unix cho thuật toán (T-05). Không có `updated_at`: sửa một ô là xóa các dòng của ô rồi thêm dòng mới. Ngày chưa xếp ca và đã xếp ca nằm ở `rota_days` (BR-96.8) |
+| `rota_days` | `tenant_id`, `branch_id` FK, `date` | Ngày đã xếp ca của một chi nhánh (BR-96.8). PK `(branch_id, date)`; FK `(tenant_id, branch_id)` sang `branches`; `created_at`. Không có dòng là ngày chưa xếp ca: mọi nhân viên nhận khách của chi nhánh làm theo giờ mở cửa. Dòng thêm cùng transaction với việc lưu một ô ca, một lần cho mỗi ngày; không có dòng nào bị xóa hay sửa. RLS theo `app.tenant_id` (ENABLE và FORCE) |
 | `leave_requests` | `tenant_id`, `resource_id` FK, `starts_at`, `ends_at`, `reason`, `status`, `decided_by?`, `decided_at?` | BR-11. Chỉ đơn `approved` mới trừ khỏi thời gian khả dụng |
 
 ## 5. Dịch vụ
@@ -215,7 +216,20 @@ alter table resource_bookings add constraint resource_bookings_no_overlap
 ```
 
 - Ràng buộc không đọc được `now()`. Nên trong transaction giữ chỗ, ứng dụng xóa các `hold` đã quá `expires_at` của đúng các tài nguyên sắp dùng, rồi mới insert. Job định kỳ dọn phần còn lại (BR-07).
-- `shifts` và `commission_periods` có exclusion constraint cùng kiểu.
+- `commission_periods` có exclusion constraint cùng kiểu, trên khoảng ngày.
+
+**Ca không chồng nhau (BR-96.5):**
+
+```sql
+alter table shifts add constraint shifts_no_overlap
+  exclude using gist (
+    tenant_id with =,
+    resource_id with =,
+    tstzrange(starts_at, ends_at, '[)') with &&
+  );
+```
+
+Khoảng nửa mở `[)` cho phép hai khung dính liền ở tầng DB; ứng dụng gộp chúng trước khi ghi (BR-96.6).
 
 **Khung giờ không chồng nhau (BR-93.12):**
 
@@ -258,7 +272,7 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 - `ledger_transactions`: tổng bút toán bằng 0, kiểm lúc commit.
 - `service_segments` (constraint trigger hoãn, chạy lúc commit, kiểm cả dãy đoạn của biến thể có dòng bị đổi; thêm một biến thể cũng được kiểm): Chuẩn bị chỉ ở vị trí đầu và đoạn liền sau là Làm; Chờ nằm giữa hai đoạn Làm; có ít nhất một đoạn Làm; phần khách thấy, từ đầu đoạn Làm đầu đến cuối đoạn Làm cuối, tối đa 480 phút (BR-94.23 đến 94.27). Biến thể đã xóa (`archived_at`) không bị kiểm. Mỗi luật có tên constraint riêng (`service_segments_prep_check`, `_wait_check`, `_work_check`, `_visible_check`) để ứng dụng chuyển thành `VALIDATION_FAILED`.
 - `segment_resource_types` (hoãn, lúc commit): mỗi đoạn có ít nhất một loại; đoạn Làm có loại nhân viên; đoạn Chờ không có loại nhân viên (BR-94.26; `segment_resource_types_min_check`, `_work_staff_check`, `_wait_staff_check`). `variant_cleanups` (hoãn): loại không phải nhân viên (BR-94.28; `variant_cleanups_staff_check`).
-- `staff_profiles`: tài nguyên phải thuộc loại `is_staff`. `memberships.staff_resource_id`: tài nguyên phải thuộc loại `is_staff` và cùng cơ sở (khóa ngoại kèm `tenant_id` lo phần cơ sở).
+- `staff_profiles`, `shifts`: tài nguyên phải thuộc loại `is_staff`. `memberships.staff_resource_id`: tài nguyên phải thuộc loại `is_staff` và cùng cơ sở (khóa ngoại kèm `tenant_id` lo phần cơ sở).
 - `appointment_items.staff_resource_id`: người đó có kỹ năng làm dịch vụ (BR-03). Kiểm ở ứng dụng, trigger chặn lần cuối.
 
 **Chỉ mục chính:**
@@ -333,6 +347,7 @@ Tiêu chí của giai đoạn 1: mọi BR có chỗ đứng trong ERD.
 | BR-80 đến BR-88 | `plans`, `subscriptions`, `platform_payments` (T-17) |
 | BR-93 | `branches.archived_at`, `opening_hours`, `special_days`, `special_day_hours`, `resource_types`, `resources.archived_at`, `resources.sort`, `resource_pauses`; `plans.limits` |
 | BR-94 | `service_groups`, `services` (`archived_at`, `sort`, `bookable_online`), `service_variants` (`archived_at`, `sort`), `service_segments`, `segment_resource_types`, `variant_cleanups`, `service_prices`; constraint trigger của dãy đoạn |
+| BR-35, BR-96 | `shifts`, `rota_days`; exclusion constraint chống ca chồng nhau; `opening_hours`, `special_days` cho giờ mở cửa và ngày đóng cửa |
 | BR-78, BR-95 | `memberships` (`role`, `branch_id`, `staff_resource_id`, `disabled_at`), `invitations`, `staff_levels`, `staff_profiles`, `staff_skills`, `service_level_surcharges`, `resources` (loại nhân viên); `check` của vai trò kỹ thuật viên; chỉ mục duy nhất của lời mời đang chờ |
 
 ## 13. Câu hỏi còn mở

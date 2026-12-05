@@ -35,13 +35,14 @@ Nghiệp vụ ở [Nhân sự](../features/staff.md). Quy ước chung (cookie, 
 | 17 | `POST /v1/auth/invitations/{invitationId}/accept` | Nhân sự đã đăng nhập | 200 | `ALREADY_MEMBER`, `BRANCH_ARCHIVED` | BR-95.38 |
 | 18 | `POST /v1/auth/invitations/{invitationId}/decline` | Nhân sự đã đăng nhập | 204 | | BR-95.38 |
 
-Ba endpoint đổi của nhóm khác, ghi ở trang đó:
+Các endpoint của nhóm khác đổi theo, ghi ở trang đó:
 
 | Endpoint | Đổi |
 |---|---|
 | [Dịch vụ #6, #8, #9](./services.md) | `staffCount`, `priceFromVnd` theo BR-95.28; `levels`, `staff`, `levelSurcharges`, `staffIds` |
 | [Xác thực #4, #5](./auth.md) | Thành viên đã gỡ không còn trong danh sách và không vào được |
 | [Chi nhánh và tài nguyên #1](./branch-settings.md) | `staffCount` chỉ đếm nhân viên đang nhận khách |
+| [Xếp ca #1, #2](./shifts.md) | Hàng của lưới là nhân viên đang nhận khách (BR-96.4); ngừng nhận khách, đổi chi nhánh, gỡ thì xóa ca chưa bắt đầu (BR-96.18) |
 
 ## Thứ tự chung của #1 đến #12
 
@@ -222,6 +223,7 @@ Xử lý, sau các bước chung (#3):
    - Có tài nguyên đã ngừng dùng, `takesBookings`: nhận khách lại (BR-95.14).
    - Đổi chi nhánh có cột lịch (BR-95.13).
    - **Áp dụng khi có lịch hẹn:** ngừng nhận khách, hoặc đổi chi nhánh có cột lịch, khi còn lịch sắp tới: **409** `STAFF_HAS_UPCOMING_APPOINTMENTS` kèm `count`.
+   - Ngừng nhận khách hoặc đổi chi nhánh có cột lịch: xóa các dòng `shifts` của tài nguyên có `starts_at` sau `Clock.now()`, trong cùng transaction; ca đã bắt đầu giữ nguyên (BR-96.18, [Xếp ca](./shifts.md)). Nhận khách lại không dựng lại ca.
 7. Hồ sơ, cấp, kỹ năng (nếu gửi): tên hiển thị trùng tài nguyên đang dùng khác cùng chi nhánh: **409** `NAME_TAKEN`. Mọi điều có thể từ chối được xét trước khi ghi dòng nào, nên một lần bị từ chối không để lại gì. Thay cả tập `staff_skills` của người đó cho dịch vụ đang dùng (BR-95.23); dòng của dịch vụ đã ngừng dùng không bị chạm tới. Thứ tự khóa khi ghi kỹ năng: dịch vụ trước, tài nguyên sau, cùng thứ tự với [Dịch vụ #9](./services.md#9-lưu-cả-dịch-vụ).
 8. Ghi vai trò, phạm vi, `updated_at` của thành viên và của hồ sơ. Vi phạm chỉ mục duy nhất của tên tài nguyên do hai yêu cầu cùng lúc: **409** `NAME_TAKEN`; vi phạm khóa ngoại của cấp: **400** ở `level`.
 
@@ -246,7 +248,7 @@ Tham chiếu: [Gỡ thành viên](./reference/staff/membersDisable.mdx)
 
 1. Khóa dòng thành viên. Chủ cơ sở: **409** `OWNER_PROTECTED`. Đã gỡ: **409** `MEMBER_DISABLED`.
 2. **Áp dụng khi có lịch hẹn:** còn lịch sắp tới của người đó: **409** `STAFF_HAS_UPCOMING_APPOINTMENTS`.
-3. Đặt `disabled_at` bằng `Clock.now()`. Có tài nguyên đang dùng thì đặt `archived_at`. Phiên của người đó không bị thu hồi: guard từ chối ở bước 3 từ lần gọi kế tiếp.
+3. Đặt `disabled_at` bằng `Clock.now()`. Có tài nguyên đang dùng thì đặt `archived_at` và xóa các dòng `shifts` của nó có `starts_at` sau `Clock.now()`, trong cùng transaction (BR-96.18). Phiên của người đó không bị thu hồi: guard từ chối ở bước 3 từ lần gọi kế tiếp.
 
 Trả về 200 với [Chi tiết thành viên](#chi-tiết-thành-viên).
 
