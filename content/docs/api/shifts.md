@@ -44,6 +44,8 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 
 ## 1. Xem ca tuần
 
+Tham chiếu: [Xem ca tuần](./reference/shifts/shiftsWeek.mdx)
+
 `GET /v1/tenants/{slug}/shifts?branchId=&week=`
 
 | Tham số | Ghi chú |
@@ -95,6 +97,8 @@ Trả về 200:
 
 ## 2. Lưu ca
 
+Tham chiếu: [Lưu ca](./reference/shifts/shiftsSave.mdx)
+
 `PUT /v1/tenants/{slug}/shifts`
 
 Thay khung của các ô gửi lên. Ô không có trong `cells` không đổi.
@@ -115,7 +119,7 @@ Xử lý, sau các bước chung:
 2. Chi nhánh như bước chung 3.
 3. Khóa dòng `resources` của các `resourceId` trong `cells` theo thứ tự `id` (`FOR NO KEY UPDATE`). `resourceId` không thuộc cơ sở: **404** `NOT_FOUND`. Tài nguyên không phải loại nhân viên, đã ngừng dùng, hoặc ở chi nhánh khác: **409** `SHIFT_STAFF_NOT_IN_BRANCH` kèm `resourceId`.
 4. Với từng ô theo thứ tự trong `cells`, lỗi đầu tiên dừng cả yêu cầu: ngày trước hôm nay: **409** `SHIFT_DATE_PAST`; ngày sau `lastEditableDate`: **409** `SHIFT_DATE_TOO_FAR` kèm `lastDate`; chi nhánh không mở cửa ngày đó: **409** `SHIFT_DAY_CLOSED`. Hôm nay là ngày theo giờ chi nhánh của `Clock.now()` (BR-96.10).
-5. Đọc khung hiện có của các ô. Ô có tập khung (đã gộp) khác với đang lưu là ô đã đổi (BR-96.12): xóa dòng `shifts` của (tài nguyên, ngày) rồi thêm dòng mới, đặt `starts_at`, `ends_at` bằng giờ chi nhánh đổi sang UTC. Ô không đổi không bị ghi. Với mọi ngày có ô gửi lên, kể cả ô không đổi và `blocks` rỗng, thêm dòng `rota_days` của (chi nhánh, ngày) nếu chưa có (`ON CONFLICT DO NOTHING`), cùng transaction (BR-96.8). Vi phạm `shifts_no_overlap` (không xảy ra khi bước 3 đã khóa, giữ để không trả 500): **400** `VALIDATION_FAILED` ở `cells.{i}.blocks`.
+5. Đọc khung hiện có của các ô. Ô có tập khung (đã gộp) khác với đang lưu là ô đã đổi (BR-96.12): xóa dòng `shifts` của (tài nguyên, ngày) rồi thêm dòng mới, đặt `starts_at`, `ends_at` bằng giờ chi nhánh đổi sang UTC. Ô không đổi không bị ghi. Với mọi ngày có ô gửi lên, kể cả ô không đổi và `blocks` rỗng, thêm dòng `rota_days` của (chi nhánh, ngày) nếu chưa có (`ON CONFLICT DO NOTHING`), cùng transaction (BR-96.8). Vi phạm `shifts_no_overlap` (không xảy ra khi bước 3 đã khóa, giữ để không trả 500): **400** `VALIDATION_FAILED` ở `cells`.
 6. **Áp dụng khi có lịch hẹn:** đếm lịch sắp tới nằm ngoài ca mới của các ô đã đổi, đưa vào "Cần xếp lại" (BR-96.16). Chưa có lịch hẹn thì bỏ qua bước này.
 
 Trả về 200:
@@ -161,7 +165,7 @@ Danh sách ca nằm ở `apps/api/src/openapi/examples/shifts.ts`, và một tes
 | Quá ba khung | #2 | `chinh@tocmay.vn` | Mai, Thứ Sáu tuần sau, bốn khung cách nhau | 400 `VALIDATION_FAILED` ở `cells.0.blocks` |
 | Ngày đã qua | #2 | `chinh@tocmay.vn` | Mai, hôm qua | 409 `SHIFT_DATE_PAST` |
 | Quá 12 tuần | #2 | `chinh@tocmay.vn` | Mai, hôm nay cộng 85 ngày | 409 `SHIFT_DATE_TOO_FAR` |
-| Ngày đóng cửa | #2 | `chinh@tocmay.vn` | Mai, ngày đặc biệt đóng cửa tạo bằng #4 của [Chi nhánh và tài nguyên](./branch-settings.md#thử-trong-scalar), trong 12 tuần tới | 409 `SHIFT_DAY_CLOSED` |
+| Ngày đóng cửa | #2 | `chinh@tocmay.vn` | Mai, ngày đặc biệt "Nghỉ Tết" 06/02/2027 của dữ liệu mẫu (đóng cả ngày), khi còn trong 12 tuần tới; không thì một ngày đặc biệt đóng cửa tạo bằng #4 của [Chi nhánh và tài nguyên](./branch-settings.md#thử-trong-scalar) | 409 `SHIFT_DAY_CLOSED` |
 | Không phải nhân viên | #2 | `chinh@tocmay.vn` | `resourceId` của Ghế 1, Thứ Sáu tuần sau, 09:00–12:00 | 409 `SHIFT_STAFF_NOT_IN_BRANCH` |
 | Chọn chi nhánh | #1 | `datlai@tocmay.vn` | Sau ca "Thêm chi nhánh" của Chi nhánh và tài nguyên; không `branchId` | 200, `branch` Quận 3, `branches` có Quận 3 và Quận 7 |
 | Quản lý ngoài phạm vi | #1 | `hung@tocmay.vn` | `branchId` của Quận 7 | 404 `NOT_FOUND` |

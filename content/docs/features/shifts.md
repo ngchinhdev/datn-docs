@@ -99,6 +99,7 @@ Giờ trong ngày tính bằng phút từ 00:00 địa phương (0 đến 1440).
 | `uncoveredOpenHours({ open, staff })` | Khoảng giờ mở cửa, giờ của từng nhân viên (`staffHours`) | Các khoảng của `open` không nằm trong giờ của ai; ngày chưa xếp ca và ngày đóng cửa cho rỗng | BR-35, BR-96.8 |
 | `weekMinutes({ days })` | `staffHours` của một người cho 7 ngày | Tổng phút; ngày đóng cửa là 0, ngày chưa xếp ca tính theo giờ mở cửa | BR-96.11 |
 | `repeatDates({ date, weeks, lastDate, isClosed })` | Ngày đang sửa, số tuần, ngày cuối sửa được, hàm hỏi ngày đóng cửa | `{ dates, skipped }`: các ngày áp, và các ngày bỏ qua kèm lý do `closed` hoặc `too_far` | BR-96.13 |
+| `openingWindowsOn(date, openingHours, specialDays)` | Ngày; các khung giờ thường lệ theo thứ; các ngày đặc biệt | Các khung giờ mở cửa của ngày theo thứ tự giờ: ngày đặc biệt thay cả giờ của thứ đó, không có khung là đóng cửa. Ở `opening-hours.ts`, dùng chung với thuật toán giờ trống | BR-02, BR-93.13 |
 | `editableRange(today)`, `weekOf(date)` | Ngày hôm nay; một ngày | `{ first, last }` bằng hôm nay và hôm nay cộng 84 ngày; ngày Thứ Hai của tuần | BR-96.9, BR-96.10 |
 
 ## Luồng

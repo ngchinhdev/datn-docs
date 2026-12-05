@@ -38506,6 +38506,3413 @@
           "staff"
         ]
       }
+    },
+    "/v1/tenants/{slug}/shifts": {
+      "get": {
+        "operationId": "shiftsWeek",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+            },
+            "description": "Chi nhánh. Không có thì chi nhánh đang dùng đầu tiên trong phạm vi của người gọi, theo ngày tạo (BR-96.3)"
+          },
+          {
+            "name": "week",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-25"
+            },
+            "description": "Ngày Thứ Hai của tuần, `YYYY-MM-DD`. Không có thì tuần của hôm nay; xem được từ 52 tuần trước tới tuần có chứa ngày cuối sửa được (BR-96.9)"
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hàng là nhân viên đang nhận khách của chi nhánh (BR-96.4); mỗi ngày có giờ mở cửa, `editable` và `rota` (BR-96.8, BR-96.10)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "branch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "Tóc Mây Quận 3"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "branches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Tóc Mây Quận 3"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "week": {
+                      "type": "string",
+                      "example": "2026-12-25"
+                    },
+                    "today": {
+                      "type": "string",
+                      "example": "2026-12-25"
+                    },
+                    "lastEditableDate": {
+                      "type": "string",
+                      "example": "2026-12-25"
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "example": "2026-12-25"
+                          },
+                          "editable": {
+                            "type": "boolean"
+                          },
+                          "rota": {
+                            "type": "boolean"
+                          },
+                          "open": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "opens": {
+                                  "type": "string",
+                                  "example": "09:00"
+                                },
+                                "closes": {
+                                  "type": "string",
+                                  "example": "20:00"
+                                }
+                              },
+                              "required": [
+                                "opens",
+                                "closes"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "editable",
+                          "rota",
+                          "open"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "resourceId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "displayName": {
+                            "type": "string",
+                            "example": "Mai"
+                          },
+                          "title": {
+                            "type": "string",
+                            "example": "Thợ chính"
+                          },
+                          "cells": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "date": {
+                                  "type": "string",
+                                  "example": "2026-12-25"
+                                },
+                                "blocks": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "start": {
+                                        "type": "string",
+                                        "example": "08:45"
+                                      },
+                                      "end": {
+                                        "type": "string",
+                                        "example": "17:00"
+                                      }
+                                    },
+                                    "required": [
+                                      "start",
+                                      "end"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "date",
+                                "blocks"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "resourceId",
+                          "displayName",
+                          "title",
+                          "cells"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "branch",
+                    "branches",
+                    "week",
+                    "today",
+                    "lastEditableDate",
+                    "days",
+                    "rows"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "xem-tuan-nay": {
+                    "summary": "Xem tuần này",
+                    "value": {
+                      "branch": {
+                        "id": "01930000-0000-7000-8000-000000000101",
+                        "name": "Tóc Mây Quận 3"
+                      },
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        }
+                      ],
+                      "week": "2026-11-23",
+                      "today": "2026-11-24",
+                      "lastEditableDate": "2027-02-16",
+                      "days": [
+                        {
+                          "date": "2026-11-23",
+                          "editable": false,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-24",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-25",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-26",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-27",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-28",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-29",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        }
+                      ],
+                      "rows": [
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": []
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "13:00"
+                                },
+                                {
+                                  "start": "15:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "12:00"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "xem-tuan-sau": {
+                    "summary": "Xem tuần sau",
+                    "value": {
+                      "branch": {
+                        "id": "01930000-0000-7000-8000-000000000101",
+                        "name": "Tóc Mây Quận 3"
+                      },
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        }
+                      ],
+                      "week": "2026-11-30",
+                      "today": "2026-11-24",
+                      "lastEditableDate": "2027-02-16",
+                      "days": [
+                        {
+                          "date": "2026-11-30",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-12-01",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-12-02",
+                          "editable": true,
+                          "rota": false,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-12-03",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-12-04",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-12-05",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-12-06",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        }
+                      ],
+                      "rows": [
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "cells": [
+                            {
+                              "date": "2026-11-30",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-01",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-02",
+                              "blocks": []
+                            },
+                            {
+                              "date": "2026-12-03",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-04",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-05",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-06",
+                              "blocks": []
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "cells": [
+                            {
+                              "date": "2026-11-30",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-01",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-02",
+                              "blocks": []
+                            },
+                            {
+                              "date": "2026-12-03",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-04",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-05",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-06",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "13:00"
+                                },
+                                {
+                                  "start": "15:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "cells": [
+                            {
+                              "date": "2026-11-30",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-01",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-02",
+                              "blocks": []
+                            },
+                            {
+                              "date": "2026-12-03",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-04",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-05",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-12-06",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "12:00"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "quan-ly-xem": {
+                    "summary": "Quản lý xem",
+                    "value": {
+                      "branch": {
+                        "id": "01930000-0000-7000-8000-000000000101",
+                        "name": "Tóc Mây Quận 3"
+                      },
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        }
+                      ],
+                      "week": "2026-11-23",
+                      "today": "2026-11-24",
+                      "lastEditableDate": "2027-02-16",
+                      "days": [
+                        {
+                          "date": "2026-11-23",
+                          "editable": false,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-24",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-25",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-26",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-27",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-28",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-29",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        }
+                      ],
+                      "rows": [
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": []
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "13:00"
+                                },
+                                {
+                                  "start": "15:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "12:00"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "chon-chi-nhanh": {
+                    "summary": "Chọn chi nhánh",
+                    "value": {
+                      "branch": {
+                        "id": "01930000-0000-7000-8000-000000000101",
+                        "name": "Tóc Mây Quận 3"
+                      },
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        },
+                        {
+                          "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                          "name": "Tóc Mây Quận 7"
+                        }
+                      ],
+                      "week": "2026-11-23",
+                      "today": "2026-11-24",
+                      "lastEditableDate": "2027-02-16",
+                      "days": [
+                        {
+                          "date": "2026-11-23",
+                          "editable": false,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-24",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-25",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-26",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-27",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-28",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-29",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "09:00",
+                              "closes": "20:00"
+                            }
+                          ]
+                        }
+                      ],
+                      "rows": [
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "08:45",
+                                  "end": "17:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": []
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "12:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "13:00"
+                                },
+                                {
+                                  "start": "15:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "10:00",
+                                  "end": "20:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "12:00"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "ca-cua-la-sen": {
+                    "summary": "Ca của Lá Sen",
+                    "value": {
+                      "branch": {
+                        "id": "01930000-0000-7000-8000-000000000201",
+                        "name": "Lá Sen Quận 7"
+                      },
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000201",
+                          "name": "Lá Sen Quận 7"
+                        }
+                      ],
+                      "week": "2026-11-23",
+                      "today": "2026-11-24",
+                      "lastEditableDate": "2027-02-16",
+                      "days": [
+                        {
+                          "date": "2026-11-23",
+                          "editable": false,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "18:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-24",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "18:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-25",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "18:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-26",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "18:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-27",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "18:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-28",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "18:00"
+                            }
+                          ]
+                        },
+                        {
+                          "date": "2026-11-29",
+                          "editable": true,
+                          "rota": true,
+                          "open": [
+                            {
+                              "opens": "08:00",
+                              "closes": "12:00"
+                            }
+                          ]
+                        }
+                      ],
+                      "rows": [
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000221",
+                          "displayName": "Thảo",
+                          "title": "Kỹ thuật viên",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": [
+                                {
+                                  "start": "08:00",
+                                  "end": "12:00"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "resourceId": "01930000-0000-7000-8000-000000000222",
+                          "displayName": "Ngân",
+                          "title": "Kỹ thuật viên",
+                          "cells": [
+                            {
+                              "date": "2026-11-23",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-24",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-25",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-26",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-27",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-28",
+                              "blocks": [
+                                {
+                                  "start": "09:00",
+                                  "end": "18:00"
+                                }
+                              ]
+                            },
+                            {
+                              "date": "2026-11-29",
+                              "blocks": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: `week` không phải Thứ Hai hoặc ngoài khoảng xem được (BR-96.9), `branchId` sai, hoặc có tham số lạ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                },
+                "examples": {
+                  "tuan-khong-phai-thu-hai": {
+                    "summary": "Tuần không phải Thứ Hai",
+                    "value": {
+                      "status": 400,
+                      "code": "VALIDATION_FAILED",
+                      "detail": "Thông tin chưa hợp lệ.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "errors": [
+                        {
+                          "field": "week",
+                          "code": "INVALID_VALUE",
+                          "message": "Giá trị chưa hợp lệ."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: vai trò này không được gọi: chủ cơ sở và quản lý xếp ca, quản lý trong chi nhánh của mình (BR-96.1); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "BRANCH_ARCHIVED: chi nhánh đã ngừng dùng (BR-96.3)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        409
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "BRANCH_ARCHIVED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Chi nhánh đã ngừng dùng."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 409,
+                    "code": "BRANCH_ARCHIVED",
+                    "detail": "Chi nhánh đã ngừng dùng.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Xem ca tuần",
+        "tags": [
+          "shifts"
+        ]
+      },
+      "put": {
+        "operationId": "shiftsSave",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "branchId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  },
+                  "cells": {
+                    "minItems": 1,
+                    "maxItems": 700,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "resourceId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                        },
+                        "date": {
+                          "type": "string",
+                          "example": "2026-12-25"
+                        },
+                        "blocks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "string",
+                                "example": "08:45"
+                              },
+                              "end": {
+                                "type": "string",
+                                "example": "17:00"
+                              }
+                            },
+                            "required": [
+                              "start",
+                              "end"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "example": [
+                            {
+                              "start": "08:45",
+                              "end": "17:00"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "resourceId",
+                        "date",
+                        "blocks"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "branchId",
+                  "cells"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "sua-mot-o": {
+                  "summary": "Sửa một ô",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "date": "2026-12-04",
+                        "blocks": [
+                          {
+                            "start": "09:00",
+                            "end": "12:00"
+                          },
+                          {
+                            "start": "13:00",
+                            "end": "17:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "giu-nguyen-o": {
+                  "summary": "Giữ nguyên ô",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "date": "2026-12-04",
+                        "blocks": [
+                          {
+                            "start": "09:00",
+                            "end": "12:00"
+                          },
+                          {
+                            "start": "13:00",
+                            "end": "17:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "xep-ca-ngay-chua-xep": {
+                  "summary": "Xếp ca một ngày chưa xếp",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "date": "2026-12-02",
+                        "blocks": [
+                          {
+                            "start": "10:00",
+                            "end": "15:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "lap-bon-tuan": {
+                  "summary": "Lặp bốn tuần",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000123",
+                        "date": "2026-12-04",
+                        "blocks": [
+                          {
+                            "start": "10:00",
+                            "end": "15:00"
+                          }
+                        ]
+                      },
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000123",
+                        "date": "2026-12-11",
+                        "blocks": [
+                          {
+                            "start": "10:00",
+                            "end": "15:00"
+                          }
+                        ]
+                      },
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000123",
+                        "date": "2026-12-18",
+                        "blocks": [
+                          {
+                            "start": "10:00",
+                            "end": "15:00"
+                          }
+                        ]
+                      },
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000123",
+                        "date": "2026-12-25",
+                        "blocks": [
+                          {
+                            "start": "10:00",
+                            "end": "15:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "khung-khong-chia-het-5": {
+                  "summary": "Khung không chia hết 5",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "date": "2026-12-04",
+                        "blocks": [
+                          {
+                            "start": "10:03",
+                            "end": "12:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "qua-ba-khung": {
+                  "summary": "Quá ba khung",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "date": "2026-12-04",
+                        "blocks": [
+                          {
+                            "start": "08:00",
+                            "end": "09:00"
+                          },
+                          {
+                            "start": "10:00",
+                            "end": "11:00"
+                          },
+                          {
+                            "start": "12:00",
+                            "end": "13:00"
+                          },
+                          {
+                            "start": "14:00",
+                            "end": "15:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "ngay-da-qua": {
+                  "summary": "Ngày đã qua",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "date": "2026-11-23",
+                        "blocks": [
+                          {
+                            "start": "09:00",
+                            "end": "12:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "qua-12-tuan": {
+                  "summary": "Quá 12 tuần",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "date": "2027-02-17",
+                        "blocks": [
+                          {
+                            "start": "09:00",
+                            "end": "12:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "ngay-dong-cua": {
+                  "summary": "Ngày đóng cửa",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000121",
+                        "date": "2027-02-06",
+                        "blocks": [
+                          {
+                            "start": "09:00",
+                            "end": "12:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "khong-phai-nhan-vien": {
+                  "summary": "Không phải nhân viên",
+                  "value": {
+                    "branchId": "01930000-0000-7000-8000-000000000101",
+                    "cells": [
+                      {
+                        "resourceId": "01930000-0000-7000-8000-000000000131",
+                        "date": "2026-12-04",
+                        "blocks": [
+                          {
+                            "start": "09:00",
+                            "end": "12:00"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã thay khung của các ô gửi lên; `changedCells` là số ô đã đổi (BR-96.12), `affectedAppointments` luôn 0 cho tới khi có lịch hẹn (BR-96.16)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "changedCells": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "affectedAppointments": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "changedCells",
+                    "affectedAppointments"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "sua-mot-o": {
+                    "summary": "Sửa một ô",
+                    "value": {
+                      "changedCells": 1,
+                      "affectedAppointments": 0
+                    }
+                  },
+                  "giu-nguyen-o": {
+                    "summary": "Giữ nguyên ô",
+                    "value": {
+                      "changedCells": 0,
+                      "affectedAppointments": 0
+                    }
+                  },
+                  "xep-ca-ngay-chua-xep": {
+                    "summary": "Xếp ca một ngày chưa xếp",
+                    "value": {
+                      "changedCells": 1,
+                      "affectedAppointments": 0
+                    }
+                  },
+                  "lap-bon-tuan": {
+                    "summary": "Lặp bốn tuần",
+                    "value": {
+                      "changedCells": 4,
+                      "affectedAppointments": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: khung sai luật (BR-96.6), ô trùng (nhân viên, ngày), quá 700 ô, hoặc có trường lạ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                },
+                "examples": {
+                  "khung-khong-chia-het-5": {
+                    "summary": "Khung không chia hết 5",
+                    "value": {
+                      "status": 400,
+                      "code": "VALIDATION_FAILED",
+                      "detail": "Thông tin chưa hợp lệ.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "errors": [
+                        {
+                          "field": "cells.0.blocks.0.start",
+                          "code": "INVALID_VALUE",
+                          "message": "Giá trị chưa hợp lệ."
+                        }
+                      ]
+                    }
+                  },
+                  "qua-ba-khung": {
+                    "summary": "Quá ba khung",
+                    "value": {
+                      "status": 400,
+                      "code": "VALIDATION_FAILED",
+                      "detail": "Thông tin chưa hợp lệ.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "errors": [
+                        {
+                          "field": "cells.0.blocks",
+                          "code": "TOO_LONG",
+                          "message": "Quá dài."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: vai trò này không được gọi: chủ cơ sở và quản lý xếp ca, quản lý trong chi nhánh của mình (BR-96.1); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "BRANCH_ARCHIVED: chi nhánh đã ngừng dùng; SHIFT_DATE_PAST: ô ở ngày đã qua; SHIFT_DATE_TOO_FAR: ô quá ngày cuối sửa được; SHIFT_DAY_CLOSED: ô ở ngày chi nhánh đóng cửa; SHIFT_STAFF_NOT_IN_BRANCH: tài nguyên không phải nhân viên đang nhận khách của chi nhánh",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BRANCH_ARCHIVED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Chi nhánh đã ngừng dùng."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "BRANCH_ARCHIVED",
+                        "detail": "Chi nhánh đã ngừng dùng.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "SHIFT_DATE_PAST"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Ngày đã qua, chỉ xem được."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "date": {
+                          "type": "string",
+                          "example": "2026-12-25"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "date"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "SHIFT_DATE_PAST",
+                        "detail": "Ngày đã qua, chỉ xem được.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "date": "2026-11-06"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "SHIFT_DATE_TOO_FAR"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Ngày quá xa, chỉ xếp ca được trong 12 tuần tới."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "date": {
+                          "type": "string",
+                          "example": "2026-12-25"
+                        },
+                        "lastDate": {
+                          "type": "string",
+                          "example": "2026-12-25"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "date",
+                        "lastDate"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "SHIFT_DATE_TOO_FAR",
+                        "detail": "Ngày quá xa, chỉ xếp ca được trong 12 tuần tới.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "date": "2027-01-31",
+                        "lastDate": "2027-01-30"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "SHIFT_DAY_CLOSED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Chi nhánh đóng cửa ngày này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "date": {
+                          "type": "string",
+                          "example": "2026-12-25"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "date"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "SHIFT_DAY_CLOSED",
+                        "detail": "Chi nhánh đóng cửa ngày này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "date": "2026-11-09"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "SHIFT_STAFF_NOT_IN_BRANCH"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Người này không nhận khách ở chi nhánh này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "resourceId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "resourceId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "SHIFT_STAFF_NOT_IN_BRANCH",
+                        "detail": "Người này không nhận khách ở chi nhánh này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "resourceId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "ngay-da-qua": {
+                    "summary": "Ngày đã qua",
+                    "value": {
+                      "status": 409,
+                      "code": "SHIFT_DATE_PAST",
+                      "detail": "Ngày đã qua, chỉ xem được.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "date": "2026-11-23"
+                    }
+                  },
+                  "qua-12-tuan": {
+                    "summary": "Quá 12 tuần",
+                    "value": {
+                      "status": 409,
+                      "code": "SHIFT_DATE_TOO_FAR",
+                      "detail": "Ngày quá xa, chỉ xếp ca được trong 12 tuần tới.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "date": "2027-02-17",
+                      "lastDate": "2027-02-16"
+                    }
+                  },
+                  "ngay-dong-cua": {
+                    "summary": "Ngày đóng cửa",
+                    "value": {
+                      "status": 409,
+                      "code": "SHIFT_DAY_CLOSED",
+                      "detail": "Chi nhánh đóng cửa ngày này.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "date": "2027-02-06"
+                    }
+                  },
+                  "khong-phai-nhan-vien": {
+                    "summary": "Không phải nhân viên",
+                    "value": {
+                      "status": 409,
+                      "code": "SHIFT_STAFF_NOT_IN_BRANCH",
+                      "detail": "Người này không nhận khách ở chi nhánh này.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "resourceId": "01930000-0000-7000-8000-000000000131"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Lưu ca",
+        "tags": [
+          "shifts"
+        ]
+      }
     }
   },
   "info": {
@@ -38539,6 +41946,11 @@
       "name": "staff",
       "description": "Nhân sự",
       "x-displayName": "Nhân sự"
+    },
+    {
+      "name": "shifts",
+      "description": "Xếp ca",
+      "x-displayName": "Xếp ca"
     },
     {
       "name": "platform-auth",
