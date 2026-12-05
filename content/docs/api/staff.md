@@ -145,7 +145,7 @@ Chi tiết (#2, trả về ở #3 và #4) là một dòng như trên, thêm:
   "branchName": "Tóc Mây Quận 3",
   "takesBookings": true,
   "staffBranchId": "0193…",
-  "invitedBy": { "name": "Chính Nguyễn", "role": "owner" },
+  "invitedBy": { "name": "Nguyễn Ngọc Chính", "role": "owner" },
   "sentAt": "2026-11-07T03:05:00.000Z",
   "expiresAt": "2026-11-14T03:05:00.000Z",
   "status": "pending"
@@ -164,6 +164,8 @@ Chi tiết (#2, trả về ở #3 và #4) là một dòng như trên, thêm:
 
 ## 1. Danh sách thành viên
 
+Tham chiếu: [Danh sách thành viên](./reference/staff/membersList.mdx)
+
 `GET /v1/tenants/{slug}/members?status=active|disabled|all&q=&online=`
 
 | Tham số | Ghi chú |
@@ -176,11 +178,15 @@ Trả về 200 `{ "items": [...] }`, mỗi phần tử như [Một dòng của d
 
 ## 2. Chi tiết thành viên
 
+Tham chiếu: [Chi tiết thành viên](./reference/staff/membersDetail.mdx)
+
 `GET /v1/tenants/{slug}/members/{memberId}`
 
 Trả về 200 với [Chi tiết thành viên](#chi-tiết-thành-viên). Xem được cả thành viên đã gỡ.
 
 ## 3. Lưu thành viên
+
+Tham chiếu: [Lưu thành viên](./reference/staff/membersUpdate.mdx)
 
 `PUT /v1/tenants/{slug}/members/{memberId}`
 
@@ -234,6 +240,8 @@ Trả về 200 với [Chi tiết thành viên](#chi-tiết-thành-viên). **Áp 
 
 ## 4. Gỡ thành viên
 
+Tham chiếu: [Gỡ thành viên](./reference/staff/membersDisable.mdx)
+
 `POST /v1/tenants/{slug}/members/{memberId}/disable`, không có body.
 
 1. Khóa dòng thành viên. Chủ cơ sở: **409** `OWNER_PROTECTED`. Đã gỡ: **409** `MEMBER_DISABLED`.
@@ -244,11 +252,15 @@ Trả về 200 với [Chi tiết thành viên](#chi-tiết-thành-viên).
 
 ## 5. Danh sách lời mời
 
+Tham chiếu: [Danh sách lời mời](./reference/staff/tenantInvitationsList.mdx)
+
 `GET /v1/tenants/{slug}/invitations?status=waiting|all`
 
 `status` mặc định `waiting`: lời mời đang chờ và hết hạn, mới gửi trước. `all` thêm lời mời đã nhận, từ chối, thu hồi. Trả về 200 `{ "items": [...] }`, mỗi phần tử như [Lời mời](#lời-mời), trong phạm vi của người gọi (BR-95.3).
 
 ## 6. Gửi lời mời
+
+Tham chiếu: [Gửi lời mời](./reference/staff/tenantInvitationsCreate.mdx)
 
 `POST /v1/tenants/{slug}/invitations`
 
@@ -265,7 +277,7 @@ Xử lý, sau các bước chung:
 1. Schema. Lỗi theo trường: `email` (`REQUIRED`, `INVALID_VALUE`), `role` (`INVALID_VALUE`), `branchId`, `takesBookings`, `staffBranchId` như BR-95.30 và BR-95.12.
 2. Quản lý gửi `role = manager`, hoặc `branchId` ngoài phạm vi của mình (BR-95.3): **403** `FORBIDDEN`.
 3. `branchId`, `staffBranchId` không thuộc cơ sở: **404**; chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`.
-4. Khóa dòng `subscriptions` của cơ sở để các yêu cầu mời cùng cơ sở xếp hàng. Đếm lời mời mới hôm nay (giờ chi nhánh đầu tiên) và lời mời đang chờ: vượt thì **409** `INVITATION_LIMIT`.
+4. Khóa dòng `tenants` của cơ sở (`FOR NO KEY UPDATE`) để các yêu cầu mời cùng cơ sở xếp hàng. Đếm lời mời mới hôm nay (giờ chi nhánh đầu tiên) và lời mời đang chờ: vượt thì **409** `INVITATION_LIMIT`.
 5. Email là thành viên chưa gỡ: **409** `ALREADY_MEMBER`. Có lời mời đang chờ chưa quá hạn: **409** `INVITATION_PENDING` kèm `invitationId`. Lời mời quá hạn của email đó được đặt `expired`.
 6. Tạo lời mời: token ngẫu nhiên 32 byte, lưu bản băm, `expires_at` bằng `Clock.now()` cộng 7 ngày. Đưa thư vào hàng đợi (BR-95.33) sau khi transaction ghi xong. Vi phạm chỉ mục duy nhất lời mời đang chờ của `(tenant_id, email)`: **409** `INVITATION_PENDING`.
 
@@ -281,6 +293,8 @@ Trả về 201 với [Lời mời](#lời-mời).
 
 ## 7. Gửi lại lời mời
 
+Tham chiếu: [Gửi lại lời mời](./reference/staff/tenantInvitationsResend.mdx)
+
 `POST /v1/tenants/{slug}/invitations/{invitationId}/resend`, không có body.
 
 1. Lời mời đã nhận, từ chối, thu hồi: **409** `INVITATION_NOT_PENDING`. Quản lý với lời mời vai Quản lý: **403** `FORBIDDEN`.
@@ -290,6 +304,8 @@ Trả về 201 với [Lời mời](#lời-mời).
 Trả về 200 với [Lời mời](#lời-mời) (`status = pending`).
 
 ## 8. Thu hồi lời mời
+
+Tham chiếu: [Thu hồi lời mời](./reference/staff/tenantInvitationsRevoke.mdx)
 
 `POST /v1/tenants/{slug}/invitations/{invitationId}/revoke`, không có body.
 
@@ -334,6 +350,8 @@ Trả về 204.
 
 ## 13. Xem lời mời
 
+Tham chiếu: [Xem lời mời](./reference/staff/invitationsLookup.mdx)
+
 `POST /v1/invitations/lookup`, body `{ "token": "..." }`. Token trong body, không trong URL của API, để không vào log truy cập.
 
 Trả về 200:
@@ -344,7 +362,7 @@ Trả về 200:
   "email": "thao.nguyen@email.vn",
   "role": "technician",
   "branchName": "Tóc Mây Quận 3",
-  "invitedBy": "Chính Nguyễn, chủ cơ sở",
+  "invitedBy": "Nguyễn Ngọc Chính, chủ cơ sở",
   "expiresAt": "2026-11-14T03:05:00.000Z",
   "account": "new",
   "session": "none"
@@ -357,6 +375,8 @@ Trả về 200:
 - Link không dùng được: **410** `INVITATION_INVALID` với `reason` (BR-95.35). Cùng một thân lỗi cho mọi `reason`, chỉ khác `reason`.
 
 ## 14. Nhận lời mời bằng link
+
+Tham chiếu: [Nhận lời mời bằng link](./reference/staff/invitationsAccept.mdx)
 
 `POST /v1/invitations/accept`
 
@@ -389,9 +409,13 @@ Trả về 200 `{ "user": { "id", "email", "name" }, "redirectTo": "/app/toc-may
 
 ## 15. Từ chối lời mời bằng link
 
+Tham chiếu: [Từ chối lời mời bằng link](./reference/staff/invitationsDecline.mdx)
+
 `POST /v1/invitations/decline`, body `{ "token": "..." }`. Lời mời không dùng được: **410** `INVITATION_INVALID`. Đặt `declined`. Trả về 204. Không cần đăng nhập: người nhận link từ chối được dù chưa có tài khoản.
 
 ## 16. Lời mời của tài khoản
+
+Tham chiếu: [Lời mời của tài khoản](./reference/staff/accountInvitationsList.mdx)
 
 `GET /v1/auth/invitations`
 
@@ -405,11 +429,15 @@ Sắp theo `expiresAt` tăng dần (BR-95.38).
 
 ## 17. Nhận lời mời từ Chọn cơ sở
 
+Tham chiếu: [Nhận lời mời từ Chọn cơ sở](./reference/staff/accountInvitationsAccept.mdx)
+
 `POST /v1/auth/invitations/{invitationId}/accept`, không có body. Cần phiên `staff` đã xác thực email.
 
 Lời mời không phải của email phiên: **404** `NOT_FOUND`. Không còn dùng được: **410** `INVITATION_INVALID`. Xử lý như [#14](#14-nhận-lời-mời-bằng-link) từ bước 5, không cần mật khẩu. Trả về 200 `{ "redirectTo": "..." }`.
 
 ## 18. Từ chối lời mời từ Chọn cơ sở
+
+Tham chiếu: [Từ chối lời mời từ Chọn cơ sở](./reference/staff/accountInvitationsDecline.mdx)
 
 `POST /v1/auth/invitations/{invitationId}/decline`, không có body. Như [#17](#17-nhận-lời-mời-từ-chọn-cơ-sở) cho 404 và 410. Trả về 204.
 
@@ -419,8 +447,9 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu của `toc
 
 | Cơ sở | Thành viên (vai trò, phạm vi, cột lịch, cấp) |
 |---|---|
-| `toc-may` | `chinh@tocmay.vn` chủ; `hung@tocmay.vn` quản lý, Quận 3, cột lịch "Hùng", cấp 2; `mai@tocmay.vn` kỹ thuật viên, cột "Mai", cấp 2; `lan@tocmay.vn` kỹ thuật viên, cột "Lan", cấp 1; `linh.pham@email.vn` lễ tân, Quận 3, không cột. Ba cấp: Thợ, Thợ chính, Thợ cả |
+| `toc-may` | `chinh@tocmay.vn` chủ; `hung@tocmay.vn` quản lý, Quận 3, cột lịch "Hùng", cấp 2; `datlai@tocmay.vn` quản lý, mọi chi nhánh; `mai@tocmay.vn` kỹ thuật viên, cột "Mai", cấp 2; `lan@tocmay.vn` kỹ thuật viên, cột "Lan", cấp 1; `linh.pham@email.vn`, `sapkhoa@tocmay.vn`, `dakhoa@tocmay.vn` lễ tân, Quận 3, không cột. Ba cấp: Thợ, Thợ chính, Thợ cả |
 | `la-sen` | `ha.le@lasen.vn` chủ; `khoa@lasen.vn` quản lý; `thao@lasen.vn` (cột "Thảo") và `ngan@lasen.vn` (cột "Ngân") kỹ thuật viên; `linh.pham@email.vn` lễ tân. Một cấp "Cấp 1" |
+| `nail-ha-vy` | `havy.nail@email.vn` chủ; `linh.pham@email.vn` lễ tân; `nam.tran@email.vn` kỹ thuật viên, cột "Nam". Một cấp "Cấp 1" |
 
 Lời mời mẫu, với token cố định để Scalar dùng được (hạn một năm, như link đặt lại mật khẩu mẫu):
 
@@ -428,16 +457,17 @@ Lời mời mẫu, với token cố định để Scalar dùng được (hạn m
 |---|---|---|---|
 | `moi-thao` | `toc-may` | `thao.nguyen@email.vn` (chưa có tài khoản) | Đang chờ, Kỹ thuật viên Quận 3, nhận khách |
 | `moi-nam` | `la-sen` | `nam.tran@email.vn` (có tài khoản) | Đang chờ, Lễ tân |
+| `moi-nam-toc-may` | `toc-may` | `nam.tran@email.vn` | Đang chờ, Lễ tân Quận 3 |
 | `moi-khoa-het-han` | `toc-may` | `khoa.do@email.vn` | Hết hạn, Lễ tân, do `hung@tocmay.vn` gửi |
 | `moi-ngoc-thu-hoi` | `toc-may` | `ngoc.le@email.vn` | Đã thu hồi |
 | `moi-linh-da-nhan` | `la-sen` | `linh.pham@email.vn` | Đã nhận |
 | `moi-da-tu-choi` | `toc-may` | `minh.vu@email.vn` | Đã từ chối |
 
-Danh sách ca nằm ở `apps/api/src/openapi/examples/staff.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu.
+Danh sách ca nằm ở `apps/api/src/openapi/examples/staff.ts`, và một test chạy từng ca theo thứ tự của bảng trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu.
 
 | Ca | Endpoint | Đăng nhập là | Đầu vào | Kết quả |
 |---|---|---|---|---|
-| Danh sách thành viên | #1 | `chinh@tocmay.vn` | `slug = toc-may` | 200, chủ cơ sở đứng đầu; Hùng (quản lý) và Linh (lễ tân) đứng trước Lan, Mai (kỹ thuật viên) |
+| Danh sách thành viên | #1 | `chinh@tocmay.vn` | `slug = toc-may` | 200, chủ cơ sở đứng đầu, rồi quản lý, lễ tân, kỹ thuật viên (Lan, Mai) |
 | Quản lý xem trong phạm vi | #1 | `hung@tocmay.vn` | `slug = toc-may` | 200, chỉ thành viên có phạm vi Quận 3, không có chủ cơ sở |
 | Lễ tân xem | #1 | `linh.pham@email.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
 | Không thuộc cơ sở | #1 | `ha.le@lasen.vn` | `slug = toc-may` | 404 `NOT_FOUND` |
@@ -450,27 +480,28 @@ Danh sách ca nằm ở `apps/api/src/openapi/examples/staff.ts`, và một test
 | Tên hiển thị trùng | #3 | `chinh@tocmay.vn` | Mai, `displayName` "lan" | 409 `NAME_TAKEN` |
 | Gỡ lễ tân | #4 | `chinh@tocmay.vn` | Linh | 200, `disabledAt` có giá trị |
 | Gỡ chủ cơ sở | #4 | `chinh@tocmay.vn` | Chính | 409 `OWNER_PROTECTED` |
-| Mời kỹ thuật viên | #6 | `chinh@tocmay.vn` | `moi@email.vn`, `technician`, Quận 3, `takesBookings` `true` | 201, thư trong Mailpit |
-| Quản lý mời quản lý | #6 | `hung@tocmay.vn` | `role` `manager` | 403 `FORBIDDEN` |
-| Mời email đang làm | #6 | `chinh@tocmay.vn` | `mai@tocmay.vn` | 409 `ALREADY_MEMBER` |
-| Mời email đang có lời mời | #6 | `chinh@tocmay.vn` | `thao.nguyen@email.vn` | 409 `INVITATION_PENDING` |
-| Danh sách lời mời | #5 | `chinh@tocmay.vn` | `status = waiting` | 200, `thao.nguyen@email.vn` (`pending`) và `khoa.do@email.vn` (`expired`) |
-| Gửi lại ngay | #7 | `chinh@tocmay.vn` | Lời mời vừa gửi | 429 `RATE_LIMITED` |
-| Mời lại lời mời hết hạn | #7 | `chinh@tocmay.vn` | Lời mời của `khoa.do@email.vn` | 200, `status` `pending` |
-| Thu hồi | #8 | `chinh@tocmay.vn` | Lời mời của `thao.nguyen@email.vn` | 200, `revoked`; chạy lại thì 409 `INVITATION_NOT_PENDING` |
-| Thêm cấp | #10 | `chinh@tocmay.vn` | "Chuyên gia" | 201, `level` 4 |
-| Đủ 5 cấp | #10 | `chinh@tocmay.vn` | Thêm hai lần nữa | 201, rồi 409 `STAFF_LEVEL_LIMIT` |
-| Xóa cấp không phải cấp cuối | #12 | `chinh@tocmay.vn` | Cấp 2 | 409 `STAFF_LEVEL_NOT_LAST` |
-| Xóa cấp cuối còn người | #12 | `chinh@tocmay.vn` | Cấp 3 sau khi đặt Mai ở cấp 3 | 409 `STAFF_LEVEL_IN_USE` |
 | Xem lời mời | #13 | Chưa đăng nhập | `moi-thao` | 200, `account` `new`, `session` `none` |
 | Xem lời mời, có tài khoản | #13 | Chưa đăng nhập | `moi-nam` | 200, `account` `existing` |
 | Link hết hạn | #13 | Chưa đăng nhập | `moi-khoa-het-han` | 410 `INVITATION_INVALID`, `reason` `expired` |
 | Link đã thu hồi | #13 | Chưa đăng nhập | `moi-ngoc-thu-hoi` | 410, `reason` `revoked` |
 | Link đã nhận | #13 | Chưa đăng nhập | `moi-linh-da-nhan` | 410, `reason` `accepted` |
 | Link lạ | #13 | Chưa đăng nhập | `gõ-sai` | 410, `reason` `unknown` |
-| Nhận, tài khoản mới | #14 | Chưa đăng nhập | `moi-thao`, `fullName`, mật khẩu 15 ký tự | 200, cookie phiên, `redirectTo` là `/app/toc-may/my/schedule` |
+| Mời kỹ thuật viên | #6 | `chinh@tocmay.vn` | `moi@email.vn`, `technician`, Quận 3, `takesBookings` `true` | 201, thư trong Mailpit |
+| Quản lý mời quản lý | #6 | `hung@tocmay.vn` | `role` `manager` | 403 `FORBIDDEN` |
+| Mời email đang làm | #6 | `chinh@tocmay.vn` | `mai@tocmay.vn` | 409 `ALREADY_MEMBER` |
+| Mời email đang có lời mời | #6 | `chinh@tocmay.vn` | `thao.nguyen@email.vn` | 409 `INVITATION_PENDING` |
+| Danh sách lời mời | #5 | `chinh@tocmay.vn` | `status = waiting` | 200, `moi@email.vn`, `nam.tran@email.vn`, `thao.nguyen@email.vn` (`pending`) và `khoa.do@email.vn` (`expired`) |
+| Gửi lại ngay | #7 | `chinh@tocmay.vn` | Lời mời vừa gửi | 429 `RATE_LIMITED` |
+| Mời lại lời mời hết hạn | #7 | `chinh@tocmay.vn` | Lời mời của `khoa.do@email.vn` | 200, `status` `pending`; link `moi-khoa-het-han` thành `unknown` |
+| Thu hồi | #8 | `chinh@tocmay.vn` | Lời mời vừa gửi cho `moi@email.vn` | 200, `revoked` |
+| Thu hồi lần nữa | #8 | `chinh@tocmay.vn` | Lời mời đó | 409 `INVITATION_NOT_PENDING` |
+| Thêm cấp | #10 | `chinh@tocmay.vn` | "Chuyên gia" | 201, `level` 4 |
+| Đủ 5 cấp | #10 | `chinh@tocmay.vn` | Thêm hai lần nữa | 201, rồi 409 `STAFF_LEVEL_LIMIT` |
+| Xóa cấp không phải cấp cuối | #12 | `chinh@tocmay.vn` | Cấp 2 | 409 `STAFF_LEVEL_NOT_LAST` |
+| Xóa cấp cuối còn người | #12 | `chinh@tocmay.vn` | Cấp 3 sau khi đặt Mai ở cấp 3 | 409 `STAFF_LEVEL_IN_USE` |
+| Lời mời của tài khoản | #16 | `nam.tran@email.vn` | | 200, lời mời của `la-sen` và `toc-may` |
+| Nhận từ Chọn cơ sở | #17 | `nam.tran@email.vn` | Lời mời của `toc-may` | 200, `redirectTo` là `/app/toc-may/calendar` |
 | Nhận, mật khẩu ngắn | #14 | Chưa đăng nhập | `moi-thao`, mật khẩu `123456` | 400 `VALIDATION_FAILED`, `password` `TOO_SHORT` |
-| Nhận, tài khoản có sẵn | #14 | Chưa đăng nhập | `moi-nam`, mật khẩu `123456` | 200, cookie phiên |
+| Nhận, tài khoản mới | #14 | Chưa đăng nhập | `moi-thao`, `fullName`, mật khẩu 15 ký tự | 200, cookie phiên, `redirectTo` là `/app/toc-may/my/schedule` |
 | Nhận khi đang đăng nhập email khác | #14 | `chinh@tocmay.vn` | `moi-nam` | 409 `INVITATION_OTHER_ACCOUNT` |
-| Lời mời của tài khoản | #16 | `nam.tran@email.vn` | | 200, lời mời của `la-sen` |
-| Nhận từ Chọn cơ sở | #17 | `nam.tran@email.vn` | Lời mời của `la-sen` | 200, `redirectTo` |
+| Nhận, tài khoản có sẵn | #14 | Chưa đăng nhập | `moi-nam`, mật khẩu `123456` | 200, cookie phiên, `redirectTo` là `/app/la-sen/calendar` |

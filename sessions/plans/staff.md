@@ -105,7 +105,61 @@ S1a trước S1b: S1b ghi lên thành viên và hồ sơ mà S1a tạo. S2 sau c
 
 ## Prompt S1a
 
-Viết sau khi S0 được duyệt.
+```text
+Làm trong datn-saas: git checkout main && git pull && git checkout -b feat/staff-members-api.
+datn-docs: git checkout main && git pull (PR docs/staff đã merge).
+
+Đọc: datn-docs/CLAUDE.md, datn-saas/CLAUDE.md, mục mới nhất của sessions/progress/,
+sessions/plans/staff.md (mục S1a là danh sách việc), features/staff.md (BR-95.1 đến 95.14, 95.30 đến
+95.39), api/staff.md (#1 đến #8, #13 đến #18), api/auth.md, features/auth.md (BR-73, BR-76), erd.md mục
+2 và 4, T-07, T-22. Làm theo khuôn đã có: apps/api/src/{branch-settings,services}/* (controller →
+service → domain + repository), auth/* (phiên, đếm sai mật khẩu, workspaces), mail/* (MailQueue,
+renderMail), database/constraint-violation.ts, tenant-scope.ts, openapi/examples/*, test/support/*,
+packages/shared/src/{auth,branch-settings,services}.ts.
+
+Việc (chi tiết ở plan S1a; chỗ nào plan và đặc tả khác nhau thì theo đặc tả):
+1. Migration mới, không sửa migration cũ: memberships thêm branch_id, staff_resource_id, disabled_at
+   (khóa ngoại kèm tenant_id, check kỹ thuật viên có staff_resource_id, chủ cơ sở branch_id rỗng, U
+   staff_resource_id, một chủ mỗi cơ sở); trigger staff_resource_id phải là loại is_staff. Bảng
+   invitations (chỉ mục duy nhất một phần pending theo (tenant_id, email), U token_hash),
+   staff_levels, staff_profiles, kèm RLS ENABLE + FORCE. Policy đọc invitations theo token và theo
+   email tài khoản, như memberships có withUser. Điền "Cấp 1" cho mọi cơ sở có sẵn; đăng ký cơ sở mới
+   tạo "Cấp 1" trong cùng transaction.
+2. Guard: thành viên đã gỡ coi như không thuộc cơ sở (404); GET /v1/auth/workspaces bỏ cơ sở đã gỡ,
+   trả branch. Lọc theo phạm vi của quản lý ở repository, không ở controller.
+3. Domain thuần: kiểm phạm vi và chi nhánh có cột lịch (BR-95.5, 95.12, 95.13), tên tài nguyên không
+   trùng thêm " 2", " 3" (BR-95.11), trạng thái lời mời suy từ Clock, quyền mời theo vai trò và phạm
+   vi. fast-check cho kiểm phạm vi.
+4. Endpoint #1 đến #8, #13 đến #18 đúng thứ tự xử lý của api/staff.md. #3 ở bước này chỉ xử lý vai
+   trò, phạm vi, nhận khách (tạo tài nguyên và hồ sơ trống, ngừng, nhận lại, đổi chi nhánh); phần
+   profile, level, serviceIds để S1b (gửi lên thì 400 hoặc bỏ qua: chọn một, ghi "Tự quyết"). Nhận lời
+   mời một transaction: tạo hoặc ghi đè tài khoản chưa xác thực, mở lại thành viên đã gỡ, nhận khách
+   lại tài nguyên cũ, đánh dấu accepted; hai lần nhận cùng link chỉ một lần thành công. Đếm sai mật
+   khẩu dùng chung bộ đếm của đăng nhập. Mọi vi phạm chỉ mục, khóa ngoại, check chuyển thành mã nghiệp
+   vụ theo tên constraint, không lọt 500.
+5. Giới hạn: gửi lại 60 giây (429 kèm Retry-After), 20 lời mời mới mỗi ngày theo giờ chi nhánh đầu
+   tiên, 50 lời mời chờ (409 INVITATION_LIMIT), 20 lần mỗi phút theo IP cho #13 đến #15, giới hạn theo
+   phiên như các nhóm khác.
+6. Thư mời qua MailQueue và renderMail. Test kiểm bản ghi của MailQueue, không gửi thật.
+7. "Áp dụng khi có lịch hẹn": luôn qua, ghi TODO kèm mã quy tắc. Nhật ký (BR-63): TODO.
+8. Schema Zod strict, mã lỗi mới ở packages/shared; kiểm phạm vi dùng chung với web.
+9. Seed id cố định như plan: tài khoản và thành viên của toc-may, la-sen nối với tài nguyên nhân viên
+   có sẵn, hồ sơ, ba cấp của toc-may, một cấp của la-sen, lời mời mẫu token cố định hạn một năm. Ví dụ
+   Scalar ở openapi/examples/staff.ts theo mục "Thử trong Scalar" của api/staff.md (#1 đến #8, #13 đến
+   #18).
+10. Test AC-157 đến AC-184, AC-212 đến AC-231, AC-234, tên test bắt đầu bằng mã BR. Đồng thời (AC-215,
+   AC-227) là integration với Testcontainers, không mock DB; AC-177 ghi thẳng SQL bằng app_user; có ca
+   RLS: id của la-sen trả 404. Test cũ của auth, signup, branch-settings, services vẫn qua.
+
+Xong datn-saas: pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration qua. Mở PR
+feat/staff-members-api, mục "Tự quyết", không merge.
+
+datn-docs, nhánh docs/staff-s1a: pnpm sync:openapi với openapi.json mới; link "Tham chiếu" cho các
+endpoint đã làm ở api/staff.md; ghi prompt này vào mục "Prompt S1a" của sessions/plans/staff.md; chỗ
+code buộc phải khác đặc tả thì sửa đặc tả và ghi lý do trong PR; thêm mục tiến độ. pnpm build,
+prettier --check. Mở PR, không merge.
+Chỗ đặc tả mâu thuẫn hoặc không làm được thì dừng lại hỏi mình.
+```
 
 ## Prompt S1b
 
