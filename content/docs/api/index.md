@@ -25,6 +25,7 @@ Trình duyệt chỉ gọi `/api/*` **cùng origin** với trang. Next.js chuy�
 | Nhân sự | Phiên, sau `POST /v1/auth/login` hoặc `POST /v1/signup/account` | `__Host-sapio_session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, không có `Domain` |
 | Quản trị nền tảng | Phiên, sau `POST /v1/platform/auth/login` | `__Host-sapio_admin`: như trên nhưng `SameSite=Strict` |
 | Khách của cơ sở | Phiên sau mã email (BR-16) | `__Host-sapio_customer`, chỉ trên tên miền con của cơ sở |
+| Khách chưa đăng nhập | Không cần phiên; route `/v1/sites/{slug}/...` qua `SiteGuard` ([T-23](../decisions/t23-customer-site-api.md)) | `__Host-sapio_hold` khi đang giữ chỗ |
 
 - Token phiên là 32 byte ngẫu nhiên. Máy chủ chỉ lưu SHA-256 của token (T-08).
 - Request đổi dữ liệu (`POST`, `PUT`, `PATCH`, `DELETE`) được kiểm nguồn gốc theo thứ tự:
@@ -134,3 +135,4 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Nhóm dịch vụ, dịch vụ, biến thể, đoạn, dọn dẹp, giá chi nhánh, phụ thu theo cấp | [Dịch vụ](./services.md) |
 | Thành viên, lời mời, cấp nhân viên, hồ sơ và kỹ năng | [Nhân sự](./staff.md) |
 | Lưới ca tuần của chi nhánh, lưu ca theo ô (nhân viên, ngày) | [Xếp ca](./shifts.md) |
+| Trang khách: tìm giờ, tạo, xem, trả giữ chỗ | [Đặt lịch (trang khách)](./booking.md) |

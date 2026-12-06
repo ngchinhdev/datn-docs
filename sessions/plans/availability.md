@@ -15,7 +15,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | ---- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | B1   | `datn-saas`, `feat/availability-core`; `datn-docs`, `docs/availability-b1`  | Lõi tính giờ cho một mục ở `packages/scheduling-core`: hàm thuần, mười ví dụ thành test, đối chứng vét cạn, thực nghiệm E1 |
 | B2   | `datn-saas`, `feat/availability-multi`; `datn-docs`, `docs/availability-b2` | Chuỗi dịch vụ và đặt nhóm (mục 6 của trang thuật toán): quay lui theo mục, đối chứng thử mọi tổ hợp gán                    |
-| BT2  | `datn-saas`                                                                 | `resource_bookings`, giữ chỗ, dựng đầu vào từ DB (giờ mở cửa, ca, nghỉ phép, tạm ngưng), API tìm giờ: theo kế hoạch riêng  |
+| BT2  | `datn-saas`                                                                 | `resource_bookings`, giữ chỗ, dựng đầu vào từ DB (giờ mở cửa, ca, nghỉ phép, tạm ngưng), API tìm giờ: [kế hoạch riêng](./holds.md) |
 
 B1 trước B2: B2 đặt lên cùng phép vừa và cùng kiểu dữ liệu của B1. BT2 gọi `findSlots` và `checkStart` ở rìa.
 
