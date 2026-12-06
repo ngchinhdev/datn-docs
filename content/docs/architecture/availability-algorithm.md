@@ -108,7 +108,6 @@ Tập gốc là khoảng **đóng** hai đầu, khác với khoảng thời gian
 
 ```
 findSlots(req):                        // now = req.now
-  now = req.now
   v = req.variant
   P = prepLen(v)
 
