@@ -1,6 +1,6 @@
 ---
 title: Thuật toán tính giờ trống (BT1)
-description: Bài toán, mô hình dữ liệu, mã giả, 10 ví dụ tính tay cho salon tóc và spa, thuật toán vét cạn đối chứng cho E1.
+description: Bài toán, mô hình dữ liệu, mã giả, 15 ví dụ tính tay cho salon tóc và spa, thuật toán vét cạn đối chứng cho E1.
 ---
 
 > **Đã chốt 08/11/2026** cùng màn MH-45. Quy tắc tương ứng: BR-50 đến BR-59. Trang này là đầu vào cho `packages/scheduling-core` ở giai đoạn 3.
@@ -330,17 +330,108 @@ Mười ví dụ ở mục 4 là mười test cụ thể (`examples.spec.ts`), �
 
 ## 6. Mở rộng: chuỗi dịch vụ và đặt nhóm
 
-Khi một lịch có nhiều mục, các loại tài nguyên không còn độc lập, vì một thợ có thể làm hai mục. Hướng giải cho giai đoạn 3:
+Khi một lịch có nhiều mục, các loại tài nguyên không còn độc lập: một thợ có thể làm hai mục, và ghế mục trước dùng thì mục sau không dùng được trong lúc đó. Mỗi lịch có tối đa 4 mục (BR-18, BR-19), nên duyệt quay lui là đủ.
 
-- **Chuỗi nối tiếp** (cắt rồi nhuộm):
-  - Mục sau bắt đầu khi phần khách thấy của mục trước kết thúc.
-  - Duyệt quay lui theo mục. Mỗi lần chọn tài nguyên cho một mục thì trừ phần chiếm dụng đó khỏi `free` rồi mới tính mục sau.
-  - Đoạn chuẩn bị của mục sau có thể chồng lên cuối mục trước nếu khác người làm.
-- **Đặt nhóm** (hai người cùng giờ):
-  - Các mục cùng giờ bắt đầu, mỗi loại cần các tài nguyên **khác nhau**.
-  - Đây là bài toán ghép cặp nhỏ (mỗi lịch không quá 4 mục). Quay lui là đủ.
+Mỗi mục vẫn theo mục 2 và 3: cùng một tài nguyên cho mỗi loại suốt mục (BR-53), người được xét theo kỹ năng, kênh và người khách chọn **của mục đó**. Các mục của một lịch chung kênh, chính sách đặt trước, `now` và danh sách tài nguyên.
 
-Đối chứng vét cạn vẫn dùng được, nhưng phải thử mọi tổ hợp gán.
+### 6.1. Hai tài nguyên dùng chung giữa các mục
+
+Một tài nguyên được dùng cho nhiều mục khi phần chiếm dụng của các mục đó trên nó không chồng nhau, kể cả dọn dẹp. Khi đã chọn tài nguyên cho một mục, phần chiếm dụng đó được trừ khỏi `free` của tài nguyên trước khi tính mục sau.
+
+### 6.2. Thứ tự thử (phân công "Bất kỳ ai" khi có nhiều mục)
+
+Các mục được xếp theo thứ tự trong yêu cầu. Với mỗi mục:
+
+1. Nhân viên thử theo: cấp thấp nhất, rồi (chỉ với chuỗi) người làm mục liền trước, rồi ít phút bận nhất trong ngày, rồi thứ tự danh sách (BR-18, BR-57). Phút bận là phút bận có sẵn trong ngày; các mục của chính lịch đang xếp không tính.
+2. Với mỗi nhân viên, các loại tài nguyên khác thử theo thứ tự dùng đầu tiên trong biến thể, mỗi loại theo thứ tự danh sách.
+
+Một giờ đặt được khi **có** một phương án gán hợp lệ cho mọi mục. Phương án trả về là phương án hợp lệ **đầu tiên** theo thứ tự trên: không có cách nào gán khác làm mục trước "tốt hơn" theo BR-57 mà vẫn xếp được các mục sau. Với một mục, thứ tự này cho đúng `pick` của mục 3.
+
+### 6.3. Chuỗi dịch vụ (BR-18)
+
+Một khách, 1 đến 4 mục làm lần lượt. Gọi `Tᵢ` là giờ khách thấy của mục `i`, `Pᵢ` là `prepLen`, `Lᵢ = visibleEnd − prepLen` là độ dài phần khách thấy.
+
+- `T₁` nằm trên lưới, trong `day` và trong chính sách đặt trước (BR-06). Chỉ `T₁` cần nằm trên lưới.
+- `Tᵢ₊₁ = Tᵢ + Lᵢ`, cộng thêm `Pᵢ₊₁` khi mục `i + 1` cùng nhân viên với mục `i`. Khác nhân viên thì đoạn chuẩn bị của mục sau chồng lên cuối mục trước, khách không phải chờ. Không có khoảng chờ nào khác: tài nguyên khác chưa rảnh đúng lúc đó thì phương án đó không hợp lệ.
+- Phần khách thấy của từng mục nằm trong giờ mở cửa (BR-02). Chuỗi không vắt qua giờ nghỉ trưa.
+- Vì `Tᵢ₊₁` phụ thuộc vào người làm mục `i`, giờ của mục sau được tính trong lúc quay lui, không tính trước.
+
+### 6.4. Đặt nhóm cùng giờ (BR-19)
+
+2 đến 4 người, mỗi người một mục, cùng một `T` trên lưới.
+
+- Mỗi loại tài nguyên dùng các tài nguyên **khác nhau** giữa các mục, kể cả khi phần chiếm dụng không chồng nhau (BR-19): hai người không dùng chung thợ, chung ghế.
+- Thứ tự thử theo 6.2, không có ưu tiên "người làm mục liền trước". Người đặt là mục đầu tiên.
+
+### 6.5. Gợi ý giờ lệch nhau (BR-19)
+
+Khi ngày đang xem không có giờ chung, trang khách gợi ý giờ lệch nhau.
+
+- Một gợi ý gán cho mỗi mục một giờ `sᵢ` trên lưới, trong `day` và trong chính sách đặt trước, với `max sᵢ − min sᵢ ≤ 60` phút.
+- Khác 6.4, các mục lệch giờ nên **dùng chung được** tài nguyên theo 6.1: một thợ làm xong người này rồi làm người kia.
+- Giờ xong của gợi ý là `max (sᵢ + Lᵢ)`.
+- Với mỗi giờ `S` trên lưới, gợi ý của `S` là gợi ý tốt nhất có `min sᵢ = S`: giờ xong sớm nhất, hòa thì dãy `(s₁, s₂, …)` nhỏ nhất theo thứ tự từ điển. Thứ tự thử tài nguyên theo 6.4.
+- Lõi trả mọi gợi ý của ngày, sắp theo giờ xong rồi theo `S`. Trang khách quyết định hiện bao nhiêu.
+
+### 6.6. Lễ tân xếp tay
+
+Như mục 3, lễ tân kiểm một giờ bất kỳ (kể cả lệch lưới) bằng cùng phép tính cho chuỗi (`T₁`) và cho nhóm (`T`). Kênh `desk` không áp chính sách đặt trước (BR-30).
+
+### 6.7. Năm ví dụ tính tay
+
+Bối cảnh A và B như mục 4, ngày trống trừ khi ví dụ ghi khác. Mọi ví dụ đã được kiểm bằng một bản vét cạn viết riêng thử mọi tổ hợp gán (06/12). Thợ chính là cấp 2, Thợ là cấp 1; Thảo và Ngân cùng cấp 1.
+
+#### VD11. Chuỗi Cắt ngắn rồi Nhuộm ngắn, chọn Lan cho cả hai
+
+- Cùng một người, Nhuộm có 15′ chuẩn bị, nên `T₂ = T₁ + 45 + 15`. Khách chờ 15′ giữa hai dịch vụ, và thấy khoảng chờ này (BR-18).
+- Lan vào ca 12:00, buổi sáng tiệm đóng lúc 12:00, nên không có giờ buổi sáng.
+- Ghế phải dọn xong trước 20:00: `T₂ + 105 + 10 ≤ 20:00`, nên `T₂ ≤ 18:05`, tức `T₁ ≤ 17:05`.
+- **Kết quả:** 13:30…17:00 (15 giờ). Ví dụ 13:30: Lan cắt 13:30–14:15 ở Ghế 1, pha thuốc 14:15–14:30, khách nhuộm từ 14:30 cũng ở Ghế 1, gội ở Giường gội 1.
+
+#### VD12. Chuỗi Cắt ngắn rồi Nhuộm ngắn, "Bất kỳ ai": chuẩn bị chồng lên mục trước
+
+Lan kín lịch 12:00–20:00, Mai có lịch 09:00–10:00.
+
+- Mục 1 (Cắt): Mai và Hùng cùng cấp; Hùng ít phút bận hơn, nên thử Hùng trước.
+- Mục 2 (Nhuộm): chỉ Mai làm được (Hùng không có kỹ năng Nhuộm). Khác người làm mục 1, nên `T₂ = T₁ + 45`; Mai pha thuốc trong lúc Hùng còn cắt.
+- Buổi sáng: Mai bận 09:00–10:00, còn Nhuộm bắt đầu từ 10:00 thì xong sau 12:00. Không có giờ.
+- Mai hết ca 17:00: phần của thợ kết thúc ở gốc + 120, nên `T₂ ≤ 15:15`, tức `T₁ ≤ 14:30`.
+- **Kết quả:** 13:30…14:30 (5 giờ). Ví dụ 13:30: Hùng cắt 13:30–14:15 ở Ghế 1; Mai pha thuốc 14:00–14:15; khách nhuộm từ 14:15, vẫn Ghế 1 vì Cắt ngắn không có dọn ghế.
+
+#### VD13. Chuỗi Cắt ngắn rồi Gội sấy, "Bất kỳ ai": ưu tiên người làm mục trước
+
+Hùng có lịch 08:00–08:45, Mai có lịch 15:00–16:00 (Mai bận 60′, Hùng bận 45′).
+
+- **Giờ 08:00:** Hùng bận nên Mai cắt 08:00–08:45. Mục 2: Mai và Hùng cùng cấp; Mai là người làm mục trước nên được chọn trước, dù bận nhiều phút hơn. Mai gội sấy 08:45–09:15.
+- **Giờ 08:45:** cả hai rảnh. Mục 1 chọn Hùng (ít phút bận hơn), mục 2 chọn Hùng (làm mục trước).
+- **Kết quả:** 08:00…10:45 và 13:30…18:45 (34 giờ). Chuỗi dài 75′, nên buổi sáng tới 10:45.
+
+#### VD14. Nhóm hai người Cắt ngắn, "Bất kỳ ai"
+
+Ghế 1 có lịch 09:00–09:45.
+
+- Hai người cần hai thợ khác nhau và hai ghế khác nhau.
+- 08:30…09:30 chỉ còn Ghế 2, nên mất. Buổi sáng chỉ có Mai và Hùng.
+- **Kết quả:** 08:00, 08:15, 09:45…11:15, 13:30…19:15 (33 giờ).
+- Phương án gán: sáng Mai và Hùng; chiều Lan (cấp 1) cho người thứ nhất, Mai cho người thứ hai. Từ 16:30, Mai không còn đủ ca (hết 17:00), nên người thứ hai là Hùng.
+
+#### VD15. Nhóm hai người Ngâm bùn, xông hơi: không có giờ chung, gợi ý giờ lệch nhau
+
+Phòng xông 2 tạm ngưng cả ngày.
+
+- Mỗi người cần một phòng xông khác nhau ở cùng giờ, chỉ còn một phòng. **Không có giờ chung.**
+- Gợi ý lệch nhau: người thứ hai xông `[s₂ + 30, s₂ + 80)` sau người thứ nhất (`[s₁ + 30, s₁ + 80)`, đã gồm 5′ dọn phòng), nên cần `s₂ − s₁ ≥ 50`, trên lưới là 60.
+- Gợi ý đầu: 08:00 và 09:00, xong 10:30. Người thứ nhất: Thảo, Bồn 1, Phòng xông 1. Người thứ hai: Ngân (Thảo đang thoa dưỡng thể cho người thứ nhất 09:15–09:30), vẫn Bồn 1 và Phòng xông 1.
+- Các gợi ý sau: 08:15 và 09:15 (xong 10:45), 08:30 và 09:30 (xong 11:00)… tới 15:30 và 16:30 (xong 18:00). Tổng 31 gợi ý.
+
+### 6.8. Đối chứng
+
+Bản vét cạn của chuỗi, nhóm và giờ lệch nhau kiểm từng phút như mục 5, nhưng thử **mọi tổ hợp gán** theo thứ tự 6.2 và lấy tổ hợp hợp lệ đầu tiên; với giờ lệch nhau, nó thử mọi dãy `sᵢ` cách nhau không quá 60′. Thuộc tính kiểm:
+
+- Chuỗi, nhóm, giờ lệch nhau: cùng tập giờ (hay cùng danh sách gợi ý) và cùng phương án gán với bản vét cạn.
+- Chuỗi một mục và nhóm một người cho đúng kết quả của `findSlots`.
+- Phương án gán đúng loại, người được xét, rảnh ở mọi phút; trong một nhóm cùng giờ, không loại nào dùng một tài nguyên hai lần; trong chuỗi và giờ lệch nhau, không tài nguyên nào có hai phần chiếm dụng chồng nhau.
+- Thêm một lịch bận thì tập giờ không lớn thêm.
 
 ## 7. Đã chốt
 
@@ -350,6 +441,9 @@ Khi một lịch có nhiều mục, các loại tài nguyên không còn độc 
 - **D.** Lưới giờ 15′ theo đồng hồ địa phương, cấu hình theo chi nhánh; lễ tân xếp tay được giờ lệch lưới (BR-58).
 - **E.** Phân công "Bất kỳ ai": cấp thấp nhất trước, rồi ít phút bận nhất trong ngày, rồi theo thứ tự danh sách (BR-57).
 - **F.** Thời gian trong lõi là phút từ mốc Unix (UTC) ([T-05](../decisions/t05-scheduling-core.md)).
+- **G.** Nhiều mục: phương án trả về là phương án hợp lệ đầu tiên theo thứ tự thử ở mục 6.2; với chuỗi, cùng cấp thì ưu tiên người làm mục liền trước, trước cả số phút bận (BR-18, VD13).
+- **H.** Chuỗi không có khoảng chờ nào ngoài đoạn chuẩn bị khi cùng người làm (BR-18); mục sau không đợi ghế hay giường rảnh.
+- **I.** Nhóm cùng giờ dùng tài nguyên khác nhau cho mỗi loại; gợi ý giờ lệch nhau thì dùng chung được nếu không chồng nhau, mỗi giờ bắt đầu sớm nhất cho một gợi ý, sắp theo giờ xong (BR-19, VD15).
 
 ## Đầu vào và đầu ra của `packages/scheduling-core`
 

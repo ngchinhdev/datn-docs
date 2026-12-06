@@ -173,8 +173,8 @@ Quyết định ở [D-15](../decisions/d15-trial-and-two-plans.md). Thanh toán
 | Hoàn khoản trả bằng ví 200.000 ₫ | Trả lại vào ví 150.000 ₫ tiền thật, 50.000 ₫ tiền tặng | BR-28 |
 | Lễ tân bấm Thu hai lần liền | Chỉ một khoản được ghi | BR-21 |
 | Một khách đặt cho mình và một người bạn cùng lúc | Đặt nhóm, mỗi người một mục; người đi cùng chỉ cần tên | BR-19 |
-| Hai người cùng giờ mà chỉ còn một phòng xông rảnh | Không hiện giờ đó cho "cùng giờ"; gợi ý giờ lệch nhau không quá 60 phút | BR-19 |
-| Khách chọn Lan cho cả Cắt rồi Nhuộm | Nhuộm bắt đầu sau khi cắt xong thêm 15 phút pha thuốc; khách thấy khoảng chờ này | BR-18 |
+| Hai người cùng giờ mà chỉ còn một phòng xông rảnh | Không hiện giờ đó cho "cùng giờ"; gợi ý giờ lệch nhau không quá 60 phút (VD15 của BT1) | BR-19 |
+| Khách chọn Lan cho cả Cắt rồi Nhuộm | Nhuộm bắt đầu sau khi cắt xong thêm 15 phút pha thuốc; khách thấy khoảng chờ này (VD11 của BT1) | BR-18 |
 | Khách bấm "Chọn lại giờ" trong email hỏi ý, lịch đã đổi 2 lần | Vẫn chọn lại được, không tính vào số lần đổi | BR-08, BR-33 |
 | Thợ có lịch cắt nằm trọn trong đoạn chờ lên màu của khách nhuộm | Cả hai lịch hợp lệ; lịch cắt phải ở ghế khác (VD3 của BT1) | BR-05, BR-53 |
 | Lịch nhuộm cuối buổi sáng mà 10 phút dọn ghế lấn qua giờ đóng cửa | Không hiện giờ đó (VD5) | BR-52, BR-54 |
