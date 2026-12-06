@@ -41913,6 +41913,2103 @@
           "shifts"
         ]
       }
+    },
+    "/v1/sites/{slug}/availability": {
+      "get": {
+        "operationId": "bookingFind",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+            },
+            "description": "Chi nhánh (uuid)"
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-25"
+            },
+            "description": "Ngày theo giờ chi nhánh, `YYYY-MM-DD`"
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "chain",
+              "type": "string",
+              "enum": [
+                "chain",
+                "group"
+              ]
+            },
+            "description": "`chain` (mặc định): lần lượt cho một người. `group`: nhiều người cùng giờ"
+          },
+          {
+            "name": "item",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minItems": 1,
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Lặp lại 1 đến 4 lần, theo thứ tự khách xếp: `<variantId>` cho \"Bất kỳ ai\", `<variantId>:<staffId>` khi khách chọn người (BR-97.2)"
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Các giờ bắt đầu được, theo giờ chi nhánh (BR-97.8). Ngày ngoài khoảng đặt được thì `slots` và `staggered` rỗng (BR-97.3)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "branchId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    },
+                    "date": {
+                      "type": "string",
+                      "example": "2026-12-25"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "chain",
+                        "group"
+                      ]
+                    },
+                    "step": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "slots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "start": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                            "example": "09:00"
+                          },
+                          "finish": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                            "example": "10:45"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "start": {
+                                  "type": "string",
+                                  "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                  "example": "09:00"
+                                },
+                                "end": {
+                                  "type": "string",
+                                  "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                  "example": "10:45"
+                                }
+                              },
+                              "required": [
+                                "start",
+                                "end"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "start",
+                          "finish",
+                          "items"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "staggered": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "start": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                            "example": "09:00"
+                          },
+                          "finish": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                            "example": "10:45"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "start": {
+                                  "type": "string",
+                                  "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                  "example": "09:00"
+                                },
+                                "end": {
+                                  "type": "string",
+                                  "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                  "example": "10:45"
+                                }
+                              },
+                              "required": [
+                                "start",
+                                "end"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "start",
+                          "finish",
+                          "items"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "branchId",
+                    "date",
+                    "mode",
+                    "step",
+                    "slots",
+                    "staggered"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: tham số sai, không có mục hoặc quá 4 mục, hoặc có tham số lạ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TENANT_LOCKED: cơ sở bị khóa (BR-75), không kèm lý do; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: slug không phải slug hiện tại của cơ sở nào; chi nhánh, biến thể hoặc người được chọn không dùng được (BR-97.2)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá số lần cho phép của một địa chỉ IP trong cơ sở (BR-97.18)",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tìm giờ",
+        "tags": [
+          "booking"
+        ]
+      }
+    },
+    "/v1/sites/{slug}/holds": {
+      "post": {
+        "operationId": "bookingCreate",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "branchId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      },
+                      "date": {
+                        "type": "string",
+                        "example": "2026-12-25"
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "chain"
+                        ]
+                      },
+                      "start": {
+                        "type": "string",
+                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                        "example": "09:00"
+                      },
+                      "items": {
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "variantId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "staffId": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            }
+                          },
+                          "required": [
+                            "variantId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "branchId",
+                      "date",
+                      "mode",
+                      "start",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "branchId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      },
+                      "date": {
+                        "type": "string",
+                        "example": "2026-12-25"
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "group"
+                        ]
+                      },
+                      "start": {
+                        "type": "string",
+                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                        "example": "09:00"
+                      },
+                      "items": {
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "variantId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "staffId": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            }
+                          },
+                          "required": [
+                            "variantId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "branchId",
+                      "date",
+                      "mode",
+                      "start",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "branchId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      },
+                      "date": {
+                        "type": "string",
+                        "example": "2026-12-25"
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "staggered"
+                        ]
+                      },
+                      "items": {
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "variantId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "staffId": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "start": {
+                              "type": "string",
+                              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                              "example": "09:00"
+                            }
+                          },
+                          "required": [
+                            "variantId",
+                            "start"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "branchId",
+                      "date",
+                      "mode",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã giữ chỗ; đặt cookie `__Host-sapio_hold` cùng thời gian giữ (BR-97.15). Giữ chỗ cũ của cùng trình duyệt đã được trả (BR-97.11)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "holdId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-06T13:10:00.000Z"
+                    },
+                    "branchId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    },
+                    "date": {
+                      "type": "string",
+                      "example": "2026-12-25"
+                    },
+                    "start": {
+                      "type": "string",
+                      "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                      "example": "09:00"
+                    },
+                    "finish": {
+                      "type": "string",
+                      "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                      "example": "10:45"
+                    },
+                    "items": {
+                      "minItems": 1,
+                      "maxItems": 4,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "variantId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "serviceName": {
+                            "type": "string",
+                            "example": "Nhuộm"
+                          },
+                          "variantName": {
+                            "type": "string",
+                            "example": "Tóc ngắn"
+                          },
+                          "staff": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "displayName": {
+                                "type": "string",
+                                "example": "Mai"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "displayName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "staffChoice": {
+                            "type": "string",
+                            "enum": [
+                              "any",
+                              "chosen"
+                            ]
+                          },
+                          "start": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                            "example": "09:00"
+                          },
+                          "end": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                            "example": "10:45"
+                          },
+                          "priceVnd": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "example": 500000
+                          }
+                        },
+                        "required": [
+                          "variantId",
+                          "serviceName",
+                          "variantName",
+                          "staff",
+                          "staffChoice",
+                          "start",
+                          "end",
+                          "priceVnd"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "totalVnd": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "example": 500000
+                    }
+                  },
+                  "required": [
+                    "holdId",
+                    "expiresAt",
+                    "branchId",
+                    "date",
+                    "start",
+                    "finish",
+                    "items",
+                    "totalVnd"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: body sai, giờ lệch lưới của chi nhánh, hoặc các giờ của `staggered` cách nhau quá 60 phút (BR-97.9)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TENANT_LOCKED: cơ sở bị khóa (BR-75), không kèm lý do; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: slug không phải slug hiện tại của cơ sở nào; chi nhánh, biến thể hoặc người được chọn không dùng được (BR-97.2)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SLOT_UNAVAILABLE: giờ không còn đặt được; SLOT_TAKEN: có người giữ cùng tài nguyên, cùng giờ trước. Kèm tối đa 3 giờ gần nhất (BR-97.13)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "SLOT_UNAVAILABLE"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Giờ này không còn trống."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "suggestionMode": {
+                          "type": "string",
+                          "enum": [
+                            "chain",
+                            "group",
+                            "staggered"
+                          ],
+                          "example": "chain"
+                        },
+                        "suggestions": {
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "string",
+                                "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                "example": "09:00"
+                              },
+                              "finish": {
+                                "type": "string",
+                                "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                "example": "10:45"
+                              },
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "start": {
+                                      "type": "string",
+                                      "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                      "example": "09:00"
+                                    },
+                                    "end": {
+                                      "type": "string",
+                                      "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                      "example": "10:45"
+                                    }
+                                  },
+                                  "required": [
+                                    "start",
+                                    "end"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "start",
+                              "finish",
+                              "items"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "suggestionMode",
+                        "suggestions"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "SLOT_UNAVAILABLE",
+                        "detail": "Giờ này không còn trống.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "suggestionMode": "chain",
+                        "suggestions": [
+                          {
+                            "start": "09:15",
+                            "finish": "10:00",
+                            "items": [
+                              {
+                                "start": "09:15",
+                                "end": "10:00"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "SLOT_TAKEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Giờ này vừa có người đặt."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "suggestionMode": {
+                          "type": "string",
+                          "enum": [
+                            "chain",
+                            "group",
+                            "staggered"
+                          ],
+                          "example": "chain"
+                        },
+                        "suggestions": {
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "string",
+                                "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                "example": "09:00"
+                              },
+                              "finish": {
+                                "type": "string",
+                                "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                "example": "10:45"
+                              },
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "start": {
+                                      "type": "string",
+                                      "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                      "example": "09:00"
+                                    },
+                                    "end": {
+                                      "type": "string",
+                                      "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                                      "example": "10:45"
+                                    }
+                                  },
+                                  "required": [
+                                    "start",
+                                    "end"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "start",
+                              "finish",
+                              "items"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "suggestionMode",
+                        "suggestions"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "SLOT_TAKEN",
+                        "detail": "Giờ này vừa có người đặt.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "suggestionMode": "chain",
+                        "suggestions": [
+                          {
+                            "start": "09:15",
+                            "finish": "10:00",
+                            "items": [
+                              {
+                                "start": "09:15",
+                                "end": "10:00"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá số lần cho phép của một địa chỉ IP trong cơ sở (BR-97.18)",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Giữ chỗ",
+        "tags": [
+          "booking"
+        ]
+      }
+    },
+    "/v1/sites/{slug}/holds/current": {
+      "get": {
+        "operationId": "bookingCurrent",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Giữ chỗ còn hạn của trình duyệt, cùng thân như tạo giữ chỗ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "holdId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-06T13:10:00.000Z"
+                    },
+                    "branchId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    },
+                    "date": {
+                      "type": "string",
+                      "example": "2026-12-25"
+                    },
+                    "start": {
+                      "type": "string",
+                      "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                      "example": "09:00"
+                    },
+                    "finish": {
+                      "type": "string",
+                      "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                      "example": "10:45"
+                    },
+                    "items": {
+                      "minItems": 1,
+                      "maxItems": 4,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "variantId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "serviceName": {
+                            "type": "string",
+                            "example": "Nhuộm"
+                          },
+                          "variantName": {
+                            "type": "string",
+                            "example": "Tóc ngắn"
+                          },
+                          "staff": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "displayName": {
+                                "type": "string",
+                                "example": "Mai"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "displayName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "staffChoice": {
+                            "type": "string",
+                            "enum": [
+                              "any",
+                              "chosen"
+                            ]
+                          },
+                          "start": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                            "example": "09:00"
+                          },
+                          "end": {
+                            "type": "string",
+                            "pattern": "^(?:(?:[01]\\d|2[0-3]):[0-5]\\d|24:00)$",
+                            "example": "10:45"
+                          },
+                          "priceVnd": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "example": 500000
+                          }
+                        },
+                        "required": [
+                          "variantId",
+                          "serviceName",
+                          "variantName",
+                          "staff",
+                          "staffChoice",
+                          "start",
+                          "end",
+                          "priceVnd"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "totalVnd": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "example": 500000
+                    }
+                  },
+                  "required": [
+                    "holdId",
+                    "expiresAt",
+                    "branchId",
+                    "date",
+                    "start",
+                    "finish",
+                    "items",
+                    "totalVnd"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TENANT_LOCKED: cơ sở bị khóa (BR-75), không kèm lý do; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "HOLD_NOT_FOUND: trình duyệt không có giữ chỗ còn hạn (BR-97.16); NOT_FOUND: không có cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            404
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "HOLD_NOT_FOUND"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Không có giữ chỗ nào còn hạn."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 404,
+                        "code": "HOLD_NOT_FOUND",
+                        "detail": "Không có giữ chỗ nào còn hạn.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            404
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "NOT_FOUND"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Không tìm thấy."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 404,
+                        "code": "NOT_FOUND",
+                        "detail": "Không tìm thấy.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá số lần cho phép của một địa chỉ IP trong cơ sở (BR-97.18)",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Xem giữ chỗ hiện tại",
+        "tags": [
+          "booking"
+        ]
+      },
+      "delete": {
+        "operationId": "bookingRelease",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Giữ chỗ còn hạn đã chuyển sang `cancelled` và đặt chỗ sang `released`; luôn trả 204 và xóa cookie, kể cả khi không có giữ chỗ (BR-97.16)"
+          },
+          "403": {
+            "description": "TENANT_LOCKED: cơ sở bị khóa (BR-75), không kèm lý do; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: slug không phải slug hiện tại của cơ sở nào; chi nhánh, biến thể hoặc người được chọn không dùng được (BR-97.2)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá số lần cho phép của một địa chỉ IP trong cơ sở (BR-97.18)",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Trả giữ chỗ hiện tại",
+        "tags": [
+          "booking"
+        ]
+      }
     }
   },
   "info": {
@@ -41951,6 +44048,11 @@
       "name": "shifts",
       "description": "Xếp ca",
       "x-displayName": "Xếp ca"
+    },
+    {
+      "name": "booking",
+      "description": "Đặt lịch",
+      "x-displayName": "Đặt lịch"
     },
     {
       "name": "platform-auth",
