@@ -107,7 +107,7 @@ Tập gốc là khoảng **đóng** hai đầu, khác với khoảng thời gian
 ## 3. Thuật toán
 
 ```
-findSlots(req, now):
+findSlots(req):                        // now = req.now
   v = req.variant
   P = prepLen(v)
 
@@ -296,10 +296,10 @@ Khách đặt Nhuộm ngắn, "Bất kỳ ai". Mai kín lịch 13:30–17:00. La
 Thuật toán đối chứng không dùng phép vừa. Nó kiểm từng phút, nên khác hẳn về cách làm:
 
 ```
-bruteSlots(req, now):
+bruteSlots(req):                       // now = req.now
   for T in grid(req.day, g):
     t0 = T − prepLen(v)
-    if not inPolicy(T, now): continue
+    if not inPolicy(T, req): continue
     if not everyMinuteIn([T, T + visibleLen), openHours): continue
     ok = true
     for k in resourceTypes(v):
@@ -309,22 +309,24 @@ bruteSlots(req, now):
     if ok: yield T
 ```
 
-- **Thuộc tính kiểm (fast-check, 10.000 kịch bản):** `findSlots` và `bruteSlots` trả cùng một tập giờ.
-- Với mỗi giờ, phương án gán của `findSlots` dùng toàn tài nguyên đúng loại, có kỹ năng, và rảnh ở mọi phút.
+- **Thuộc tính kiểm (fast-check):** `findSlots` và `bruteSlots` trả cùng một tập giờ. `pnpm test` chạy 1.000 kịch bản mỗi thuộc tính; thực nghiệm E1 (`pnpm --filter @datn/scheduling-core e1`) chạy 10.000 kịch bản và ghi `experiments/e1/result.json`.
+- Với mỗi giờ, phương án gán của `findSlots` dùng toàn tài nguyên đúng loại, được xét, và rảnh ở mọi phút; trong số đó nó chọn theo `pick`. Kiểm bằng cách đếm phút độc lập.
 - Bộ sinh ngẫu nhiên tạo:
-  - giờ mở cửa 1–3 khung, có ngày đặc biệt;
+  - giờ mở cửa của ngày, 1–3 khung (ngày đặc biệt đã đổi thành khung trước khi vào lõi);
   - ca;
   - lịch đã có;
   - giữ chỗ còn và hết hạn;
   - dịch vụ có 1–5 đoạn, có chờ, chuẩn bị, dọn;
-  - 1–4 tài nguyên mỗi loại.
+  - 1–4 tài nguyên mỗi loại;
+  - cả hai kênh, có và không có nhân viên khách chọn.
 
   Dịch vụ mẫu của Salon Tóc Mây và Spa Lá Sen luôn được đưa vào.
 - **Thuộc tính phụ:**
   - Thêm một lịch bận thì tập giờ chỉ nhỏ đi, không lớn thêm.
   - Bỏ một giữ chỗ hết hạn khỏi đầu vào thì kết quả không đổi.
+  - Với giờ trên lưới, `checkStart(T)` khác `null` khi và chỉ khi `T` có trong `findSlots`. Với giờ bất kỳ, nó khớp bản vét cạn.
 
-Mười ví dụ ở mục 4 đã được kiểm lại bằng một bản vét cạn viết riêng (08/11). Chúng thành mười test cụ thể, đặt tên theo quy tắc: `it('BR-05: đoạn chờ cho thợ nhận khách khác (VD3)', ...)`.
+Mười ví dụ ở mục 4 là mười test cụ thể (`examples.spec.ts`), đặt tên theo quy tắc: `it('BR-05: đoạn chờ cho thợ nhận khách khác (VD3)', ...)`. Mỗi test kiểm danh sách giờ và, khi ví dụ nêu người hoặc tài nguyên được gán, kiểm cả phương án gán; mỗi test còn đòi `bruteSlots` ra đúng danh sách đó.
 
 ## 6. Mở rộng: chuỗi dịch vụ và đặt nhóm
 
@@ -348,3 +350,40 @@ Khi một lịch có nhiều mục, các loại tài nguyên không còn độc 
 - **D.** Lưới giờ 15′ theo đồng hồ địa phương, cấu hình theo chi nhánh; lễ tân xếp tay được giờ lệch lưới (BR-58).
 - **E.** Phân công "Bất kỳ ai": cấp thấp nhất trước, rồi ít phút bận nhất trong ngày, rồi theo thứ tự danh sách (BR-57).
 - **F.** Thời gian trong lõi là phút từ mốc Unix (UTC) ([T-05](../decisions/t05-scheduling-core.md)).
+
+## Đầu vào và đầu ra của `packages/scheduling-core`
+
+Lõi chỉ gồm hàm thuần cho **một mục** (một biến thể cho một khách). Nó nhận dữ liệu đã dựng sẵn, không đọc DB, không biết múi giờ, không gọi đồng hồ hệ thống. Mọi thời điểm là số phút nguyên từ mốc Unix (UTC); mọi khoảng là `Interval` nửa mở `{ start, end }`.
+
+**Hàm**
+
+| Hàm | Việc |
+|---|---|
+| `variantShape(variant)` | `prepLen`, `visibleEnd` và mẫu chiếm dụng `O_k` của từng loại, tính từ gốc (mục 2.2). Biến thể không có đoạn `work` thì ném `RangeError` |
+| `erode(free, [a, b))`, `fit(free, O)` | Phép vừa (mục 2.4); `fit` với `O` rỗng chấp nhận mọi gốc |
+| `findSlots(req)` | Mọi giờ trên lưới `day.start + k·step` nằm trong `day` mà mục đặt được, sắp theo `start` (mục 3) |
+| `checkStart(req, start)` | `Slot` nếu mục đặt được ở `start`, ngược lại `null`. Không đòi lưới, cho cả hai kênh; `start` vẫn phải nằm trong `day`. Dùng cùng phép vừa với `findSlots` |
+
+`bruteSlots(req)` (file `brute.ts`, mục 5) không thuộc API của lõi; test và E1 dùng nó.
+
+**`SlotRequest`**
+
+| Trường | Ý nghĩa |
+|---|---|
+| `serviceId` | Dịch vụ; nhân viên phải có nó trong `skills` (BR-03) |
+| `variant` | `segments` (`kind`: `prep`, `work`, `wait`; `minutes`; `resourceTypeIds`) và `cleanups` (`resourceTypeId`, `minutes`) |
+| `resources` | Theo thứ tự danh sách (BR-57). Mỗi tài nguyên có `id`, `typeId`, `avail` (rìa đã tính, mục 2.3), `bookings` và, nếu là nhân viên, `staff` (`level`, `skills`, `bookableOnline`) |
+| `openHours`, `day` | Giờ mở cửa của ngày; `[00:00, 24:00)` của ngày theo giờ chi nhánh |
+| `step` | `branches.slot_step_minutes`; số nguyên dương, không thì ném `RangeError` |
+| `staffId` | Nhân viên khách chọn đích danh (BR-14); không có nghĩa là "Bất kỳ ai" |
+| `channel`, `policy` | `online` hoặc `desk`; `policy` (`minNoticeMinutes`, `maxAdvanceDays`) chỉ áp cho `online` (BR-06) |
+| `now` | Thời điểm hiện tại, để biết giữ chỗ nào đã hết hạn và để áp `policy` |
+
+**`Slot`**: `start` (giờ khách thấy), `origin` (gốc `t0`, bằng `start − prepLen`), `assignment` (loại tài nguyên → `id` tài nguyên).
+
+**Quy tắc**
+
+- Nhân viên được xét khi có `staff` và `skills` chứa `serviceId`; kênh `online` còn đòi `bookableOnline` (BR-95.22); có `staffId` thì chỉ người đó. Tài nguyên không có `staff` thì mọi cái đúng loại đều được xét.
+- Bận là lịch `active` và giữ chỗ `hold` có `expiresAt > now`. Giữ chỗ hết hạn coi như không có (BR-07); giữ chỗ không có `expiresAt` không bao giờ hết hạn.
+- `online` với `policy`: `now + minNoticeMinutes ≤ T ≤ now + maxAdvanceDays·1440`. `desk` không áp `policy` và không xét `bookableOnline` (BR-30).
+- `pick` (BR-57): nhân viên theo cấp thấp nhất, hòa thì ít phút bận nhất trong `day` (lịch `active` và giữ chỗ còn hạn), hòa nữa theo thứ tự trong `resources`; tài nguyên khác theo thứ tự trong `resources`.
