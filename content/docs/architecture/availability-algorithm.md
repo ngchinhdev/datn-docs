@@ -145,7 +145,7 @@ findSlots(req):                        // now = req.now
 
 **Lễ tân xếp tay:** giờ lệch lưới (09:05) được kiểm bằng chính `Fit[r]`. Lưới chỉ áp cho trang khách.
 
-**Gợi ý giờ gần nhất khi trùng (BT2):** khi lệnh giữ chỗ bị exclusion constraint chặn, gọi lại `findSlots` và trả 3 giờ gần giờ khách chọn nhất.
+**Gợi ý giờ gần nhất khi trùng (BT2):** khi giữ chỗ bị exclusion constraint chặn hoặc kiểm lại thấy giờ không còn, tính lại giờ trống của cùng ngày, cùng chế độ và trả 3 giờ gần giờ khách chọn nhất ([BR-97.13](../features/booking.md#giữ-chỗ-br-979-đến-br-9717)).
 
 ## 4. Mười ví dụ tính tay
 
@@ -466,8 +466,10 @@ Lõi chỉ gồm hàm thuần, cho **một mục** (một biến thể cho một
 | `findGroupSlots(req)` | Mọi giờ `T` trên lưới mà cả nhóm cùng bắt đầu được, sắp theo `start` (mục 6.4) |
 | `findStaggeredGroupSlots(req)` | Mỗi giờ `S` trên lưới có một gợi ý giờ lệch nhau tốt nhất, sắp theo `finish` rồi theo `start`; mỗi mục có `start` riêng (mục 6.5) |
 | `checkChainStart(req, start)`, `checkGroupStart(req, start)` | `MultiSlot` nếu chuỗi hay nhóm đặt được ở `start`, ngược lại `null`. Không đòi lưới, cho cả hai kênh; `start` vẫn phải nằm trong `day` (mục 6.6) |
+| `checkStaggeredStarts(req, starts)` | `MultiSlot` nếu các mục đặt được ở đúng các giờ `starts` (mỗi mục một giờ, mục 6.5), ngược lại `null`. Không đòi lưới, như hai hàm trên; mỗi giờ phải nằm trong `day` và trong `policy`, và giờ muộn nhất trừ giờ sớm nhất không quá 60 phút; phương án gán theo thứ tự 6.2 |
+| `bookingRows(variant, slot)` | Các đoạn chiếm dụng thật của một mục đã gán: mỗi đoạn một dòng trên từng tài nguyên đoạn đó chiếm, `kind` là `prep`, `work` hoặc `wait`, cùng một dòng `cleanup` cho mỗi dọn dẹp (BR-52). Giữ chỗ ghi các dòng này vào `resource_bookings` |
 
-`bruteSlots(req)` (file `brute.ts`, mục 5) và `bruteChainSlots`, `bruteGroupSlots`, `bruteStaggeredSlots`, `bruteChainStart`, `bruteGroupStart` (file `brute-multi.ts`, mục 6.8) không thuộc API của lõi; test và E1 dùng chúng.
+`bruteSlots(req)` (file `brute.ts`, mục 5) và `bruteChainSlots`, `bruteGroupSlots`, `bruteStaggeredSlots`, `bruteChainStart`, `bruteGroupStart`, `bruteStaggeredStarts` (file `brute-multi.ts`, mục 6.8) không thuộc API của lõi; test và E1 dùng chúng.
 
 **`SlotRequest`**
 

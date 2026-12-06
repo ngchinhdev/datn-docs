@@ -60,8 +60,8 @@ erDiagram
 | Bảng | Cột chính | Ràng buộc, ghi chú |
 |---|---|---|
 | `tenant_profiles` | `tenant_id` PK, `brand_color`, `logo_url?` | Thương hiệu của cơ sở. Bảng do tính năng dùng nó thêm vào, kèm migration điền dòng mặc định cho cơ sở có sẵn; từ migration đó, bước tạo cơ sở ở đăng ký tạo luôn dòng này |
-| `booking_policies` | `tenant_id` PK, `min_lead_minutes`, `max_days_ahead`, `change_cutoff_minutes`, `max_reschedules`, `no_show_after_minutes`, `deposit_after_no_shows`, `hold_minutes` (10), `otp_ttl_minutes`, `otp_max_attempts`, `refund_rules jsonb` | Các tham số X, Y, N, M, K của BR-06 đến BR-10, BR-16, BR-23. Bảng do tính năng dùng nó thêm vào, kèm migration điền dòng mặc định cho cơ sở có sẵn; từ migration đó, bước tạo cơ sở ở đăng ký tạo luôn dòng này |
-| `branches` | `tenant_id`, `name`, `address`, `phone` (E.164), `timezone` (`Asia/Ho_Chi_Minh`), `slot_step_minutes` (15), `archived_at?`, `updated_at` | BR-58. U `(tenant_id, lower(name))` trên các dòng `archived_at is null` (BR-93.4). Gói Cơ bản chỉ 1 chi nhánh đang dùng (BR-83, BR-93.2). `archived_at` có giá trị là ngừng dùng: không xóa, không dùng lại (BR-93.9) |
+| `booking_policies` | `tenant_id` PK, `min_lead_minutes` (120), `max_days_ahead` (30), `change_cutoff_minutes`, `max_reschedules`, `no_show_after_minutes`, `deposit_after_no_shows`, `hold_minutes` (10), `otp_ttl_minutes`, `otp_max_attempts`, `refund_rules jsonb` | Các tham số X, Y, N, M, K của BR-06 đến BR-10, BR-16, BR-23. Bảng do tính năng dùng nó thêm vào, kèm migration điền dòng mặc định cho cơ sở có sẵn; từ migration đó, bước tạo cơ sở ở đăng ký tạo luôn dòng này. Cột cũng thêm theo tính năng: [Tìm giờ và giữ chỗ](../features/booking.md) tạo bảng với `min_lead_minutes`, `max_days_ahead`, `hold_minutes` |
+| `branches` | `tenant_id`, `name`, `address`, `phone` (E.164), `timezone` (`Asia/Ho_Chi_Minh`), `slot_step_minutes` (15), `archived_at?`, `updated_at` | BR-58; `check (slot_step_minutes in (15, 30, 60))` (BR-97.19). U `(tenant_id, lower(name))` trên các dòng `archived_at is null` (BR-93.4). Gói Cơ bản chỉ 1 chi nhánh đang dùng (BR-83, BR-93.2). `archived_at` có giá trị là ngừng dùng: không xóa, không dùng lại (BR-93.9) |
 | `opening_hours` | `tenant_id`, `branch_id` FK, `weekday smallint`, `opens time`, `closes time` | Nhiều dòng mỗi ngày là nhiều khung (sáng, chiều). `check (opens < closes)`; exclusion constraint chống chồng khung ở [mục 10](#10-ràng-buộc-quan-trọng) (BR-93.12) |
 | `special_days` | `tenant_id`, `branch_id` FK, `date`, `note` | U `(branch_id, date)`. Ngày đặc biệt thay giờ thường lệ (BR-02, BR-93.13) |
 | `special_day_hours` | `tenant_id`, `special_day_id` FK, `opens`, `closes` | Không có dòng nào là đóng cả ngày. `check (opens < closes)` và exclusion constraint như `opening_hours` |
@@ -133,7 +133,7 @@ Ba tầng: **lịch hẹn** (một lần khách đến), **mục** (một dịch
 
 | Bảng | Cột chính | Ràng buộc, ghi chú |
 |---|---|---|
-| `appointments` | `tenant_id`, `branch_id` FK, `customer_id?` FK, `status`, `channel` (`online`, `walk_in`, `phone`, `chatbot`), `starts_at`, `ends_at`, `hold_expires_at?`, `deposit_vnd?`, `reschedule_count`, `checked_in_at?`, `completed_at?`, `cancelled_at?`, `cancel_reason?`, `cancelled_by` (`customer`, `tenant`)?, `note?` | `starts_at`, `ends_at` là phần khách thấy (BR-51). `customer_id` rỗng khi đang giữ chỗ mà khách chưa nhập liên hệ |
+| `appointments` | `tenant_id`, `branch_id` FK, `customer_id?` FK, `status`, `channel` (`online`, `walk_in`, `phone`, `chatbot`), `starts_at`, `ends_at`, `hold_expires_at?`, `hold_token_hash?`, `deposit_vnd?`, `reschedule_count`, `checked_in_at?`, `completed_at?`, `cancelled_at?`, `cancel_reason?`, `cancelled_by` (`customer`, `tenant`)?, `note?` | `starts_at`, `ends_at` là phần khách thấy (BR-51). `customer_id` rỗng khi đang giữ chỗ mà khách chưa nhập liên hệ. `hold_token_hash` là SHA-256 của token trong cookie giữ chỗ, U trên các dòng khác rỗng ([T-23](../decisions/t23-customer-site-api.md)) |
 | `appointment_items` | `tenant_id`, `appointment_id` FK, `position`, `variant_id` FK, `guest_name?`, `staff_resource_id` FK, `staff_choice` (`any`, `chosen`), `price_vnd`, `starts_at`, `ends_at` | `guest_name` rỗng là người đặt; có tên là người đi cùng khi đặt nhóm (BR-19). `price_vnd` chốt lúc đặt (BR-12, BR-56). `staff_choice` để biết khách chọn đích danh hay không (BR-11, câu hỏi mở cũ về đổi người) |
 | `resource_bookings` | `tenant_id`, `item_id` FK, `resource_id` FK, `kind` (`prep`, `work`, `wait`, `cleanup`), `starts_at`, `ends_at`, `status` (`hold`, `active`, `released`), `expires_at?` | Exclusion constraint chống trùng ([mục 10](#10-ràng-buộc-quan-trọng)). Thời gian thật của từng đoạn được lưu ở đây, nên sửa dịch vụ sau đó không làm đổi lịch đã đặt (BR-59) |
 
@@ -278,6 +278,7 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 **Chỉ mục chính:**
 - `resource_bookings (tenant_id, resource_id, starts_at)`: tính giờ trống.
 - `appointments (tenant_id, branch_id, starts_at)`: lịch lễ tân.
+- `appointments (hold_expires_at) where status = 'held'`: job dọn giữ chỗ hết hạn (BR-97.17).
 - `customers (tenant_id, phone_e164)`, `(tenant_id, lower(name) text_pattern_ops)`: tìm khách.
 - `outbox_events (available_at) where processed_at is null`.
 
@@ -335,6 +336,7 @@ Tiêu chí của giai đoạn 1: mọi BR có chỗ đứng trong ERD.
 | BR-40 đến BR-42 | `commission_rules`, `commission_periods` |
 | BR-56, BR-57 | `service_level_surcharges`, `service_prices`, `staff_levels`, `staff_profiles.level`; `appointment_items.staff_choice` |
 | BR-58 | `branches.slot_step_minutes` |
+| BR-97 | `appointments` (`held`, `hold_expires_at`, `hold_token_hash`), `appointment_items`, `resource_bookings` (`hold`, `expires_at`), `booking_policies` |
 | BR-60, BR-61 | unique `(tenant_id, phone_e164)` |
 | BR-62 | `customer_notes` |
 | BR-63, BR-75 | `audit_logs`; `tenants.locked_at` |

@@ -62,7 +62,7 @@ Chi tiết và ví dụ tính tay ở [Thuật toán tính giờ trống](../arc
 | BR-55 | Mỗi dịch vụ có từ 1 đến 10 biến thể; tên biến thể không trùng nhau trong một dịch vụ (biến thể đã xóa không tính). Biến thể do khách tự chọn (BR-13) |
 | BR-56 | Biến thể có thể đặt **phụ thu theo cấp nhân viên**: giá = giá của chi nhánh (không có thì giá gốc) + phụ thu của cấp người làm. Khách chọn đích danh trả giá theo cấp của người đó; "Bất kỳ ai" trả giá theo cấp thấp nhất trong số người nhận khách có kỹ năng làm dịch vụ ở chi nhánh đó, hệ thống xếp ai cũng giữ giá đó. Chi tiết BR-95.26 đến 95.29 ở [Nhân sự](./staff.md#phụ-thu-theo-cấp-br-9526-đến-br-9529) |
 | BR-57 | Phân công "Bất kỳ ai": nhân viên cấp thấp nhất trước, hòa thì người ít phút bận nhất trong ngày, hòa nữa theo thứ tự danh sách. Tài nguyên khác chọn theo thứ tự (Ghế 1 trước Ghế 2) |
-| BR-58 | Trang khách chỉ hiện giờ trên lưới g phút theo đồng hồ địa phương (mặc định 15, cấu hình theo chi nhánh). Lễ tân xếp được giờ lệch lưới nếu mọi ràng buộc vẫn đúng |
+| BR-58 | Trang khách chỉ hiện giờ trên lưới g phút theo đồng hồ địa phương (mặc định 15, cấu hình theo chi nhánh, chỉ 15, 30 hoặc 60: BR-97.19). Lễ tân xếp được giờ lệch lưới nếu mọi ràng buộc vẫn đúng |
 | BR-59 | Sửa đoạn, thời lượng, giá hay dọn dẹp chỉ áp cho lịch đặt sau khi lưu; lịch đã đặt giữ thời gian và giá cũ |
 
 ## Thanh toán, ví, gói
