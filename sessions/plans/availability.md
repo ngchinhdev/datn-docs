@@ -2,8 +2,8 @@
 
 Đặc tả chính thức:
 
-- Thuật toán, mười ví dụ, đối chứng vét cạn: `content/docs/architecture/availability-algorithm.md` (mục 2 đến 5; mục "Đầu vào và đầu ra của `packages/scheduling-core`" ở cuối trang)
-- Quy tắc gốc: BR-01 đến BR-07, BR-14, BR-30, BR-50 đến BR-58 trong `content/docs/features/business-rules.md`; BR-95.22 trong `features/staff.md`; BR-96.8 trong `features/shifts.md`
+- Thuật toán, mười ví dụ, đối chứng vét cạn: `content/docs/architecture/availability-algorithm.md` (mục 2 đến 5 cho một mục, mục 6 cho chuỗi dịch vụ và đặt nhóm; mục "Đầu vào và đầu ra của `packages/scheduling-core`" ở cuối trang)
+- Quy tắc gốc: BR-01 đến BR-07, BR-14, BR-18, BR-19, BR-30, BR-50 đến BR-58 trong `content/docs/features/business-rules.md`; BR-95.22 trong `features/staff.md`; BR-96.8 trong `features/shifts.md`
 - Quyết định: T-05 (`decisions/t05-scheduling-core.md`), D-16
 - Cách viết test, thực nghiệm E1: `content/docs/architecture/testing.md`
 
@@ -11,11 +11,11 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 
 ## Chia bước
 
-| Bước | Repo, nhánh                                                                | Nội dung                                                                                                                   |
-| ---- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| B1   | `datn-saas`, `feat/availability-core`; `datn-docs`, `docs/availability-b1` | Lõi tính giờ cho một mục ở `packages/scheduling-core`: hàm thuần, mười ví dụ thành test, đối chứng vét cạn, thực nghiệm E1 |
-| B2   | `datn-saas`                                                                | Chuỗi dịch vụ và đặt nhóm (mục 6 của trang thuật toán): quay lui theo mục, đối chứng thử mọi tổ hợp gán                    |
-| BT2  | `datn-saas`                                                                | `resource_bookings`, giữ chỗ, dựng đầu vào từ DB (giờ mở cửa, ca, nghỉ phép, tạm ngưng), API tìm giờ: theo kế hoạch riêng  |
+| Bước | Repo, nhánh                                                                 | Nội dung                                                                                                                   |
+| ---- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| B1   | `datn-saas`, `feat/availability-core`; `datn-docs`, `docs/availability-b1`  | Lõi tính giờ cho một mục ở `packages/scheduling-core`: hàm thuần, mười ví dụ thành test, đối chứng vét cạn, thực nghiệm E1 |
+| B2   | `datn-saas`, `feat/availability-multi`; `datn-docs`, `docs/availability-b2` | Chuỗi dịch vụ và đặt nhóm (mục 6 của trang thuật toán): quay lui theo mục, đối chứng thử mọi tổ hợp gán                    |
+| BT2  | `datn-saas`                                                                 | `resource_bookings`, giữ chỗ, dựng đầu vào từ DB (giờ mở cửa, ca, nghỉ phép, tạm ngưng), API tìm giờ: theo kế hoạch riêng  |
 
 B1 trước B2: B2 đặt lên cùng phép vừa và cùng kiểu dữ liệu của B1. BT2 gọi `findSlots` và `checkStart` ở rìa.
 
@@ -181,5 +181,105 @@ type Slot = { start: number; origin: number; assignment: Record<string, string> 
 - [ ] `pnpm --filter @datn/scheduling-core e1`: 10.000 kịch bản, 0 sai lệch.
 - [ ] Mười test VD1 đến VD10 có tên bắt đầu bằng mã BR.
 - [ ] `scheduling-core` chỉ import từ chính nó.
+- [ ] Hai PR đều có mục "Tự quyết".
+````
+
+## B2. Chuỗi dịch vụ, đặt nhóm và giờ lệch nhau
+
+Đầu việc:
+
+- `packages/scheduling-core` (mục 6 của trang thuật toán): `findChainSlots`, `findGroupSlots`, `findStaggeredGroupSlots`, `checkChainStart`, `checkGroupStart` ở `src/multi.ts`; phần chọn tài nguyên dùng chung với `findSlots` ở `src/candidates.ts`; bản vét cạn `bruteChainSlots`, `bruteGroupSlots`, `bruteStaggeredSlots` và hai hàm kiểm một giờ ở `src/brute-multi.ts`. Không thêm thư viện, lõi chỉ import từ chính nó, không gọi `Date.now()`.
+- Test, viết trước:
+  - VD11 đến VD15 thành năm test có tên bắt đầu bằng mã BR, mỗi test đòi bản vét cạn ra cùng kết quả; ví dụ nào kết quả khác code thì dừng và ghi vào PR, không sửa ví dụ cho khớp.
+  - Thuộc tính fast-check ở mục 6.8: cùng danh sách giờ và phương án gán với bản vét cạn; chuỗi một mục và nhóm một người cho đúng `findSlots`; phương án gán đúng loại, người được xét, rảnh ở mọi phút, không trùng tài nguyên; thêm lịch bận thì tập giờ không lớn thêm.
+  - Bộ sinh dựa trên bộ sinh của B1: 1 đến 3 mục, 1 đến 3 tài nguyên mỗi loại, lưới 15 đến 60 phút. `pnpm test` chạy 300 kịch bản mỗi thuộc tính.
+- E1: script `e1` chạy thêm ba phần `chain`, `group`, `staggered`, mỗi phần 2.000 kịch bản; phần một mục giữ 10.000. `result.json` ghi riêng từng phần. Commit `result.json` của lần chạy.
+- `datn-docs`: mục này, các hàm và kiểu mới ở mục "Đầu vào và đầu ra" của trang thuật toán, mục tiến độ.
+
+Chưa làm: bảng `resource_bookings`, giữ chỗ, API tìm giờ, dựng đầu vào từ DB, giao diện, giá, cọc.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm typecheck && pnpm test` qua; test của B1 không phải sửa.
+- [ ] `pnpm --filter @datn/scheduling-core e1`: 0 sai lệch ở cả bốn phần.
+- [ ] VD11 đến VD15 có tên bắt đầu bằng mã BR.
+- [ ] Hai PR đều có mục "Tự quyết".
+
+## Prompt B2
+
+````text
+Bước B2 của BT1: chuỗi dịch vụ, đặt nhóm cùng giờ và gợi ý giờ lệch nhau ở `packages/scheduling-core`. Chỉ có hàm thuần.
+
+## Đọc trước
+- `datn-docs/content/docs/architecture/availability-algorithm.md`:
+  - mục 6 (đặc tả đã chốt, có VD11 đến VD15);
+  - mục 7, các ý G, H, I;
+  - mục "Đầu vào và đầu ra".
+- BR-18, BR-19, BR-57 trong `features/business-rules.md`.
+- Code B1 trong `packages/scheduling-core`, kể cả `brute.ts` và `test-support/`.
+
+## Nhánh
+- `datn-saas`: `feat/availability-multi`; `datn-docs`: `docs/availability-b2`. Tách cả hai từ `main` mới nhất.
+- Mở hai PR. Không merge.
+
+## Phạm vi
+- **Không làm:** bảng, API, giao diện, giá, cọc.
+- **Ràng buộc:**
+  - Không thêm thư viện.
+  - Lõi chỉ import từ chính nó.
+  - Không gọi `Date.now()`.
+
+## Kiểu dữ liệu
+Đổi tên cho gọn thì được, nhưng giữ nguyên ý; đổi gì thì ghi vào mục "Tự quyết" của PR.
+
+```ts
+type ItemRequest = { serviceId: string; variant: Variant; staffId?: string };
+/** Kênh, chính sách, now, day, step, openHours, resources dùng chung cho mọi mục. */
+type MultiRequest = Omit<SlotRequest, 'serviceId' | 'variant' | 'staffId'> & { items: ItemRequest[] };
+/** start: T₁ (chuỗi), T (nhóm) hoặc S (giờ lệch nhau); finish: giờ xong muộn nhất của phần khách thấy; items: Slot của từng mục, theo thứ tự yêu cầu. */
+type MultiSlot = { start: number; finish: number; items: Slot[] };
+```
+
+## Hàm
+- `findChainSlots(req)` (mục 6.3), `findGroupSlots(req)` (mục 6.4), `findStaggeredGroupSlots(req)` (mục 6.5): đều trả về `MultiSlot[]`.
+  - Danh sách giờ lệch nhau sắp theo `finish` rồi theo `start`; mỗi mục có `start` riêng.
+- `checkChainStart(req, start)` và `checkGroupStart(req, start)` trả về `MultiSlot | null` (mục 6.6). Giờ lệch lưới được.
+- `items` có 0 mục hoặc quá 4 mục thì ném `RangeError`.
+- **Cách tính:**
+  - Dùng lại `variantShape`, `fit` và các phép trên khoảng của B1.
+  - Tính `fit` một lần cho mỗi cặp (mục, tài nguyên) trên `free` gốc để loại nhanh.
+  - Ở mỗi giờ, quay lui theo thứ tự thử ở mục 6.2. Mỗi lần chọn tài nguyên thì trừ phần chiếm dụng đã chọn khỏi `free` của nó (mục 6.1), rồi kiểm lại trên `free` đã trừ.
+  - Với chuỗi, `Tᵢ₊₁` tính trong lúc quay lui, vì nó phụ thuộc người làm mục `i`.
+- **Thứ tự thử nhân viên:** cấp thấp nhất, rồi (chỉ chuỗi) người làm mục liền trước, rồi ít phút bận có sẵn trong `day`, rồi thứ tự danh sách. Loại tài nguyên khác: theo thứ tự dùng đầu tiên trong biến thể, mỗi loại theo thứ tự danh sách.
+- **`findSlots` không đổi hành vi.**
+  - Tách phần dùng chung được thì tách, nhưng test của B1 phải qua mà không sửa.
+  - Chuỗi một mục và nhóm một người phải cho đúng `start` và `assignment` như `findSlots`.
+
+## Bản vét cạn
+- Viết ở `brute-multi.ts`. Kiểm từng phút như mục 5; được dùng lại các hàm phụ của `brute.ts`.
+- Thử mọi tổ hợp gán theo đúng thứ tự ở mục 6.2 và lấy tổ hợp hợp lệ đầu tiên. Với giờ lệch nhau, thử mọi dãy `sᵢ` cách nhau không quá 60′.
+- Không dùng `fit`, `erode`, `variantShape`, `findSlots` hay file nào của B2.
+
+## Test (viết test trước)
+- **VD11 đến VD15 thành năm test**, tên bắt đầu bằng mã BR (ví dụ `it('BR-18: cùng người làm thì khách chờ đoạn chuẩn bị (VD11)', ...)`).
+  - Mỗi test kiểm đúng danh sách giờ (với VD15 là số gợi ý, gợi ý đầu, gợi ý cuối) và phương án gán mà ví dụ nêu.
+  - Mỗi test đòi bản vét cạn ra cùng kết quả.
+  - Ví dụ nào cho kết quả khác code thì dừng lại và ghi vào PR. Không sửa ví dụ cho khớp code.
+- **Thuộc tính:** đủ các thuộc tính ở mục 6.8.
+  - Bộ sinh dựa trên bộ sinh của B1: 1 đến 3 mục (nhóm 1 đến 3 người), 1 đến 3 tài nguyên mỗi loại, lưới 15 đến 60 phút; luôn đưa vào dịch vụ mẫu.
+  - `pnpm test` chạy 300 kịch bản mỗi thuộc tính, timeout 60 giây như B1.
+- **E1:** script `e1` thêm ba phần `chain`, `group`, `staggered`, mỗi phần 2.000 kịch bản; phần một mục giữ 10.000.
+  - `result.json` ghi riêng từng phần: số kịch bản, số sai lệch, thời gian trung bình của hàm nhanh và của bản vét cạn.
+  - Commit `result.json` mới.
+
+## datn-docs
+- Thêm mục B2 vào `sessions/plans/availability.md`: đầu việc, "Xong khi", và "Prompt B2" là nguyên văn prompt này.
+- Thêm các hàm và kiểu mới vào mục "Đầu vào và đầu ra" của `availability-algorithm.md`. Chỗ nào code buộc phải khác đặc tả thì sửa đặc tả và ghi lý do trong PR.
+- Thêm mục tiến độ vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+- [ ] `pnpm lint && pnpm typecheck && pnpm test` qua; test của B1 không phải sửa.
+- [ ] `pnpm --filter @datn/scheduling-core e1`: 0 sai lệch ở cả bốn phần.
+- [ ] VD11 đến VD15 có tên bắt đầu bằng mã BR.
 - [ ] Hai PR đều có mục "Tự quyết".
 ````

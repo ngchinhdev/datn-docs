@@ -429,9 +429,14 @@ Phòng xông 2 tạm ngưng cả ngày.
 Bản vét cạn của chuỗi, nhóm và giờ lệch nhau kiểm từng phút như mục 5, nhưng thử **mọi tổ hợp gán** theo thứ tự 6.2 và lấy tổ hợp hợp lệ đầu tiên; với giờ lệch nhau, nó thử mọi dãy `sᵢ` cách nhau không quá 60′. Thuộc tính kiểm:
 
 - Chuỗi, nhóm, giờ lệch nhau: cùng tập giờ (hay cùng danh sách gợi ý) và cùng phương án gán với bản vét cạn.
-- Chuỗi một mục và nhóm một người cho đúng kết quả của `findSlots`.
+- Chuỗi một mục, nhóm một người và giờ lệch nhau một người cho đúng kết quả của `findSlots`.
 - Phương án gán đúng loại, người được xét, rảnh ở mọi phút; trong một nhóm cùng giờ, không loại nào dùng một tài nguyên hai lần; trong chuỗi và giờ lệch nhau, không tài nguyên nào có hai phần chiếm dụng chồng nhau.
 - Thêm một lịch bận thì tập giờ không lớn thêm.
+- `checkChainStart` và `checkGroupStart` khớp bản vét cạn ở mọi phút của ngày, kể cả giờ lệch lưới; với giờ trên lưới, chúng khác `null` khi và chỉ khi giờ có trong danh sách.
+
+`pnpm test` chạy 300 kịch bản mỗi thuộc tính. Thực nghiệm E1 chạy thêm 2.000 kịch bản cho mỗi phần chuỗi, nhóm và giờ lệch nhau, và ghi từng phần ở `experiments/e1/result.json`. Bộ sinh lấy dịch vụ mẫu của Tóc Mây, Ngâm bùn xông hơi hoặc dịch vụ ngẫu nhiên, 1–3 mục, 1–3 tài nguyên mỗi loại, lưới 15–60 phút.
+
+Năm ví dụ ở 6.7 là năm test (`multi-examples.spec.ts`), đặt tên theo quy tắc như mục 5. Mỗi test kiểm danh sách giờ (với VD15: số gợi ý, gợi ý đầu và cuối) và phương án gán mà ví dụ nêu, và đòi bản vét cạn ra đúng kết quả đó.
 
 ## 7. Đã chốt
 
@@ -447,7 +452,7 @@ Bản vét cạn của chuỗi, nhóm và giờ lệch nhau kiểm từng phút 
 
 ## Đầu vào và đầu ra của `packages/scheduling-core`
 
-Lõi chỉ gồm hàm thuần cho **một mục** (một biến thể cho một khách). Nó nhận dữ liệu đã dựng sẵn, không đọc DB, không biết múi giờ, không gọi đồng hồ hệ thống. Mọi thời điểm là số phút nguyên từ mốc Unix (UTC); mọi khoảng là `Interval` nửa mở `{ start, end }`.
+Lõi chỉ gồm hàm thuần, cho **một mục** (một biến thể cho một khách) hoặc cho **1 đến 4 mục** của một lịch (mục 6). Nó nhận dữ liệu đã dựng sẵn, không đọc DB, không biết múi giờ, không gọi đồng hồ hệ thống. Mọi thời điểm là số phút nguyên từ mốc Unix (UTC); mọi khoảng là `Interval` nửa mở `{ start, end }`.
 
 **Hàm**
 
@@ -457,8 +462,12 @@ Lõi chỉ gồm hàm thuần cho **một mục** (một biến thể cho một 
 | `erode(free, [a, b))`, `fit(free, O)` | Phép vừa (mục 2.4); `fit` với `O` rỗng chấp nhận mọi gốc |
 | `findSlots(req)` | Mọi giờ trên lưới `day.start + k·step` nằm trong `day` mà mục đặt được, sắp theo `start` (mục 3) |
 | `checkStart(req, start)` | `Slot` nếu mục đặt được ở `start`, ngược lại `null`. Không đòi lưới, cho cả hai kênh; `start` vẫn phải nằm trong `day`. Dùng cùng phép vừa với `findSlots` |
+| `findChainSlots(req)` | Mọi giờ `T₁` trên lưới mà chuỗi đặt được, sắp theo `start`; trả `MultiSlot[]` (mục 6.3) |
+| `findGroupSlots(req)` | Mọi giờ `T` trên lưới mà cả nhóm cùng bắt đầu được, sắp theo `start` (mục 6.4) |
+| `findStaggeredGroupSlots(req)` | Mỗi giờ `S` trên lưới có một gợi ý giờ lệch nhau tốt nhất, sắp theo `finish` rồi theo `start`; mỗi mục có `start` riêng (mục 6.5) |
+| `checkChainStart(req, start)`, `checkGroupStart(req, start)` | `MultiSlot` nếu chuỗi hay nhóm đặt được ở `start`, ngược lại `null`. Không đòi lưới, cho cả hai kênh; `start` vẫn phải nằm trong `day` (mục 6.6) |
 
-`bruteSlots(req)` (file `brute.ts`, mục 5) không thuộc API của lõi; test và E1 dùng nó.
+`bruteSlots(req)` (file `brute.ts`, mục 5) và `bruteChainSlots`, `bruteGroupSlots`, `bruteStaggeredSlots`, `bruteChainStart`, `bruteGroupStart` (file `brute-multi.ts`, mục 6.8) không thuộc API của lõi; test và E1 dùng chúng.
 
 **`SlotRequest`**
 
@@ -475,9 +484,27 @@ Lõi chỉ gồm hàm thuần cho **một mục** (một biến thể cho một 
 
 **`Slot`**: `start` (giờ khách thấy), `origin` (gốc `t0`, bằng `start − prepLen`), `assignment` (loại tài nguyên → `id` tài nguyên).
 
+**`MultiRequest`**: các trường của `SlotRequest` trừ `serviceId`, `variant` và `staffId`, cộng `items`.
+
+| Trường | Ý nghĩa |
+|---|---|
+| `items` | 1 đến 4 `ItemRequest`, theo thứ tự khách xếp; ngoài khoảng đó mọi hàm của mục 6 ném `RangeError`. Mục đầu là người đặt (mục 6.4) |
+| `ItemRequest` | `serviceId`, `variant` và `staffId` như ở `SlotRequest`, của riêng từng mục: kỹ năng và người được chọn xét theo từng mục |
+| `resources`, `openHours`, `day`, `step`, `channel`, `policy`, `now` | Dùng chung cho mọi mục. Ba hàm `find…` ném `RangeError` khi `step` không phải số nguyên dương |
+
+**`MultiSlot`**: `start` (`T₁` của chuỗi, `T` của nhóm, hoặc `S` của gợi ý giờ lệch nhau), `finish` (giờ xong muộn nhất của phần khách thấy: `max(start của mục + độ dài phần khách thấy)`), `items` (`Slot` của từng mục, theo thứ tự yêu cầu; mỗi mục có `start` riêng).
+
 **Quy tắc**
 
 - Nhân viên được xét khi có `staff` và `skills` chứa `serviceId`; kênh `online` còn đòi `bookableOnline` (BR-95.22); có `staffId` thì chỉ người đó. Tài nguyên không có `staff` thì mọi cái đúng loại đều được xét.
 - Bận là lịch `active` và giữ chỗ `hold` có `expiresAt > now`. Giữ chỗ hết hạn coi như không có (BR-07); giữ chỗ không có `expiresAt` không bao giờ hết hạn.
 - `online` với `policy`: `now + minNoticeMinutes ≤ T ≤ now + maxAdvanceDays·1440`. `desk` không áp `policy` và không xét `bookableOnline` (BR-30).
 - `pick` (BR-57): nhân viên theo cấp thấp nhất, hòa thì ít phút bận nhất trong `day` (lịch `active` và giữ chỗ còn hạn), hòa nữa theo thứ tự trong `resources`; tài nguyên khác theo thứ tự trong `resources`.
+
+**Quy tắc cho nhiều mục** (mục 6)
+
+- Người làm một mục là các tài nguyên có `staff` trong phương án gán của mục đó. Hai mục cùng người khi có chung một tài nguyên như vậy: chuỗi cộng đoạn chuẩn bị của mục sau, và xếp người làm mục liền trước lên trước (mục 6.2, 6.3).
+- Mục có nhiều loại nhân viên thì thử các loại nhân viên trước, theo thứ tự dùng đầu tiên, rồi mới đến loại khác.
+- Nhóm cùng giờ không dùng một tài nguyên cho hai mục, kể cả khi phần chiếm dụng không chồng nhau. Chuỗi và giờ lệch nhau dùng chung được khi phần chiếm dụng không chồng nhau, kể cả dọn dẹp (mục 6.1).
+- Chuỗi chỉ đòi `T₁` nằm trên lưới (`findChainSlots`), trong `day` và trong `policy`. Giờ của các mục sau chỉ phải để phần khách thấy nằm trong giờ mở cửa. Nhóm đòi `T` như vậy; giờ lệch nhau đòi từng `sᵢ`, và `max sᵢ − min sᵢ ≤ 60` phút.
+- Một mục không đặt được ở bất kỳ giờ nào thì `find…` trả danh sách rỗng, `check…` trả `null`.
