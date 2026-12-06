@@ -18,8 +18,8 @@ Mọi endpoint nằm dưới `/v1/sites/{slug}` và đi qua `SiteGuard` ([T-23](
 
 ## Thứ tự chung
 
-1. `SiteGuard`: slug không phải slug hiện tại của cơ sở nào: 404 `NOT_FOUND`. Cơ sở bị khóa: 403 `TENANT_LOCKED`. Với #1 và #2, gói hết hạn: 402 `SUBSCRIPTION_EXPIRED`. Guard đặt `app.tenant_id` cho RLS (T-07).
-2. `POST`, `DELETE`: kiểm nguồn gốc như [Quy ước API](./index.md#xác-thực): 403 `ORIGIN_NOT_ALLOWED`.
+1. `POST`, `DELETE`: kiểm nguồn gốc như [Quy ước API](./index.md#xác-thực): 403 `ORIGIN_NOT_ALLOWED`. Bước này đứng trước `SiteGuard`, nên `POST` từ nguồn lạ tới slug không có cũng nhận 403.
+2. `SiteGuard`: slug không phải slug hiện tại của cơ sở nào: 404 `NOT_FOUND`. Cơ sở bị khóa: 403 `TENANT_LOCKED`. Với #1 và #2, gói hết hạn: 402 `SUBSCRIPTION_EXPIRED`. Guard đặt `app.tenant_id` cho RLS (T-07).
 3. Giới hạn theo IP trong cơ sở (BR-97.18): 429 `RATE_LIMITED` kèm `Retry-After`.
 4. Tham số hoặc body sai schema: 400 `VALIDATION_FAILED`. Body không nhận trường lạ.
 5. Chi nhánh, biến thể, người được chọn không dùng được (BR-97.2): 404 `NOT_FOUND`.
