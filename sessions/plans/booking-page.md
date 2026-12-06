@@ -1,0 +1,227 @@
+# Kế hoạch: trang đặt lịch công khai và xác nhận lịch
+
+Đặc tả chính thức:
+
+- Nghiệp vụ, quy tắc BR-98.1 đến 98.39, tiêu chí AC-350 đến AC-399: `content/docs/features/booking-confirm.md`; dùng thử ở `content/docs/features/booking.md` (BR-97.1, AC-345, AC-346)
+- API #5 đến #10: `content/docs/api/booking.md`; quy ước chung `content/docs/api/index.md`
+- Màn hình MH-11 đến MH-14: `content/docs/screens/booking.md`
+- Bảng: `content/docs/architecture/erd.md` mục 6, 7
+- Quyết định: D-17 (`decisions/d17-customer-identity-by-email.md`), T-24 (`t24-customer-otp-and-session.md`), T-23, T-16, T-20, D-13, D-14, D-12
+- Mock: `app/mock/(site)/[tenant]/*`; bản vẽ `design/screens/Khach*.dc.html`
+
+Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạch thì làm theo trang đó, và báo lại.
+
+## Chia bước
+
+| Bước | Repo, nhánh | Nội dung | AC |
+| ---- | ----------- | -------- | -- |
+| Đ0 | `datn-docs`, `docs/booking-page-d0` | Tài liệu: trang tính năng, API #5 đến #10, màn hình, D-17, T-24, ERD, kế hoạch này | |
+| Đ1 | `datn-saas`, `feat/site-catalog`; `datn-docs`, `docs/booking-page-d1` | API #5 đến #7, `currentSlug` ở 404, dùng thử (R) | AC-345, AC-346 (#3, #4), AC-350 đến 362, AC-372 (#5 đến #7) |
+| Đ2 | `datn-saas`, `feat/site-confirm`; `datn-docs`, `docs/booking-page-d2` | Bảng khách, mã xác nhận, xác nhận lịch, phiên khách, hai email | AC-346 (#8, #9), AC-363 đến 371, AC-372 (#8 đến #10), AC-373 đến 392 |
+| Đ3 | `datn-saas`, `feat/site-web`; `datn-docs`, `docs/booking-page-d3` | Web: tên miền con, MH-11, MH-12 nối API | AC-393, 394, 399 |
+| Đ4 | `datn-saas`, `feat/site-e2e`; `datn-docs`, `docs/booking-page-d4` | Playwright cả luồng (đọc mã qua Mailpit) và axe | AC-395 đến 398 |
+
+Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge.
+
+Chưa làm: đặt cọc và MH-15, đăng nhập khách và Lịch của tôi (MH-16 đến MH-21), email nhắc, đổi và hủy, trợ lý MH-22, mô tả cơ sở và ảnh, mục nhân viên ở MH-11 (xem "Để sau" của trang tính năng).
+
+## Đ1. API danh mục và dùng thử
+
+- `SiteGuard`: bước 4 của T-23 (dùng thử và `POST` có `@SiteBooking()` thì 403 `BOOKING_NOT_OPEN`); 404 của slug cũ còn trong 90 ngày kèm `currentSlug` (BR-98.9).
+- Schema Zod của #5 đến #7 ở `packages/shared/src/booking.ts`. Hàm thuần dựng giá "từ" và giá theo cấp dùng lại `anyonePrice`, `priceFrom`, `priceRange` của `shared`.
+- #5 đọc `tenants`, `tenant_profiles`, chi nhánh đang dùng, giờ mở cửa, ngày đặc biệt, `booking_policies`, gói. #6 đọc dịch vụ theo nhóm, chỉ những dịch vụ có người đủ điều kiện. #7 dựng đầu vào một lần (`BookingRepository.read`) rồi gọi `findSlots` cho từng người và cho "Bất kỳ ai".
+- Giới hạn theo IP của #5 đến #7: một bộ đếm chung, 120 mỗi phút.
+- Check route `/v1/sites` (K3) cập nhật: route có `@SiteBooking()` là #1, #2, #7 (và #8, #9 ở Đ2).
+- `pnpm sync:openapi` ở `datn-docs`: trang tham chiếu của nhóm có #5 đến #7; thêm link "Tham chiếu" vào `api/booking.md`.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh.
+- [ ] AC-345, AC-346 (phần #3, #4), AC-350 đến 362, AC-372 (#5 đến #7) có test; AC-357 kiểm chuỗi thân không chứa họ tên đầy đủ, mã nhân viên, số điện thoại.
+- [ ] Check route `/v1/sites` xanh.
+- [ ] Trang tham chiếu API có #5 đến #7.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## Đ2. Bảng, mã xác nhận, xác nhận lịch, phiên, hai email
+
+- Migration: `customers`, `customer_sessions`, `otp_requests` (RLS ENABLE và FORCE, khóa ngoại kèm `tenant_id`, `check (email = lower(email))`, chỉ mục `otp_requests (tenant_id, email, created_at desc)`); `appointments` thêm `mode` (mặc định `chain`; điền cho các giữ chỗ đang có), `contact_name`, `contact_phone_e164`, khóa ngoại `customer_id`; `booking_policies` thêm `otp_ttl_minutes` (10), `otp_max_attempts` (5).
+- #2 và #3 trả thêm `mode`. Sửa schema `shared`.
+- Domain thuần: chọn hồ sơ khách (BR-98.27 đến 98.29), kiểm mã (BR-98.21), kế hoạch xác nhận. Không import Nest hay Drizzle.
+- `OtpChannel` với bản email; hai mẫu email của MH-23 (mã, đã đặt lịch) qua hàng đợi mail, tệp `.ics` đính kèm; sự kiện xác nhận qua outbox.
+- #8, #9, #10; guard đọc phiên khách (cookie `__Host-sapio_customer`, `tenant_id` phải khớp); giới hạn theo IP.
+- Số lần sai của mã ghi ở transaction riêng, commit trước phần còn lại của #9 (BR-98.21).
+- `pnpm sync:openapi`.
+
+### Xong khi
+
+- [ ] Như Đ1, cộng `pnpm test:e2e` của API.
+- [ ] AC-346 (#8, #9), AC-363 đến 371, AC-372 (#8 đến #10), AC-373 đến 392 có test; AC-374 chèn lỗi ghi outbox; AC-387 hai xác nhận song song; không mock DB.
+- [ ] Email đọc qua Mailpit trong test tích hợp.
+- [ ] Trang tham chiếu API có #8 đến #10.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## Đ3. Web
+
+- `proxy.ts`: rewrite `{slug}.<domain>` (dev: `{slug}.localhost:3000`) vào `(site)/[tenant]`; slug cũ chuyển hướng 308 theo `currentSlug`; slug lạ và cơ sở bị khóa theo MH-10 (T-16).
+- MH-11 và MH-12 theo `content/docs/screens/booking.md`, dùng Sapio (`tokens.css`, `components.css`), TanStack Query, schema Zod của `shared`. Trang xem thử `/app/[tenant]/preview` cho dùng thử; `noindex`.
+- Test thành phần bằng Testing Library và MSW cho: đồng hồ giữ chỗ và "Giữ lại giờ này", lỗi mã (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`), 409 kèm `suggestions`, điền sẵn từ #10.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh.
+- [ ] AC-393, 394, 399 có test.
+- [ ] Từng màn so với bản vẽ ở 390×844 và 1440×900: bố cục, khoảng cách, màu, chữ bị cắt; chỗ cố ý khác bản vẽ ghi ở "Tự quyết".
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## Đ4. Playwright và axe
+
+- Playwright chạy cả luồng với API và web thật, Postgres và Redis bằng Testcontainers, Mailpit; đọc mã qua API của Mailpit.
+- axe trên MH-11 và bốn bước MH-12 ở 390×844 và 1440×900.
+
+### Xong khi
+
+- [ ] `pnpm test:e2e` xanh.
+- [ ] AC-395 đến 398 có test.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## Prompt Đ0
+
+````text
+# Prompt Đ0: tài liệu trang đặt lịch và xác nhận lịch
+
+## Đọc trước
+
+- `content/docs/features/booking.md`, `api/booking.md`, `decisions/t23-customer-site-api.md`, `t16-tenant-subdomains.md`, `t20-same-origin-api.md`, `d13-customer-otp-by-email.md`, `d14-confirm-and-free-slot-patterns.md`, `d12-first-screens-direction.md`.
+- `features/business-rules.md`: BR-03, BR-06, BR-07, BR-12 đến BR-19, BR-29, BR-61, BR-64, BR-81, BR-82.
+- `architecture/erd.md`: `customers`, `customer_sessions`, `otp_requests`, `appointments`, `booking_policies`.
+- Mock: `app/mock/(site)/[tenant]/page.tsx` (MH-11), `book/*` (MH-12), `emails/*` (MH-23). Bản vẽ trong `design/screens/` (`KhachTrangCoSo*`, `KhachMotTrang`, `KhachChonTho`, `KhachNhieuDichVu`, `KhachDatNhom`, `KhachThongTin`, `KhachDesktop`, `KhachEmail`).
+- Mẫu viết: `screens/shifts.md` (đặc tả màn, bảng "Mock và web"), `features/booking.md` (BR, AC), `sessions/plans/holds.md` (kế hoạch, prompt).
+
+## Nhánh
+
+`datn-docs`: `docs/booking-page-d0` từ `main`. Mở PR, không tự merge. Bước này không sửa `datn-saas`.
+
+## Quyết định đã chốt (R–X)
+
+- **R. Dùng thử (BR-81):** API vẫn trả danh mục và giờ trống. Tạo giữ chỗ trả 403 `BOOKING_NOT_OPEN`. Web chỉ cho người đã đăng nhập của cơ sở mở trang khách, kèm `noindex`. Đây là chỗ K3 bỏ sót: `SiteGuard` hiện chỉ chặn gói hết hạn.
+- **S. Thứ tự xác nhận:** giữ giờ → bước Thông tin → gửi mã về email → nhập mã → lịch `confirmed`.
+  - Bước Thông tin gồm họ tên, số điện thoại, email, đồng ý xử lý dữ liệu (BR-64, bắt buộc), nhận quảng cáo (mặc định tắt). Đặt nhóm thì thêm tên người đi cùng (BR-19).
+  - Không cộng thêm thời gian giữ chỗ (giống BR-29).
+  - Nhập mã khi giữ chỗ đã hết hạn: 409 `HOLD_EXPIRED`; web có nút "Giữ lại giờ này" (gọi lại tạo giữ chỗ).
+  - Khách đã có phiên và đặt bằng đúng email của phiên: không cần mã, thông tin điền sẵn.
+- **T. OTP:**
+  - 6 số, chỉ lưu mã băm.
+  - Hết hạn sau `otp_ttl_minutes` (10). Sai `otp_max_attempts` (5) lần thì mã bị hủy, phải xin mã mới.
+  - Gửi lại sau 60 giây. Mỗi email tối đa 5 mã mỗi giờ ở mỗi cơ sở. Kèm giới hạn theo IP như BR-97.18.
+  - Gửi qua `OtpChannel` (D-13), bên dưới là hàng đợi mail.
+- **U. Hồ sơ khách (quyết định mới, D-17):** email là danh tính.
+  1. Tìm hồ sơ theo email.
+  2. Không có thì tìm theo số điện thoại đã chuẩn hóa (BR-61) trong các hồ sơ chưa có email, và gắn email vào hồ sơ đó.
+  3. Không có nữa thì tạo mới.
+  - Hồ sơ cũ chỉ được điền chỗ còn trống, không ghi đè.
+  - Số điện thoại đã thuộc hồ sơ khác thì hồ sơ mới không lưu số đó.
+  - Lịch hẹn luôn lưu bản chụp `contact_name`, `contact_phone`.
+  - `email_verified_at`, `data_consent_at` ghi lúc xác nhận; `marketing_consent_at` chỉ ghi khi khách chọn.
+- **V. Phiên khách (T-24 mới, gộp với OTP):**
+  - Xác nhận xong thì tạo `customer_sessions` và đặt cookie `__Host-sapio_customer`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, không có `Domain`, hạn 30 ngày. Cookie thuộc tên miền của đúng cơ sở nên phiên gắn với một cơ sở (BR-17). Token mờ; DB chỉ lưu SHA-256.
+  - Xóa cookie giữ chỗ.
+- **W. Tên miền:** `{slug}.localhost:3000` khi dev, `{slug}.sapio.vn` khi chạy thật (T-16). Proxy của web rewrite sang nhóm route `(site)`. Slug cũ chuyển sang slug mới 90 ngày (BR-65).
+- **X. Email:** chỉ hai mẫu của MH-23, mã OTP và xác nhận lịch. Gửi qua hàng đợi mail đang có.
+
+## Viết gì
+
+### 1. `features/booking-confirm.md` (trang mới): "Danh mục công khai, xác nhận lịch và hồ sơ khách"
+
+Quy tắc BR-98.1 trở đi, AC-350 đến AC-399. Viết như mô tả sản phẩm đang có. Gồm:
+
+- **Danh mục công khai:**
+  - thông tin cơ sở và chi nhánh;
+  - dịch vụ nhận đặt online theo nhóm, biến thể (BR-13), giá "từ" theo BR-97.14 với cấp thấp nhất;
+  - danh sách người làm cho một biến thể và một ngày:
+    - "Bất kỳ ai" đứng đầu, chỉ người nhận đặt online và có kỹ năng (BR-14);
+    - hồ sơ công khai (BR-15);
+    - `fullyBooked` ("Hết giờ ngày này");
+    - giờ trống sớm nhất trong ngày;
+    - giá theo cấp của người đó.
+- **Gửi mã và xác nhận** theo S, T, kể cả nhóm (tên người đi cùng vào `appointment_items.guest_name`).
+- **Xác nhận** chạy trong một transaction:
+  - `appointments` thành `confirmed`, `customer_id` gắn vào, `hold_expires_at` và `hold_token_hash` thành rỗng, ghi `contact_*`;
+  - `resource_bookings` thành `active`, `expires_at` rỗng;
+  - ghi `otp_requests.consumed_at`;
+  - email xác nhận đưa vào hàng đợi.
+- **Hồ sơ khách** theo U, **phiên** theo V.
+- **Dùng thử** theo R. Đây là điểm sửa vào BR-97.1: sửa ở `booking.md` (chỉ thêm 403 cho #2), thêm AC-345 và AC-346 ở đó.
+- AC dùng dữ liệu Salon Tóc Mây và Spa Lá Sen như `booking.md`. Phải có:
+  - đủ các nhánh lỗi của mã (sai, hết hạn, quá số lần, gửi lại quá sớm, quá 5 mã mỗi giờ);
+  - giữ chỗ hết hạn lúc nhập mã;
+  - khách có phiên không cần mã;
+  - ba nhánh tìm hồ sơ của U;
+  - số điện thoại trùng hồ sơ khác;
+  - cookie phiên của cơ sở này không dùng được ở cơ sở khác;
+  - đặt nhóm có tên người đi cùng;
+  - trang danh mục không lộ họ tên đầy đủ, số điện thoại hay mã nhân viên (BR-15).
+
+### 2. `api/booking.md`: thêm endpoint #5 đến #10, cùng `SiteGuard`, cùng "Thứ tự chung"
+
+| # | Endpoint | `@SiteBooking()` |
+|---|---|---|
+| 5 | `GET /v1/sites/{slug}` (cơ sở, thương hiệu, chi nhánh, giờ mở cửa, `minLeadMinutes`, `maxDaysAhead`, `holdMinutes`) | Không |
+| 6 | `GET /v1/sites/{slug}/branches/{branchId}/services` | Không |
+| 7 | `GET /v1/sites/{slug}/branches/{branchId}/staff?variantId=&date=` | Có |
+| 8 | `POST /v1/sites/{slug}/holds/current/otp` body `{ email }` → 202 `{ expiresAt, resendAfter }` | Có |
+| 9 | `POST /v1/sites/{slug}/holds/current/confirm` body `{ name, phone, email, dataConsent, marketingConsent, guests[], code? }` → 200 lịch hẹn đã xác nhận, `Set-Cookie` phiên, xóa cookie giữ chỗ | Có |
+| 10 | `GET /v1/sites/{slug}/me` → hồ sơ để điền sẵn; không có phiên thì 401 `UNAUTHENTICATED` | Không |
+
+- Giới hạn theo IP cho #5 đến #10.
+- Mã lỗi mới: `BOOKING_NOT_OPEN` 403, `HOLD_EXPIRED` 409, `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `OTP_RESEND_TOO_SOON` 429 kèm `Retry-After`. Status cho các mã OTP thì bạn tự chọn cho khớp `api/index.md`, ghi vào "Tự quyết".
+- `code` bắt buộc trừ khi phiên khách có email bằng `email` của body.
+- Body `.strict()`. Ví dụ JSON như các mục #1, #2.
+
+### 3. `screens/booking.md` (mới): MH-11 và MH-12, gồm MH-13 và MH-14
+
+- Bảng đầu theo mẫu `shifts.md`. Route trên tên miền con theo W.
+- Các bước Dịch vụ → Thợ và giờ → Thông tin → Xác nhận → Đã đặt. Bước nhập mã nằm trong bước Xác nhận hoặc là bước con, theo mock.
+- Mỗi bước ghi rõ:
+  - endpoint nào được gọi;
+  - trạng thái tải, rỗng, lỗi;
+  - xử lý 409 kèm `suggestions` (BR-97.13);
+  - đồng hồ đếm ngược giữ chỗ;
+  - "Giữ lại giờ này";
+  - dùng thử theo R.
+- Giờ trống theo buổi (D-14). Chọn thợ trên điện thoại là bảng trượt (D-12).
+- Bảng "Mock và web": phần nào có ở mock mà web chưa làm, như trả cọc MH-15 và đăng nhập MH-16.
+- Cập nhật dòng MH-11 và MH-12 ở `screens/index.md` để trỏ tới trang này.
+
+### 4. Quyết định
+
+- `decisions/d17-customer-identity-by-email.md` (U).
+- `decisions/t24-customer-otp-and-session.md` (T, V).
+- Sửa `t23-customer-site-api.md`: thứ tự `SiteGuard` thêm bước dùng thử của R.
+- Sửa `t16-tenant-subdomains.md` nếu W chưa có ở đó.
+- Thêm cả vào `decisions/index.md`.
+
+### 5. ERD (`architecture/erd.md`)
+
+- `appointments` thêm `contact_name`, `contact_phone_e164`.
+- `otp_requests` thêm `appointment_id` (đã có), `last_sent_at` hoặc cách khác để tính 60 giây và 5 mã mỗi giờ (bạn chọn, ghi rõ).
+- `booking_policies` giữ `otp_ttl_minutes` (10), `otp_max_attempts` (5).
+
+### 6. Kế hoạch `sessions/plans/booking-page.md` (mới, theo mẫu `holds.md`)
+
+| Bước | Nội dung |
+|---|---|
+| Đ0 | Tài liệu (bước này) |
+| Đ1 | API #5 đến #7, sửa dùng thử R |
+| Đ2 | Bảng, OTP, xác nhận, phiên, hai email |
+| Đ3 | Web: tên miền con, MH-11, MH-12 nối API |
+| Đ4 | Playwright cả luồng (đọc mã qua Mailpit) và axe |
+
+Mỗi bước có mục "Xong khi" và các AC thuộc bước đó. Dán prompt này vào mục "Prompt Đ0". Thêm một mục tiến độ vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+
+- [ ] `pnpm check:availability`, `pnpm typecheck`, `pnpm build`, `prettier --check` xanh.
+- [ ] Mọi BR mới có ít nhất một AC; mọi AC ghi rõ thuộc bước Đ1, Đ2, Đ3 hay Đ4.
+- [ ] Link giữa các trang theo quy ước `.md` của `CLAUDE.md`.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
+````
