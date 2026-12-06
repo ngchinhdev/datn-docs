@@ -433,6 +433,9 @@ Bản vét cạn của chuỗi, nhóm và giờ lệch nhau kiểm từng phút 
 - Phương án gán đúng loại, người được xét, rảnh ở mọi phút; trong một nhóm cùng giờ, không loại nào dùng một tài nguyên hai lần; trong chuỗi và giờ lệch nhau, không tài nguyên nào có hai phần chiếm dụng chồng nhau.
 - Thêm một lịch bận thì tập giờ không lớn thêm.
 - `checkChainStart` và `checkGroupStart` khớp bản vét cạn ở mọi phút của ngày, kể cả giờ lệch lưới; với giờ trên lưới, chúng khác `null` khi và chỉ khi giờ có trong danh sách.
+- `checkStaggeredStarts` khớp `bruteStaggeredStarts` với mọi dãy giờ, kể cả giờ lệch lưới; mỗi gợi ý của `findStaggeredGroupSlots` qua được với đúng các giờ của nó và cho đúng gợi ý đó.
+- Cùng một giờ cho mọi mục: nhóm cùng giờ đặt được thì `checkStaggeredStarts` cũng đặt được, cùng `start` và `finish`. Hai kết quả bằng nhau khi phương án của giờ lệch nhau không dùng chung tài nguyên nào; giờ lệch nhau cho dùng chung tài nguyên mà phần chiếm dụng không chồng nhau (một ghế mục này dùng ở cuối, mục kia ở đầu), nhóm cùng giờ thì không.
+- Các dòng của `bookingRows` ở mọi mục của một `MultiSlot` không chồng nhau trên một tài nguyên và nằm trong thời gian rảnh của nó; trên mỗi tài nguyên của mục, các dòng phủ đúng phần chiếm dụng của mục (mục 2.2).
 
 `pnpm test` chạy 300 kịch bản mỗi thuộc tính. Thực nghiệm E1 chạy thêm 2.000 kịch bản cho mỗi phần chuỗi, nhóm và giờ lệch nhau, và ghi từng phần ở `experiments/e1/result.json`. Bộ sinh lấy dịch vụ mẫu của Tóc Mây, Ngâm bùn xông hơi hoặc dịch vụ ngẫu nhiên, 1–3 mục, 1–3 tài nguyên mỗi loại, lưới 15–60 phút.
 
@@ -466,8 +469,8 @@ Lõi chỉ gồm hàm thuần, cho **một mục** (một biến thể cho một
 | `findGroupSlots(req)` | Mọi giờ `T` trên lưới mà cả nhóm cùng bắt đầu được, sắp theo `start` (mục 6.4) |
 | `findStaggeredGroupSlots(req)` | Mỗi giờ `S` trên lưới có một gợi ý giờ lệch nhau tốt nhất, sắp theo `finish` rồi theo `start`; mỗi mục có `start` riêng (mục 6.5) |
 | `checkChainStart(req, start)`, `checkGroupStart(req, start)` | `MultiSlot` nếu chuỗi hay nhóm đặt được ở `start`, ngược lại `null`. Không đòi lưới, cho cả hai kênh; `start` vẫn phải nằm trong `day` (mục 6.6) |
-| `checkStaggeredStarts(req, starts)` | `MultiSlot` nếu các mục đặt được ở đúng các giờ `starts` (mỗi mục một giờ, mục 6.5), ngược lại `null`. Không đòi lưới, như hai hàm trên; mỗi giờ phải nằm trong `day` và trong `policy`, và giờ muộn nhất trừ giờ sớm nhất không quá 60 phút; phương án gán theo thứ tự 6.2 |
-| `bookingRows(variant, slot)` | Các đoạn chiếm dụng thật của một mục đã gán: mỗi đoạn một dòng trên từng tài nguyên đoạn đó chiếm, `kind` là `prep`, `work` hoặc `wait`, cùng một dòng `cleanup` cho mỗi dọn dẹp (BR-52). Giữ chỗ ghi các dòng này vào `resource_bookings` |
+| `checkStaggeredStarts(req, starts)` | `MultiSlot` nếu các mục đặt được ở đúng các giờ `starts` (mỗi mục một giờ, mục 6.5), ngược lại `null`; `start` là giờ sớm nhất. Không đòi lưới, như hai hàm trên; mỗi giờ phải nằm trong `day` và trong `policy`, và giờ muộn nhất trừ giờ sớm nhất không quá 60 phút; phương án gán theo thứ tự 6.2, như gợi ý của `findStaggeredGroupSlots` có cùng các giờ. Số giờ khác số mục thì ném `RangeError` |
+| `bookingRows(variant, slot)` | Các đoạn chiếm dụng thật của một mục đã gán, `BookingRow[]` gồm `resourceId`, `kind` và `interval` tính từ `slot.origin`: mỗi đoạn một dòng trên từng tài nguyên đoạn đó chiếm, `kind` là `prep`, `work` hoặc `wait`, cùng một dòng `cleanup` cho mỗi loại tài nguyên có dọn dẹp (BR-52), bắt đầu khi đoạn cuối dùng loại đó kết thúc. Dọn dẹp của loại không đoạn nào dùng không có dòng. `slot.assignment` thiếu một loại mà biến thể dùng thì ném `RangeError`. Giữ chỗ ghi các dòng này vào `resource_bookings` |
 
 `bruteSlots(req)` (file `brute.ts`, mục 5) và `bruteChainSlots`, `bruteGroupSlots`, `bruteStaggeredSlots`, `bruteChainStart`, `bruteGroupStart`, `bruteStaggeredStarts` (file `brute-multi.ts`, mục 6.8) không thuộc API của lõi; test và E1 dùng chúng.
 

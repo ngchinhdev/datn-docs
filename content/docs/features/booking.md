@@ -49,7 +49,7 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 |---|---|
 | BR-97.4 | Giờ mở cửa của ngày là các khung của ngày đặc biệt nếu ngày đó có dòng `special_days`, không thì các khung thường lệ của thứ đó (BR-02, BR-93.13). Không có khung nào là ngày đóng cửa: không có giờ. `day` là từ 00:00 đến 24:00 của ngày đó theo giờ chi nhánh; `step` là `slot_step_minutes` của chi nhánh; `now` là `Clock.now()`; `policy` đọc từ `booking_policies` |
 | BR-97.5 | Tài nguyên là mọi tài nguyên đang dùng của chi nhánh, theo thứ tự `sort` (BR-93.23); với nhân viên chỉ lấy người đang nhận khách (BR-95.10). Nhân viên: ngày đã xếp ca thì `avail` là các khung ca của người đó trong ngày, người không có khung là nghỉ; ngày chưa xếp ca thì `avail` là giờ mở cửa (BR-96.8); cấp, nhận đặt online lấy từ hồ sơ, kỹ năng từ `staff_skills`. Tài nguyên khác: `avail` là giờ mở cửa trừ các khoảng tạm ngưng (BR-37, BR-93.24) |
-| BR-97.6 | Lịch bận là mọi `resource_bookings` trạng thái `hold` hoặc `active` của các tài nguyên đó, chồng lên ngày đang tính. Giữ chỗ đã quá `expires_at` vẫn được đọc lên nhưng lõi bỏ qua theo `now` (BR-07), nên kết quả không phụ thuộc job dọn đã chạy hay chưa |
+| BR-97.6 | Lịch bận là mọi `resource_bookings` trạng thái `hold` hoặc `active` của các tài nguyên đó, chồng lên ngày đang tính. Giữ chỗ đã quá `expires_at` vẫn được đọc lên nhưng lõi bỏ qua theo `now` (BR-07), nên kết quả không phụ thuộc job dọn đã chạy hay chưa. Lõi đếm theo phút nguyên: giữ chỗ hết hạn lúc 10:25:30 còn tính là bận đến 10:26:00 |
 
 ### Tìm giờ (BR-97.7, BR-97.8)
 
