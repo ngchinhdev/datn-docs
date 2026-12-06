@@ -194,7 +194,7 @@ Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy t�
 
 ### Dùng thử
 
-AC-345 làm ở bước Đ1 của kế hoạch Trang đặt lịch (#2); AC-346 ở Đ1 (#3, #4) và Đ2 (gửi mã và xác nhận, [Xác nhận lịch](./booking-confirm.md)).
+AC-345 làm ở bước Đ1 của kế hoạch Trang đặt lịch (#2); AC-346 ở Đ1 (#3, #4), Đ2a (gửi mã) và Đ2b (xác nhận), xem [Xác nhận lịch](./booking-confirm.md).
 
 | # | Cho | Khi | Thì | Quy tắc |
 |---|---|---|---|---|

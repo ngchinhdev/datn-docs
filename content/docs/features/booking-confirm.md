@@ -21,7 +21,7 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 | Dịch vụ có cọc: giá cọc ở danh mục, chuyển sang `awaiting_deposit` lúc xác nhận | `services.deposit_vnd` chưa có API (BR-29), nên chưa dịch vụ nào có cọc | Đặt cọc, giai đoạn 4 |
 | Danh sách người làm của cả cơ sở cho MH-11 (hồ sơ công khai, giờ trống hôm nay) | Endpoint #7 cần một biến thể và một ngày; MH-11 trên web chưa có mục nhân viên | Khi có endpoint danh sách nhân viên không kèm biến thể |
 | Mô tả cơ sở, ảnh bìa, ảnh đại diện nhân viên | Chưa có cột và chỗ lưu tệp | Thương hiệu (MH-50) |
-| Gộp hai hồ sơ của cùng một người (hai email khác nhau) | Email là danh tính (D-17): hai email là hai hồ sơ | Hồ sơ khách (MH-33) |
+| Gộp hai hồ sơ của cùng một người: hồ sơ quầy (có số, chưa có email) với hồ sơ online, hoặc hai email khác nhau | Email là danh tính và số điện thoại không dùng để ghép ([D-17](../decisions/d17-customer-identity-by-email.md)) | Hồ sơ khách (MH-33) |
 | Nút "Xem lịch hẹn" trong email đã đặt lịch | Chưa có MH-18 | Lịch của tôi |
 
 ## Khái niệm
@@ -32,7 +32,7 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 | Tình trạng nhận đặt | `bookingStatus` | `open` (gói đang dùng), `trial` (dùng thử, BR-81), `closed` (gói hết hạn, BR-82) |
 | Mã xác nhận | `otp` | 6 chữ số gửi tới một email của một cơ sở; bảng `otp_requests` |
 | Kênh gửi mã | `OtpChannel` | Interface gửi mã; bản đầu chỉ có email ([D-13](../decisions/d13-customer-otp-by-email.md)) |
-| Hồ sơ khách | `customers` | Một người ở một cơ sở, nhận diện theo email; số điện thoại chỉ dùng để ghép hồ sơ cũ ([D-17](../decisions/d17-customer-identity-by-email.md)) |
+| Hồ sơ khách | `customers` | Một người ở một cơ sở, nhận diện theo email ([D-17](../decisions/d17-customer-identity-by-email.md)) |
 | Bản chụp liên hệ | `contact_name`, `contact_phone_e164` | Tên và số điện thoại khách khai lúc xác nhận, lưu trên lịch hẹn và không đổi theo hồ sơ |
 | Phiên khách | `customer_sessions` | Một trình duyệt đã xác nhận email ở một cơ sở; cookie `__Host-sapio_customer` ([T-24](../decisions/t24-customer-otp-and-session.md)) |
 | Người đi cùng | `appointment_items.guest_name` | Tên một người trong đặt nhóm; người đặt có `guest_name` rỗng (BR-19) |
@@ -85,12 +85,12 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 | Mã | Quy tắc |
 |---|---|
 | BR-98.26 | Email là danh tính của khách ở một cơ sở ([D-17](../decisions/d17-customer-identity-by-email.md)). Email lưu chữ thường, duy nhất theo `(tenant_id, email)`. Cùng email ở hai cơ sở là hai hồ sơ độc lập (BR-60) |
-| BR-98.27 | Tìm hồ sơ cho `email` của body, theo thứ tự dừng ở bước đầu có kết quả: (1) hồ sơ có email đó; (2) hồ sơ **chưa có email** có `phone_e164` bằng số điện thoại đã chuẩn hóa (BR-61): gắn email vào hồ sơ đó; (3) không có thì tạo hồ sơ mới. Hồ sơ có email khác không bao giờ được chọn theo số điện thoại |
-| BR-98.28 | Hồ sơ có sẵn chỉ được điền chỗ còn trống, không ghi đè: `name` giữ nguyên; `phone_e164` chỉ điền khi rỗng (và BR-98.29 cho phép); `email` chỉ điền ở bước (2) của BR-98.27 |
-| BR-98.29 | Số điện thoại đã thuộc một hồ sơ khác của cơ sở (khác hồ sơ được chọn) thì không lưu vào hồ sơ được chọn hay hồ sơ mới: hồ sơ mới có `phone_e164` rỗng. Lịch hẹn vẫn lưu số đó ở `contact_phone_e164` (BR-98.30) |
+| BR-98.27 | Tìm hồ sơ cho `email` của body: (1) hồ sơ có email đó; (2) không có thì tạo hồ sơ mới. Không bao giờ chọn hồ sơ theo số điện thoại: hồ sơ lễ tân tạo chỉ có số (BR-30) không được gắn email ([D-17](../decisions/d17-customer-identity-by-email.md)) |
+| BR-98.28 | Hồ sơ có sẵn chỉ được điền chỗ còn trống, không ghi đè: `name` giữ nguyên; `phone_e164` chỉ điền khi rỗng và số chưa thuộc hồ sơ khác (BR-98.29) |
+| BR-98.29 | Số điện thoại đã thuộc một hồ sơ khác của cơ sở thì không lưu vào hồ sơ được chọn hay hồ sơ mới: hồ sơ mới có `phone_e164` rỗng. Lịch hẹn vẫn lưu số đó ở `contact_phone_e164` (BR-98.30) |
 | BR-98.30 | Lịch hẹn luôn lưu bản chụp `contact_name` và `contact_phone_e164` đúng như khách khai lúc xác nhận, không phụ thuộc hồ sơ. Sửa hồ sơ sau đó không đổi bản chụp |
 | BR-98.31 | `email_verified_at` ghi lúc xác nhận khi còn rỗng (mã đã chứng minh email; với phiên thì email đã được chứng minh từ lần trước). `data_consent_at` ghi lúc xác nhận khi còn rỗng. `marketing_consent_at` chỉ ghi khi `marketingConsent` là `true` và còn rỗng; `false` không xóa mốc đã có (BR-64) |
-| BR-98.32 | Hai xác nhận cùng lúc cho một email mới: vi phạm khóa duy nhất `(tenant_id, email)` hay `(tenant_id, phone_e164)` không thành lỗi 500. Transaction chọn lại hồ sơ vừa được tạo, rồi chạy lại BR-98.27 đến BR-98.29 |
+| BR-98.32 | Hai xác nhận cùng lúc cho một email mới: vi phạm khóa duy nhất `(tenant_id, email)` không thành lỗi 500; transaction chọn lại hồ sơ vừa được tạo (BR-98.27 bước 1). Số điện thoại trùng không gây đụng: số bị bỏ khỏi hồ sơ và để rỗng (BR-98.29), kể cả khi hai hồ sơ mới cùng số được tạo cùng lúc |
 
 ### Phiên khách (BR-98.33 đến BR-98.38)
 
@@ -145,17 +145,14 @@ sequenceDiagram
 flowchart TD
   E[email của body] --> P{Có hồ sơ với email này?}
   P -- Có --> U[Dùng hồ sơ đó, chỉ điền chỗ trống]
-  P -- Không --> Q{Có hồ sơ chưa có email với số điện thoại này?}
-  Q -- Có --> G[Gắn email vào hồ sơ đó]
-  Q -- Không --> N[Tạo hồ sơ mới]
+  P -- Không --> N[Tạo hồ sơ mới]
   U --> C[Số điện thoại thuộc hồ sơ khác thì không lưu vào hồ sơ]
-  G --> C
   N --> C
 ```
 
 ## Tiêu chí chấp nhận
 
-Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy tắc, như ở [Đăng ký cơ sở](./signup.md#tiêu-chí-chấp-nhận). Cột "Bước" là bước làm ra dòng đó: Đ1 là API danh mục và sửa dùng thử, Đ2 là bảng, mã, xác nhận, phiên và hai email, Đ3 là web, Đ4 là kiểm tự động cả luồng. Số thứ tự tiếp từ AC-350, đến AC-399; AC-345 và AC-346 ở [Tìm giờ và giữ chỗ](./booking.md#dùng-thử). Dữ liệu mẫu là của [Tìm giờ và giữ chỗ](./booking.md#tiêu-chí-chấp-nhận), thêm khách Thư (`thu@example.com`, `0912 345 678`). Đồng hồ giả: 20:00 ngày 06/11/2026 giờ chi nhánh, trừ khi dòng ghi khác; giữ chỗ lấy Cắt ngắn 09:00 ngày 07/11 với Mai. Thư đọc qua Mailpit.
+Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy tắc, như ở [Đăng ký cơ sở](./signup.md#tiêu-chí-chấp-nhận). Cột "Bước" là bước làm ra dòng đó: Đ1 là API danh mục và sửa dùng thử, Đ2a là bảng, gửi mã, đọc phiên khách và email mã (#8, #10), Đ2b là xác nhận lịch (#9), hồ sơ khách, tạo phiên, outbox và email đã đặt lịch, Đ3 là web, Đ4 là kiểm tự động cả luồng. Số thứ tự tiếp từ AC-350, đến AC-399; AC-345 và AC-346 ở [Tìm giờ và giữ chỗ](./booking.md#dùng-thử). Dữ liệu mẫu là của [Tìm giờ và giữ chỗ](./booking.md#tiêu-chí-chấp-nhận), thêm khách Thư (`thu@example.com`, `0912 345 678`). Đồng hồ giả: 20:00 ngày 06/11/2026 giờ chi nhánh, trừ khi dòng ghi khác; giữ chỗ lấy Cắt ngắn 09:00 ngày 07/11 với Mai. Thư đọc qua Mailpit.
 
 ### Danh mục công khai
 
@@ -179,51 +176,51 @@ Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy t�
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-363 | Đang giữ chỗ; `thu@example.com` đã có hồ sơ ở `toc-may`; `moi@example.com` chưa có | `POST .../holds/current/otp` với `{ "email": " Thu@Example.com " }`; rồi với `moi@example.com` | 202 cả hai, thân cùng dạng `{ expiresAt, resendAfter }` với `expiresAt` +10′ và `resendAfter` +60 giây; mỗi lần đúng một thư tới email viết thường, tiêu đề có mã 6 chữ số | BR-98.10, 98.11, 98.16 | Đ2 |
-| AC-364 | Mã vừa gửi | Đọc `otp_requests` | `code_hash` không chứa mã; mã trong thư gồm đúng 6 chữ số; `email` chữ thường; `appointment_id` là lịch hẹn đang giữ; `hold_expires_at` không đổi | BR-98.11, 98.10 | Đ2 |
-| AC-365 | Không cookie; cookie lạ; giữ chỗ đã trả; giữ chỗ quá hạn mà cookie còn; giữ chỗ đã `expired` bởi job | Gửi mã | 404 `HOLD_NOT_FOUND` cho ba trường hợp đầu; 409 `HOLD_EXPIRED` cho hai trường hợp sau; không có thư nào | BR-98.10 | Đ2 |
-| AC-366 | Đang giữ chỗ | Gửi mã với email `thu@`; thiếu `email`; body có trường `phone` | 400 `VALIDATION_FAILED`, `field` là `email` với `INVALID_EMAIL`; `email` với `REQUIRED`; 400 cho trường lạ | BR-98.10 | Đ2 |
-| AC-367 | Gửi mã A rồi mã B cho cùng email | Xác nhận với mã A; rồi mã B | Mã A: 410 `OTP_EXPIRED`, `attempts` của mã B vẫn 0. Mã B: 200 | BR-98.12 | Đ2 |
-| AC-368 | `hold_minutes` đặt 30; mã gửi lúc 10:00:00 | Xác nhận lúc 10:09:59; mã khác lúc 10:00:00 xác nhận lúc 10:10:00 | 200; 410 `OTP_EXPIRED` | BR-98.11 | Đ2 |
-| AC-369 | Mã chưa dùng | Nhập sai 5 lần; lần 6 nhập đúng mã; gửi mã mới sau 60 giây rồi nhập đúng | Lần 1 đến 4: 400 `OTP_INVALID` với `attemptsLeft` 4, 3, 2, 1. Lần 5 và lần 6: 410 `OTP_ATTEMPTS_EXCEEDED`. Mã mới: 200 | BR-98.12, 98.21 | Đ2 |
-| AC-370 | Mã gửi lúc 10:00:00 | Gửi lại lúc 10:00:30; lúc 10:01:00 | 429 `OTP_RESEND_TOO_SOON`, `Retry-After: 30`, không có thư mới; 202 và có thư. Mã đã bị hủy hay đã dùng cũng bắt đợi 60 giây | BR-98.13 | Đ2 |
-| AC-371 | 5 mã gửi cho `thu@example.com` ở `toc-may` trong 1 giờ; `thu@example.com` ở `la-sen` chưa có mã | Mã thứ 6 ở `toc-may`; mã ở `la-sen`; mã thứ 6 sau khi mã cũ nhất đủ 1 giờ | 429 `RATE_LIMITED`, `Retry-After` là số giây tới lúc mã cũ nhất đủ 1 giờ; 202; 202 | BR-98.14 | Đ2 |
-| AC-372 | Một IP ở `toc-may` | 11 lần gửi mã trong 10 phút; 21 lần xác nhận trong 10 phút; 61 lần đọc hồ sơ và 121 lần đọc danh mục (#5 đến #7) trong 1 phút | Lần vượt: 429 `RATE_LIMITED` kèm `Retry-After`; cùng IP ở `la-sen` không bị chặn | BR-98.15 | Đ1, Đ2 |
+| AC-363 | Đang giữ chỗ; `thu@example.com` đã có hồ sơ ở `toc-may`; `moi@example.com` chưa có | `POST .../holds/current/otp` với `{ "email": " Thu@Example.com " }`; rồi với `moi@example.com` | 202 cả hai, thân cùng dạng `{ expiresAt, resendAfter }` với `expiresAt` +10′ và `resendAfter` +60 giây; mỗi lần đúng một thư tới email viết thường, tiêu đề có mã 6 chữ số | BR-98.10, 98.11, 98.16 | Đ2a |
+| AC-364 | Mã vừa gửi | Đọc `otp_requests` | `code_hash` không chứa mã; mã trong thư gồm đúng 6 chữ số; `email` chữ thường; `appointment_id` là lịch hẹn đang giữ; `hold_expires_at` không đổi | BR-98.11, 98.10 | Đ2a |
+| AC-365 | Không cookie; cookie lạ; giữ chỗ đã trả; giữ chỗ quá hạn mà cookie còn; giữ chỗ đã `expired` bởi job | Gửi mã | 404 `HOLD_NOT_FOUND` cho ba trường hợp đầu; 409 `HOLD_EXPIRED` cho hai trường hợp sau; không có thư nào | BR-98.10 | Đ2a |
+| AC-366 | Đang giữ chỗ | Gửi mã với email `thu@`; thiếu `email`; body có trường `phone` | 400 `VALIDATION_FAILED`, `field` là `email` với `INVALID_EMAIL`; `email` với `REQUIRED`; 400 cho trường lạ | BR-98.10 | Đ2a |
+| AC-367 | Gửi mã A rồi mã B cho cùng email | Xác nhận với mã A; rồi mã B | Mã A: 410 `OTP_EXPIRED`, `attempts` của mã B vẫn 0. Mã B: 200 | BR-98.12 | Đ2b |
+| AC-368 | `hold_minutes` đặt 30; mã gửi lúc 10:00:00 | Xác nhận lúc 10:09:59; mã khác lúc 10:00:00 xác nhận lúc 10:10:00 | 200; 410 `OTP_EXPIRED` | BR-98.11 | Đ2b |
+| AC-369 | Mã chưa dùng | Nhập sai 5 lần; lần 6 nhập đúng mã; gửi mã mới sau 60 giây rồi nhập đúng | Lần 1 đến 4: 400 `OTP_INVALID` với `attemptsLeft` 4, 3, 2, 1. Lần 5 và lần 6: 410 `OTP_ATTEMPTS_EXCEEDED`. Mã mới: 200 | BR-98.12, 98.21 | Đ2b |
+| AC-370 | Mã gửi lúc 10:00:00 | Gửi lại lúc 10:00:30; lúc 10:01:00 | 429 `OTP_RESEND_TOO_SOON`, `Retry-After: 30`, không có thư mới; 202 và có thư. Mã đã bị hủy hay đã dùng cũng bắt đợi 60 giây | BR-98.13 | Đ2a |
+| AC-371 | 5 mã gửi cho `thu@example.com` ở `toc-may` trong 1 giờ; `thu@example.com` ở `la-sen` chưa có mã | Mã thứ 6 ở `toc-may`; mã ở `la-sen`; mã thứ 6 sau khi mã cũ nhất đủ 1 giờ | 429 `RATE_LIMITED`, `Retry-After` là số giây tới lúc mã cũ nhất đủ 1 giờ; 202; 202 | BR-98.14 | Đ2a |
+| AC-372 | Một IP ở `toc-may` | 11 lần gửi mã trong 10 phút; 21 lần xác nhận trong 10 phút; 61 lần đọc hồ sơ và 121 lần đọc danh mục (#5 đến #7) trong 1 phút | Lần vượt: 429 `RATE_LIMITED` kèm `Retry-After`; cùng IP ở `la-sen` không bị chặn | BR-98.15 | Đ1, Đ2a, Đ2b |
 
 ### Xác nhận lịch
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-373 | Giữ chỗ Cắt ngắn 09:00 với Mai; mã đúng; chưa có hồ sơ `thu@example.com` | `POST .../holds/current/confirm` với tên "Nguyễn Minh Thư", `0912 345 678`, email, `dataConsent` true | 200 lịch hẹn `confirmed`; DB: `customer_id` có giá trị, `contact_name`, `contact_phone_e164` `+84912345678`, `hold_expires_at` và `hold_token_hash` rỗng; `resource_bookings` đều `active`, `expires_at` rỗng; `otp_requests.consumed_at` có giá trị | BR-98.22 | Đ2 |
-| AC-374 | Như AC-373; hạ tầng ghi outbox lỗi | Xác nhận | Lỗi 5xx; lịch hẹn vẫn `held`, đặt chỗ vẫn `hold`, `consumed_at` rỗng, không có hồ sơ và phiên mới; gọi lại sau khi hạ tầng khỏe thì 200 | BR-98.22 | Đ2 |
-| AC-375 | Đã xác nhận ở AC-373 | Xác nhận lần hai với cùng cookie; gửi mã | 404 `HOLD_NOT_FOUND` cho cả hai; không thêm lịch hẹn, hồ sơ, thư; tìm giờ Cắt ngắn của Mai không có 09:00 | BR-98.23 | Đ2 |
-| AC-376 | Xác nhận thành công, một mục; rồi đặt nhóm hai người | Xem thư trong Mailpit | Đúng một thư "Đã đặt lịch" mỗi lần, tới email của body; có giờ, dịch vụ, người làm, giá và tệp `.ics`; đặt nhóm: một thư liệt kê cả hai người, kèm tên người đi cùng | BR-98.24 | Đ2 |
-| AC-377 | Giữ chỗ, mã đúng | Xác nhận với `dataConsent` false; thiếu `dataConsent`; `phone` "123"; `name` rỗng; không `code` và không có phiên; `code` "12ab"; thừa trường | 400 `VALIDATION_FAILED`, `field` lần lượt `dataConsent`, `dataConsent`, `phone`, `name`, `code` (`REQUIRED`), `code` (`INVALID_VALUE`), trường lạ; không đổi gì, mã không bị tính lần sai | BR-98.17, 98.18 | Đ2 |
-| AC-378 | Đã xin mã; đồng hồ giả tới sau `hold_expires_at` mà cookie còn; mã còn hạn | Xác nhận | 409 `HOLD_EXPIRED`; `attempts` không đổi, `consumed_at` rỗng. Tạo giữ chỗ mới cùng giờ (giờ còn trống) rồi xác nhận với cùng mã: 200 | BR-98.20, 98.21, 98.11 | Đ2 |
-| AC-379 | VD15, Ngâm bùn ở `la-sen`, giữ `staggered` Thảo 08:00, Ngân 09:00; mã đúng | Xác nhận với `guests` là `["Hà"]`; rồi với `guests` rỗng, và với hai tên; rồi lịch `chain` với `guests` có một tên | 200, mục 1 `guest_name` rỗng và mục 2 "Hà"; 400 `VALIDATION_FAILED` ở `guests` cho các ca sai; mỗi lần không đổi gì | BR-98.19 | Đ2 |
-| AC-380 | Trình duyệt có phiên của hồ sơ Thư (email `thu@example.com`); đang giữ chỗ | Xác nhận không `code` với email `thu@example.com`; có gửi `code` sai | 200 cả hai; không có dòng `otp_requests` mới, `attempts` không đổi; phiên cũ `revoked_at` có giá trị, phiên mới được tạo | BR-98.17, 98.38, 98.34 | Đ2 |
-| AC-381 | Như AC-380; email của body là `khac@example.com` | Xác nhận không `code`; với mã đúng của `khac@example.com` | 400 `VALIDATION_FAILED` ở `code`; 200 với hồ sơ của `khac@example.com` (không phải Thư) | BR-98.17 | Đ2 |
+| AC-373 | Giữ chỗ Cắt ngắn 09:00 với Mai; mã đúng; chưa có hồ sơ `thu@example.com` | `POST .../holds/current/confirm` với tên "Nguyễn Minh Thư", `0912 345 678`, email, `dataConsent` true | 200 lịch hẹn `confirmed`; DB: `customer_id` có giá trị, `contact_name`, `contact_phone_e164` `+84912345678`, `hold_expires_at` và `hold_token_hash` rỗng; `resource_bookings` đều `active`, `expires_at` rỗng; `otp_requests.consumed_at` có giá trị | BR-98.22 | Đ2b |
+| AC-374 | Như AC-373; hạ tầng ghi outbox lỗi | Xác nhận | Lỗi 5xx; lịch hẹn vẫn `held`, đặt chỗ vẫn `hold`, `consumed_at` rỗng, không có hồ sơ và phiên mới; gọi lại sau khi hạ tầng khỏe thì 200 | BR-98.22 | Đ2b |
+| AC-375 | Đã xác nhận ở AC-373 | Xác nhận lần hai với cùng cookie; gửi mã | 404 `HOLD_NOT_FOUND` cho cả hai; không thêm lịch hẹn, hồ sơ, thư; tìm giờ Cắt ngắn của Mai không có 09:00 | BR-98.23 | Đ2b |
+| AC-376 | Xác nhận thành công, một mục; rồi đặt nhóm hai người | Xem thư trong Mailpit | Đúng một thư "Đã đặt lịch" mỗi lần, tới email của body; có giờ, dịch vụ, người làm, giá và tệp `.ics`; đặt nhóm: một thư liệt kê cả hai người, kèm tên người đi cùng | BR-98.24 | Đ2b |
+| AC-377 | Giữ chỗ, mã đúng | Xác nhận với `dataConsent` false; thiếu `dataConsent`; `phone` "123"; `name` rỗng; không `code` và không có phiên; `code` "12ab"; thừa trường | 400 `VALIDATION_FAILED`, `field` lần lượt `dataConsent`, `dataConsent`, `phone`, `name`, `code` (`REQUIRED`), `code` (`INVALID_VALUE`), trường lạ; không đổi gì, mã không bị tính lần sai | BR-98.17, 98.18 | Đ2b |
+| AC-378 | Đã xin mã; đồng hồ giả tới sau `hold_expires_at` mà cookie còn; mã còn hạn | Xác nhận | 409 `HOLD_EXPIRED`; `attempts` không đổi, `consumed_at` rỗng. Tạo giữ chỗ mới cùng giờ (giờ còn trống) rồi xác nhận với cùng mã: 200 | BR-98.20, 98.21, 98.11 | Đ2b |
+| AC-379 | VD15, Ngâm bùn ở `la-sen`, giữ `staggered` Thảo 08:00, Ngân 09:00; mã đúng | Xác nhận với `guests` là `["Hà"]`; rồi với `guests` rỗng, và với hai tên; rồi lịch `chain` với `guests` có một tên | 200, mục 1 `guest_name` rỗng và mục 2 "Hà"; 400 `VALIDATION_FAILED` ở `guests` cho các ca sai; mỗi lần không đổi gì | BR-98.19 | Đ2b |
+| AC-380 | Trình duyệt có phiên của hồ sơ Thư (email `thu@example.com`); đang giữ chỗ | Xác nhận không `code` với email `thu@example.com`; có gửi `code` sai | 200 cả hai; không có dòng `otp_requests` mới, `attempts` không đổi; phiên cũ `revoked_at` có giá trị, phiên mới được tạo | BR-98.17, 98.38, 98.34 | Đ2b |
+| AC-381 | Như AC-380; email của body là `khac@example.com` | Xác nhận không `code`; với mã đúng của `khac@example.com` | 400 `VALIDATION_FAILED` ở `code`; 200 với hồ sơ của `khac@example.com` (không phải Thư) | BR-98.17 | Đ2b |
 
 ### Hồ sơ khách
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-382 | `toc-may` có hồ sơ "Thư", `thu@example.com`, `+84912345678` | Xác nhận với email ` Thu@Example.com `, tên "Minh Thư", `0987 654 321` | Dùng hồ sơ Thư: tên và số điện thoại giữ nguyên; số hồ sơ không tăng; `email_verified_at` có giá trị; lịch hẹn có `contact_name` "Minh Thư" và `contact_phone_e164` `+84987654321` | BR-98.26 đến 98.28, 98.30 | Đ2 |
-| AC-383 | Lễ tân đã tạo hồ sơ "Hải", `+84903123456`, chưa có email | Xác nhận với `hai@example.com`, tên "Lê Văn Hải", số `0903 123 456`; rồi một giữ chỗ khác với cùng email và số `+84903123456` | Lần đầu dùng hồ sơ Hải: gắn email, `email_verified_at` có giá trị, tên "Hải" giữ nguyên, số hồ sơ không tăng; lần sau tìm thấy hồ sơ đó theo email (BR-98.27 bước 1) | BR-98.27, 98.28 | Đ2 |
-| AC-384 | Email và số điện thoại chưa có ở `toc-may` | Xác nhận với `moi@example.com`, "Lê An", `0988 111 222`, `marketingConsent` true | Hồ sơ mới: `name`, `phone_e164` `+84988111222`, `email`, `email_verified_at`, `data_consent_at`, `marketing_consent_at` đều có giá trị | BR-98.27, 98.31 | Đ2 |
-| AC-385 | Hồ sơ Hải có email `hai@x.vn`, số `+84903123456`; hồ sơ Thư chưa có số | Xác nhận với `an@example.com`, số `0903 123 456`; rồi email Thư với số `0903 123 456`; rồi email Thư với số tự do | Hồ sơ mới của `an@` có `phone_e164` rỗng, lịch hẹn có `contact_phone_e164` `+84903123456`, Hải không đổi, không lỗi 500; Thư vẫn chưa có số; Thư được điền số tự do | BR-98.28, 98.29, 98.30 | Đ2 |
-| AC-386 | Hồ sơ có `data_consent_at` và `marketing_consent_at` | Xác nhận với `marketingConsent` false; hồ sơ khác chưa đồng ý, `marketingConsent` true | Hai mốc của hồ sơ đầu không đổi; hồ sơ sau có `marketing_consent_at` | BR-98.31 | Đ2 |
-| AC-387 | Hai trình duyệt, hai giữ chỗ, cùng email mới | Hai xác nhận song song | Cả hai 200; đúng một hồ sơ cho email đó; hai lịch hẹn cùng `customer_id`; không 500 | BR-98.32 | Đ2 |
-| AC-388 | `thu@example.com` đã có hồ sơ ở `toc-may` | Xác nhận cùng email ở `la-sen` | Hồ sơ mới ở `la-sen`; hồ sơ ở `toc-may` không đổi; hai cơ sở không thấy dòng của nhau | BR-98.26 | Đ2 |
+| AC-382 | `toc-may` có hồ sơ "Thư", `thu@example.com`, `+84912345678` | Xác nhận với email ` Thu@Example.com `, tên "Minh Thư", `0987 654 321` | Dùng hồ sơ Thư: tên và số điện thoại giữ nguyên; số hồ sơ không tăng; `email_verified_at` có giá trị; lịch hẹn có `contact_name` "Minh Thư" và `contact_phone_e164` `+84987654321` | BR-98.26 đến 98.28, 98.30 | Đ2b |
+| AC-383 | Lễ tân đã tạo hồ sơ "Hải", `+84903123456`, chưa có email | Xác nhận với `hai@example.com`, tên "Lê Văn Hải", số `0903 123 456`; rồi một giữ chỗ khác với cùng email | Lần đầu: hồ sơ Hải không đổi (vẫn không có email); hồ sơ mới có `email`, `email_verified_at`, `phone_e164` rỗng; lịch hẹn có `contact_phone_e164` `+84903123456`; số hồ sơ tăng 1. Lần sau: dùng hồ sơ mới theo email, số hồ sơ không tăng | BR-98.27, 98.29, 98.30 | Đ2b |
+| AC-384 | Email và số điện thoại chưa có ở `toc-may` | Xác nhận với `moi@example.com`, "Lê An", `0988 111 222`, `marketingConsent` true | Hồ sơ mới: `name`, `phone_e164` `+84988111222`, `email`, `email_verified_at`, `data_consent_at`, `marketing_consent_at` đều có giá trị | BR-98.27, 98.31 | Đ2b |
+| AC-385 | Hồ sơ Hải có email `hai@x.vn`, số `+84903123456`; hồ sơ Thư chưa có số | Xác nhận với `an@example.com`, số `0903 123 456`; rồi email Thư với số `0903 123 456`; rồi email Thư với số tự do | Hồ sơ mới của `an@` (không chọn Hải theo số) có `phone_e164` rỗng, lịch hẹn có `contact_phone_e164` `+84903123456`, Hải không đổi, không lỗi 500; Thư vẫn chưa có số; Thư được điền số tự do | BR-98.28, 98.29, 98.30 | Đ2b |
+| AC-386 | Hồ sơ có `data_consent_at` và `marketing_consent_at` | Xác nhận với `marketingConsent` false; hồ sơ khác chưa đồng ý, `marketingConsent` true | Hai mốc của hồ sơ đầu không đổi; hồ sơ sau có `marketing_consent_at` | BR-98.31 | Đ2b |
+| AC-387 | Hai trình duyệt, hai giữ chỗ, cùng email mới | Hai xác nhận song song | Cả hai 200; đúng một hồ sơ cho email đó; hai lịch hẹn cùng `customer_id`; không 500 | BR-98.32 | Đ2b |
+| AC-388 | `thu@example.com` đã có hồ sơ ở `toc-may` | Xác nhận cùng email ở `la-sen` | Hồ sơ mới ở `la-sen`; hồ sơ ở `toc-may` không đổi; hai cơ sở không thấy dòng của nhau | BR-98.26 | Đ2b |
 
 ### Phiên khách
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-389 | Xác nhận thành công | Đọc `Set-Cookie` và `customer_sessions` | Có `__Host-sapio_customer`, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, `Max-Age=2592000`, không có `Domain`; cookie giữ chỗ `Max-Age=0`; `token_hash` là SHA-256 của token, DB không có token; `expires_at` là +30 ngày | BR-98.33, 98.34 | Đ2 |
-| AC-390 | Có phiên của Thư | `GET /v1/sites/toc-may/me`; rồi không cookie, token lạ, phiên đã thu hồi, đồng hồ giả +30 ngày | 200 `{ name, phone, email, marketingConsent, dataConsentAt }`; rồi 401 `UNAUTHENTICATED` cho cả bốn | BR-98.36, 98.34 | Đ2 |
-| AC-391 | Token phiên của `toc-may` | `GET /v1/sites/la-sen/me`; xác nhận ở `la-sen` không `code` | 401 `UNAUTHENTICATED`; 400 ở `code` (coi như không có phiên) | BR-98.35 | Đ2 |
-| AC-392 | Phiên của Thư; gói `toc-may` hết hạn theo `Clock` giả | `GET /me`; xác nhận; tìm giờ | 200; 402 `SUBSCRIPTION_EXPIRED`; 402 | BR-98.37, 98.25 | Đ2 |
+| AC-389 | Xác nhận thành công | Đọc `Set-Cookie` và `customer_sessions` | Có `__Host-sapio_customer`, `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, `Max-Age=2592000`, không có `Domain`; cookie giữ chỗ `Max-Age=0`; `token_hash` là SHA-256 của token, DB không có token; `expires_at` là +30 ngày | BR-98.33, 98.34 | Đ2b |
+| AC-390 | Có phiên của Thư | `GET /v1/sites/toc-may/me`; rồi không cookie, token lạ, phiên đã thu hồi, đồng hồ giả +30 ngày | 200 `{ name, phone, email, marketingConsent, dataConsentAt }`; rồi 401 `UNAUTHENTICATED` cho cả bốn | BR-98.36, 98.34 | Đ2a |
+| AC-391 | Token phiên của `toc-may` | `GET /v1/sites/la-sen/me`; xác nhận ở `la-sen` không `code` | 401 `UNAUTHENTICATED`; 400 ở `code` (coi như không có phiên) | BR-98.35 | Đ2a, Đ2b |
+| AC-392 | Phiên của Thư; gói `toc-may` hết hạn theo `Clock` giả | `GET /me`; xác nhận; tìm giờ | 200; 402 `SUBSCRIPTION_EXPIRED`; 402 | BR-98.37, 98.25 | Đ2a, Đ2b |
 
 ### Giao diện
 

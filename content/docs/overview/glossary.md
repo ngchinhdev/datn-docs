@@ -13,7 +13,7 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Lời mời | `invitation` | Một email, một vai trò, một phạm vi, link dùng một lần hết hạn sau 7 ngày (BR-78, BR-95.30) |
 | Đã gỡ | `disabledAt` | Thành viên không vào được cơ sở; dòng và dữ liệu giữ nguyên (BR-95.7) |
 | Chi nhánh | `branch` | Một địa điểm của khách thuê |
-| Khách hàng | `customer` | Người đặt lịch và trả tiền tại một khách thuê; nhận diện theo email, số điện thoại chuẩn hóa chỉ để ghép hồ sơ cũ chưa có email ([D-17](../decisions/d17-customer-identity-by-email.md)) |
+| Khách hàng | `customer` | Người đặt lịch và trả tiền tại một khách thuê; nhận diện theo email; số điện thoại chuẩn hóa không dùng để chọn hồ sơ ([D-17](../decisions/d17-customer-identity-by-email.md)) |
 | Phiên khách | `customerSession` | Một trình duyệt đã xác nhận email ở một khách thuê; cookie `__Host-sapio_customer`, 30 ngày ([T-24](../decisions/t24-customer-otp-and-session.md)) |
 | Mã xác nhận | `otp` | 6 chữ số gửi tới email của khách để xác nhận lịch (BR-16, BR-98.11) |
 | Bản chụp liên hệ | `contactName`, `contactPhoneE164` | Tên và số điện thoại khách khai lúc xác nhận, lưu trên lịch hẹn (BR-98.30) |
