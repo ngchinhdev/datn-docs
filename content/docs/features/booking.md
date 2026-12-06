@@ -49,7 +49,7 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 |---|---|
 | BR-97.4 | Giờ mở cửa của ngày là các khung của ngày đặc biệt nếu ngày đó có dòng `special_days`, không thì các khung thường lệ của thứ đó (BR-02, BR-93.13). Không có khung nào là ngày đóng cửa: không có giờ. `day` là từ 00:00 đến 24:00 của ngày đó theo giờ chi nhánh; `step` là `slot_step_minutes` của chi nhánh; `now` là `Clock.now()`; `policy` đọc từ `booking_policies` |
 | BR-97.5 | Tài nguyên là mọi tài nguyên đang dùng của chi nhánh, theo thứ tự `sort` (BR-93.23); với nhân viên chỉ lấy người đang nhận khách (BR-95.10). Nhân viên: ngày đã xếp ca thì `avail` là các khung ca của người đó trong ngày, người không có khung là nghỉ; ngày chưa xếp ca thì `avail` là giờ mở cửa (BR-96.8); cấp, nhận đặt online lấy từ hồ sơ, kỹ năng từ `staff_skills`. Tài nguyên khác: `avail` là giờ mở cửa trừ các khoảng tạm ngưng (BR-37, BR-93.24) |
-| BR-97.6 | Lịch bận là mọi `resource_bookings` trạng thái `hold` hoặc `active` của các tài nguyên đó, chồng lên ngày đang tính. Giữ chỗ đã quá `expires_at` vẫn được đọc lên nhưng lõi bỏ qua theo `now` (BR-07), nên kết quả không phụ thuộc job dọn đã chạy hay chưa. Lõi đếm theo phút nguyên: giữ chỗ hết hạn lúc 10:25:30 còn tính là bận đến 10:26:00 |
+| BR-97.6 | Lịch bận là mọi `resource_bookings` trạng thái `hold` hoặc `active` của các tài nguyên đó, chồng lên ngày đang tính. Giữ chỗ đã quá `expires_at` so với `Clock.now()` chính xác đến mili giây bị bỏ trước khi làm tròn phút (BR-07), nên kết quả không phụ thuộc job dọn đã chạy hay chưa: giữ chỗ hết hạn lúc 10:20:30 là giờ trống từ 10:20:30. Các khoảng còn lại lõi đếm theo phút nguyên, đầu khoảng làm tròn xuống và cuối khoảng làm tròn lên |
 
 ### Tìm giờ (BR-97.7, BR-97.8)
 
@@ -185,6 +185,12 @@ Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy t�
 | AC-341 | Một IP đã tạo 20 giữ chỗ ở `toc-may` trong 10 phút | Tạo lần thứ 21 ở `toc-may`; tạo ở `la-sen` | 429 `RATE_LIMITED` kèm `Retry-After`; 201 | BR-97.18 |
 | AC-342 | | Ghi `slot_step_minutes` 5, 15, 30, 60, 45 vào DB | 5 và 45 bị check constraint từ chối; 15, 30, 60 ghi được | BR-97.19 |
 | AC-343 | Cơ sở mới đăng ký; cơ sở có sẵn trước migration | Đọc `booking_policies` | Mỗi cơ sở có đúng một dòng: 120, 30, 10 | BR-97.4 |
+
+### Phút hết hạn
+
+| # | Cho | Khi | Thì | Quy tắc |
+|---|---|---|---|---|
+| AC-344 | Lan giữ Cắt ngắn 13:30, giữ chỗ tạo lúc 10:10:30 nên hết hạn lúc 10:20:30 | Tìm giờ Cắt ngắn, chọn Lan, lúc 10:20:10; rồi lúc 10:20:45; rồi tạo giữ chỗ 13:30 lúc 10:20:45 | Kết quả đầu bắt đầu ở 14:15; kết quả sau bắt đầu ở 13:30; giữ chỗ mới được tạo, giữ chỗ cũ thành `expired` | BR-97.6 |
 
 ## Liên quan
 

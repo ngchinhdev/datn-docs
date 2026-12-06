@@ -455,7 +455,7 @@ Năm ví dụ ở 6.7 là năm test (`multi-examples.spec.ts`), đặt tên theo
 
 ## Đầu vào và đầu ra của `packages/scheduling-core`
 
-Lõi chỉ gồm hàm thuần, cho **một mục** (một biến thể cho một khách) hoặc cho **1 đến 4 mục** của một lịch (mục 6). Nó nhận dữ liệu đã dựng sẵn, không đọc DB, không biết múi giờ, không gọi đồng hồ hệ thống. Mọi thời điểm là số phút nguyên từ mốc Unix (UTC); mọi khoảng là `Interval` nửa mở `{ start, end }`.
+Lõi chỉ gồm hàm thuần, cho **một mục** (một biến thể cho một khách) hoặc cho **1 đến 4 mục** của một lịch (mục 6). Nó nhận dữ liệu đã dựng sẵn, không đọc DB, không biết múi giờ, không gọi đồng hồ hệ thống. Mọi thời điểm là số phút nguyên từ mốc Unix (UTC); mọi khoảng là `Interval` nửa mở `{ start, end }`. Phần dựng đầu vào làm tròn các khoảng bận ra phút nguyên (đầu xuống, cuối lên); giữ chỗ đã quá hạn so với `now` chính xác đến mili giây bị bỏ trước khi làm tròn.
 
 **Hàm**
 

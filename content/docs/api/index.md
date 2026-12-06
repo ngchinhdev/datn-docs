@@ -98,6 +98,7 @@ Lỗi dùng chung:
 | 410 | `RESET_LINK_INVALID` | Link đặt lại mật khẩu đã dùng, hết hạn, đã bị thay hoặc không có. Câu `detail`: "Link không còn dùng được." |
 | 429 | `RATE_LIMITED` | Gọi quá nhiều lần. Có header `Retry-After` (giây) |
 | 500 | `INTERNAL_ERROR` | Lỗi máy chủ. Thân lỗi không chứa chi tiết nào của lỗi |
+| 503 | `SERVICE_BUSY` | Không có kết nối tới cơ sở dữ liệu trong thời gian chờ (2 giây), thường do nhiều yêu cầu đến cùng lúc. Yêu cầu chưa ghi gì. Có header `Retry-After` (giây). Câu `detail`: "Hệ thống đang bận. Thử lại sau giây lát." |
 
 ## Quyền theo cơ sở và vai trò
 

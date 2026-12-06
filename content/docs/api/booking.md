@@ -18,8 +18,8 @@ Mọi endpoint nằm dưới `/v1/sites/{slug}` và đi qua `SiteGuard` ([T-23](
 
 ## Thứ tự chung
 
-1. `SiteGuard`: slug không phải slug hiện tại của cơ sở nào: 404 `NOT_FOUND`. Cơ sở bị khóa: 403 `TENANT_LOCKED`. Với #1 và #2, gói hết hạn: 402 `SUBSCRIPTION_EXPIRED`. Guard đặt `app.tenant_id` cho RLS (T-07).
-2. `POST`, `DELETE`: kiểm nguồn gốc như [Quy ước API](./index.md#xác-thực): 403 `ORIGIN_NOT_ALLOWED`.
+1. `POST`, `DELETE`: kiểm nguồn gốc như [Quy ước API](./index.md#xác-thực): 403 `ORIGIN_NOT_ALLOWED`. Bước này đứng trước `SiteGuard`, nên `POST` từ nguồn lạ tới slug không có cũng nhận 403.
+2. `SiteGuard`: slug không phải slug hiện tại của cơ sở nào: 404 `NOT_FOUND`. Cơ sở bị khóa: 403 `TENANT_LOCKED`. Với #1 và #2, gói hết hạn: 402 `SUBSCRIPTION_EXPIRED`. Guard đặt `app.tenant_id` cho RLS (T-07).
 3. Giới hạn theo IP trong cơ sở (BR-97.18): 429 `RATE_LIMITED` kèm `Retry-After`.
 4. Tham số hoặc body sai schema: 400 `VALIDATION_FAILED`. Body không nhận trường lạ.
 5. Chi nhánh, biến thể, người được chọn không dùng được (BR-97.2): 404 `NOT_FOUND`.
@@ -31,7 +31,7 @@ Mọi endpoint nằm dưới `/v1/sites/{slug}` và đi qua `SiteGuard` ([T-23](
 |---|---|
 | #1 | 120 mỗi phút |
 | #2 | 20 mỗi 10 phút |
-| #3, #4 | 60 mỗi phút |
+| #3 và #4 | 60 mỗi phút, đếm chung cho cả hai |
 
 ## Mã lỗi của nhóm này
 
@@ -44,6 +44,8 @@ Mọi endpoint nằm dưới `/v1/sites/{slug}` và đi qua `SiteGuard` ([T-23](
 `suggestions` có tối đa 3 phần tử, cùng dạng phần tử của `slots` ở #1 (BR-97.13). `suggestionMode` là `chain`, `group` hoặc `staggered`: chế độ của các gợi ý, để web giữ lại đúng chế độ khi khách chọn một gợi ý.
 
 ## 1. Tìm giờ
+
+Tham chiếu: [Tìm giờ](./reference/booking/bookingFind.mdx)
 
 `GET /v1/sites/{slug}/availability?branchId=&date=&mode=&item=`
 
@@ -87,6 +89,8 @@ Trả về 200:
 
 ## 2. Tạo giữ chỗ
 
+Tham chiếu: [Giữ chỗ](./reference/booking/bookingCreate.mdx)
+
 `POST /v1/sites/{slug}/holds`
 
 ```json
@@ -103,12 +107,12 @@ Trả về 200:
 |---|---|
 | `mode` | `chain`, `group` hoặc `staggered` |
 | `start` | `HH:mm` trên lưới của chi nhánh. Bắt buộc với `chain` và `group`; không có với `staggered` |
-| `items` | 1 đến 4 phần tử. `staffId` là `null` cho "Bất kỳ ai". Với `staggered` mỗi phần tử có thêm `start` (`HH:mm` trên lưới), và giờ muộn nhất trừ giờ sớm nhất không quá 60 phút |
+| `items` | 1 đến 4 phần tử. `staffId` là `null`, hoặc bỏ trống, cho "Bất kỳ ai". Với `staggered` mỗi phần tử có thêm `start` (`HH:mm` trên lưới), và giờ muộn nhất trừ giờ sớm nhất không quá 60 phút |
 
 Xử lý, sau các bước chung, trong một transaction (BR-97.9):
 
 1. Cookie `__Host-sapio_hold` trỏ tới giữ chỗ còn hạn: trả giữ chỗ đó (BR-97.11).
-2. Dựng đầu vào cho lõi rồi kiểm lại: `checkChainStart`, `checkGroupStart` hoặc `checkStaggeredStarts`. Kết quả `null`: hủy transaction, 409 `SLOT_UNAVAILABLE`.
+2. Dựng đầu vào cho lõi rồi kiểm lại: `checkChainStart`, `checkGroupStart` hoặc `checkStaggeredStarts`. Kết quả `null`: hủy transaction, 409 `SLOT_UNAVAILABLE`. Ngày ngoài khoảng đặt được (BR-97.3) cũng là 409 `SLOT_UNAVAILABLE`, với `suggestions` rỗng.
 3. Chuyển các giữ chỗ đã quá hạn trên những tài nguyên của phương án gán sang `released`, lịch hẹn của chúng sang `expired`.
 4. Ghi `appointments`, `appointment_items`, `resource_bookings` (BR-97.10), giá theo BR-97.14, `hold_token_hash` là SHA-256 của token mới. Exclusion constraint chặn: hủy transaction, 409 `SLOT_TAKEN`.
 
@@ -158,11 +162,15 @@ Trả về 201, kèm `Set-Cookie: __Host-sapio_hold=…; Max-Age=600; Path=/; Se
 
 ## 3. Xem giữ chỗ hiện tại
 
+Tham chiếu: [Xem giữ chỗ hiện tại](./reference/booking/bookingCurrent.mdx)
+
 `GET /v1/sites/{slug}/holds/current`
 
 Đọc lịch hẹn có `hold_token_hash` bằng SHA-256 của cookie, `status = 'held'` và `hold_expires_at > now`. Trả về 200 cùng thân như #2. Không có: 404 `HOLD_NOT_FOUND`.
 
 ## 4. Trả giữ chỗ hiện tại
+
+Tham chiếu: [Trả giữ chỗ hiện tại](./reference/booking/bookingRelease.mdx)
 
 `DELETE /v1/sites/{slug}/holds/current`
 
