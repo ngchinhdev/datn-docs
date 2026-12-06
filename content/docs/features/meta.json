@@ -8,6 +8,7 @@
     "staff",
     "shifts",
     "booking",
+    "booking-confirm",
     "business-rules"
   ]
 }

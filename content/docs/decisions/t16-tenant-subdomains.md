@@ -16,6 +16,8 @@ Chốt ngày 07/11/2026, thay phần "trang khách" của T-15. Khu nội bộ, 
   - Là tên miền con chứa slug hợp lệ: rewrite vào route group trang khách `/(site)/[tenant]/...`. Người dùng không thấy đường dẫn nội bộ này.
   - Slug không tồn tại: trang "Không tìm thấy cơ sở".
   - Cơ sở bị khóa: trang báo cơ sở tạm ngưng (MH-10).
+  - Slug cũ còn trong 90 ngày (BR-65): API trả 404 kèm `currentSlug` ([T-23](./t23-customer-site-api.md)); `proxy.ts` chuyển hướng 308 sang `<slug mới>.<domain>`, giữ đường dẫn và query. Quá 90 ngày: trang "Không tìm thấy cơ sở".
+  - Cơ sở đang dùng thử (BR-81): trang khách chỉ hiện "chưa nhận đặt lịch online" kèm `noindex`. Cookie nhân sự không tới tên miền con (dưới đây), nên chủ cơ sở và nhân sự xem thử cùng giao diện ở khu nội bộ, `/app/<slug>/preview`.
 - **Cookie tách theo tên miền:**
   - Trang khách gọi API qua đường cùng origin `/api/*`, Next rewrite sang `api.<domain>`.
   - Cookie phiên khách đặt tên `__Host-...`, `Secure`, `HttpOnly`, `Path=/`, `SameSite=Lax` và **không có `Domain`**. Vì vậy mỗi cơ sở có phiên khách riêng, đúng BR-17 ("phiên gắn với cơ sở").

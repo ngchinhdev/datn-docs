@@ -71,10 +71,10 @@ Route trong bảng là đường dẫn trên tên miền con của cơ sở (ví
 
 | Mã | Màn hình | Route | Vai trò | Đợt | Mức | Ghi chú |
 |---|---|---|---|---|---|---|
-| MH-11 | Trang cơ sở | `/` | KH | 1 | Vẽ | **Đã chọn.** Tên, ảnh, địa chỉ chi nhánh, giờ mở cửa, nhóm dịch vụ và giá, nhân viên (hồ sơ công khai, BR-15), chính sách hủy; nút "Đặt lịch" |
-| MH-12 | Luồng đặt lịch | `/book?step=...` | KH | 1 | Vẽ | **Đang làm** (D-12, D-13, D-14). BR-03, BR-06, BR-07, BR-13, BR-14, BR-16, BR-17 |
-| MH-13 | Đặt nhiều dịch vụ | trong MH-12 | KH | 1 | Vẽ | **Đã chọn.** BR-18. Thêm dịch vụ vào giỏ, thứ tự làm, cùng hay khác thợ; giờ trống tính cho cả chuỗi (BT1) |
-| MH-14 | Đặt nhóm | trong MH-12 | KH | 1 | Vẽ | **Đã chọn.** BR-19. Nhiều người cùng giờ, mỗi người một dịch vụ, người đi cùng chỉ cần tên; không đủ chỗ thì gợi ý giờ lệch nhau |
+| MH-11 | Trang cơ sở | `/` | KH | 1 | Vẽ | **Đã chọn.** Tên, ảnh, địa chỉ chi nhánh, giờ mở cửa, nhóm dịch vụ và giá, nhân viên (hồ sơ công khai, BR-15), chính sách hủy; nút "Đặt lịch". Dùng thử: xem thử ở `/app/[tenant]/preview` (BR-81). [Đặc tả](./booking.md) |
+| MH-12 | Luồng đặt lịch | `/book?step=service\|datetime\|info\|confirm` | KH | 1 | Vẽ | **Đang làm** (D-12, D-13, D-14). BR-03, BR-06, BR-07, BR-13, BR-14, BR-16, BR-17, BR-98. [Đặc tả](./booking.md) |
+| MH-13 | Đặt nhiều dịch vụ | trong MH-12 | KH | 1 | Vẽ | **Đã chọn.** BR-18. Thêm dịch vụ vào giỏ, thứ tự làm, cùng hay khác thợ; giờ trống tính cho cả chuỗi (BT1). [Đặc tả](./booking.md#nhiều-dịch-vụ-mh-13-và-đặt-nhóm-mh-14) |
+| MH-14 | Đặt nhóm | trong MH-12 | KH | 1 | Vẽ | **Đã chọn.** BR-19. Nhiều người cùng giờ, mỗi người một dịch vụ, người đi cùng chỉ cần tên; không đủ chỗ thì gợi ý giờ lệch nhau. [Đặc tả](./booking.md#nhiều-dịch-vụ-mh-13-và-đặt-nhóm-mh-14) |
 | MH-15 | Trả tiền cọc | `/book/pay` | KH | 2 | Vẽ | **Đã chọn.** BR-29. QR của provider giả lập (D-09), đếm ngược giữ chỗ, kết quả thanh toán; trả xong mà giữ chỗ đã hết hạn (BR-07, BR-21) |
 | MH-16 | Đăng nhập khách | `/login` | KH | 1 | Nhẹ | **Đã chọn.** Email → mã 6 số (BR-16); phiên gắn với cơ sở |
 | MH-17 | Lịch của tôi | `/me` | KH | 1 | Nhẹ | **Đã chọn.** Sắp tới, đã qua; đặt lại lịch cũ |

@@ -7,10 +7,10 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 
 | Có trong tính năng này | Ở tính năng khác |
 |---|---|
-| API trang khách dưới `/v1/sites/{slug}` ([T-23](../decisions/t23-customer-site-api.md)) | Giao diện luồng đặt lịch (MH-12 đến MH-14): trang đặt lịch công khai, giai đoạn 3 |
+| API trang khách dưới `/v1/sites/{slug}` ([T-23](../decisions/t23-customer-site-api.md)) | Giao diện luồng đặt lịch (MH-12 đến MH-14): [Trang đặt lịch](../screens/booking.md) |
 | Dựng đầu vào cho lõi giờ trống từ DB: giờ mở cửa, ngày đặc biệt, ca, tạm ngưng, lịch bận, kỹ năng, cấp | Thuật toán: [Thuật toán tính giờ trống](../architecture/availability-algorithm.md) |
-| Tìm giờ cho một mục, chuỗi dịch vụ, nhóm cùng giờ, gợi ý giờ lệch nhau (BR-18, BR-19) | Bước chọn thợ (BR-14), giờ sớm nhất của từng người (BR-15): trang đặt lịch công khai |
-| Giữ chỗ 10 phút, chốt giá lúc giữ (BR-07, BR-56), trả giữ chỗ, job dọn | Xác nhận bằng mã email, bảng `customers` (BR-16, BR-17): trang đặt lịch công khai |
+| Tìm giờ cho một mục, chuỗi dịch vụ, nhóm cùng giờ, gợi ý giờ lệch nhau (BR-18, BR-19) | Bước chọn thợ (BR-14), giờ sớm nhất của từng người (BR-15): [Danh mục công khai](./booking-confirm.md#danh-mục-công-khai-br-981-đến-br-989) |
+| Giữ chỗ 10 phút, chốt giá lúc giữ (BR-07, BR-56), trả giữ chỗ, job dọn | Xác nhận bằng mã email, bảng `customers` (BR-16, BR-17): [Xác nhận lịch](./booking-confirm.md) |
 | Chống trùng khi đặt đồng thời, gợi ý 3 giờ gần nhất (BR-01, BT2, E2) | Lễ tân tạo lịch tại quầy (BR-30): lịch lễ tân |
 
 ## Để sau
@@ -39,7 +39,7 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 
 | Mã | Quy tắc |
 |---|---|
-| BR-97.1 | API trang khách nằm dưới `/v1/sites/{slug}` và không cần đăng nhập. `slug` phải là slug hiện tại của một cơ sở, không thì 404 `NOT_FOUND`; cơ sở bị khóa (BR-75): 403 `TENANT_LOCKED`, không kèm lý do. Gói hết hạn (BR-82): tìm giờ và tạo giữ chỗ trả 402 `SUBSCRIPTION_EXPIRED`; xem và trả giữ chỗ vẫn dùng được. Kiểm `Origin` như mọi request ghi ([Quy ước API](../api/index.md#xác-thực)) |
+| BR-97.1 | API trang khách nằm dưới `/v1/sites/{slug}` và không cần đăng nhập. `slug` phải là slug hiện tại của một cơ sở, không thì 404 `NOT_FOUND` (kèm `currentSlug` khi là slug cũ còn trong 90 ngày, BR-98.9); cơ sở bị khóa (BR-75): 403 `TENANT_LOCKED`, không kèm lý do. Gói hết hạn (BR-82): tìm giờ và tạo giữ chỗ trả 402 `SUBSCRIPTION_EXPIRED`; xem và trả giữ chỗ vẫn dùng được. Cơ sở đang dùng thử (BR-81): tìm giờ vẫn trả giờ trống, tạo giữ chỗ trả 403 `BOOKING_NOT_OPEN`; xem và trả giữ chỗ vẫn dùng được. Kiểm `Origin` như mọi request ghi ([Quy ước API](../api/index.md#xác-thực)) |
 | BR-97.2 | Chi nhánh phải thuộc cơ sở và đang dùng. Biến thể phải chưa xóa, thuộc dịch vụ đang dùng và nhận đặt online. Người khách chọn (`staffId`) phải đang nhận khách ở chi nhánh đó (BR-95.10), nhận đặt online (BR-95.22) và có kỹ năng làm dịch vụ (BR-03). Sai một trong các điều đó: 404 `NOT_FOUND`, như id không có |
 | BR-97.3 | Một yêu cầu có 1 đến 4 mục (BR-18, BR-19); ngoài khoảng đó: 400 `VALIDATION_FAILED`. Ngày là ngày địa phương `YYYY-MM-DD` của chi nhánh. Ngày trước hôm nay hoặc sau hôm nay cộng `max_days_ahead` (BR-06) không có giờ nào: tìm giờ trả danh sách rỗng mà không tính |
 
@@ -63,7 +63,7 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 | Mã | Quy tắc |
 |---|---|
 | BR-97.9 | Tạo giữ chỗ là một transaction: (1) trả giữ chỗ cũ của cùng trình duyệt (BR-97.11); (2) dựng đầu vào như BR-97.4 đến BR-97.6 rồi kiểm lại giờ khách chọn bằng lõi; (3) trả các giữ chỗ đã quá hạn trên những tài nguyên sắp dùng; (4) ghi lịch hẹn, các mục và các đặt chỗ tài nguyên. Giờ khách chọn phải nằm trên lưới (BR-58) và, ở chế độ `staggered`, các giờ cách nhau không quá 60 phút (BR-19); không thì 400 `VALIDATION_FAILED`. Kiểm lại thấy giờ không còn đặt được: 409 `SLOT_UNAVAILABLE` |
-| BR-97.10 | Lịch hẹn ghi `status = 'held'`, `channel = 'online'`, chưa có khách, `starts_at` là giờ bắt đầu sớm nhất của các mục, `ends_at` là giờ xong muộn nhất (BR-51), `hold_expires_at = now + hold_minutes`. Mỗi mục ghi vị trí, biến thể, người được xếp, `staff_choice` (`chosen` khi khách chọn người, `any` khi "Bất kỳ ai"), giá và giờ khách thấy. Mỗi đoạn của mục ghi một `resource_bookings` trên từng tài nguyên đoạn đó chiếm, `kind` theo loại đoạn; mỗi dọn dẹp ghi một dòng `kind = 'cleanup'` (BR-52). Mọi dòng có `status = 'hold'` và `expires_at = hold_expires_at` |
+| BR-97.10 | Lịch hẹn ghi `status = 'held'`, `channel = 'online'`, `mode` là chế độ của yêu cầu (để xác nhận biết có người đi cùng hay không, BR-98.19), chưa có khách, `starts_at` là giờ bắt đầu sớm nhất của các mục, `ends_at` là giờ xong muộn nhất (BR-51), `hold_expires_at = now + hold_minutes`. Mỗi mục ghi vị trí, biến thể, người được xếp, `staff_choice` (`chosen` khi khách chọn người, `any` khi "Bất kỳ ai"), giá và giờ khách thấy. Mỗi đoạn của mục ghi một `resource_bookings` trên từng tài nguyên đoạn đó chiếm, `kind` theo loại đoạn; mỗi dọn dẹp ghi một dòng `kind = 'cleanup'` (BR-52). Mọi dòng có `status = 'hold'` và `expires_at = hold_expires_at` |
 | BR-97.11 | Mỗi trình duyệt có tối đa một giữ chỗ ([T-23](../decisions/t23-customer-site-api.md)). Cookie trỏ tới một giữ chỗ còn hạn thì bước (1) chuyển lịch hẹn đó sang `cancelled` (`cancelled_by = 'customer'`) và các đặt chỗ của nó sang `released`. Transaction thất bại thì giữ chỗ cũ còn nguyên |
 | BR-97.12 | Exclusion constraint chặn bước (4) (BR-01, hai khách cùng giữ một giờ): transaction hủy cả, trả 409 `SLOT_TAKEN` |
 | BR-97.13 | 409 `SLOT_UNAVAILABLE` và `SLOT_TAKEN` kèm `suggestions`: tối đa 3 giờ của cùng ngày, cùng chế độ, gần giờ khách chọn nhất, tính lại sau khi transaction kết thúc. Gần nhất theo khoảng cách tới giờ khách chọn, cách đều thì giờ sớm hơn trước. Chế độ `group` không còn giờ chung thì lấy từ gợi ý giờ lệch nhau, và `staggered` cũng vậy; khi đó khoảng cách tính theo giờ bắt đầu sớm nhất của gợi ý |
@@ -106,7 +106,7 @@ stateDiagram-v2
   [*] --> held: tạo giữ chỗ
   held --> expired: quá hold_expires_at (job hoặc lần giữ chỗ sau)
   held --> cancelled: khách trả, hoặc giữ giờ khác
-  held --> confirmed: xác nhận mã email (trang đặt lịch công khai)
+  held --> confirmed: xác nhận mã email (BR-98.22)
 ```
 
 ## Tiêu chí chấp nhận
@@ -192,9 +192,19 @@ Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy t�
 |---|---|---|---|---|
 | AC-344 | Lan giữ Cắt ngắn 13:30, giữ chỗ tạo lúc 10:10:30 nên hết hạn lúc 10:20:30 | Tìm giờ Cắt ngắn, chọn Lan, lúc 10:20:10; rồi lúc 10:20:45; rồi tạo giữ chỗ 13:30 lúc 10:20:45 | Kết quả đầu bắt đầu ở 14:15; kết quả sau bắt đầu ở 13:30; giữ chỗ mới được tạo, giữ chỗ cũ thành `expired` | BR-97.6 |
 
+### Dùng thử
+
+AC-345 làm ở bước Đ1 của kế hoạch Trang đặt lịch (#2); AC-346 ở Đ1 (#3, #4) và Đ2 (gửi mã và xác nhận, [Xác nhận lịch](./booking-confirm.md)).
+
+| # | Cho | Khi | Thì | Quy tắc |
+|---|---|---|---|---|
+| AC-345 | Gói `toc-may` đang dùng thử theo `Clock` giả (ngày thứ 7) | Tìm giờ Cắt ngắn ngày 07/11; tạo giữ chỗ | 200 có giờ trống; 403 `BOOKING_NOT_OPEN`; không dòng nào được ghi, không có `Set-Cookie` | BR-97.1 |
+| AC-346 | Như AC-345 | Xem giữ chỗ; trả giữ chỗ; gửi mã; xác nhận; rồi đồng hồ giả tới đúng `trial_ends_at` và tạo giữ chỗ | 404 `HOLD_NOT_FOUND`; 204; 403 `BOOKING_NOT_OPEN`; 403 `BOOKING_NOT_OPEN`; rồi 402 `SUBSCRIPTION_EXPIRED` | BR-97.1, BR-98.25 |
+
 ## Liên quan
 
 - [API Đặt lịch](../api/booking.md)
+- [Danh mục công khai, xác nhận lịch và hồ sơ khách](./booking-confirm.md)
 - [Thuật toán tính giờ trống](../architecture/availability-algorithm.md)
 - [Mô hình dữ liệu, mục 7](../architecture/erd.md#7-đặt-lịch)
 - [T-23](../decisions/t23-customer-site-api.md)
