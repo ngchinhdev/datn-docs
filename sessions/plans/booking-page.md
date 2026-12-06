@@ -17,7 +17,8 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | ---- | ----------- | -------- | -- |
 | Đ0 | `datn-docs`, `docs/booking-page-d0` | Tài liệu: trang tính năng, API #5 đến #10, màn hình, D-17, T-24, ERD, kế hoạch này | |
 | Đ1 | `datn-saas`, `feat/site-catalog`; `datn-docs`, `docs/booking-page-d1` | API #5 đến #7, `currentSlug` ở 404, dùng thử (R) | AC-345, AC-346 (#3, #4), AC-350 đến 362, AC-372 (#5 đến #7) |
-| Đ2 | `datn-saas`, `feat/site-confirm`; `datn-docs`, `docs/booking-page-d2` | Bảng khách, mã xác nhận, xác nhận lịch, phiên khách, hai email | AC-346 (#8, #9), AC-363 đến 371, AC-372 (#8 đến #10), AC-373 đến 392 |
+| Đ2a | `datn-saas`, `feat/site-otp`; `datn-docs`, `docs/booking-page-d2a` | Bảng khách, `mode`, mã xác nhận (#8), email mã, đọc phiên khách (#10) | AC-346 (#8), AC-363 đến 366, AC-370, AC-371, AC-372 (#8, #10), AC-390, AC-391 (#10), AC-392 (#10) |
+| Đ2b | `datn-saas`, `feat/site-confirm`; `datn-docs`, `docs/booking-page-d2b` | Xác nhận lịch (#9), hồ sơ khách, tạo phiên, outbox, email đã đặt lịch | AC-346 (#9), AC-367 đến 369, AC-372 (#9), AC-373 đến 389, AC-391 (xác nhận), AC-392 (xác nhận) |
 | Đ3 | `datn-saas`, `feat/site-web`; `datn-docs`, `docs/booking-page-d3` | Web: tên miền con, MH-11, MH-12 nối API | AC-393, 394, 399 |
 | Đ4 | `datn-saas`, `feat/site-e2e`; `datn-docs`, `docs/booking-page-d4` | Playwright cả luồng (đọc mã qua Mailpit) và axe | AC-395 đến 398 |
 
@@ -31,7 +32,7 @@ Chưa làm: đặt cọc và MH-15, đăng nhập khách và Lịch của tôi (
 - Schema Zod của #5 đến #7 ở `packages/shared/src/booking.ts`. Hàm thuần dựng giá "từ" và giá theo cấp dùng lại `anyonePrice`, `priceFrom`, `priceRange` của `shared`.
 - #5 đọc `tenants`, `tenant_profiles`, chi nhánh đang dùng, giờ mở cửa, ngày đặc biệt, `booking_policies`, gói. #6 đọc dịch vụ theo nhóm, chỉ những dịch vụ có người đủ điều kiện. #7 dựng đầu vào một lần (`BookingRepository.read`) rồi gọi `findSlots` cho từng người và cho "Bất kỳ ai".
 - Giới hạn theo IP của #5 đến #7: một bộ đếm chung, 120 mỗi phút.
-- Check route `/v1/sites` (K3) cập nhật: route có `@SiteBooking()` là #1, #2, #7 (và #8, #9 ở Đ2).
+- Check route `/v1/sites` (K3) cập nhật: route có `@SiteBooking()` là #1, #2, #7 (và #8, #9 ở Đ2a, Đ2b).
 - `pnpm sync:openapi` ở `datn-docs`: trang tham chiếu của nhóm có #5 đến #7; thêm link "Tham chiếu" vào `api/booking.md`.
 
 ### Xong khi
@@ -42,22 +43,38 @@ Chưa làm: đặt cọc và MH-15, đăng nhập khách và Lịch của tôi (
 - [ ] Trang tham chiếu API có #5 đến #7.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
-## Đ2. Bảng, mã xác nhận, xác nhận lịch, phiên, hai email
+## Đ2a. Bảng, mã xác nhận (#8), đọc phiên khách (#10)
 
 - Migration: `customers`, `customer_sessions`, `otp_requests` (RLS ENABLE và FORCE, khóa ngoại kèm `tenant_id`, `check (email = lower(email))`, chỉ mục `otp_requests (tenant_id, email, created_at desc)`); `appointments` thêm `mode` (mặc định `chain`; điền cho các giữ chỗ đang có), `contact_name`, `contact_phone_e164`, khóa ngoại `customer_id`; `booking_policies` thêm `otp_ttl_minutes` (10), `otp_max_attempts` (5).
 - #2 và #3 trả thêm `mode`. Sửa schema `shared`.
-- Domain thuần: chọn hồ sơ khách (BR-98.27 đến 98.29), kiểm mã (BR-98.21), kế hoạch xác nhận. Không import Nest hay Drizzle.
-- `OtpChannel` với bản email; hai mẫu email của MH-23 (mã, đã đặt lịch) qua hàng đợi mail, tệp `.ics` đính kèm; sự kiện xác nhận qua outbox.
-- #8, #9, #10; guard đọc phiên khách (cookie `__Host-sapio_customer`, `tenant_id` phải khớp); giới hạn theo IP.
-- Số lần sai của mã ghi ở transaction riêng, commit trước phần còn lại của #9 (BR-98.21).
+- `OtpChannel` với bản email; mẫu email mã (MH-23) qua hàng đợi mail.
+- #8: giữ chỗ hiện tại, mã 6 số, gửi lại 60 giây, 5 mã mỗi giờ, giới hạn theo IP.
+- Guard đọc phiên khách (cookie `__Host-sapio_customer`, `tenant_id` phải khớp) và #10. Test #10 tạo phiên bằng dữ liệu mẫu, chưa qua #9.
 - `pnpm sync:openapi`.
 
 ### Xong khi
 
 - [ ] Như Đ1, cộng `pnpm test:e2e` của API.
-- [ ] AC-346 (#8, #9), AC-363 đến 371, AC-372 (#8 đến #10), AC-373 đến 392 có test; AC-374 chèn lỗi ghi outbox; AC-387 hai xác nhận song song; không mock DB.
-- [ ] Email đọc qua Mailpit trong test tích hợp.
-- [ ] Trang tham chiếu API có #8 đến #10.
+- [ ] AC-346 (#8), AC-363 đến 366, AC-370, AC-371, AC-372 (#8, #10), AC-390, AC-391 (#10), AC-392 (#10) có test; không mock DB.
+- [ ] Email mã đọc qua Mailpit trong test tích hợp.
+- [ ] Trang tham chiếu API có #8 và #10.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## Đ2b. Xác nhận lịch (#9), hồ sơ khách, phiên, outbox, email đã đặt lịch
+
+- Domain thuần: chọn hồ sơ khách (BR-98.27 đến 98.29), kiểm mã (BR-98.21), kế hoạch xác nhận. Không import Nest hay Drizzle.
+- #9 trong một transaction (BR-98.22); số lần sai của mã ghi ở transaction riêng, commit trước phần còn lại (BR-98.21).
+- Tạo phiên khách, đặt cookie, xóa cookie giữ chỗ (BR-98.33, BR-98.34).
+- Outbox: bảng sự kiện, ghi trong transaction của #9, worker chuyển sang hàng đợi mail (T-09).
+- Email đã đặt lịch (MH-23) kèm `.ics`, một email cho cả nhóm.
+- `pnpm sync:openapi`.
+
+### Xong khi
+
+- [ ] Như Đ2a.
+- [ ] AC-346 (#9), AC-367 đến 369, AC-372 (#9), AC-373 đến 389, AC-391 và AC-392 (phần xác nhận) có test; AC-374 chèn lỗi ghi outbox; AC-387 hai xác nhận song song; không mock DB.
+- [ ] Email đã đặt lịch đọc qua Mailpit trong test tích hợp.
+- [ ] Trang tham chiếu API có #9.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Đ3. Web
@@ -85,6 +102,8 @@ Chưa làm: đặt cọc và MH-15, đăng nhập khách và Lịch của tôi (
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Prompt Đ0
+
+Quyết định U của prompt dưới đây đã đổi: không ghép hồ sơ theo số điện thoại (D-17, BR-98.27); bước Đ2 tách thành Đ2a và Đ2b ở bảng trên.
 
 ````text
 # Prompt Đ0: tài liệu trang đặt lịch và xác nhận lịch
