@@ -1,29 +1,42 @@
 ---
 title: Đặt lịch (trang khách)
-description: Tìm giờ trống của một chi nhánh trong một ngày, tạo, xem và trả giữ chỗ. Không cần đăng nhập; giữ chỗ gắn với trình duyệt bằng cookie.
+description: Danh mục công khai, tìm giờ trống, giữ chỗ, gửi mã và xác nhận lịch, đọc hồ sơ để điền sẵn. Không cần đăng nhập; giữ chỗ gắn với trình duyệt bằng cookie, phiên khách có sau khi xác nhận.
 ---
 
-Nghiệp vụ ở [Tìm giờ và giữ chỗ](../features/booking.md). Quy ước chung (lỗi, `Origin`, thời gian, tiền) ở [Quy ước API](./index.md).
+Nghiệp vụ ở [Tìm giờ và giữ chỗ](../features/booking.md) (#1 đến #4) và [Danh mục công khai, xác nhận lịch và hồ sơ khách](../features/booking-confirm.md) (#5 đến #10). Quy ước chung (lỗi, `Origin`, thời gian, tiền) ở [Quy ước API](./index.md).
 
 ## Danh sách
 
-Mọi endpoint nằm dưới `/v1/sites/{slug}` và đi qua `SiteGuard` ([T-23](../decisions/t23-customer-site-api.md)), không cần phiên.
+Mọi endpoint nằm dưới `/v1/sites/{slug}` và đi qua `SiteGuard` ([T-23](../decisions/t23-customer-site-api.md)), không cần phiên. Cột `@SiteBooking()` cho biết route có bị chặn khi gói hết hạn (402) và khi dùng thử (403, chỉ với `POST`).
 
-| # | Endpoint | Thành công | Lỗi nghiệp vụ | Quy tắc |
-|---|---|---|---|---|
-| 1 | `GET /v1/sites/{slug}/availability` | 200 | | BR-97.2 đến 97.8 |
-| 2 | `POST /v1/sites/{slug}/holds` | 201 | `SLOT_UNAVAILABLE`, `SLOT_TAKEN` | BR-97.9 đến 97.15 |
-| 3 | `GET /v1/sites/{slug}/holds/current` | 200 | `HOLD_NOT_FOUND` | BR-97.16 |
-| 4 | `DELETE /v1/sites/{slug}/holds/current` | 204 | | BR-97.16 |
+| # | Endpoint | Thành công | Lỗi nghiệp vụ | `@SiteBooking()` | Quy tắc |
+|---|---|---|---|---|---|
+| 1 | `GET /v1/sites/{slug}/availability` | 200 | | Có | BR-97.2 đến 97.8 |
+| 2 | `POST /v1/sites/{slug}/holds` | 201 | `SLOT_UNAVAILABLE`, `SLOT_TAKEN`, `BOOKING_NOT_OPEN` | Có | BR-97.9 đến 97.15 |
+| 3 | `GET /v1/sites/{slug}/holds/current` | 200 | `HOLD_NOT_FOUND` | Không | BR-97.16 |
+| 4 | `DELETE /v1/sites/{slug}/holds/current` | 204 | | Không | BR-97.16 |
+| 5 | `GET /v1/sites/{slug}` | 200 | | Không | BR-98.1, 98.2, 98.9 |
+| 6 | `GET /v1/sites/{slug}/branches/{branchId}/services` | 200 | | Không | BR-98.3, 98.4 |
+| 7 | `GET /v1/sites/{slug}/branches/{branchId}/staff` | 200 | | Có | BR-98.5 đến 98.8 |
+| 8 | `POST /v1/sites/{slug}/holds/current/otp` | 202 | `HOLD_NOT_FOUND`, `HOLD_EXPIRED`, `OTP_RESEND_TOO_SOON`, `BOOKING_NOT_OPEN` | Có | BR-98.10 đến 98.16 |
+| 9 | `POST /v1/sites/{slug}/holds/current/confirm` | 200 | `HOLD_NOT_FOUND`, `HOLD_EXPIRED`, `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `BOOKING_NOT_OPEN` | Có | BR-98.17 đến 98.35 |
+| 10 | `GET /v1/sites/{slug}/me` | 200 | | Không | BR-98.36, 98.37 |
 
 ## Thứ tự chung
 
 1. `POST`, `DELETE`: kiểm nguồn gốc như [Quy ước API](./index.md#xác-thực): 403 `ORIGIN_NOT_ALLOWED`. Bước này đứng trước `SiteGuard`, nên `POST` từ nguồn lạ tới slug không có cũng nhận 403.
-2. `SiteGuard`: slug không phải slug hiện tại của cơ sở nào: 404 `NOT_FOUND`. Cơ sở bị khóa: 403 `TENANT_LOCKED`. Với #1 và #2, gói hết hạn: 402 `SUBSCRIPTION_EXPIRED`. Guard đặt `app.tenant_id` cho RLS (T-07).
-3. Giới hạn theo IP trong cơ sở (BR-97.18): 429 `RATE_LIMITED` kèm `Retry-After`.
+2. `SiteGuard`:
+   1. slug không phải slug hiện tại của cơ sở nào: 404 `NOT_FOUND`, kèm `currentSlug` khi là slug cũ còn trong 90 ngày (BR-98.9);
+   2. cơ sở bị khóa: 403 `TENANT_LOCKED`;
+   3. route `@SiteBooking()` và gói hết hạn: 402 `SUBSCRIPTION_EXPIRED`;
+   4. route `@SiteBooking()` có phương thức `POST` (#2, #8, #9) và cơ sở đang dùng thử: 403 `BOOKING_NOT_OPEN` (BR-97.1).
+
+   Guard đặt `app.tenant_id` cho RLS (T-07).
+3. Giới hạn theo IP trong cơ sở (BR-97.18, BR-98.15): 429 `RATE_LIMITED` kèm `Retry-After`.
 4. Tham số hoặc body sai schema: 400 `VALIDATION_FAILED`. Body không nhận trường lạ.
-5. Chi nhánh, biến thể, người được chọn không dùng được (BR-97.2): 404 `NOT_FOUND`.
-6. Các bước riêng của từng endpoint. Việc ghi nằm trong một transaction qua `withTenant()`.
+5. Phiên khách (#9, #10): đọc cookie `__Host-sapio_customer`; phiên của cơ sở khác, hết hạn hoặc đã thu hồi là không có phiên (BR-98.35). #10 không có phiên: 401 `UNAUTHENTICATED`; #9 coi như khách chưa có phiên.
+6. Chi nhánh, biến thể, người được chọn không dùng được (BR-97.2): 404 `NOT_FOUND`.
+7. Các bước riêng của từng endpoint. Việc ghi nằm trong một transaction qua `withTenant()`.
 
 ## Giới hạn theo IP
 
@@ -32,6 +45,10 @@ Mọi endpoint nằm dưới `/v1/sites/{slug}` và đi qua `SiteGuard` ([T-23](
 | #1 | 120 mỗi phút |
 | #2 | 20 mỗi 10 phút |
 | #3 và #4 | 60 mỗi phút, đếm chung cho cả hai |
+| #5, #6, #7 | 120 mỗi phút, đếm chung cho cả ba |
+| #8 | 10 mỗi 10 phút |
+| #9 | 20 mỗi 10 phút |
+| #10 | 60 mỗi phút |
 
 ## Mã lỗi của nhóm này
 
@@ -39,9 +56,17 @@ Mọi endpoint nằm dưới `/v1/sites/{slug}` và đi qua `SiteGuard` ([T-23](
 |---|---|---|---|
 | 409 | `SLOT_UNAVAILABLE` | `suggestionMode`, `suggestions` | Kiểm lại lúc giữ chỗ thấy giờ không còn đặt được (BR-97.9) |
 | 409 | `SLOT_TAKEN` | `suggestionMode`, `suggestions` | Có người giữ cùng tài nguyên, cùng giờ trước khi transaction ghi xong (BR-97.12) |
-| 404 | `HOLD_NOT_FOUND` | | Trình duyệt không có giữ chỗ còn hạn (BR-97.16) |
+| 404 | `HOLD_NOT_FOUND` | | Trình duyệt không có giữ chỗ còn hạn (BR-97.16); ở #8 và #9: không có giữ chỗ nào đang chờ xác nhận (BR-98.10) |
+| 409 | `HOLD_EXPIRED` | | #8 và #9: giữ chỗ của trình duyệt đã quá hạn (BR-98.10) |
+| 403 | `BOOKING_NOT_OPEN` | | Cơ sở đang dùng thử (BR-81): tạo giữ chỗ, gửi mã, xác nhận (BR-97.1) |
+| 400 | `OTP_INVALID` | `attemptsLeft` (4, 3, 2, 1) | Mã sai (BR-98.12) |
+| 410 | `OTP_EXPIRED` | | Mã hết hạn, đã dùng, đã bị thay hoặc chưa từng gửi (BR-98.21) |
+| 410 | `OTP_ATTEMPTS_EXCEEDED` | | Mã đã bị hủy vì nhập sai đủ `otp_max_attempts` lần (BR-98.12) |
+| 429 | `OTP_RESEND_TOO_SOON` | `Retry-After` (giây còn chờ) | Gửi lại mã chưa đủ 60 giây (BR-98.13) |
 
 `suggestions` có tối đa 3 phần tử, cùng dạng phần tử của `slots` ở #1 (BR-97.13). `suggestionMode` là `chain`, `group` hoặc `staggered`: chế độ của các gợi ý, để web giữ lại đúng chế độ khi khách chọn một gợi ý.
+
+`OTP_EXPIRED` và `OTP_ATTEMPTS_EXCEEDED` là 410 như `RESET_LINK_INVALID`: mã một lần không còn dùng được. Quá 5 mã mỗi giờ cho một email (BR-98.14) dùng mã chung 429 `RATE_LIMITED`.
 
 ## 1. Tìm giờ
 
@@ -126,6 +151,7 @@ Trả về 201, kèm `Set-Cookie: __Host-sapio_hold=…; Max-Age=600; Path=/; Se
   "expiresAt": "2026-11-06T13:10:00.000Z",
   "branchId": "0193…",
   "date": "2026-11-07",
+  "mode": "chain",
   "start": "09:00",
   "finish": "10:45",
   "items": [
@@ -144,7 +170,7 @@ Trả về 201, kèm `Set-Cookie: __Host-sapio_hold=…; Max-Age=600; Path=/; Se
 }
 ```
 
-- `holdId` là id của lịch hẹn. `staff` là hồ sơ công khai của người được xếp (BR-15).
+- `holdId` là id của lịch hẹn. `mode` là chế độ của yêu cầu (`chain`, `group` hoặc `staggered`), để web biết có cần tên người đi cùng ở bước xác nhận (BR-98.19). `staff` là hồ sơ công khai của người được xếp (BR-15).
 - Thân lỗi 409:
 
 ```json
@@ -175,3 +201,247 @@ Tham chiếu: [Trả giữ chỗ hiện tại](./reference/booking/bookingReleas
 `DELETE /v1/sites/{slug}/holds/current`
 
 Giữ chỗ còn hạn thì chuyển lịch hẹn sang `cancelled` (`cancelled_by = 'customer'`) và các đặt chỗ sang `released`. Luôn trả 204 và xóa cookie (`Max-Age=0`).
+
+## 5. Cơ sở và chi nhánh
+
+`GET /v1/sites/{slug}`
+
+Trả về 200:
+
+```json
+{
+  "tenant": {
+    "name": "Salon Tóc Mây",
+    "slug": "toc-may",
+    "monogram": "M",
+    "brandColor": "#B4532A",
+    "logoUrl": null
+  },
+  "bookingStatus": "open",
+  "minLeadMinutes": 120,
+  "maxDaysAhead": 30,
+  "holdMinutes": 10,
+  "branches": [
+    {
+      "id": "0193…",
+      "name": "Tóc Mây Quận 3",
+      "address": "120 Võ Văn Tần, Phường Bàn Cờ, TP.HCM",
+      "phone": "+842839301234",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "slotStepMinutes": 15,
+      "openingHours": [
+        { "weekday": 1, "opens": "08:00", "closes": "12:00" },
+        { "weekday": 1, "opens": "13:30", "closes": "20:00" }
+      ],
+      "specialDays": [{ "date": "2026-11-16", "note": "Nghỉ bảo trì", "windows": [] }]
+    }
+  ]
+}
+```
+
+- `bookingStatus` là `open`, `trial` hoặc `closed` (BR-98.2). Với `trial` và `closed`, thân vẫn đủ; web quyết định hiển thị (BR-98.39).
+- `branches` là chi nhánh đang dùng, sắp theo `name`. `openingHours` và `specialDays` cùng dạng và cùng quy ước `weekday` (0 là Chủ Nhật) như [Chi nhánh và tài nguyên](./branch-settings.md#3-chi-tiết-chi-nhánh); `specialDays` chỉ gồm ngày từ hôm nay đến hôm nay cộng `maxDaysAhead` ngày (BR-98.1).
+- `monogram` là chữ viết tắt hiện khi chưa có `logoUrl`.
+- Slug cũ còn trong 90 ngày: 404 `NOT_FOUND` có thêm `"currentSlug": "toc-may-q3"` (BR-98.9).
+
+## 6. Dịch vụ của một chi nhánh
+
+`GET /v1/sites/{slug}/branches/{branchId}/services`
+
+Chi nhánh phải thuộc cơ sở và đang dùng, không thì 404 `NOT_FOUND` (BR-97.2). Trả về 200:
+
+```json
+{
+  "branchId": "0193…",
+  "groups": [
+    {
+      "id": "0193…",
+      "name": "Nhuộm và uốn",
+      "services": [
+        {
+          "id": "0193…",
+          "name": "Nhuộm",
+          "description": "Nhuộm màu thời trang, tư vấn màu trước khi làm.",
+          "variants": [
+            {
+              "id": "0193…",
+              "name": "Tóc ngắn",
+              "durationMinutes": 105,
+              "waitMinutes": 45,
+              "priceVnd": 500000,
+              "priceMaxVnd": 550000
+            }
+          ]
+        }
+      ]
+    },
+    { "id": null, "name": "Khác", "services": [] }
+  ]
+}
+```
+
+- `groups` theo thứ tự cơ sở đặt; nhóm "Khác" (`id` là `null`) chỉ có khi còn dịch vụ không nhóm, và đứng cuối (BR-98.3).
+- `priceVnd` là giá "Bất kỳ ai", `priceMaxVnd` là giá cao nhất khi chọn đích danh (BR-98.4). Web hiện "từ {priceVnd}" khi hai số khác nhau hoặc dịch vụ có nhiều biến thể, và đúng `priceVnd` khi chỉ có một biến thể và hai số bằng nhau.
+- `durationMinutes` là phần khách thấy (BR-51), đã gồm `waitMinutes`.
+- Không có `depositVnd`: cọc làm ở giai đoạn 4 (BR-29).
+
+## 7. Người làm của một biến thể trong một ngày
+
+`GET /v1/sites/{slug}/branches/{branchId}/staff?variantId=&date=`
+
+| Tham số | Ghi chú |
+|---|---|
+| `variantId` | uuid, bắt buộc. Biến thể phải dùng được ở chi nhánh (BR-97.2), không thì 404 `NOT_FOUND` |
+| `date` | `YYYY-MM-DD`, ngày theo giờ chi nhánh, bắt buộc |
+
+Trả về 200:
+
+```json
+{
+  "branchId": "0193…",
+  "variantId": "0193…",
+  "date": "2026-11-07",
+  "anyone": { "priceVnd": 500000, "earliest": "09:00", "fullyBooked": false },
+  "staff": [
+    {
+      "id": "0193…",
+      "displayName": "Mai",
+      "title": "Thợ chính",
+      "specialty": "Nhuộm màu thời trang",
+      "priceVnd": 550000,
+      "earliest": null,
+      "fullyBooked": true
+    },
+    {
+      "id": "0193…",
+      "displayName": "Lan",
+      "title": "Thợ",
+      "specialty": "",
+      "priceVnd": 500000,
+      "earliest": "09:00",
+      "fullyBooked": false
+    }
+  ]
+}
+```
+
+- `anyone` đứng riêng, và web hiện nó trước `staff` (BR-14). `staff` theo thứ tự cột trên lịch (BR-98.5).
+- `earliest` là `HH:mm` giờ chi nhánh, hoặc `null` khi `fullyBooked` là `true` (BR-98.7). Người "Hết giờ ngày này" vẫn có trong danh sách.
+- Chỉ có hồ sơ công khai (BR-98.6). `id` là id của người, dùng làm `staffId` ở #1 và #2. `title` và `specialty` là chuỗi, rỗng khi không có.
+
+## 8. Gửi mã xác nhận
+
+`POST /v1/sites/{slug}/holds/current/otp`
+
+```json
+{ "email": "thu@example.com" }
+```
+
+Xử lý, sau các bước chung:
+
+1. Cookie `__Host-sapio_hold` phải trỏ tới lịch hẹn `held` còn hạn: không có thì 404 `HOLD_NOT_FOUND`, quá hạn thì 409 `HOLD_EXPIRED` (BR-98.10).
+2. Chuẩn hóa email (chữ thường, bỏ khoảng trắng hai đầu).
+3. Mã gần nhất của (cơ sở, email) gửi chưa đủ 60 giây: 429 `OTP_RESEND_TOO_SOON` (BR-98.13).
+4. Email đã đủ 5 mã trong 60 phút qua: 429 `RATE_LIMITED` (BR-98.14).
+5. Sinh mã, ghi `otp_requests` (BR-98.11), đưa email mã vào hàng đợi mail qua `OtpChannel` (BR-98.16). Mã cũ của (cơ sở, email) hết hiệu lực (BR-98.12). Không đổi `hold_expires_at`.
+
+Trả về 202, thân cùng dạng cho mọi email:
+
+```json
+{ "expiresAt": "2026-11-06T13:10:00.000Z", "resendAfter": "2026-11-06T13:01:00.000Z" }
+```
+
+`expiresAt` là hạn của mã, `resendAfter` là lúc được gửi lại.
+
+## 9. Xác nhận lịch
+
+`POST /v1/sites/{slug}/holds/current/confirm`
+
+```json
+{
+  "name": "Nguyễn Minh Thư",
+  "phone": "0912 345 678",
+  "email": "thu@example.com",
+  "dataConsent": true,
+  "marketingConsent": false,
+  "guests": [],
+  "code": "482193"
+}
+```
+
+| Trường | Ghi chú |
+|---|---|
+| `name` | 1 đến 100 ký tự |
+| `phone` | Số điện thoại Việt Nam, nhận `0912 345 678` và `+84912345678`; lưu dạng E.164 (BR-61) |
+| `email` | Email hợp lệ; hồ sơ được chọn theo email này (BR-98.27) |
+| `dataConsent` | Phải là `true` (BR-64) |
+| `marketingConsent` | Mặc định `false` |
+| `guests` | Tên người đi cùng, theo thứ tự các mục 2 đến `n`: `n − 1` tên khi lịch hẹn `mode` là `group` hoặc `staggered`, rỗng khi `chain` (BR-98.19) |
+| `code` | 6 chữ số. Bắt buộc, trừ khi phiên khách có email bằng `email` (BR-98.17) |
+
+Xử lý, sau các bước chung:
+
+1. Giữ chỗ như #8 bước 1; `guests` kiểm theo `mode` của lịch hẹn (400 `VALIDATION_FAILED` ở `guests`).
+2. Có phiên khách với email bằng `email` thì bỏ qua mã. Không thì kiểm mã theo BR-98.21: 410 `OTP_EXPIRED`, 400 `OTP_INVALID` kèm `attemptsLeft`, 410 `OTP_ATTEMPTS_EXCEEDED`. Lần sai được ghi dù các bước sau thất bại.
+3. Một transaction (BR-98.22): chọn hồ sơ khách (BR-98.27 đến 98.29), cập nhật lịch hẹn, mục và đặt chỗ, ghi mã đã dùng, tạo phiên, ghi sự kiện email xác nhận vào outbox.
+
+Trả về 200, kèm `Set-Cookie: __Host-sapio_customer=…; Max-Age=2592000; Path=/; Secure; HttpOnly; SameSite=Lax` và `Set-Cookie: __Host-sapio_hold=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax`:
+
+```json
+{
+  "appointmentId": "0193…",
+  "status": "confirmed",
+  "branchId": "0193…",
+  "date": "2026-11-07",
+  "mode": "chain",
+  "start": "09:00",
+  "finish": "10:45",
+  "items": [
+    {
+      "variantId": "0193…",
+      "serviceName": "Nhuộm",
+      "variantName": "Tóc ngắn",
+      "guestName": null,
+      "staff": { "id": "0193…", "displayName": "Mai" },
+      "staffChoice": "any",
+      "start": "09:00",
+      "end": "10:45",
+      "priceVnd": 500000
+    }
+  ],
+  "totalVnd": 500000,
+  "contact": { "name": "Nguyễn Minh Thư", "phone": "+84912345678", "email": "thu@example.com" }
+}
+```
+
+`items` cùng dạng như thân #2, thêm `guestName` (`null` cho người đặt). `contact` là bản chụp liên hệ của lịch hẹn (BR-98.30).
+
+Thân lỗi `OTP_INVALID`:
+
+```json
+{
+  "status": 400,
+  "code": "OTP_INVALID",
+  "detail": "Mã chưa đúng.",
+  "attemptsLeft": 4,
+  "requestId": "0193…"
+}
+```
+
+## 10. Hồ sơ để điền sẵn
+
+`GET /v1/sites/{slug}/me`
+
+Cần phiên khách của cơ sở này (BR-98.35); không có thì 401 `UNAUTHENTICATED`. Trả về 200:
+
+```json
+{
+  "name": "Nguyễn Minh Thư",
+  "phone": "+84912345678",
+  "email": "thu@example.com",
+  "marketingConsent": false,
+  "dataConsentAt": "2026-11-06T13:00:00.000Z"
+}
+```
+
+`phone` là `null` khi hồ sơ chưa có số (BR-98.29). Gói hết hạn vẫn đọc được (BR-98.37).

@@ -72,7 +72,7 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 
 - [ ] Thuật toán tính giờ trống (BT1) viết theo TDD; thuật toán vét cạn làm đối chứng; property-based test
 - [ ] `resource_bookings` + exclusion constraint + giữ chỗ 10 phút + job dọn (BT2); test 100 request đồng thời ([kế hoạch](./holds.md))
-- [ ] Trang đặt lịch công khai: chọn chi nhánh, dịch vụ, nhân viên/"bất kỳ ai", giờ; OTP qua email
+- [ ] Trang đặt lịch công khai: chọn chi nhánh, dịch vụ, nhân viên/"bất kỳ ai", giờ; OTP qua email ([kế hoạch](./booking-page.md))
 - [ ] Phân công "bất kỳ ai" theo quy tắc cấu hình
 - [ ] Chuỗi dịch vụ nối tiếp; đặt theo nhóm (nhiều người)
 - [ ] Lịch lễ tân realtime: xem theo nhân viên/tài nguyên, kéo thả có kiểm tra ràng buộc, khách vãng lai, check-in

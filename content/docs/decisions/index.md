@@ -23,6 +23,7 @@ Mỗi quyết định một trang: bối cảnh, lựa chọn, lý do, hệ qu�
 | [D-14](./d14-confirm-and-free-slot-patterns.md) | Mẫu xác nhận thao tác và cách hiện giờ trống |
 | [D-15](./d15-trial-and-two-plans.md) | Dùng thử 7 ngày và hai gói Sapio, thay cho duyệt tay |
 | [D-16](./d16-beauty-only-scope.md) | Thu hẹp phạm vi: chỉ cơ sở làm đẹp, bỏ đa ngành và spa thú cưng |
+| [D-17](./d17-customer-identity-by-email.md) | Khách hàng nhận diện theo email, không ghép hồ sơ theo số điện thoại |
 
 ## Kỹ thuật
 
@@ -51,6 +52,7 @@ Mỗi quyết định một trang: bối cảnh, lựa chọn, lý do, hệ qu�
 | [T-21](./t21-i18n-next-intl.md) | Hai ngôn ngữ Việt và Anh bằng next-intl |
 | [T-22](./t22-signup-email-exposure.md) | Đăng ký: để lộ email đã có tài khoản, và cho đăng ký lại tài khoản chưa xác thực |
 | [T-23](./t23-customer-site-api.md) | API của trang khách: `/v1/sites/{slug}`, giữ chỗ gắn với trình duyệt bằng cookie |
+| [T-24](./t24-customer-otp-and-session.md) | Mã xác nhận và phiên của khách gộp một luồng |
 
 ## Nguồn
 

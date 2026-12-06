@@ -13,7 +13,10 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Lời mời | `invitation` | Một email, một vai trò, một phạm vi, link dùng một lần hết hạn sau 7 ngày (BR-78, BR-95.30) |
 | Đã gỡ | `disabledAt` | Thành viên không vào được cơ sở; dòng và dữ liệu giữ nguyên (BR-95.7) |
 | Chi nhánh | `branch` | Một địa điểm của khách thuê |
-| Khách hàng | `customer` | Người đặt lịch và trả tiền tại một khách thuê; nhận diện theo số điện thoại chuẩn hóa |
+| Khách hàng | `customer` | Người đặt lịch và trả tiền tại một khách thuê; nhận diện theo email; số điện thoại chuẩn hóa không dùng để chọn hồ sơ ([D-17](../decisions/d17-customer-identity-by-email.md)) |
+| Phiên khách | `customerSession` | Một trình duyệt đã xác nhận email ở một khách thuê; cookie `__Host-sapio_customer`, 30 ngày ([T-24](../decisions/t24-customer-otp-and-session.md)) |
+| Mã xác nhận | `otp` | 6 chữ số gửi tới email của khách để xác nhận lịch (BR-16, BR-98.11) |
+| Bản chụp liên hệ | `contactName`, `contactPhoneE164` | Tên và số điện thoại khách khai lúc xác nhận, lưu trên lịch hẹn (BR-98.30) |
 | Tài nguyên | `resource` | Thứ có hạn cần đặt chỗ: nhân viên, ghế, giường, phòng, bồn, máy |
 | Hồ sơ nhân viên | `staffProfile` | Hai lớp: công khai (`displayName`, `avatar`, `title`, `specialty`, `bookableOnline`) cho trang khách; nội bộ (`fullName`, `employeeCode`, `phone`) chỉ trong quản trị (BR-15) |
 | Loại tài nguyên | `resourceType` | Dịch vụ yêu cầu loại tài nguyên, hệ thống tự chọn tài nguyên cụ thể còn rảnh |
