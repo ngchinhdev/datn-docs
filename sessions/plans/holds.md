@@ -108,3 +108,84 @@ Bước K1 của BT2: bảng cho lịch hẹn, mục, đặt chỗ tài nguyên 
 - [ ] AC-342, AC-343 có test; test schema có đủ các ý ở trên.
 - [ ] Hai PR đều có mục "Tự quyết".
 ````
+
+## Prompt K2
+
+````text
+Bước K2 của BT2: lõi thêm hai hàm, dựng đầu vào cho lõi từ DB, và dịch vụ tìm giờ gọi được từ test. Chưa có controller, guard, giữ chỗ hay job.
+
+## Đọc trước
+- `datn-docs/sessions/plans/holds.md`: mục K2.
+- `datn-docs/content/docs/features/booking.md`: BR-97.2 đến 97.8, BR-97.10 (để hiểu `bookingRows` dùng vào đâu), AC-307 đến AC-319, cùng đoạn bối cảnh A, B ở đầu mục tiêu chí chấp nhận.
+- `datn-docs/content/docs/api/booking.md`: "Thứ tự chung" và "#1 Tìm giờ" (dạng trả về).
+- `datn-docs/content/docs/architecture/availability-algorithm.md`: mục 4 (bối cảnh A, B, VD1–VD10), mục 6 (VD11–VD15, 6.2, 6.5, 6.8), bảng "Đầu vào và đầu ra".
+- Code đang có: `packages/scheduling-core/src` (`multi.ts`, `brute-multi.ts`, `candidates.ts`, `types.ts`, `test-support/`), `apps/api/src/shifts` (`domain/local-time.ts`, `blocksOnDay` của `shifts.repository.ts`), `apps/api/src/branch-settings`, `apps/api/src/services`, `apps/api/src/staff`, `test/support/*-world.ts`, `test/support/fake-clock.ts`.
+
+## Nhánh
+- `datn-saas`: `feat/holds-input`; `datn-docs`: `docs/holds-k2`. Tách cả hai từ `main` mới nhất của remote GitHub (`git fetch origin main` ở datn-docs).
+- Commit theo từng việc. Push và mở hai PR. Không merge.
+
+## Phạm vi
+- **Không làm:** controller, `SiteGuard`, giữ chỗ, giá, gợi ý khi trùng, giới hạn theo IP, job, migration mới.
+- Không thêm thư viện. Không đổi kết quả của các hàm lõi đang có: test B1, B2 không sửa.
+
+## 1. Lõi (`packages/scheduling-core`)
+- `checkStaggeredStarts(req, starts)` đúng như bảng "Đầu vào và đầu ra":
+  - Mỗi mục một giờ. Không đòi lưới. Mỗi giờ nằm trong `day` và trong `policy` (kênh `online`).
+  - Giờ muộn nhất trừ giờ sớm nhất không quá 60 phút.
+  - Gán theo thứ tự 6.2, dùng chung phần quay lui với `findStaggeredGroupSlots` nếu được.
+  - Trả `MultiSlot` với `start` là giờ sớm nhất, `finish` là giờ xong muộn nhất; `null` nếu không đặt được.
+- `bookingRows(variant, slot)`: mỗi đoạn một dòng `{ resourceId, kind, interval }` trên từng tài nguyên đoạn đó chiếm (theo `slot.assignment`), cùng một dòng `cleanup` cho mỗi dọn dẹp. Khoảng tính từ `slot.origin`.
+- Bản vét cạn `bruteStaggeredStarts` ở `brute-multi.ts`.
+- Test:
+  - Ví dụ tay: Nhuộm ngắn lúc 09:00 ra đúng các dòng của AC-322; VD15 với giờ của gợi ý đầu.
+  - Thuộc tính (300 kịch bản):
+    - `checkStaggeredStarts` bằng `bruteStaggeredStarts` ở dãy giờ bất kỳ.
+    - Mọi gợi ý của `findStaggeredGroupSlots` qua được `checkStaggeredStarts` với đúng các giờ của nó.
+    - Cùng `starts` như nhau cho mọi mục thì kết quả trùng `checkGroupStart`.
+    - Hợp các dòng `bookingRows` của một `MultiSlot` không chồng nhau trên cùng tài nguyên và nằm trong `free`.
+- Xuất hai hàm ở `index.ts`; cập nhật bảng "Đầu vào và đầu ra" nếu chữ ký khác.
+
+## 2. Dựng đầu vào (`apps/api`, thư mục mới `src/booking`)
+- **Repository** (Drizzle, qua `withTenant()`) đọc cho một chi nhánh và một ngày:
+  - chi nhánh (bước lưới, múi giờ);
+  - `booking_policies`;
+  - giờ mở cửa hoặc ngày đặc biệt;
+  - tài nguyên đang dùng theo `sort`;
+  - tạm ngưng;
+  - ca của ngày nếu đã xếp ca;
+  - hồ sơ nhân viên (cấp, nhận đặt online, đang nhận khách ở chi nhánh), `staff_skills`;
+  - biến thể với đoạn, loại tài nguyên của đoạn, dọn dẹp;
+  - `resource_bookings` trạng thái `hold` hoặc `active` chồng lên ngày.
+  - Dùng lại truy vấn đang có (`blocksOnDay`…) thay vì viết lại.
+- **Hàm thuần** ở `src/booking/domain` dựng `MultiRequest` từ dữ liệu đã đọc, đúng BR-97.4 đến 97.6:
+  - Giờ địa phương đổi sang phút bằng `local-time.ts`.
+  - `policy`: `minNoticeMinutes = min_lead_minutes`, `maxAdvanceDays = max_days_ahead`.
+  - `channel = 'online'`.
+  - Bước "trừ nghỉ phép" là một hàm riêng, hiện chưa trừ gì vì chưa có bảng nghỉ phép (quyết định M), ghi chú chỗ này.
+  - Test đơn vị cho hàm thuần: ngày đặc biệt có khung và không khung, ngày chưa xếp ca, người không có khung, tạm ngưng, giữ chỗ quá hạn vẫn được đưa vào kèm `expiresAt`.
+- **Dịch vụ tìm giờ** `findAvailability(tenantId, query)` với `query = { branchId, date, mode, items[{ variantId, staffId? }] }`:
+  - BR-97.2: chi nhánh, biến thể, người không dùng được thì báo lỗi không tìm thấy theo cách các module khác đang làm. AC-304, AC-305 sẽ test qua HTTP ở K3; ở K2 chỉ cần test dịch vụ cho một trường hợp mỗi loại.
+  - BR-97.3: ngày ngoài khoảng (theo `Clock` và giờ chi nhánh) trả rỗng, không đọc thêm.
+  - BR-97.7: `chain` gọi `findChainSlots`; `group` gọi `findGroupSlots`, rỗng thì gọi thêm `findStaggeredGroupSlots`.
+  - BR-97.8: trả đúng dạng 200 của #1 ở trang API, giờ `HH:mm` theo giờ chi nhánh, không có id tài nguyên, không có giá.
+- **Zod:** schema của query và response #1 đặt ở `packages/shared` (quy tắc 8); K3 dùng lại cho controller.
+
+## 3. Test tích hợp (`test/integration/booking-availability.int-spec.ts`, Testcontainers)
+- Một `test/support/booking-world.ts` ghi bối cảnh A (Tóc Mây) và B (Lá Sen) vào DB như mục 4 của thuật toán, có hàm thêm lịch bận, giữ chỗ, ca, ngày đặc biệt, tạm ngưng. Đồng hồ giả qua `fake-clock.ts`.
+- AC-307 đến AC-319, mỗi AC ít nhất một test, tên bắt đầu bằng mã BR.
+  - AC-308, AC-309: kết quả bằng danh sách giờ trong tài liệu (viết thẳng vào test) và bằng lõi gọi trực tiếp với `MultiRequest` của ví dụ.
+  - Nếu cần dùng `fixtures.ts` của lõi từ `apps/api`, thêm một đường xuất riêng cho test (ví dụ `@datn/scheduling-core/fixtures`) và ghi vào "Tự quyết". Không xuất từ `index.ts`.
+  - AC-316: chạy hai lần với đồng hồ 10:20 và 10:26.
+- RLS: tìm giờ của `toc-may` không thấy `resource_bookings` của `la-sen`.
+
+## datn-docs
+- Chép prompt này vào `sessions/plans/holds.md` thành mục "Prompt K2" (sau "Prompt K1").
+- Sửa bảng "Đầu vào và đầu ra" và trang tính năng nếu code buộc phải khác, ghi lý do trong PR.
+- Thêm mục tiến độ K2 vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration` qua; E1 (`pnpm --filter @datn/scheduling-core e1`) vẫn 0 sai lệch.
+- [ ] AC-307 đến AC-319 có test qua dịch vụ.
+- [ ] Hai PR đều có mục "Tự quyết".
+````
