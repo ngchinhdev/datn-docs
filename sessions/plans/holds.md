@@ -189,3 +189,123 @@ Bước K2 của BT2: lõi thêm hai hàm, dựng đầu vào cho lõi từ DB, 
 - [ ] AC-307 đến AC-319 có test qua dịch vụ.
 - [ ] Hai PR đều có mục "Tự quyết".
 ````
+
+## Prompt K3
+
+````text
+# Prompt K3: API trang khách, giữ chỗ, job dọn, E2
+
+## Đọc trước
+
+- `datn-docs/sessions/plans/holds.md` (mục K3 và "Xong khi").
+- `datn-docs/content/docs/features/booking.md`: BR-97.1 đến 97.19, AC-300 đến 343.
+- `datn-docs/content/docs/api/booking.md`: bốn endpoint, thứ tự chung, giới hạn, mã lỗi.
+- `datn-docs/content/docs/decisions/t23-customer-site-api.md`, `t07-row-level-security.md`.
+- Code K2: `apps/api/src/booking/*`, `packages/scheduling-core/src/{multi,rows}.ts`.
+- Mẫu có sẵn: `src/tenancy/tenant.guard.ts`, `tenant-routes.check.ts`, `src/platform/http/rate-limit.*`, `src/mail/*` (BullMQ), `src/database/constraint-violation.ts`, `experiments/e1/`.
+
+## Nhánh
+
+- `datn-saas`: `feat/holds-api` từ `main`.
+- `datn-docs`: `docs/holds-k3` từ `main`.
+
+Mở PR, không tự merge.
+
+## Phạm vi
+
+Bốn endpoint của `api/booking.md`, `SiteGuard`, giới hạn theo IP đếm bằng Redis, job dọn giữ chỗ và E2. Không có web, OTP, `customers` hay xác nhận lịch hẹn.
+
+## 1. Sửa đầu vào của K2 (làm trước, commit riêng)
+
+`buildMultiRequest` nhận `now` chính xác. Trước khi làm tròn, nó **bỏ** mọi đặt chỗ `hold` có `expiresAt <= now`: giữ chỗ quá hạn là giờ trống (BR-97.6), dù job chưa chạy. Nếu không bỏ, giờ hết hạn đã làm tròn lên phút (`ceilMinute`) vẫn lớn hơn `now` làm tròn xuống, nên một giữ chỗ hết hạn lúc 10:20:30 còn bị coi là bận khi đã 10:20:45.
+
+Test đơn vị: giữ chỗ hết hạn lúc 10:20:30 với `now` là 10:20:45 thì giờ đó trống; với `now` là 10:20:10 thì bận.
+
+## 2. `SiteGuard` và `@SiteBooking()` (`src/site/` hoặc trong `tenancy/`, bạn chọn)
+
+- Thứ tự theo T-23: slug hiện tại → 404 `NOT_FOUND`; bị khóa → 403 `TENANT_LOCKED`, không kèm lý do; route có `@SiteBooking()` và gói hết hạn → 402 `SUBSCRIPTION_EXPIRED`. Dùng lại cách tính quyền gói của `TenantGuard`, không viết lại.
+- Guard không đòi phiên. Nó gắn `{ tenant }` vào request cho controller.
+- Thêm một check như `tenant-routes.check.ts`: mọi route dưới `/v1/sites/:slug` đều có `SiteGuard`, và chỉ #1, #2 có `@SiteBooking()`.
+
+## 3. Giới hạn theo IP (BR-97.18)
+
+- `ThrottlerModule` lưu bộ đếm trong Redis. Viết `ThrottlerStorage` trên kết nối Redis đang có (`src/redis`), **không thêm thư viện**. Đổi kho đếm áp dụng cho mọi route; ghi việc này vào "Tự quyết".
+- Route trang khách đếm theo khóa `ip + tenantId`: override `getTracker` trong một guard riêng, chạy sau `SiteGuard`. Hạn mức: #1 120/phút, #2 20/10 phút, #3 và #4 60/phút.
+- Test có cách tắt giới hạn cho AC-329 và E2 (biến môi trường hoặc provider), đừng để lọt sang production.
+
+## 4. Schema Zod (`packages/shared/src/booking.ts`)
+
+- `HoldRequest`: discriminated union theo `mode`. `chain`/`group` có `start`; `staggered` có `items[].start`, không có `start`. 1 đến 4 mục, `.strict()`.
+- `HoldResponse` và lỗi 409 có `suggestionMode`, `suggestions` (tối đa 3, cùng dạng phần tử `slots` của #1). Dùng lại các schema của #1.
+- Lệch lưới và khoảng cách quá 60 phút ở `staggered` cần bước lưới của chi nhánh, nên kiểm ở domain sau khi đọc chi nhánh. Lỗi là 400 `VALIDATION_FAILED` với `field` là `start` hoặc `items.<i>.start` (AC-325).
+
+## 5. Tạo giữ chỗ (#2), một transaction qua `withTenant()`
+
+- `BookingRepository.read` nhận được `tx` của transaction giữ chỗ (tách hàm hoặc thêm tham số). Không mở transaction thứ hai.
+- Các bước theo BR-97.9:
+  1. Cookie trỏ tới giữ chỗ còn hạn: chuyển nó sang `cancelled` / `released` (BR-97.11).
+  2. Dựng đầu vào rồi kiểm lại bằng `checkChainStart`, `checkGroupStart` hoặc `checkStaggeredStarts`. Kết quả `null`: rollback, 409 `SLOT_UNAVAILABLE`.
+  3. Trả các giữ chỗ quá hạn **trên những tài nguyên của phương án gán**: `appointments` thành `expired`, `resource_bookings` thành `released`. Giữ chỗ quá hạn trên tài nguyên khác không đổi (AC-327).
+  4. Ghi lịch hẹn, các mục và đặt chỗ (BR-97.10). Đặt chỗ sinh từ `bookingRows`.
+- Vi phạm `resource_bookings_no_overlap` (23P01) → 409 `SLOT_TAKEN`, qua `constraint-violation.ts`.
+- Giá theo BR-97.14:
+  - giá chi nhánh, không có thì giá gốc của biến thể, cộng phụ thu theo cấp;
+  - "Bất kỳ ai" lấy cấp thấp nhất trong số người đủ điều kiện, dù hệ thống xếp ai.
+- `hold_expires_at = now + hold_minutes`, `now` lấy từ `Clock`.
+- Token là 32 byte ngẫu nhiên; DB chỉ lưu SHA-256. Cookie theo BR-97.15, `Max-Age = hold_minutes * 60`. Lỗi 409 không đặt cookie.
+- Gợi ý (BR-97.13):
+  - tính **sau** khi transaction kết thúc, bằng một lần tìm giờ mới;
+  - lấy 3 giờ gần giờ khách chọn nhất; cách đều thì giờ sớm hơn trước;
+  - `group` không còn giờ chung thì lấy từ `staggered`, đặt `suggestionMode = 'staggered'`;
+  - với `staggered`, khoảng cách tính theo giờ bắt đầu sớm nhất.
+  Gợi ý là hàm thuần ở domain, có test đơn vị.
+
+## 6. Xem và trả giữ chỗ (#3, #4)
+
+Làm theo BR-97.16 và `api/booking.md`. #4 luôn trả 204 và xóa cookie (`Max-Age=0`).
+
+## 7. Job dọn (BR-97.17)
+
+- Hàng đợi BullMQ riêng, `upsertJobScheduler` mỗi 60 giây.
+- Processor đọc id các cơ sở từ `tenants` (bảng không có RLS), rồi với từng cơ sở `withTenant()`:
+  - lịch hẹn `held` có `hold_expires_at <= now` thành `expired`;
+  - các đặt chỗ `hold` của chúng thành `released`.
+- Không xóa dòng nào; chạy lại không đổi gì. **Không** thêm hàm `SECURITY DEFINER` và không thêm đường bỏ qua RLS.
+- Logic nằm trong một service gọi trực tiếp được. Test gọi service này, không chờ BullMQ.
+
+## 8. Test
+
+Tên test bắt đầu bằng mã BR. Không mock DB.
+
+- **Integration** (`test/integration/holds-api.int-spec.ts`, theo mẫu `auth-api.int-spec.ts`): AC-300 đến 306 và AC-320 đến 341. Một test riêng cho đúng ca biên của mục 1, qua API.
+- **AC-328:** điều khiển hai transaction thật để transaction sau kiểm lại trước khi transaction đầu commit (hook trong repository dành cho test, hoặc hai kết nối và một khóa). Không được dùng `sleep` để canh giờ.
+- **AC-329** chạy trong integration: 100 request song song, giới hạn đã tắt.
+- **`pnpm test:e2e`** phải xanh. Thêm một test e2e ngắn cho luồng tạo, xem, trả giữ chỗ qua HTTP thật.
+
+## 9. E2 (`experiments/e2/`)
+
+Theo mẫu E1: `README.md` (mục đích, cách chạy, biến môi trường), `run.ts`, `result.json`.
+
+- Dựng Postgres và Redis bằng Testcontainers, ghi dữ liệu "chỉ còn đúng một giờ trống", bắn 100 request song song.
+- Lặp `E2_ROUNDS` lần, mặc định 20.
+- Ghi số 201, số `SLOT_TAKEN` và `SLOT_UNAVAILABLE` mỗi vòng, p50/p95/max thời gian phản hồi, và số lịch hẹn `held` trong DB.
+- Thoát với mã 1 nếu có vòng nào không đúng 1 thành công.
+- Commit `result.json` của một lần chạy trên máy.
+
+## datn-docs
+
+- `api/booking.md` và `features/booking.md`: chỉ sửa nếu code buộc phải khác tài liệu. Mỗi chỗ ghi vào "Tự quyết".
+- `t07-row-level-security.md`: thêm một gạch ở phần hệ quả. Job chạy qua mọi cơ sở đọc `tenants`, rồi `withTenant()` từng cơ sở; không có hàm `SECURITY DEFINER`.
+- `availability-algorithm.md`: một câu ở chỗ nói về làm tròn phút. Giữ chỗ đã quá hạn bị bỏ trước khi làm tròn.
+- `pnpm sync:openapi` sau khi API xong.
+- `sessions/plans/holds.md`: thêm mục "Prompt K3" (dán prompt này). Thêm mục tiến độ vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration`, `pnpm test:e2e` xanh.
+- [ ] AC-300 đến 306, AC-320 đến 341 có test; test ca biên làm tròn phút.
+- [ ] `experiments/e2/result.json`: mọi vòng đúng 1 thành công.
+- [ ] Check route `/v1/sites` xanh.
+- [ ] Trang tham chiếu API của nhóm có đủ bốn endpoint.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
+````
