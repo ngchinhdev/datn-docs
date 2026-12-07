@@ -244,3 +244,63 @@ Mỗi bước có mục "Xong khi" và các AC thuộc bước đó. Dán prompt
 - [ ] Link giữa các trang theo quy ước `.md` của `CLAUDE.md`.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
 ````
+
+## Prompt Đ1
+
+````text
+# Prompt Đ1: API danh mục công khai và chặn dùng thử
+
+## Đọc trước
+
+- `datn-docs/sessions/plans/booking-page.md`, mục Đ1 và "Xong khi".
+- `datn-docs/content/docs/features/booking-confirm.md`: BR-98.1 đến 98.9, BR-98.15, AC-350 đến 362, AC-372.
+- `datn-docs/content/docs/features/booking.md`: BR-97.1, AC-345, AC-346.
+- `datn-docs/content/docs/api/booking.md`: #5, #6, #7, "Thứ tự chung", giới hạn theo IP.
+- `datn-docs/content/docs/decisions/t23-customer-site-api.md`: thứ tự `SiteGuard`, bước 4.
+- Code K3: `apps/api/src/site/*`, `apps/api/src/booking/*` (`BookingRepository.read`, `buildMultiRequest`, `hold-price.ts`), `packages/shared/src/booking.ts`.
+
+## Nhánh
+
+- `datn-saas`: `feat/site-catalog` từ `main`.
+- `datn-docs`: `docs/booking-page-d1` từ `main`.
+
+Mở PR, không tự merge.
+
+## Làm
+
+1. **`SiteGuard`:**
+   - Bước 4: gói đang dùng thử (`entitlements(...).mode === 'trial'`) và route `@SiteBooking()` có phương thức `POST` → 403 `BOOKING_NOT_OPEN`. Thêm mã lỗi vào `packages/shared/src/errors.ts`.
+   - Tìm giờ (#1), #5, #6, #7 vẫn chạy khi đang dùng thử. Xem và trả giữ chỗ (#3, #4) cũng vậy (AC-346).
+   - 404 của slug cũ còn trong 90 ngày kèm `currentSlug` (BR-98.9). Đọc từ nơi đang lưu lịch sử slug (BR-72); chưa có thì báo lại trước khi thêm bảng.
+2. **Schema Zod** của #5 đến #7 ở `packages/shared/src/booking.ts`. Không có trường nào ngoài đặc tả. #7 không bao giờ có `fullName`, `employeeCode`, số điện thoại, email, cấp (BR-98.6).
+3. **#5, #6** đọc qua `withTenant()` của cơ sở trong `SiteGuard`. Riêng `tenants` thì đọc trực tiếp vì bảng này không có RLS.
+   - Giá "từ" và giá cao nhất (BR-98.4) dùng lại các hàm giá của `shared` và `hold-price.ts`, không viết công thức thứ hai.
+   - Dịch vụ không có người đủ điều kiện thì không hiện (BR-98.3).
+4. **#7** đọc một lần bằng `BookingRepository.read` cho biến thể và ngày.
+   - Gọi lõi cho "Bất kỳ ai" và cho từng người (một mục, `staffId` cố định).
+   - Lấy giờ sớm nhất, `fullyBooked` theo BR-98.7. Ngày ngoài khoảng đặt được thì mọi `fullyBooked` là `true`, không gọi lõi.
+   - Phần chọn người, giá theo cấp và `earliest` là hàm thuần ở `domain/`, có test đơn vị.
+5. **Giới hạn theo IP:** thêm `SiteLimit('catalog')` 120 mỗi phút, đếm chung cho #5, #6, #7. Đây là bộ đếm riêng, không chung với tìm giờ (#1).
+6. **Check route `/v1/sites`:**
+   - `@SiteBooking()` là #1, #2, #7;
+   - #5, #6 không có;
+   - mọi route mới đều có `SiteGuard` và guard giới hạn.
+7. **Test:**
+   - **Integration** (`test/integration/site-catalog-api.int-spec.ts`): AC-350 đến 362, AC-372 phần #5 đến #7.
+   - **Integration, file holds:** AC-345 và AC-346 phần #3, #4 thêm vào `holds-api.int-spec.ts`.
+   - **AC-357:** kiểm trên chuỗi JSON của thân, không chỉ kiểm schema.
+   - Tên test bắt đầu bằng mã BR. Không mock DB.
+
+## datn-docs
+
+- `pnpm sync:openapi`. Thêm link "Tham chiếu" của #5 đến #7 vào `api/booking.md`.
+- Chỉ sửa trang tính năng hay trang API khi code buộc phải khác; mỗi chỗ ghi vào "Tự quyết".
+- Thêm "Prompt Đ1" (dán prompt này) vào `sessions/plans/booking-page.md`, và một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+
+Theo mục "Xong khi" của Đ1 trong kế hoạch, cộng:
+
+- [ ] AC-345: tạo giữ chỗ khi đang dùng thử không ghi dòng nào và không có `Set-Cookie`.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
+````

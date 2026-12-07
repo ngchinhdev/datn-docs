@@ -204,6 +204,8 @@ Giữ chỗ còn hạn thì chuyển lịch hẹn sang `cancelled` (`cancelled_b
 
 ## 5. Cơ sở và chi nhánh
 
+Tham chiếu: [Cơ sở và chi nhánh](./reference/booking/bookingSite.mdx)
+
 `GET /v1/sites/{slug}`
 
 Trả về 200:
@@ -241,10 +243,12 @@ Trả về 200:
 
 - `bookingStatus` là `open`, `trial` hoặc `closed` (BR-98.2). Với `trial` và `closed`, thân vẫn đủ; web quyết định hiển thị (BR-98.39).
 - `branches` là chi nhánh đang dùng, sắp theo `name`. `openingHours` và `specialDays` cùng dạng và cùng quy ước `weekday` (0 là Chủ Nhật) như [Chi nhánh và tài nguyên](./branch-settings.md#3-chi-tiết-chi-nhánh); `specialDays` chỉ gồm ngày từ hôm nay đến hôm nay cộng `maxDaysAhead` ngày (BR-98.1).
-- `monogram` là chữ viết tắt hiện khi chưa có `logoUrl`.
+- `monogram` là chữ viết tắt hiện khi chưa có `logoUrl`. `brandColor` là `#1a6650` và `logoUrl` là `null` cho tới khi có bảng `tenant_profiles` (MH-50).
 - Slug cũ còn trong 90 ngày: 404 `NOT_FOUND` có thêm `"currentSlug": "toc-may-q3"` (BR-98.9).
 
 ## 6. Dịch vụ của một chi nhánh
+
+Tham chiếu: [Dịch vụ của một chi nhánh](./reference/booking/bookingServices.mdx)
 
 `GET /v1/sites/{slug}/branches/{branchId}/services`
 
@@ -286,6 +290,8 @@ Chi nhánh phải thuộc cơ sở và đang dùng, không thì 404 `NOT_FOUND` 
 - Không có `depositVnd`: cọc làm ở giai đoạn 4 (BR-29).
 
 ## 7. Người làm của một biến thể trong một ngày
+
+Tham chiếu: [Người làm của một biến thể trong một ngày](./reference/booking/bookingStaff.mdx)
 
 `GET /v1/sites/{slug}/branches/{branchId}/staff?variantId=&date=`
 
