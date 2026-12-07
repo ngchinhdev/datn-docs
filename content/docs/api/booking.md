@@ -337,6 +337,8 @@ Trả về 200:
 
 ## 8. Gửi mã xác nhận
 
+Tham chiếu: [Gửi mã xác nhận](./reference/booking/bookingOtp.mdx)
+
 `POST /v1/sites/{slug}/holds/current/otp`
 
 ```json
@@ -436,6 +438,8 @@ Thân lỗi `OTP_INVALID`:
 
 ## 10. Hồ sơ để điền sẵn
 
+Tham chiếu: [Hồ sơ để điền sẵn](./reference/booking/bookingMe.mdx)
+
 `GET /v1/sites/{slug}/me`
 
 Cần phiên khách của cơ sở này (BR-98.35); không có thì 401 `UNAUTHENTICATED`. Trả về 200:
@@ -450,4 +454,4 @@ Cần phiên khách của cơ sở này (BR-98.35); không có thì 401 `UNAUTHE
 }
 ```
 
-`phone` là `null` khi hồ sơ chưa có số (BR-98.29). Gói hết hạn vẫn đọc được (BR-98.37).
+`phone` là `null` khi hồ sơ chưa có số (BR-98.29), `dataConsentAt` là `null` khi hồ sơ chưa có mốc đồng ý (BR-98.31). Gói hết hạn vẫn đọc được (BR-98.37).

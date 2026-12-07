@@ -304,3 +304,68 @@ Theo mục "Xong khi" của Đ1 trong kế hoạch, cộng:
 - [ ] AC-345: tạo giữ chỗ khi đang dùng thử không ghi dòng nào và không có `Set-Cookie`.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
 ````
+
+## Prompt Đ2a
+
+````text
+# Prompt Đ2a: bảng khách, mã xác nhận (#8), đọc phiên khách (#10)
+
+## Đọc trước
+
+- `datn-docs/sessions/plans/booking-page.md`, mục Đ2a và "Xong khi".
+- `datn-docs/content/docs/features/booking-confirm.md`: các BR-98.x mà AC của Đ2a dẫn tới (cột "Bước" = Đ2a), đặc biệt BR-98.10 đến 98.21, 98.15, 98.35 trở đi.
+- `datn-docs/content/docs/api/booking.md`: #2, #3 (thêm `mode`), #8, #10, giới hạn theo IP.
+- `datn-docs/content/docs/decisions/t24-customer-otp-and-session.md`, `d17-customer-identity-by-email.md`.
+- `datn-docs/content/docs/architecture/erd.md`: `customers`, `customer_sessions`, `otp_requests`, cột mới của `appointments` và `booking_policies`.
+- Code Đ1 và K3: `apps/api/src/site/*`, `apps/api/src/booking/*`, hàng đợi mail đang có.
+
+## Nhánh
+
+- `datn-saas`: `feat/site-otp` từ `main`.
+- `datn-docs`: `docs/booking-page-d2a` từ `main`.
+
+Mở PR, không tự merge.
+
+## Làm
+
+1. **Migration** (viết mới, không sửa migration cũ), làm đúng mục Đ2a của kế hoạch:
+   - Bảng `customers`, `customer_sessions`, `otp_requests`: RLS ENABLE và FORCE, khóa ngoại kèm `tenant_id`, `check (email = lower(email))`, chỉ mục `otp_requests (tenant_id, email, created_at desc)`.
+   - `appointments` thêm `mode` (mặc định `chain`, điền cho dòng cũ), `contact_name`, `contact_phone_e164` và khóa ngoại `customer_id`.
+   - `booking_policies` thêm `otp_ttl_minutes` (10) và `otp_max_attempts` (5).
+   - Giữ chỗ tạo ở #2 ghi `mode` theo body.
+2. **#2 và #3** trả thêm `mode`; sửa schema `shared`.
+   - Cùng lúc sửa comment của `priceMaxVnd` thành "the dearest price among the levels of the people who can do it" cho khớp BR-98.4.
+3. **`OtpChannel`** là interface, có bản email.
+   - Mã 6 số; chỉ lưu bản băm HMAC với khóa lấy từ env, theo T-24. Thêm khóa vào `.env.example`. Production thiếu khóa thì không khởi động.
+   - Email mã (MH-23) đi qua hàng đợi mail. Mã không bao giờ xuất hiện trong log hay thân response.
+4. **#8 Gửi mã:**
+   - Cần giữ chỗ hiện tại còn hạn. Lỗi theo `api/booking.md`.
+   - Gửi lại sau 60 giây; tối đa 5 mã mỗi giờ cho một email.
+   - Giới hạn theo IP như đặc tả.
+   - Có `@SiteBooking()` (là `POST`, nên khi dùng thử trả `BOOKING_NOT_OPEN`, AC-346). Thêm vào `BOOKING_ROUTES` của check route.
+   - Phần quyết định (được gửi chưa, còn chờ bao lâu, mã còn hạn không) là hàm thuần ở `domain/`, có test đơn vị, dùng `Clock`.
+5. **Phiên khách:**
+   - Guard đọc cookie `__Host-sapio_customer` (khi dev là `sapio_customer`, như cookie giữ chỗ).
+   - Băm SHA-256 rồi tra; `tenant_id` của phiên phải khớp cơ sở của `SiteGuard`. Phiên hết hạn hoặc của cơ sở khác thì coi như không có phiên.
+   - #10 trả hồ sơ theo đặc tả, không thêm trường.
+   - Test #10 tạo phiên bằng dữ liệu mẫu, chưa đi qua #9.
+6. **Test:**
+   - **Integration** (`test/integration/site-otp-api.int-spec.ts`): AC-346 (#8), AC-363 đến 366, AC-370, AC-371, AC-372 (#8, #10), AC-390, AC-391 (#10), AC-392 (#10).
+   - Email mã đọc qua Mailpit, không mock kênh gửi trong integration.
+   - Có test chứng minh RLS của ba bảng mới: cơ sở A không đọc được dòng của cơ sở B.
+   - Tên test bắt đầu bằng mã BR. Không mock DB.
+
+## datn-docs
+
+- `pnpm sync:openapi`; thêm link "Tham chiếu" của #8 và #10 vào `api/booking.md`.
+- Chỉ sửa đặc tả khi code buộc phải khác; mỗi chỗ ghi vào "Tự quyết".
+- Thêm "Prompt Đ2a" (dán prompt này) vào `sessions/plans/booking-page.md`, và một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+
+Theo mục "Xong khi" của Đ2a trong kế hoạch, cộng:
+
+- [ ] `pnpm test:e2e` của API xanh: test e2e cũ không gãy vì có cột `mode`.
+- [ ] Không chỗ nào ghi mã thô vào DB, log hay response.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
+````
