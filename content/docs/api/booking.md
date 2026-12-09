@@ -363,6 +363,8 @@ Trả về 202, thân cùng dạng cho mọi email:
 
 ## 9. Xác nhận lịch
 
+Tham chiếu: [Xác nhận lịch](./reference/booking/bookingConfirm.mdx)
+
 `POST /v1/sites/{slug}/holds/current/confirm`
 
 ```json
@@ -391,7 +393,7 @@ Xử lý, sau các bước chung:
 
 1. Giữ chỗ như #8 bước 1; `guests` kiểm theo `mode` của lịch hẹn (400 `VALIDATION_FAILED` ở `guests`).
 2. Có phiên khách với email bằng `email` thì bỏ qua mã. Không thì kiểm mã theo BR-98.21: 410 `OTP_EXPIRED`, 400 `OTP_INVALID` kèm `attemptsLeft`, 410 `OTP_ATTEMPTS_EXCEEDED`. Lần sai được ghi dù các bước sau thất bại.
-3. Một transaction (BR-98.22): chọn hồ sơ khách (BR-98.27 đến 98.29), cập nhật lịch hẹn, mục và đặt chỗ, ghi mã đã dùng, tạo phiên, ghi sự kiện email xác nhận vào outbox.
+3. Một transaction (BR-98.22): đọc lại giữ chỗ dưới khóa (quá hạn hoặc đã xác nhận ở yêu cầu khác thì 409 `HOLD_EXPIRED` hoặc 404 `HOLD_NOT_FOUND`), chọn hồ sơ khách (BR-98.27 đến 98.29), cập nhật lịch hẹn, mục và đặt chỗ, ghi mã đã dùng (mã đã được yêu cầu khác dùng trước thì 410 `OTP_EXPIRED`), tạo phiên, ghi sự kiện email xác nhận vào outbox.
 
 Trả về 200, kèm `Set-Cookie: __Host-sapio_customer=…; Max-Age=2592000; Path=/; Secure; HttpOnly; SameSite=Lax` và `Set-Cookie: __Host-sapio_hold=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax`:
 

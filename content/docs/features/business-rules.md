@@ -110,7 +110,7 @@ Số liệu tính theo ngày giờ của chi nhánh, lọc theo chi nhánh và k
 | BR-63 | Thao tác nhạy cảm (thu tiền, giảm giá, hoàn tiền, rút ví, xuất danh sách khách, đổi giá, chính sách, quyền, duyệt nghỉ, việc hệ thống tự làm như bật bắt buộc cọc) được ghi nhật ký: giờ, người, thao tác, đối tượng, chi tiết. Nhật ký chỉ thêm, giữ 12 tháng |
 | BR-64 | Khách đồng ý xử lý dữ liệu cá nhân khi đặt lịch lần đầu; đồng ý nhận quảng cáo là lựa chọn riêng, mặc định tắt. Đổi email đăng nhập phải nhập mã gửi tới email mới |
 | BR-65 | Màu nhấn của cơ sở phải đạt tương phản 4,5 : 1 với chữ trắng, không đạt thì không lưu được. Đổi đường dẫn trang đặt lịch thì đường dẫn cũ chuyển hướng 90 ngày |
-| BR-66 | Email mã xác nhận, đã đặt lịch, đổi giờ, hủy, hoàn cọc, hỏi ý đổi người là bắt buộc; cơ sở chỉ tắt được email nhắc trước 24 giờ và 2 giờ. Email gửi qua outbox, lỗi thì thử lại 3 lần |
+| BR-66 | Email mã xác nhận, đã đặt lịch, đổi giờ, hủy, hoàn cọc, hỏi ý đổi người là bắt buộc; cơ sở chỉ tắt được email nhắc trước 24 giờ và 2 giờ. Email gửi qua outbox, lỗi thì thử lại 5 lần |
 | BR-67 | Chatbot có giới hạn lượt theo khách mỗi ngày và cả cơ sở mỗi tháng; hết lượt thì mời khách gọi tiệm hoặc đặt trên trang. Chatbot chỉ nói giá, giờ lấy từ hệ thống |
 | BR-70 | (đã bỏ, D-16: không còn gói cấu hình ngành; cơ sở mới chỉ nhận loại tài nguyên và chính sách mặc định) |
 | BR-71 | (đã bỏ, D-16: không còn đối tượng được phục vụ) |

@@ -369,3 +369,75 @@ Theo mục "Xong khi" của Đ2a trong kế hoạch, cộng:
 - [ ] Không chỗ nào ghi mã thô vào DB, log hay response.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
 ````
+
+## Prompt Đ2b
+
+````text
+# Prompt Đ2b: xác nhận lịch (#9), hồ sơ khách, phiên, outbox, email đã đặt lịch
+
+## Đọc trước
+
+- `datn-docs/sessions/plans/booking-page.md`, mục Đ2b và "Xong khi".
+- `datn-docs/content/docs/features/booking-confirm.md`: BR-98.17 đến 98.34 và các AC có cột "Bước" = Đ2b.
+- `datn-docs/content/docs/api/booking.md`: #9, "Thứ tự chung".
+- `datn-docs/content/docs/decisions/`: D-17 (hồ sơ theo email, không ghép theo số), T-24 (mã và phiên), T-09 (outbox).
+- `datn-docs/content/docs/screens/booking.md` và MH-23: email đã đặt lịch.
+- Code Đ2a: `apps/api/src/customer/*` (`otpStatus`, `otpCodeHash`, `OtpRepository`), `apps/api/src/mail/*`, `HoldsService.pending`.
+
+## Nhánh
+
+- `datn-saas`: `feat/site-confirm` từ `main`.
+- `datn-docs`: `docs/booking-page-d2b` từ `main`.
+
+Mở PR, không tự merge.
+
+## Làm
+
+1. **Domain thuần** (không import Nest hay Drizzle, có test đơn vị):
+   - Chọn hồ sơ khách theo BR-98.27 đến 98.29: tìm theo email, không có thì tạo mới; số điện thoại đã thuộc hồ sơ khác thì hồ sơ mới để trống số. Không bao giờ chọn hồ sơ theo số.
+   - Kiểm mã theo BR-98.21, dùng `otpStatus` của Đ2a.
+   - Kế hoạch xác nhận: giữ chỗ chuyển sang lịch hẹn, ghi `contact_name` và `contact_phone_e164`, sự kiện outbox.
+2. **#9:**
+   - Có `@SiteBooking()`. Thêm vào `BOOKING_ROUTES` của check route.
+   - Bộ đếm IP `confirm` 20 lần mỗi 10 phút (BR-98.15).
+   - Phiên khách có cùng email thì bỏ qua mã (quyết định S, BR liên quan).
+   - Số lần nhập sai ghi ở transaction riêng và commit trước (BR-98.21); phần còn lại nằm trong một transaction (BR-98.22).
+   - Thêm ba mã lỗi `OTP_*` theo đặc tả.
+   - Giữ chỗ đã quá hạn thì 409 `HOLD_EXPIRED`.
+3. **Đụng khóa:**
+   - Hai xác nhận cùng email tạo hồ sơ cùng lúc thì đụng khóa email (BR-98.32). Bắt 23505 rồi đọc lại hồ sơ, không trả 500.
+   - Unique `(tenant_id, phone_e164)` cũng có thể đụng khi chạy song song. Khi đó ghi hồ sơ không có số, theo D-17, và ghi vào "Tự quyết".
+4. **Phiên:**
+   - Tạo phiên khách 30 ngày; token ngẫu nhiên, chỉ lưu SHA-256.
+   - Đặt cookie `__Host-sapio_customer` và xóa cookie giữ chỗ (BR-98.33, BR-98.34).
+5. **Outbox (T-09):**
+   - Bảng sự kiện có RLS, ghi trong transaction của #9.
+   - Worker chuyển sự kiện sang hàng đợi mail, an toàn khi chạy lại (không gửi trùng).
+   - AC-374 chèn lỗi khi ghi outbox: lịch hẹn không được tạo.
+6. **Email đã đặt lịch (MH-23):**
+   - Có `.ics` đính kèm; nhóm chỉ nhận một email.
+   - Giờ hiển thị theo giờ chi nhánh; `.ics` dùng UTC.
+7. **Sửa còn lại từ review Đ2a:**
+   - Job email mã đặt `removeOnFail: true`, để mã thô không nằm lại trong Redis.
+   - Người gửi của cả hai email có tên hiển thị là tên cơ sở, địa chỉ vẫn là `SMTP_FROM`.
+   - Sửa đặc tả BR-66 và BR-98.16 thành "thử lại 5 lần" cho khớp hàng đợi.
+8. **Test:**
+   - **Integration** (`test/integration/site-confirm-api.int-spec.ts`): AC-346 (#9), AC-367 đến 369, AC-372 (#9), AC-373 đến 389, AC-391, AC-392 (phần xác nhận).
+   - AC-387 chạy hai xác nhận song song thật.
+   - Email đọc qua Mailpit, có kiểm tệp `.ics`.
+   - Tên test bắt đầu bằng mã BR. Không mock DB.
+
+## datn-docs
+
+- `pnpm sync:openapi`; thêm link "Tham chiếu" của #9 vào `api/booking.md`.
+- Sửa BR-66 và BR-98.16 (mục 7). Chỗ nào code buộc khác đặc tả thì ghi vào "Tự quyết".
+- Thêm "Prompt Đ2b" (dán prompt này) vào `sessions/plans/booking-page.md`, và một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+
+Theo mục "Xong khi" của Đ2b trong kế hoạch, cộng:
+
+- [ ] `pnpm test:e2e` của API xanh.
+- [ ] Không chỗ nào ghi mã thô hay token phiên thô vào DB, log hay response.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
+````

@@ -64,7 +64,7 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 | BR-98.13 | Gửi lại dùng được sau **60 giây** kể từ mã gần nhất của cùng (cơ sở, email), kể cả mã đã dùng hay bị hủy. Sớm hơn thì từ chối, không gửi gì: 429 `OTP_RESEND_TOO_SOON`, `Retry-After` là số giây còn chờ, làm tròn lên. `resendAfter` ở thân của #8 là lúc được gửi lại |
 | BR-98.14 | Tối đa **5 mã mỗi giờ** cho một email ở một cơ sở. Quá thì từ chối tới khi mã cũ nhất trong giờ đó đủ 1 giờ: 429 `RATE_LIMITED`, `Retry-After` là số giây còn chờ. Bước này chạy sau BR-98.13 |
 | BR-98.15 | Theo IP trong mỗi cơ sở (như BR-97.18): xem danh mục (#5 đến #7) 120 lần mỗi phút, đếm chung; gửi mã 10 lần mỗi 10 phút; xác nhận 20 lần mỗi 10 phút; đọc hồ sơ 60 lần mỗi phút. Vượt: 429 `RATE_LIMITED` kèm `Retry-After` |
-| BR-98.16 | Mã đi qua `OtpChannel` ([D-13](../decisions/d13-customer-otp-by-email.md)), bản đầu gửi email theo mẫu MH-23 qua hàng đợi mail, lỗi thì thử lại 3 lần (BR-66). #8 trả 202 khi mã đã ghi và thư đã vào hàng đợi. Thân và status giống nhau dù email đã có hồ sơ hay chưa, nên không lộ email nào đã từng đặt lịch ở cơ sở |
+| BR-98.16 | Mã đi qua `OtpChannel` ([D-13](../decisions/d13-customer-otp-by-email.md)), bản đầu gửi email theo mẫu MH-23 qua hàng đợi mail, lỗi thì thử lại 5 lần (BR-66). Người gửi hiển thị tên cơ sở, cả ở email này và email xác nhận (BR-98.24); địa chỉ gửi là của hệ thống. Job của email mã không được giữ lại khi hết lần thử, để mã không nằm lại trong hàng đợi. #8 trả 202 khi mã đã ghi và thư đã vào hàng đợi. Thân và status giống nhau dù email đã có hồ sơ hay chưa, nên không lộ email nào đã từng đặt lịch ở cơ sở |
 
 ### Xác nhận lịch (BR-98.17 đến BR-98.25)
 
@@ -90,7 +90,7 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 | BR-98.29 | Số điện thoại đã thuộc một hồ sơ khác của cơ sở thì không lưu vào hồ sơ được chọn hay hồ sơ mới: hồ sơ mới có `phone_e164` rỗng. Lịch hẹn vẫn lưu số đó ở `contact_phone_e164` (BR-98.30) |
 | BR-98.30 | Lịch hẹn luôn lưu bản chụp `contact_name` và `contact_phone_e164` đúng như khách khai lúc xác nhận, không phụ thuộc hồ sơ. Sửa hồ sơ sau đó không đổi bản chụp |
 | BR-98.31 | `email_verified_at` ghi lúc xác nhận khi còn rỗng (mã đã chứng minh email; với phiên thì email đã được chứng minh từ lần trước). `data_consent_at` ghi lúc xác nhận khi còn rỗng. `marketing_consent_at` chỉ ghi khi `marketingConsent` là `true` và còn rỗng; `false` không xóa mốc đã có (BR-64) |
-| BR-98.32 | Hai xác nhận cùng lúc cho một email mới: vi phạm khóa duy nhất `(tenant_id, email)` không thành lỗi 500; transaction chọn lại hồ sơ vừa được tạo (BR-98.27 bước 1). Số điện thoại trùng không gây đụng: số bị bỏ khỏi hồ sơ và để rỗng (BR-98.29), kể cả khi hai hồ sơ mới cùng số được tạo cùng lúc |
+| BR-98.32 | Hai xác nhận cùng lúc cho một email mới: vi phạm khóa duy nhất `(tenant_id, email)` không thành lỗi 500; transaction chọn lại hồ sơ vừa được tạo (BR-98.27 bước 1). Mã chỉ dùng được một lần (BR-98.21), nên với cùng một email chỉ một xác nhận qua được; xác nhận kia nhận 410 `OTP_EXPIRED` và không đổi gì. Số điện thoại trùng không gây đụng: số bị bỏ khỏi hồ sơ và để rỗng (BR-98.29), kể cả khi hai hồ sơ mới cùng số được tạo cùng lúc |
 
 ### Phiên khách (BR-98.33 đến BR-98.38)
 
@@ -210,7 +210,7 @@ Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy t�
 | AC-384 | Email và số điện thoại chưa có ở `toc-may` | Xác nhận với `moi@example.com`, "Lê An", `0988 111 222`, `marketingConsent` true | Hồ sơ mới: `name`, `phone_e164` `+84988111222`, `email`, `email_verified_at`, `data_consent_at`, `marketing_consent_at` đều có giá trị | BR-98.27, 98.31 | Đ2b |
 | AC-385 | Hồ sơ Hải có email `hai@x.vn`, số `+84903123456`; hồ sơ Thư chưa có số | Xác nhận với `an@example.com`, số `0903 123 456`; rồi email Thư với số `0903 123 456`; rồi email Thư với số tự do | Hồ sơ mới của `an@` (không chọn Hải theo số) có `phone_e164` rỗng, lịch hẹn có `contact_phone_e164` `+84903123456`, Hải không đổi, không lỗi 500; Thư vẫn chưa có số; Thư được điền số tự do | BR-98.28, 98.29, 98.30 | Đ2b |
 | AC-386 | Hồ sơ có `data_consent_at` và `marketing_consent_at` | Xác nhận với `marketingConsent` false; hồ sơ khác chưa đồng ý, `marketingConsent` true | Hai mốc của hồ sơ đầu không đổi; hồ sơ sau có `marketing_consent_at` | BR-98.31 | Đ2b |
-| AC-387 | Hai trình duyệt, hai giữ chỗ, cùng email mới | Hai xác nhận song song | Cả hai 200; đúng một hồ sơ cho email đó; hai lịch hẹn cùng `customer_id`; không 500 | BR-98.32 | Đ2b |
+| AC-387 | Hai trình duyệt, hai giữ chỗ, cùng email mới và cùng mã mới nhất; rồi hai giữ chỗ với hai email mới và cùng một số điện thoại mới | Hai xác nhận song song; rồi hai xác nhận song song | Một 200 và một 410 `OTP_EXPIRED`, đúng một hồ sơ cho email đó, lịch hẹn của bên thắng có `customer_id` của hồ sơ, giữ chỗ của bên thua vẫn `held`, không 500; rồi cả hai 200, hai hồ sơ mới trong đó đúng một hồ sơ có số và hồ sơ kia để rỗng, cả hai lịch hẹn có `contact_phone_e164` | BR-98.32, 98.29, 98.21 | Đ2b |
 | AC-388 | `thu@example.com` đã có hồ sơ ở `toc-may` | Xác nhận cùng email ở `la-sen` | Hồ sơ mới ở `la-sen`; hồ sơ ở `toc-may` không đổi; hai cơ sở không thấy dòng của nhau | BR-98.26 | Đ2b |
 
 ### Phiên khách
