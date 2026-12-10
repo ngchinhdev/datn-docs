@@ -19,7 +19,8 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | Đ1 | `datn-saas`, `feat/site-catalog`; `datn-docs`, `docs/booking-page-d1` | API #5 đến #7, `currentSlug` ở 404, dùng thử (R) | AC-345, AC-346 (#3, #4), AC-350 đến 362, AC-372 (#5 đến #7) |
 | Đ2a | `datn-saas`, `feat/site-otp`; `datn-docs`, `docs/booking-page-d2a` | Bảng khách, `mode`, mã xác nhận (#8), email mã, đọc phiên khách (#10) | AC-346 (#8), AC-363 đến 366, AC-370, AC-371, AC-372 (#8, #10), AC-390, AC-391 (#10), AC-392 (#10) |
 | Đ2b | `datn-saas`, `feat/site-confirm`; `datn-docs`, `docs/booking-page-d2b` | Xác nhận lịch (#9), hồ sơ khách, tạo phiên, outbox, email đã đặt lịch | AC-346 (#9), AC-367 đến 369, AC-372 (#9), AC-373 đến 389, AC-391 (xác nhận), AC-392 (xác nhận) |
-| Đ3 | `datn-saas`, `feat/site-web`; `datn-docs`, `docs/booking-page-d3` | Web: tên miền con, MH-11, MH-12 nối API | AC-393, 394, 399 |
+| Đ3a | `datn-saas`, `feat/site-web-a`; `datn-docs`, `docs/booking-page-d3a` | Web: tên miền con, MH-10, MH-11, dùng thử, xem thử | AC-393, 394 |
+| Đ3b | `datn-saas`, `feat/site-web-b`; `datn-docs`, `docs/booking-page-d3b` | Web: MH-12 bốn bước, MH-13, MH-14, đồng hồ giữ chỗ, các lỗi mã, 409 kèm `suggestions`, điền sẵn từ #10 | AC-399 |
 | Đ4 | `datn-saas`, `feat/site-e2e`; `datn-docs`, `docs/booking-page-d4` | Playwright cả luồng (đọc mã qua Mailpit) và axe | AC-395 đến 398 |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge.
@@ -77,16 +78,31 @@ Chưa làm: đặt cọc và MH-15, đăng nhập khách và Lịch của tôi (
 - [ ] Trang tham chiếu API có #9.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
-## Đ3. Web
+## Đ3a. Web: tên miền con, MH-10, MH-11, dùng thử và xem thử
 
-- `proxy.ts`: rewrite `{slug}.<domain>` (dev: `{slug}.localhost:3000`) vào `(site)/[tenant]`; slug cũ chuyển hướng 308 theo `currentSlug`; slug lạ và cơ sở bị khóa theo MH-10 (T-16).
-- MH-11 và MH-12 theo `content/docs/screens/booking.md`, dùng Sapio (`tokens.css`, `components.css`), TanStack Query, schema Zod của `shared`. Trang xem thử `/app/[tenant]/preview` cho dùng thử; `noindex`.
+- `proxy.ts`: rewrite `{slug}.<domain>` (dev: `{slug}.localhost:3000`) vào route nhóm của trang khách; host gốc và các đường dẫn khác giữ nguyên (T-16). Tên miền gốc lấy từ biến môi trường.
+- Tải #5 ở server một lần cho mỗi request: slug cũ chuyển hướng 308 theo `currentSlug` (AC-394); slug lạ, cơ sở bị khóa, gói hết hạn, dùng thử theo MH-10 và BR-98.39 (AC-393); `noindex` khi cơ sở không nhận đặt lịch.
+- MH-11 theo `content/docs/screens/booking.md`, dùng Sapio (`tokens.css`, `components.css`), TanStack Query, schema Zod của `shared`. `/book` chỉ là trang khung "Bước 1/4".
+- Trang xem thử `/app/[slug]/preview`: cùng component MH-11, chỉ nhân sự đăng nhập của cơ sở vào được; `noindex`.
+- Lỗi chung của các lệnh gọi ở một chỗ; Đ3b dùng lại.
+- Test thành phần bằng Testing Library và MSW; hàm thuần quyết định hiển thị có test đơn vị.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh.
+- [ ] AC-393, 394 có test.
+- [ ] Ảnh `pnpm shot` đã so với bản vẽ ở 390×844 và 1440×900: bố cục, khoảng cách, màu, chữ bị cắt; chỗ cố ý khác bản vẽ ghi ở "Tự quyết".
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## Đ3b. Web: luồng đặt lịch
+
+- MH-12 bốn bước, MH-13 (nhiều dịch vụ), MH-14 (đặt nhóm) theo `content/docs/screens/booking.md`, nối API #1 đến #4, #7 đến #10; dùng lại chỗ đọc lỗi chung của Đ3a.
 - Test thành phần bằng Testing Library và MSW cho: đồng hồ giữ chỗ và "Giữ lại giờ này", lỗi mã (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`), 409 kèm `suggestions`, điền sẵn từ #10.
 
 ### Xong khi
 
 - [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh.
-- [ ] AC-393, 394, 399 có test.
+- [ ] AC-399 có test.
 - [ ] Từng màn so với bản vẽ ở 390×844 và 1440×900: bố cục, khoảng cách, màu, chữ bị cắt; chỗ cố ý khác bản vẽ ghi ở "Tự quyết".
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
@@ -440,4 +456,68 @@ Theo mục "Xong khi" của Đ2b trong kế hoạch, cộng:
 - [ ] `pnpm test:e2e` của API xanh.
 - [ ] Không chỗ nào ghi mã thô hay token phiên thô vào DB, log hay response.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
+````
+
+## Prompt Đ3a
+
+````text
+# Prompt Đ3a: web tên miền con, MH-10, MH-11, dùng thử và xem thử
+
+## Đọc trước
+
+- `apps/web/AGENTS.md`, rồi tài liệu Next 16 trong `apps/web/node_modules/next/dist/docs/` về `proxy.ts`, rewrite, redirect, metadata `robots`.
+- `datn-docs/sessions/plans/booking-page.md`, mục Đ3.
+- `datn-docs/content/docs/screens/booking.md`: "Mock và web", "Lỗi chung của các lệnh gọi", MH-11, "Dùng thử (BR-81)", "Điện thoại và máy tính".
+- `datn-docs/content/docs/features/booking-confirm.md`: BR-98.1 đến 98.9, BR-98.39, AC-393, AC-394.
+- `datn-docs/content/docs/decisions/t16-tenant-subdomains.md`.
+- `datn-docs/content/docs/api/booking.md` #5 và #6. Schema trong `packages/shared/src/booking.ts`.
+- Bản vẽ: `design/screens/KhachTrangCoSo.dc.html`, `KhachTrangCoSoDesktop.dc.html`, `CoSoBiKhoaKhach.dc.html`. Mock: `app/mock/(site)/[tenant]/*`.
+- Code có sẵn: `apps/web/src/proxy.ts` và `proxy.test.ts`, `components/sapio/*`, cách gọi API và cách test trong `features/auth`.
+
+## Nhánh
+
+- `datn-saas`: `feat/site-web-a` từ `main`.
+- `datn-docs`: `docs/booking-page-d3a` từ `main`.
+
+Mở PR, không tự merge.
+
+## Làm
+
+1. **Proxy (T-16):**
+   - `{slug}.<domain>` (dev: `{slug}.localhost:3000`) rewrite vào route nhóm của trang khách. Tên thư mục route do bạn chọn, theo cách `app/` đang tổ chức.
+   - Host gốc và các đường dẫn khác giữ nguyên như hiện nay; `proxy.test.ts` cũ vẫn xanh.
+   - Tên miền gốc lấy từ biến môi trường, không viết cứng.
+2. **Tải cơ sở (#5) ở server**, một lần cho mỗi request (dùng `cache()` của React hoặc cách tương đương của Next 16):
+   - 404 có `currentSlug` thì 308 sang tên miền con mới, giữ đường dẫn và query (AC-394).
+   - 404 không có `currentSlug` thì trang "Không tìm thấy cơ sở".
+   - 403 `TENANT_LOCKED`, 402, hoặc `bookingStatus = closed` thì trang tạm ngưng không nói lý do, theo `CoSoBiKhoaKhach`.
+   - `bookingStatus = trial`: cả `/` và `/book` hiện trang "{tên} chưa nhận đặt lịch online." kèm số chi nhánh đầu, không có danh mục (AC-393).
+   - Mọi trang của tên miền con có `noindex` khi không `open`. Các trang lỗi luôn `noindex`.
+3. **MH-11** theo bảng "Mock và web": danh mục từ #6, chi nhánh, dòng "Đang mở · hôm nay …" tính ở trình duyệt theo múi giờ chi nhánh (hàm thuần, có test), chính sách đặt trước, màu thương hiệu, skeleton khi tải.
+   - Không có mục nhân viên, mô tả cơ sở, đăng nhập khách.
+   - Nút đặt lịch dẫn tới `/book`, `?service=` thì về đúng dịch vụ. Trong bước này `/book` chỉ cần là trang khung có tiêu đề "Bước 1/4", luồng làm ở Đ3b.
+4. **Xem thử** `/app/[slug]/preview`: cùng component MH-11, chỉ nhân sự đăng nhập của cơ sở vào được, giống khu nội bộ. Có dải "Cơ sở chưa nhận đặt lịch online. Bạn đang xem thử." và `noindex`.
+   - Hai trang dùng chung một component MH-11, chỉ khác cách tạo link (tên miền con hay `/app/[slug]/preview/book`).
+5. **Lỗi chung** (bảng "Lỗi chung của các lệnh gọi"): một chỗ đọc Problem Details. Có 429 theo `Retry-After`, 503, 5xx kèm `requestId` và nút "Thử lại". Đ3b dùng lại chỗ này.
+6. **Test** (Vitest, Testing Library, MSW; tên test bắt đầu bằng mã BR):
+   - `proxy`: rewrite tên miền con, host gốc không đổi.
+   - Quyết định 308, không tìm thấy, tạm ngưng, dùng thử từ kết quả #5: viết thành hàm thuần rồi test.
+   - MH-11: render danh mục, dòng giờ mở cửa, AC-393 (dùng thử và xem thử), AC-394 (308 giữ query).
+7. **So với bản vẽ:** `pnpm dev`, rồi `pnpm shot` cho `toc-may.localhost:3000/`, trang dùng thử, trang tạm ngưng, trang không tìm thấy, ở 1440×900 và `--phone`. Sửa chỗ lệch; chỗ cố ý khác ghi vào "Tự quyết".
+
+## datn-docs
+
+- **Sửa chữ:** BR-66 và BR-98.16 từ "lỗi thì thử lại 5 lần" thành "gửi tối đa 5 lần (lần đầu và 4 lần thử lại)", vì `attempts: 5` của BullMQ là tổng số lần.
+- **Kế hoạch:** tách Đ3 trong `sessions/plans/booking-page.md` thành hai dòng:
+  - **Đ3a** (`feat/site-web-a`): proxy, MH-10, MH-11, dùng thử, xem thử; AC-393, AC-394.
+  - **Đ3b** (`feat/site-web-b`): MH-12 bốn bước, MH-13, MH-14, đồng hồ giữ chỗ, các lỗi mã, 409 kèm `suggestions`, điền sẵn từ #10; AC-399.
+  - Sửa cột "Bước" của AC-393 và AC-394 thành Đ3a, AC-399 thành Đ3b. Sửa cả câu giải thích cột "Bước" ở trang tính năng.
+- **Ghi lại:** thêm "Prompt Đ3a" (dán prompt này) vào kế hoạch và một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh.
+- [ ] AC-393 và AC-394 có test.
+- [ ] Ảnh `pnpm shot` đã so với bản vẽ ở 390×844 và 1440×900.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn, kể cả tên thư mục route và biến môi trường mới.
 ````

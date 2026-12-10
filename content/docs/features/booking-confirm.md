@@ -64,7 +64,7 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 | BR-98.13 | Gửi lại dùng được sau **60 giây** kể từ mã gần nhất của cùng (cơ sở, email), kể cả mã đã dùng hay bị hủy. Sớm hơn thì từ chối, không gửi gì: 429 `OTP_RESEND_TOO_SOON`, `Retry-After` là số giây còn chờ, làm tròn lên. `resendAfter` ở thân của #8 là lúc được gửi lại |
 | BR-98.14 | Tối đa **5 mã mỗi giờ** cho một email ở một cơ sở. Quá thì từ chối tới khi mã cũ nhất trong giờ đó đủ 1 giờ: 429 `RATE_LIMITED`, `Retry-After` là số giây còn chờ. Bước này chạy sau BR-98.13 |
 | BR-98.15 | Theo IP trong mỗi cơ sở (như BR-97.18): xem danh mục (#5 đến #7) 120 lần mỗi phút, đếm chung; gửi mã 10 lần mỗi 10 phút; xác nhận 20 lần mỗi 10 phút; đọc hồ sơ 60 lần mỗi phút. Vượt: 429 `RATE_LIMITED` kèm `Retry-After` |
-| BR-98.16 | Mã đi qua `OtpChannel` ([D-13](../decisions/d13-customer-otp-by-email.md)), bản đầu gửi email theo mẫu MH-23 qua hàng đợi mail, lỗi thì thử lại 5 lần (BR-66). Người gửi hiển thị tên cơ sở, cả ở email này và email xác nhận (BR-98.24); địa chỉ gửi là của hệ thống. Job của email mã không được giữ lại khi hết lần thử, để mã không nằm lại trong hàng đợi. #8 trả 202 khi mã đã ghi và thư đã vào hàng đợi. Thân và status giống nhau dù email đã có hồ sơ hay chưa, nên không lộ email nào đã từng đặt lịch ở cơ sở |
+| BR-98.16 | Mã đi qua `OtpChannel` ([D-13](../decisions/d13-customer-otp-by-email.md)), bản đầu gửi email theo mẫu MH-23 qua hàng đợi mail, lỗi thì gửi tối đa 5 lần (lần đầu và 4 lần thử lại, BR-66). Người gửi hiển thị tên cơ sở, cả ở email này và email xác nhận (BR-98.24); địa chỉ gửi là của hệ thống. Job của email mã không được giữ lại khi hết lần thử, để mã không nằm lại trong hàng đợi. #8 trả 202 khi mã đã ghi và thư đã vào hàng đợi. Thân và status giống nhau dù email đã có hồ sơ hay chưa, nên không lộ email nào đã từng đặt lịch ở cơ sở |
 
 ### Xác nhận lịch (BR-98.17 đến BR-98.25)
 
@@ -152,7 +152,7 @@ flowchart TD
 
 ## Tiêu chí chấp nhận
 
-Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy tắc, như ở [Đăng ký cơ sở](./signup.md#tiêu-chí-chấp-nhận). Cột "Bước" là bước làm ra dòng đó: Đ1 là API danh mục và sửa dùng thử, Đ2a là bảng, gửi mã, đọc phiên khách và email mã (#8, #10), Đ2b là xác nhận lịch (#9), hồ sơ khách, tạo phiên, outbox và email đã đặt lịch, Đ3 là web, Đ4 là kiểm tự động cả luồng. Số thứ tự tiếp từ AC-350, đến AC-399; AC-345 và AC-346 ở [Tìm giờ và giữ chỗ](./booking.md#dùng-thử). Dữ liệu mẫu là của [Tìm giờ và giữ chỗ](./booking.md#tiêu-chí-chấp-nhận), thêm khách Thư (`thu@example.com`, `0912 345 678`). Đồng hồ giả: 20:00 ngày 06/11/2026 giờ chi nhánh, trừ khi dòng ghi khác; giữ chỗ lấy Cắt ngắn 09:00 ngày 07/11 với Mai. Thư đọc qua Mailpit.
+Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy tắc, như ở [Đăng ký cơ sở](./signup.md#tiêu-chí-chấp-nhận). Cột "Bước" là bước làm ra dòng đó: Đ1 là API danh mục và sửa dùng thử, Đ2a là bảng, gửi mã, đọc phiên khách và email mã (#8, #10), Đ2b là xác nhận lịch (#9), hồ sơ khách, tạo phiên, outbox và email đã đặt lịch, Đ3a là web tên miền con, trang cơ sở (MH-11), dùng thử và xem thử, Đ3b là web luồng đặt lịch (MH-12 đến MH-14), Đ4 là kiểm tự động cả luồng. Số thứ tự tiếp từ AC-350, đến AC-399; AC-345 và AC-346 ở [Tìm giờ và giữ chỗ](./booking.md#dùng-thử). Dữ liệu mẫu là của [Tìm giờ và giữ chỗ](./booking.md#tiêu-chí-chấp-nhận), thêm khách Thư (`thu@example.com`, `0912 345 678`). Đồng hồ giả: 20:00 ngày 06/11/2026 giờ chi nhánh, trừ khi dòng ghi khác; giữ chỗ lấy Cắt ngắn 09:00 ngày 07/11 với Mai. Thư đọc qua Mailpit.
 
 ### Danh mục công khai
 
@@ -226,13 +226,13 @@ Mỗi dòng là ít nhất một test. Tên test bắt đầu bằng mã quy t�
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-393 | `toc-may` đang dùng thử | Mở `toc-may.localhost:3000/` và `/book` không đăng nhập; chủ cơ sở đã đăng nhập mở `/app/toc-may/preview` | Hai trang đầu: trang "chưa nhận đặt lịch online", `noindex`, không có danh mục; trang xem thử: đủ MH-11, `noindex`, nút "Xác nhận" của MH-12 khóa | BR-98.39, 98.2 | Đ3 |
-| AC-394 | `toc-may` đổi slug thành `toc-may-q3` cách đây 30 ngày; slug `khong-co` | Mở `toc-may.localhost:3000/book?step=datetime` | 308 tới `toc-may-q3.localhost:3000/book?step=datetime`; slug lạ: trang "Không tìm thấy cơ sở" | BR-98.9 | Đ3 |
+| AC-393 | `toc-may` đang dùng thử | Mở `toc-may.localhost:3000/` và `/book` không đăng nhập; chủ cơ sở đã đăng nhập mở `/app/toc-may/preview` | Hai trang đầu: trang "chưa nhận đặt lịch online", `noindex`, không có danh mục; trang xem thử: đủ MH-11, `noindex`, nút "Xác nhận" của MH-12 khóa | BR-98.39, 98.2 | Đ3a |
+| AC-394 | `toc-may` đổi slug thành `toc-may-q3` cách đây 30 ngày; slug `khong-co` | Mở `toc-may.localhost:3000/book?step=datetime` | 308 tới `toc-may-q3.localhost:3000/book?step=datetime`; slug lạ: trang "Không tìm thấy cơ sở" | BR-98.9 | Đ3a |
 | AC-395 | `toc-may`, Playwright, Mailpit | Mở `/`, chọn Cắt ngắn, "Bất kỳ ai", giờ đầu; nhập thông tin; gửi mã; đọc mã qua API Mailpit; xác nhận | Đến "Đã đặt lịch"; Mailpit có hai thư (mã, đã đặt lịch); DB có lịch hẹn `confirmed` | BR-98.17, 98.22 | Đ4 |
 | AC-396 | `la-sen`, Playwright | Đặt nhóm hai người kèm tên người đi cùng; nhập sai mã một lần rồi đúng; một ca khác để đồng hồ giữ chỗ chạy hết lúc ở bước Xác nhận, bấm "Giữ lại giờ này" | "Mã chưa đúng. Còn 4 lần thử." rồi đặt được, `guest_name` có tên; ca hết giờ: thông báo giữ chỗ hết hạn, giữ lại được và xác nhận được với cùng mã | BR-98.19, 98.21, 98.20 | Đ4 |
 | AC-397 | Khách Thư đã đặt một lần ở `toc-may` | Đặt lần hai ở cùng trình duyệt | Bước Thông tin điền sẵn, không có ô mã, xác nhận được; trình duyệt khác cùng email phải nhập mã | BR-98.17, 98.36 | Đ4 |
 | AC-398 | `toc-may`, các màn MH-11 và bốn bước MH-12 | axe ở 390×844 và 1440×900 | Không lỗi mức nghiêm trọng hay nghiêm trọng vừa; mỗi bước có đúng một `h1`; lỗi hiện bằng `role="alert"` | BR-98.18 | Đ4 |
-| AC-399 | `toc-may` trên điện thoại 390×844 | Bước Thợ và giờ | Chọn thợ qua một dòng "Bất kỳ ai · Đổi" mở bảng trượt từ dưới lên, người "Hết giờ ngày này" làm mờ; giờ chia ba buổi kèm số giờ | BR-98.5, 98.7 | Đ3 |
+| AC-399 | `toc-may` trên điện thoại 390×844 | Bước Thợ và giờ | Chọn thợ qua một dòng "Bất kỳ ai · Đổi" mở bảng trượt từ dưới lên, người "Hết giờ ngày này" làm mờ; giờ chia ba buổi kèm số giờ | BR-98.5, 98.7 | Đ3b |
 
 ## Liên quan
 
