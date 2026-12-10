@@ -108,7 +108,7 @@ Bốn bước, lưu ở `?step=`: **Dịch vụ** (`service`), **Thợ và giờ
 | 2 | Người làm | Điện thoại: một dòng "Bất kỳ ai · Đổi" mở bảng trượt từ dưới lên (D-12); máy tính: danh sách dọc ở cột trái | Dữ liệu #7. "Bất kỳ ai" đứng đầu và chọn sẵn, kèm giờ sớm nhất và giá; mỗi người: tên hiển thị, chức danh, thế mạnh, giá theo cấp, giờ sớm nhất. Người `fullyBooked` làm mờ, ghi "Hết giờ ngày này", không chọn được (BR-14). Không dùng hàng thẻ cuộn ngang |
 | 3 | Chọn thợ riêng từng dịch vụ | Link, khi đặt chuỗi | Bảng trượt "Thợ cho từng dịch vụ" |
 | 4 | Ngày | Dải 7 ngày từ hôm nay (đến `maxDaysAhead`) | Ngày đóng cửa (`openingHours`, `specialDays`) làm mờ, không chọn được |
-| 5 | Buổi | Thanh Sáng, Chiều, Tối kèm số giờ trống mỗi buổi (D-14) | Mặc định buổi sớm nhất còn giờ; buổi hết giờ khóa |
+| 5 | Buổi | Thanh Sáng, Chiều, Tối kèm số giờ trống mỗi buổi (D-14) | Sáng: giờ bắt đầu trước 12:00; Chiều: từ 12:00 đến trước 17:00; Tối: từ 17:00. Mặc định buổi sớm nhất còn giờ; buổi hết giờ khóa |
 | 6 | Giờ | Lưới ô giờ `HH:mm` của buổi đang chọn | Dữ liệu #1 |
 | 7 | Giờ lệch nhau | Danh sách chọn một, tối đa 3 mỗi buổi | Chỉ khi đặt nhóm không có giờ chung (`staggered`, BR-19); mỗi dòng "Bạn 10:00 · Hà 10:30", dòng nhỏ "Xong lúc {giờ}" |
 | 8 | Lịch của bạn | Khối | Khi đã chọn giờ cho chuỗi hoặc nhóm: giờ, dịch vụ, người của từng mục, chờ giữa hai mục (MH-13, MH-14) |

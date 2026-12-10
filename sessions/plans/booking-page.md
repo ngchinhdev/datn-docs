@@ -20,7 +20,8 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | Đ2a | `datn-saas`, `feat/site-otp`; `datn-docs`, `docs/booking-page-d2a` | Bảng khách, `mode`, mã xác nhận (#8), email mã, đọc phiên khách (#10) | AC-346 (#8), AC-363 đến 366, AC-370, AC-371, AC-372 (#8, #10), AC-390, AC-391 (#10), AC-392 (#10) |
 | Đ2b | `datn-saas`, `feat/site-confirm`; `datn-docs`, `docs/booking-page-d2b` | Xác nhận lịch (#9), hồ sơ khách, tạo phiên, outbox, email đã đặt lịch | AC-346 (#9), AC-367 đến 369, AC-372 (#9), AC-373 đến 389, AC-391 (xác nhận), AC-392 (xác nhận) |
 | Đ3a | `datn-saas`, `feat/site-web-a`; `datn-docs`, `docs/booking-page-d3a` | Web: tên miền con, MH-10, MH-11, dùng thử, xem thử | AC-393, 394 |
-| Đ3b | `datn-saas`, `feat/site-web-b`; `datn-docs`, `docs/booking-page-d3b` | Web: MH-12 bốn bước, MH-13, MH-14, đồng hồ giữ chỗ, các lỗi mã, 409 kèm `suggestions`, điền sẵn từ #10 | AC-399 |
+| Đ3b | `datn-saas`, `feat/site-web-b`; `datn-docs`, `docs/booking-page-d3b` | Web: MH-12 bốn bước cho một người, một dịch vụ; đồng hồ giữ chỗ, các lỗi mã, 409 kèm `suggestions`, điền sẵn từ #10; seed cơ sở dùng thử | AC-399 |
+| Đ3c | `datn-saas`, `feat/site-web-c`; `datn-docs`, `docs/booking-page-d3c` | Web: MH-13 chuỗi, MH-14 nhóm, `staggered`, chọn thợ riêng từng dịch vụ, `guests` | |
 | Đ4 | `datn-saas`, `feat/site-e2e`; `datn-docs`, `docs/booking-page-d4` | Playwright cả luồng (đọc mã qua Mailpit) và axe | AC-395 đến 398 |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge.
@@ -94,16 +95,29 @@ Chưa làm: đặt cọc và MH-15, đăng nhập khách và Lịch của tôi (
 - [ ] Ảnh `pnpm shot` đã so với bản vẽ ở 390×844 và 1440×900: bố cục, khoảng cách, màu, chữ bị cắt; chỗ cố ý khác bản vẽ ghi ở "Tự quyết".
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
-## Đ3b. Web: luồng đặt lịch
+## Đ3b. Web: luồng đặt lịch một dịch vụ
 
-- MH-12 bốn bước, MH-13 (nhiều dịch vụ), MH-14 (đặt nhóm) theo `content/docs/screens/booking.md`, nối API #1 đến #4, #7 đến #10; dùng lại chỗ đọc lỗi chung của Đ3a.
-- Test thành phần bằng Testing Library và MSW cho: đồng hồ giữ chỗ và "Giữ lại giờ này", lỗi mã (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`), 409 kèm `suggestions`, điền sẵn từ #10.
+- MH-12 bốn bước cho một người, một dịch vụ theo `content/docs/screens/booking.md`, nối API #1 đến #4, #7 đến #10; dùng lại chỗ đọc lỗi chung của Đ3a. Lựa chọn lưu dạng `mode` và danh sách `items` như #1 và #2 nhận.
+- Màn "Đã đặt" có nút tải `.ics`; hàm dựng `.ics` dùng chung ở `packages/shared`.
+- Seed thêm một cơ sở đang dùng thử, không đổi các cơ sở có sẵn.
+- Test thành phần bằng Testing Library và MSW cho: đồng hồ giữ chỗ và "Giữ lại giờ này", lỗi mã (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`), 409 kèm `suggestions`, điền sẵn từ #10, mỗi dòng bảng xử lý của bước 2, 3, 4.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh; `pnpm test:e2e` xanh vì seed đổi.
+- [ ] AC-399 có test; phần xem thử của AC-393 có test ở bước 2.
+- [ ] Từng màn so với bản vẽ ở 390×844 và 1440×900: bố cục, khoảng cách, màu, chữ bị cắt; chỗ cố ý khác bản vẽ ghi ở "Tự quyết".
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## Đ3c. Web: nhiều dịch vụ và đặt nhóm
+
+- MH-13 (giỏ tối đa 4 dịch vụ, chuỗi) và MH-14 (2 đến 4 người, `group`, `staggered`) theo `content/docs/screens/booking.md`, trên khung và lựa chọn `mode`, `items` của Đ3b.
+- Chọn thợ riêng từng dịch vụ (bảng trượt "Thợ cho từng dịch vụ"), khối "Lịch của bạn", tên người đi cùng gửi ở `guests` của #9.
 
 ### Xong khi
 
 - [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh.
-- [ ] AC-399 có test.
-- [ ] Từng màn so với bản vẽ ở 390×844 và 1440×900: bố cục, khoảng cách, màu, chữ bị cắt; chỗ cố ý khác bản vẽ ghi ở "Tự quyết".
+- [ ] Từng màn so với bản vẽ `KhachNhieuDichVu`, `KhachDatNhom` ở 390×844 và 1440×900.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Đ4. Playwright và axe
@@ -520,4 +534,146 @@ Mở PR, không tự merge.
 - [ ] AC-393 và AC-394 có test.
 - [ ] Ảnh `pnpm shot` đã so với bản vẽ ở 390×844 và 1440×900.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn, kể cả tên thư mục route và biến môi trường mới.
+````
+
+## Prompt Đ3b
+
+````text
+# Prompt Đ3b: luồng đặt lịch một dịch vụ (MH-12)
+
+## Đọc trước
+
+- `apps/web/AGENTS.md`, rồi tài liệu Next 16 trong `apps/web/node_modules/next/dist/docs/` khi cần.
+- `datn-docs/sessions/plans/booking-page.md`, mục Đ3b.
+- `datn-docs/content/docs/screens/booking.md`: "Mock và web", "Lỗi chung của các lệnh gọi", MH-12 cả bốn bước, "Màn Đã đặt", "Đồng hồ giữ chỗ", "Dùng thử", "Điện thoại và máy tính".
+- `features/booking.md` (giữ chỗ, gợi ý 409) và `features/booking-confirm.md` (BR-98.10 đến 98.25, BR-98.36, AC-399).
+- `api/booking.md` #1 đến #4, #7 đến #10; schema trong `packages/shared/src/booking.ts`.
+- Bản vẽ: `design/screens/KhachMotTrang.dc.html`, `KhachChonTho.dc.html`, `KhachDesktop.dc.html`. Mock: `app/mock/(site)/[tenant]/book/booking-flow.tsx`.
+- Code của Đ3a: `apps/web/src/features/site/*` (`BookFrame`, `SiteProblemNotice`, `siteApi`, `TAP_44`, `links`).
+
+## Nhánh
+
+- `datn-saas`: `feat/site-web-b` từ `main`.
+- `datn-docs`: `docs/booking-page-d3b` từ `main`.
+
+Mở PR, không tự merge.
+
+## Phạm vi
+
+- Đ3b chỉ làm luồng **một người, một dịch vụ**.
+- Giỏ nhiều dịch vụ (MH-13), "Đặt cho nhiều người" (MH-14), `staggered`, `guests` để sang Đ3c.
+- Tuy vậy, lựa chọn phải lưu dạng `mode` và danh sách `items`, như #1 và #2 nhận, để Đ3c chỉ cần thêm.
+
+## Làm
+
+### 1. Khung và trạng thái
+
+- `/book?step=service|datetime|info|confirm` trên tên miền con và `/app/{slug}/preview/book`: cùng một component, chỉ khác `links`.
+- Lựa chọn giữ trong bộ nhớ, ở một provider của `/book`.
+- Chuyển bước bằng `router.push`, để nút Back của trình duyệt về bước trước.
+- Tải lại trang, hoặc mở link tới bước còn thiếu lựa chọn: về bước Dịch vụ bằng `router.replace`.
+- Mỗi bước có đúng một `h1`; chuyển bước thì tiêu điểm về `h1`.
+- Điện thoại: thanh dưới cố định có giá, giờ và "Tiếp tục".
+- Từ 900px: hai cột, tối đa 1040px. Cột trái là tóm tắt dính, có "Tiếp tục" ở cuối.
+- Hai quyết định "được vào bước nào" và "Tiếp tục khóa hay mở" viết thành hàm thuần, có test.
+
+### 2. Bước Dịch vụ
+
+- Có từ hai chi nhánh: ô chọn chi nhánh, lưu ở `?branch=`. Đổi chi nhánh thì xóa lựa chọn.
+- Danh mục #6 theo nhóm, rồi dịch vụ, rồi biến thể.
+- `?service=` chọn sẵn biến thể đầu của dịch vụ đó.
+- Dịch vụ có thời gian chờ thì có dòng ghi chú như đặc tả.
+- Khung xám khi tải, hộp lỗi và trạng thái rỗng theo đặc tả.
+- Quay lại bước này khi đang có giữ chỗ mà đổi lựa chọn: gọi #4 trước.
+
+### 3. Bước Thợ và giờ
+
+- **Người làm (#7):**
+  - "Bất kỳ ai" đứng đầu và được chọn sẵn.
+  - Người `fullyBooked` làm mờ, ghi "Hết giờ ngày này".
+  - Điện thoại: dòng "Bất kỳ ai · Đổi" mở bảng trượt từ dưới lên. Bảng đóng bằng "Đóng", phím Esc hoặc bấm ra ngoài; tiêu điểm về lại dòng đó.
+  - Máy tính: danh sách dọc ở cột trái.
+- **Ngày:**
+  - Dải 7 ngày từ hôm nay, không quá `maxDaysAhead`.
+  - Ngày đóng cửa làm mờ và không gọi API.
+- **Buổi:**
+  - Sáng trước 12:00, Chiều 12:00–17:00, Tối từ 17:00, mỗi buổi kèm số giờ trống.
+  - Mặc định là buổi sớm nhất còn giờ.
+- **Lưới giờ (#1):**
+  - Gọi #1 với `mode=chain` và một mục.
+  - Đang tải giờ mới thì không hiện ô giờ cũ.
+  - Ngày hết giờ: hiện "Ngày gần nhất còn trống" theo đặc tả.
+- **"Tiếp tục":**
+  - Gọi #2.
+  - 201: lưu giữ chỗ.
+  - 409 `SLOT_UNAVAILABLE` hoặc `SLOT_TAKEN`: hiện tối đa 3 gợi ý. Bấm một gợi ý thì chỉ chọn giờ đó, chưa giữ chỗ; lưới giờ tải lại.
+- **Xem thử:** "Tiếp tục" khóa và không gọi #2.
+- Cuối bước có dòng "Giờ theo giờ Việt Nam."
+
+### 4. Đồng hồ giữ chỗ (bước Thông tin và Xác nhận)
+
+- Tính từ `expiresAt`, có trừ độ lệch giữa giờ máy khách và header `Date` của #2 (hàm thuần, có test).
+- Dưới 1 phút đổi sang màu cảnh báo; `aria-live="polite"` đọc một lần ở mốc 1 phút.
+- Hộp "Giữ chỗ đã hết hạn" hiện khi đồng hồ chạy hết, hoặc khi API trả 404 `HOLD_NOT_FOUND` hay 409 `HOLD_EXPIRED`. Hộp có hai nút:
+  - **"Giữ lại giờ này":** gọi #2 với lựa chọn cũ, về đúng bước đang đứng, thông tin và mã đã nhập còn nguyên. 409 thì hiện gợi ý như bước Thợ và giờ.
+  - **"Chọn giờ khác":** về bước Thợ và giờ.
+
+### 5. Bước Thông tin
+
+- Các ô và thông báo lỗi theo bảng của đặc tả; dùng react-hook-form với schema Zod từ `shared`.
+- **Gửi mã (#8):**
+  - Đếm "Gửi lại mã sau m:ss" theo `resendAfter`, hoặc theo `Retry-After` khi gặp 429 `OTP_RESEND_TOO_SOON`.
+  - Đổi email thì ô mã về trạng thái chưa gửi.
+- **Khách đã có phiên (#10):**
+  - Điền sẵn thông tin.
+  - Email trùng email của phiên thì ẩn ô mã.
+  - `dataConsentAt` có giá trị thì ẩn ô đồng ý.
+- "Tiếp tục" không gọi API.
+
+### 6. Bước Xác nhận và màn Đã đặt
+
+- Bảng chi tiết theo đặc tả.
+- #9 chỉ gửi một lần; bấm lần hai không gửi thêm.
+- Xử lý mọi dòng trong bảng "Xử lý #9":
+  - về bước Thông tin, báo lỗi đúng ô;
+  - `attemptsLeft` của `OTP_INVALID`;
+  - mất mạng hoặc 5xx: câu "Chưa chắc lịch đã được đặt…".
+- Màn "Đã đặt" theo đặc tả, có nút tải `.ics`.
+- Nếu `apps/api/src/mail/ics.ts` là hàm thuần thì chuyển vào `packages/shared` để API và web dùng chung.
+
+### 7. Seed
+
+- Thêm một cơ sở mới đang dùng thử. Không đổi các cơ sở có sẵn.
+- Cơ sở này dùng để chụp ảnh và cho Đ4. Không sửa DB dev bằng tay.
+
+### 8. Test
+
+Dùng Vitest, Testing Library, MSW. Tên test bắt đầu bằng mã BR hoặc AC.
+
+- **Hàm thuần:** điều hướng bước, chia buổi, ngày đặt được, đồng hồ có độ lệch giờ.
+- **AC-399:** ở 390px, dòng "Bất kỳ ai · Đổi" mở bảng trượt, người hết giờ làm mờ, có ba buổi kèm số giờ.
+- **Bảng xử lý:** mỗi dòng ở bước 2, 3, 4 có ít nhất một test. Có test giữ chỗ hết giờ, bấm "Giữ lại giờ này" mà thông tin đã nhập còn nguyên.
+- **Xem thử (AC-393):** "Tiếp tục" ở bước Thợ và giờ khóa và không gọi #2.
+
+### 9. So với bản vẽ
+
+- Mở rộng `e2e/site-shots.spec.ts` cho bốn bước, màn Đã đặt và bảng trượt, ở 1440×900 và 390×844. Đọc mã qua Mailpit nếu cần.
+- So với `KhachMotTrang`, `KhachChonTho`, `KhachDesktop`. Chỗ cố ý khác bản vẽ ghi vào "Tự quyết".
+
+## datn-docs
+
+- **Kế hoạch:** tách Đ3b trong `sessions/plans/booking-page.md` thành hai dòng:
+  - **Đ3b** (`feat/site-web-b`): nội dung trên; AC-399.
+  - **Đ3c** (`feat/site-web-c`): MH-13 chuỗi, MH-14 nhóm, `staggered`, chọn thợ riêng từng dịch vụ, `guests`.
+  - Sửa câu giải thích cột "Bước" ở trang tính năng.
+- **`screens/booking.md`, bước 2 mục 5:** ghi ranh giới buổi (Sáng trước 12:00, Chiều 12:00–17:00, Tối từ 17:00).
+- **AC-393:** sửa "nút 'Xác nhận' của MH-12 khóa" thành "nút 'Tiếp tục' ở bước Thợ và giờ khóa, không gọi #2", cho khớp `screens/booking.md`.
+- **Ghi lại:** thêm "Prompt Đ3b" vào kế hoạch và một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh. Seed có đổi nên chạy thêm `pnpm test:e2e`.
+- [ ] AC-399 có test; phần xem thử của AC-393 có test ở bước 2.
+- [ ] Ảnh đã so với bản vẽ ở 390×844 và 1440×900.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
 ````
