@@ -63,7 +63,7 @@ Khi tải danh mục, vùng nội dung hiện khung xám (skeleton) đúng hình
 | 3 | Tên cơ sở | `h1` | |
 | 4 | Địa chỉ và điện thoại | Link "Chỉ đường" mở bản đồ với địa chỉ, link `tel:` | Mỗi chi nhánh một khối khi có từ hai chi nhánh |
 | 5 | Tình trạng hôm nay | Chữ | "Đang mở · hôm nay 08:00–20:00" hoặc "Đã đóng cửa hôm nay", theo `openingHours`, `specialDays` (BR-02) |
-| 6 | Dịch vụ và giá | Nhóm, rồi dịch vụ: tên, tóm tắt biến thể kèm thời lượng, giá, nút "Đặt" | Dữ liệu #6 của chi nhánh đầu, hoặc của chi nhánh đang chọn. Nhiều biến thể thì tóm tắt "{tên} {thời lượng} · …"; giá "từ {priceVnd}" khi biến thể có giá khác nhau hoặc dịch vụ nhiều biến thể (BR-98.4). Nút "Đặt" dẫn tới `/book?service={id}` |
+| 6 | Dịch vụ và giá | Nhóm, rồi dịch vụ: tên, tóm tắt biến thể kèm thời lượng, giá, nút "Đặt". Từ hai chi nhánh: tiêu đề ghi tên chi nhánh đang hiện | Dữ liệu #6 của chi nhánh đầu, hoặc của chi nhánh đang chọn. Nhiều biến thể thì tóm tắt "{tên} {thời lượng} · …"; giá "từ {priceVnd}" khi biến thể có giá khác nhau hoặc dịch vụ nhiều biến thể (BR-98.4). Nút "Đặt" dẫn tới `/book?service={id}` |
 | 7 | Giờ mở cửa | Bảng ngày và khung giờ | Gộp các ngày liền nhau cùng giờ ("Thứ Hai đến Thứ Sáu"); ngày đặc biệt trong `maxDaysAhead` ngày ghi dưới (BR-02) |
 | 8 | Chính sách đặt lịch | Danh sách | "Đặt trước ít nhất {n} giờ, xa nhất {m} ngày." |
 | 9 | Cột phải (từ 900px) | Thẻ dính | "Đặt lịch", địa chỉ, điện thoại, giờ mở cửa |
