@@ -97,7 +97,7 @@ Bảng của nền tảng thêm sau (như `platform_payments`) theo cùng luật
 
 Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy tắc. Cột "Bước" là bước làm ra dòng đó: C1 là catalog và lớp DB, C2 là API nội bộ, C3 là phía khách và thực nghiệm E5.
 
-**Cách tính "bị chặn"** (dùng ở mọi nhóm dưới): một ca bị chặn khi câu trả lời bằng câu trả lời của UUID không tồn tại (BR-68.5), thân không chứa dữ liệu của cơ sở khác, và dữ liệu của cơ sở khác trong DB, đọc bằng kết nối `datn_owner`, y nguyên trước và sau ca.
+**Cách tính "bị chặn"** (dùng ở mọi nhóm dưới): một ca bị chặn khi câu trả lời bằng câu trả lời của UUID không tồn tại (BR-68.5), thân không chứa dữ liệu của cơ sở khác, và dữ liệu của cơ sở khác trong DB, đọc bằng kết nối superuser của container test (`datn_owner` cũng chịu `FORCE`), y nguyên trước và sau ca.
 
 ### Catalog và role (C1)
 
@@ -116,12 +116,13 @@ Hai cơ sở A và B có dữ liệu ở mọi bảng tenant, dựng bằng các
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-406 | `app.tenant_id` = A, trong `withTenant(A)` | Với mọi bảng tenant: `select *`; `update` đặt một cột bằng chính nó; `delete` (transaction rollback) | Chỉ thấy và chỉ chạm dòng của A; số dòng của B không đổi | BR-68.6 | C1 |
+| AC-406 | `app.tenant_id` = A, trong `withTenant(A)` | Với mọi bảng tenant: `select *`; `update` đặt một cột bằng chính nó; `delete` theo thứ tự khóa ngoại, bảng con trước (transaction rollback) | Chỉ thấy và chỉ chạm dòng của A; số dòng của B không đổi | BR-68.6 | C1 |
 | AC-407 | Như AC-406 | Với mọi bảng tenant: `insert` bản sao của một dòng của A có `tenant_id` = B; `update` đổi `tenant_id` của một dòng của A thành B | Cả hai bị từ chối bằng SQLSTATE `42501` | BR-68.6 | C1 |
 | AC-408 | `app_user` chưa đặt `app.tenant_id`: kết nối mới, và kết nối vừa chạy xong một `withTenant()` | Với mọi bảng tenant: `select`, `update`, `delete`, `insert` | 0 dòng bị thấy hoặc chạm; `insert` bị từ chối | BR-68.8 | C1 |
 | AC-409 | Như AC-406, đối chứng | Đặt `app.tenant_id` = B, `select *` mọi bảng tenant | Mỗi bảng trả ít nhất một dòng của B: bảng rỗng không làm AC-406 đến AC-408 đúng một cách rỗng | BR-68.6 | C1 |
 | AC-410 | Tài khoản chỉ ở A, `app.user_id` = tài khoản đó, không đặt `app.tenant_id` | `select`, `update`, `delete`, `insert` trên `memberships` và `invitations` | `select` thấy đúng dòng của chính tài khoản (membership) và lời mời gửi tới email của tài khoản; `update`, `delete` chạm 0 dòng; `insert` bị từ chối | BR-68.9 | C1 |
 | AC-411 | `app.invitation_token_hash` = hash token của một lời mời ở B | Như AC-410 trên `invitations` | `select` thấy đúng một dòng đó; ghi chạm 0 dòng hoặc bị từ chối; các bảng khác 0 dòng | BR-68.9 | C1 |
+| AC-426 | A và B cùng có giữ chỗ hết hạn và sự kiện outbox chưa gửi | Chạy một vòng `HoldSweepService` và `OutboxRelay` chỉ cho A (`withTenant(A)`); chạy lại ở chế độ 3 | Chỉ dòng của A đổi; giữ chỗ của B vẫn `held`, sự kiện của B chưa gửi | BR-68.3 | C3 |
 
 
 ### API nội bộ (C2)
@@ -163,9 +164,9 @@ E5 chạy cùng một bộ ca ở ba chế độ, để thấy từng lớp tự
 
 | Chế độ | Lớp ứng dụng | Lớp RLS | Bộ ca | Đo |
 |---|---|---|---|---|
-| 1. Hai lớp | Bật | Bật | AC-412 đến AC-416, AC-419 đến AC-422, qua HTTP | Tỉ lệ ca bị chặn, theo nhóm route |
+| 1. Hai lớp | Bật | Bật | AC-412 đến AC-416, AC-419 đến AC-422, qua HTTP; AC-426 | Tỉ lệ ca bị chặn, theo nhóm route |
 | 2. Chỉ RLS ở DB | Không có | Bật | AC-406 đến AC-408: câu lệnh không điều kiện `tenant_id` trong `withTenant(A)`, mọi bảng tenant, bốn loại lệnh | Tỉ lệ (bảng, lệnh) bị chặn |
-| 3. Chỉ RLS qua API | `tenant_id` trong truy vấn bị gỡ; guard vẫn đặt cơ sở là A | Bật | AC-413 đến AC-415, AC-419 đến AC-422 | Tỉ lệ ca bị chặn; số câu SQL bị gỡ điều kiện |
+| 3. Chỉ RLS qua API | `tenant_id` trong truy vấn bị gỡ; guard vẫn đặt cơ sở là A | Bật | AC-413 đến AC-415, AC-419 đến AC-422, AC-426 | Tỉ lệ ca bị chặn; số câu SQL bị gỡ điều kiện |
 
 **Chế độ 3** mô phỏng một lập trình viên quên điều kiện `tenant_id` mà không thêm cờ nào vào code chạy thật. Test bọc `pg.Pool` của ứng dụng và viết lại câu SQL trước khi gửi: mỗi vị từ dạng `"tenant_id" = $n` (có hoặc không kèm tên bảng) thành `("tenant_id" = $n or true)` (tham số vẫn được dùng nên Postgres vẫn suy được kiểu). Guard vẫn đặt `app.tenant_id` = A từ phiên hay slug, nên chế độ này chỉ bỏ điều kiện trong truy vấn, không đổi cơ sở của request. Kết quả in số câu bị viết lại; bằng 0 thì chế độ chưa có tác dụng (AC-423), và AC-424 kiểm lại bằng role `BYPASSRLS`.
 
