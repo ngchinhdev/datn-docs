@@ -11,7 +11,7 @@ Kiểm thử là **sản phẩm chính** của đồ án, không phải phần p
 |---|---|---|---|---|
 | 1 | Unit | Vitest | Hàm thuần ở lớp domain: chính sách hoàn cọc, công thức hoàn gói, tính hoa hồng, thứ tự giảm giá, chuẩn hóa số điện thoại; `scheduling-core` | Mỗi lần lưu (watch), mỗi commit, CI |
 | 2 | Property-based | fast-check + Vitest | Giờ trống so với thuật toán vét cạn (E1); bất biến sổ cái (E4); công thức tiền không bao giờ âm hoặc vượt số đã thu | CI; bản dài chạy thủ công để lấy số liệu |
-| 3 | Integration (DB thật) | Vitest + Testcontainers (PostgreSQL 18, Redis) | Migration chạy sạch; exclusion constraint; RLS khi kết nối bằng `app_user` (E5); 100 request giữ chỗ đồng thời (E2); repository; trigger chặn sửa sổ cái | CI |
+| 3 | Integration (DB thật) | Vitest + Testcontainers (PostgreSQL 18, Redis) | Migration chạy sạch; exclusion constraint; RLS khi kết nối bằng `app_user` và kiểm catalog ([Cô lập dữ liệu](./tenant-isolation.md), E5); 100 request giữ chỗ đồng thời (E2); repository; trigger chặn sửa sổ cái | CI |
 | 4 | API e2e | Vitest + Supertest + Testcontainers | Luồng đầy đủ qua HTTP: đăng ký cơ sở → cấu hình → đặt lịch → webhook → hoàn thành → hóa đơn, hoa hồng; webhook gửi lặp (E3); ma trận quyền vai trò × endpoint | CI |
 | 5 | Component FE | Vitest + Testing Library + MSW | Luồng đặt lịch ở client, form dùng schema chung, lịch lễ tân (kéo thả, hiển thị đoạn chờ), trạng thái lỗi | CI |
 | 6 | E2E giao diện | Playwright + `@axe-core/playwright` | 5 luồng chính trên toàn hệ thống (Docker Compose + seed), chạy cho cả tenant salon tóc và spa; kiểm tra khả năng truy cập | CI (nhánh chính, PR) |
@@ -40,3 +40,5 @@ Kiểm thử là **sản phẩm chính** của đồ án, không phải phần p
 ## Lưu kết quả thực nghiệm
 
 Kết quả các thực nghiệm E1–E8 lưu thành file JSON hoặc CSV trong `datn-saas/experiments/results/` (có ngày và commit), để vẽ bảng, biểu đồ cho chương 5. Không ghi số liệu bằng tay.
+
+E5 (cô lập tenant) chạy ba chế độ trên cùng một bộ ca, kết quả ở `datn-saas/experiments/e5/result.json`; cách đo ở [Cô lập dữ liệu](./tenant-isolation.md#thực-nghiệm-e5).
