@@ -8,3 +8,4 @@ title: "T-07. Cô lập dữ liệu: RLS hai lớp"
 - Job chạy qua mọi cơ sở (giữ chỗ hết hạn, BR-97.17) đọc danh sách từ `tenants`, bảng không có RLS, rồi gọi `withTenant()` cho từng cơ sở. Không có hàm `SECURITY DEFINER` và không có đường bỏ qua RLS.
 - Tenant của request được guard xác định từ phiên đăng nhập hoặc slug công khai, giữ trong ngữ cảnh request (ví dụ `nestjs-cls`).
 - Định nghĩa policy bằng `pgPolicy` của Drizzle khi được; phần còn lại ở migration SQL.
+- Bảng toàn cục (`tenants`, `tenant_slug_history`, `subscriptions`, `plans`, `trial_claims` và các bảng của tài khoản) không có RLS theo tenant; danh sách, các policy `SELECT` phụ của `invitations` và cách kiểm ở [Cô lập dữ liệu giữa các cơ sở](../architecture/tenant-isolation.md).

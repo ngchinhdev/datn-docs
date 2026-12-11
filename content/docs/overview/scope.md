@@ -169,6 +169,7 @@ Mỗi bài toán là một mục trong chương 4 của báo cáo, theo khung: *
 - **Vấn đề:** một lỗi quên điều kiện `tenant_id` là lộ dữ liệu tiệm khác.
 - **Hướng giải:** hai lớp: (1) tầng ứng dụng luôn lấy `tenant_id` từ phiên; (2) **Row Level Security**, mỗi transaction chạy `SET LOCAL app.tenant_id = ...`.
 - **Chứng minh:** test truy cập chéo tenant qua mọi endpoint → 100% bị chặn, kể cả khi tắt lớp kiểm tra ở tầng ứng dụng.
+- **Đặc tả:** [Cô lập dữ liệu giữa các cơ sở](../architecture/tenant-isolation.md) (BR-68, AC-400 đến AC-425, cách đo E5).
 
 ### BT7. Chatbot đặt lịch an toàn
 
@@ -227,7 +228,7 @@ Trong cùng transaction chuyển lịch sang "hoàn thành", ghi một dòng và
 | E2 | Chống trùng đồng thời | 100 request song song vào cùng một giờ | Số lịch thành công (phải = 1) |
 | E3 | Webhook idempotent | Gửi lặp 10 lần, tuần tự và song song | Số lần số dư thay đổi (phải = 1) |
 | E4 | Bất biến sổ cái | 5.000 thao tác ngẫu nhiên nạp, trừ, hoàn | Số lần số dư ≠ tổng bút toán (phải = 0) |
-| E5 | Cô lập tenant | Truy cập chéo qua mọi endpoint, có và không có lớp kiểm tra ứng dụng | Tỉ lệ bị chặn (phải 100%) |
+| E5 | [Cô lập tenant](../architecture/tenant-isolation.md#thực-nghiệm-e5) | Truy cập chéo qua mọi endpoint, có và không có lớp kiểm tra ứng dụng | Tỉ lệ bị chặn (phải 100%) |
 | E6 | Hiệu năng | k6 tăng dần người dùng ảo trên API tìm giờ và đặt lịch | p95 độ trễ, thông lượng, điểm bắt đầu suy giảm |
 | E7 | Chatbot | 50–100 câu hỏi mẫu có đáp án, salon tóc và spa | Tỉ lệ đúng giá/giờ, chuyển lễ tân đúng, lịch tạo khi chưa OTP (phải = 0) |
 | E8 | Độ dễ dùng | 5–8 người thực hiện 5 nhiệm vụ | Điểm SUS, thời gian hoàn thành, số lỗi thao tác |

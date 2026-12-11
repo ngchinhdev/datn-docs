@@ -4,6 +4,7 @@
     "overview",
     "erd",
     "availability-algorithm",
+    "tenant-isolation",
     "testing"
   ]
 }
