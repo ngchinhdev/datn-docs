@@ -127,9 +127,9 @@ Chưa làm: đặt cọc và MH-15, đăng nhập khách và Lịch của tôi (
 
 ### Xong khi
 
-- [ ] `pnpm test:e2e` xanh.
-- [ ] AC-395 đến 398 có test.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] `pnpm test:e2e` xanh.
+- [x] AC-393 đến 398 có test.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Prompt Đ0
 
@@ -759,5 +759,84 @@ Dùng Vitest, Testing Library, MSW. Tên test bắt đầu bằng mã BR hoặc 
 - [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh.
 - [ ] Mỗi mục ở phần 4 có test.
 - [ ] Ảnh đã so với bản vẽ ở 390×844 và 1440×900.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
+````
+
+## Prompt Đ4
+
+````text
+# Prompt Đ4: Playwright và axe cho trang đặt lịch
+
+## Đọc trước
+
+- `datn-docs/sessions/plans/booking-page.md`, mục Đ4.
+- `datn-docs/content/docs/features/booking-confirm.md`: AC-393 đến AC-398.
+- `content/docs/architecture/testing.md`: phần e2e.
+- Code e2e có sẵn: `apps/web/e2e/*` (`support.ts`, `staff.spec.ts`, `site-shots.spec.ts`), `apps/web/scripts/e2e.ts`, cách đọc Mailpit nếu đã có.
+
+## Nhánh
+
+- `datn-saas`: `feat/site-e2e` từ `main`.
+- `datn-docs`: `docs/booking-page-d4` từ `main`.
+
+Mở PR, không tự merge.
+
+## Làm
+
+Tạo `apps/web/e2e/booking.spec.ts`. Tên test bắt đầu bằng mã AC. Đi qua tên miền con của web e2e (`{slug}.localhost:3200`).
+
+### AC-395, `toc-may`
+
+- Đặt Cắt ngắn với "Bất kỳ ai" ở giờ đầu tiên. Đọc mã qua API Mailpit.
+- Kết quả:
+  - Trang tới "Đã đặt lịch".
+  - Mailpit có hai thư: thư mã và thư đã đặt lịch, thư sau có đính kèm `.ics`.
+  - Lịch hẹn là `confirmed`: kiểm qua API nội bộ hoặc màn lịch của chủ cơ sở. Không truy vấn DB trực tiếp từ Playwright nếu đã có đường qua API.
+
+### AC-396, `la-sen`
+
+- **Ca 1:**
+  - Đặt nhóm hai người, có tên người đi cùng.
+  - Nhập sai mã một lần: thấy "Mã chưa đúng. Còn 4 lần thử.". Sau đó nhập mã đúng và đặt được.
+  - Kiểm tên người đi cùng có trong lịch hẹn: hiện ở màn nội bộ hoặc ở thư đã đặt lịch.
+- **Ca 2:**
+  - Đưa đồng hồ giữ chỗ tới lúc hết ở bước Xác nhận bằng `page.clock`.
+  - Thấy hộp "Giữ chỗ đã hết hạn". Bấm "Giữ lại giờ này", rồi xác nhận được với cùng mã.
+  - Nếu phải đổi thời hạn giữ chỗ phía máy chủ thì làm qua biến môi trường của e2e, ghi vào "Tự quyết".
+
+### AC-397
+
+- Đặt lần hai ở cùng `context`: bước Thông tin đã điền sẵn, không có ô mã, xác nhận được.
+- Mở một `context` mới với cùng email: phải nhập mã.
+
+### AC-398, axe
+
+- Chạy `@axe-core/playwright` cho MH-11 và bốn bước của MH-12, ở 390×844 và 1440×900.
+- Không được có lỗi mức `critical` hay `serious`.
+- Mỗi bước có đúng một `h1`.
+- Ít nhất một lỗi của ô nhập hiện bằng `role="alert"`.
+
+### AC-393 và AC-394 ở e2e
+
+- **AC-393:** `toc-suong` có trang dùng thử và `noindex`. Chủ cơ sở mở được `/app/toc-suong/preview`; ở bước Thợ và giờ, "Tiếp tục" khóa.
+- **AC-394:** slug cũ trả 308 (dùng `request` của Playwright, không theo chuyển hướng). Nếu seed chưa có slug cũ thì thêm vào seed, không sửa DB bằng tay.
+
+### Dữ liệu và độ ổn định
+
+- Mỗi test tự tạo dữ liệu nó cần. Email khách mỗi test một địa chỉ riêng, để chạy lại không đụng thư cũ trong Mailpit.
+- Không dùng `waitForTimeout`.
+- Nếu hai test hay tự trượt (AC-271 trong `shifts-screen.test.tsx`, MH-47 trong `staff.spec.ts`) tìm được nguyên nhân thì sửa trong một commit riêng. Không tìm được thì ghi lại.
+
+## datn-docs
+
+- `screens/booking.md`: thêm dòng về bảng trượt "Thợ cho từng người" khi đặt nhóm (Tự quyết của Đ3c).
+- Đánh dấu Đ4 xong trong kế hoạch. Thêm "Prompt Đ4" vào kế hoạch và một mục vào `sessions/progress/2026-12.md`.
+- Nếu khi chạy e2e phát hiện chỗ đặc tả sai thì sửa đặc tả cho khớp và ghi lý do vào PR.
+
+## Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh.
+- [ ] `pnpm test:e2e` xanh, chạy ổn định hai lần liên tiếp.
+- [ ] AC-393 đến AC-398 đều có test e2e.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
 ````
