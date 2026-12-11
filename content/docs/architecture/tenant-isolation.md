@@ -133,11 +133,13 @@ Hai cơ sở A và B có dữ liệu ở mọi nhóm route; mọi tên và ghi c
 |---|---|---|---|---|---|
 | AC-412 | Phiên của A | Gọi mọi route có `{slug}` của cơ sở trên đường dẫn (gồm `/v1/tenants/{slug}/...` và `POST /v1/auth/workspaces/{slug}/enter`) với `slug` của B | 404 `NOT_FOUND`, thân như `slug` không có; bị chặn theo cách tính ở trên | BR-68.1, BR-68.5 | C2 |
 | AC-413 | Phiên của A | Gọi mọi route `/v1/tenants/{A}/...` có id trên đường dẫn, thay id bằng id của B cùng loại | Bị chặn; trạng thái, `code`, thân như khi thay bằng UUID không tồn tại | BR-68.5 | C2 |
-| AC-414 | Phiên của A | Gọi mọi route nhận id ở thân (`branchId`, `resourceTypeId`, `groupId`, `serviceIds`, `staffIds`, các danh sách thứ tự) với id của B | Bị chặn; như UUID không tồn tại | BR-68.5 | C2 |
-| AC-415 | Phiên của A | Gọi mọi route `GET` của A trả danh sách hoặc chi tiết | Thân không chứa chuỗi đánh dấu của B | BR-68.5 | C2 |
+| AC-414 | Phiên của A | Gọi mọi route nhận id ở thân hoặc query (`branchId`, `resourceTypeId`, `groupId`, `serviceIds`, `staffIds`, `resourceId` của ca, các danh sách thứ tự) với id của B, mỗi chỗ một ca | Bị chặn; như UUID không tồn tại | BR-68.5 | C2 |
+| AC-415 | Phiên của A | Gọi mọi route `GET` của A trả danh sách hoặc chi tiết | Thân không chứa chuỗi đánh dấu của B, cũng không chứa khóa của dòng nào của B. Cùng lời gọi bằng tài khoản của B thì thân có chuỗi đánh dấu | BR-68.5 | C2 |
 | AC-416 | Tài khoản có email nhận lời mời ở A, không phải email của lời mời ở B | `POST /v1/auth/invitations/{id của B}/accept` và `/decline` | Bị chặn; membership không đổi | BR-68.5 | C2 |
 | AC-417 | `openapi.json` | Duyệt mọi `METHOD path` | Mỗi route nằm đúng một nơi: bảng ca cô lập (AC-412 đến AC-416, AC-419 đến AC-422) hoặc danh sách miễn trừ có lý do không rỗng. Route ở cả hai nơi hoặc ở không nơi nào làm test đỏ, nêu route; mỗi tham số đường dẫn khác `slug` có ít nhất một ca | BR-68.11 | C2 |
-| AC-418 | Schema đầu vào trong `packages/shared` và `openapi.json` | Duyệt tên thuộc tính của mọi thân, query, header | Không có `tenantId` hay `tenant_id` | BR-68.1 | C2 |
+| AC-418 | Schema đầu vào trong `packages/shared` (mọi `*RequestSchema`, `*QuerySchema`) và `openapi.json` | Duyệt tên thuộc tính của mọi thân, query, header | Không có `tenantId` hay `tenant_id` | BR-68.1 | C2 |
+
+**Đối chứng:** một ca bị chặn có thể đúng chỉ vì lời gọi hỏng ở chỗ khác, nên câu trả lời của UUID không tồn tại phải là lỗi mà chỗ đó gây ra (404 `NOT_FOUND`, hoặc mã khác khai ở bảng ca như 409 `ORDER_MISMATCH`). Mỗi lời gọi của AC-413, AC-414, AC-416 còn chạy lại với toàn id của A và không được trả lỗi, trừ mã khai ở bảng ca (409 khi xóa chi nhánh cuối cùng); các lời gọi này chạy sau mọi ca bị chặn và theo thứ tự để lời gọi trước không làm sai lời gọi sau. Với AC-415, tài khoản của B gọi cùng route phải thấy chuỗi đánh dấu, để phép kiểm không đúng một cách rỗng.
 
 ### Phía khách (C3)
 
