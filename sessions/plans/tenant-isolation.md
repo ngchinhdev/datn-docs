@@ -2,7 +2,7 @@
 
 Đặc tả chính thức:
 
-- Hai lớp, bảng toàn cục, quy tắc BR-68.1 đến 68.11, tiêu chí AC-400 đến AC-425, cách đo E5: `content/docs/architecture/tenant-isolation.md`
+- Hai lớp, bảng toàn cục, quy tắc BR-68.1 đến 68.11, tiêu chí AC-400 đến AC-426, cách đo E5: `content/docs/architecture/tenant-isolation.md`
 - Quyết định: T-07 (`decisions/t07-row-level-security.md`), T-16, T-23
 - Bảng, khóa ngoại kèm `tenant_id`: `content/docs/architecture/erd.md`; quy ước route: `content/docs/api/index.md` mục "Quyền theo cơ sở và vai trò"
 - Cách viết test, lưu kết quả thực nghiệm: `content/docs/architecture/testing.md`; BT6, E5: `content/docs/overview/scope.md`
@@ -11,12 +11,14 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 
 ## Chia bước
 
+Bước đã xong ghi "(xong)" ở cột Bước.
+
 | Bước | Repo, nhánh | Nội dung | AC |
 | ---- | ----------- | -------- | -- |
-| C0 | `datn-docs`, `docs/tenant-isolation-c0` | Đặc tả: trang cô lập dữ liệu, BR-68, kế hoạch này | |
-| C1 | `datn-saas`, `test/tenant-isolation-db`; `datn-docs`, `docs/tenant-isolation-c1` | Dữ liệu mẫu hai cơ sở phủ mọi bảng; kiểm catalog và role; kiểm lớp DB riêng | AC-400 đến AC-411 |
+| C0 (xong) | `datn-docs`, `docs/tenant-isolation-c0` | Đặc tả: trang cô lập dữ liệu, BR-68, kế hoạch này | |
+| C1 (xong) | `datn-saas`, `test/tenant-isolation-db`; `datn-docs`, `docs/tenant-isolation-c1` | Dữ liệu mẫu hai cơ sở phủ mọi bảng; kiểm catalog và role; kiểm lớp DB riêng | AC-400 đến AC-411 |
 | C2 | `datn-saas`, `test/tenant-isolation-api`; `datn-docs`, `docs/tenant-isolation-c2` | Bộ ca cô lập sinh từ `openapi.json`, danh sách miễn trừ, API nội bộ | AC-412 đến AC-418 |
-| C3 | `datn-saas`, `test/tenant-isolation-site`; `datn-docs`, `docs/tenant-isolation-c3` | Phía khách, chế độ gỡ điều kiện `tenant_id`, script E5 ở `experiments/e5/` | AC-419 đến AC-425 |
+| C3 | `datn-saas`, `test/tenant-isolation-site`; `datn-docs`, `docs/tenant-isolation-c3` | Phía khách, chế độ gỡ điều kiện `tenant_id`, script E5 ở `experiments/e5/` | AC-419 đến AC-426 |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Các bước chỉ thêm test và script; code chạy thật không có cờ hay đường tắt nào cho test.
 
@@ -32,23 +34,24 @@ Rà hiện trạng ở C0 đọc migration và code, chưa chạy test nào, và
 
 ## C1. Dữ liệu mẫu, catalog, lớp DB
 
-- `test/support/isolation-world.ts`: dựng cơ sở A và B bằng các world có sẵn (`service-world`, `staff-world`, `shifts-world`, `hold-world`, `booking-world`...), mọi tên và ghi chú của B mang một chuỗi đánh dấu riêng; hàm `uncoveredTables(db)` trả bảng tenant thiếu dòng của A hoặc của B. Bảng thiếu dòng thì thêm vào world, không bỏ qua.
+- `test/support/isolation-world.ts`: dựng cơ sở A và B bằng các world có sẵn (`service-world`, `staff-world`, `shifts-world`, `hold-world`, `booking-world`...); hàm `uncoveredTables(admin, tenantId, tables)` trả bảng tenant thiếu dòng của A hoặc của B. Bảng thiếu dòng thì thêm vào world, không bỏ qua.
 - `GLOBAL_TABLES` ở một file, mỗi bảng có lý do; AC-402 so với catalog.
 - `test/integration/tenant-isolation-catalog.int-spec.ts` (AC-400 đến AC-405): đọc `pg_class`, `pg_policy`, `pg_constraint`, `pg_roles`; AC-405 quét `apps/api/src` tìm `database.db`.
-- `test/integration/tenant-isolation-db.int-spec.ts` (AC-406 đến AC-411): câu lệnh sinh từ catalog cho từng bảng; dữ liệu của B đọc bằng kết nối `datn_owner` trước và sau. Kiểm trước hết rằng RLS `WITH CHECK` báo `42501` trước các ràng buộc; nếu một ràng buộc báo lỗi trước thì ghi lại và đổi cách sinh dòng nhân bản.
+- `test/integration/tenant-isolation-db.int-spec.ts` (AC-406 đến AC-411): câu lệnh sinh từ catalog cho từng bảng; dữ liệu của B đọc bằng superuser của container test (`datn_owner` cũng chịu `FORCE`) trước và sau. Kiểm trước hết rằng RLS `WITH CHECK` báo `42501` trước các ràng buộc; nếu một ràng buộc báo lỗi trước thì ghi lại và đổi cách sinh dòng nhân bản.
 - Tên test bắt đầu bằng mã BR (`it('BR-68.6: ...')`).
 
 ### Xong khi
 
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh.
-- [ ] AC-400 đến AC-411 có test; AC-401 chứng minh test đỏ được; AC-409 chứng minh mọi bảng có dữ liệu của B.
-- [ ] Không mock database.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, và mọi lỗ hổng tìm thấy kèm mức.
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh.
+- [x] AC-400 đến AC-411 có test; AC-401 chứng minh test đỏ được; AC-409 chứng minh mọi bảng có dữ liệu của B.
+- [x] Không mock database.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, và mọi lỗ hổng tìm thấy kèm mức.
 
 ## C2. API nội bộ
 
 - Bộ ca sinh từ `openapi.json`: mỗi `METHOD path` có ca hoặc nằm trong danh sách miễn trừ kèm lý do (AC-417). Id của B suy từ tên tham số và nhóm route; route không suy được thì khai ca trong bảng.
-- Hàm `sameAnswer(a, b)` so trạng thái, `code`, thân (bỏ `requestId`) với câu trả lời của UUID không tồn tại; ảnh chụp dữ liệu của B (số dòng và băm theo bảng) lấy bằng `datn_owner` trước và sau mỗi ca.
+- Chuỗi đánh dấu riêng của B: thêm vào tên và ghi chú của B trong `isolation-world.ts` (các world của C1 chưa có).
+- Hàm `sameAnswer(a, b)` so trạng thái, `code`, thân (bỏ `requestId`) với câu trả lời của UUID không tồn tại; ảnh chụp dữ liệu của B (số dòng và băm theo bảng) lấy bằng superuser của container test trước và sau mỗi ca (`datn_owner` cũng chịu `FORCE`).
 - Phủ slug của B (AC-412), id ở đường dẫn (AC-413), id ở thân (AC-414: `PUT .../order`, `branchId`, `groupId`, `serviceIds`, `staffIds`, `resourceId` của ca), chuỗi đánh dấu trong danh sách (AC-415), lời mời của cơ sở khác (AC-416), schema không có `tenantId` (AC-418).
 - Nhân viên của A là chủ cơ sở: cô lập không phụ thuộc vai trò, và vai trò đã có ma trận quyền ở API e2e.
 - Giới hạn tốc độ: gọi `resetRateLimits()` giữa các nhóm route.
@@ -64,12 +67,13 @@ Rà hiện trạng ở C0 đọc migration và code, chưa chạy test nào, và
 - AC-419 đến AC-422: hai khách, một giữ chỗ và một phiên ở B, gọi `/v1/sites/{A}/...`; kiểm không có email gửi đi (hàng đợi mail ghi lại) và không có dòng `otp_requests` mới.
 - Chế độ gỡ điều kiện: `startTestApp` nhận một hàm bọc `pg.Pool`; hàm viết lại `"tenant_id" = $n` thành `("tenant_id" = $n or true)` và đếm câu đã viết lại. Role `BYPASSRLS` cho ca đối chứng (AC-424) tạo bằng người dùng `postgres` của container test, không có trong `docker/postgres/init.sql`.
 - `experiments/e5/run.ts`, `README.md`, `result.json`: chạy ba chế độ, in bảng (chế độ × nhóm: số ca, bị chặn, tỉ lệ), thoát mã 1 khi dưới 100%; lệnh `pnpm --filter @datn/api e5`. Kết quả có ngày và mã commit.
+- AC-426: cả A và B có giữ chỗ hết hạn và sự kiện outbox chưa gửi; một vòng `HoldSweepService` và `OutboxRelay` chỉ cho A, ở chế độ thường và ở chế độ 3.
 - Ca mà việc viết lại không bắt được câu SQL chuyển sang gọi repository với id của B trong `withTenant(A)`, ghi ở `result.json` kèm lý do.
 
 ### Xong khi
 
 - [ ] Như C1.
-- [ ] AC-419 đến AC-425 có test; AC-423 in số câu SQL bị gỡ điều kiện lớn hơn 0; AC-424 lộ dữ liệu ở ít nhất một ca.
+- [ ] AC-419 đến AC-426 có test; AC-423 in số câu SQL bị gỡ điều kiện lớn hơn 0; AC-424 lộ dữ liệu ở ít nhất một ca.
 - [ ] `pnpm --filter @datn/api e5` ghi `result.json` với tỉ lệ 100% ở cả ba chế độ.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
