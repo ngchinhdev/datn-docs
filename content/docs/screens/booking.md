@@ -31,6 +31,7 @@ Nghiệp vụ: [Danh mục công khai, xác nhận lịch và hồ sơ khách](.
 | Khách đã có phiên | `useCustomerSession` | #10 và cookie `__Host-sapio_customer` |
 | Dùng thử (BR-81) | Banner "Cơ sở chưa nhận đặt lịch online" trên chính `/book`, ai cũng thấy | Tên miền con chỉ hiện trang "chưa nhận đặt lịch online"; xem thử ở `/app/{slug}/preview` ([Dùng thử](#dùng-thử-br-81)) |
 | Trả cọc MH-15 (`/book/pay`), dịch vụ có cọc | Có | Không có: chưa có API cọc (BR-29), #6 không trả giá cọc |
+| Dòng "cọc {số tiền}" ở giỏ, tóm tắt và thanh dưới | Có | Không có, cùng lý do |
 | Đăng nhập khách MH-16, Lịch của tôi MH-17, chi tiết lịch MH-18, gói và ví MH-20, thông tin MH-21 | Có | Không có. Thanh đầu không có "Đăng nhập" và "Lịch của tôi"; màn "Đã đặt" không có "Xem lịch hẹn" |
 | Đổi giờ (`?doi=`), "Đặt lại" (`?lai=1`) | Có | Không có, làm cùng MH-18 |
 | Trợ lý đặt lịch MH-22 (`?giu=1` từ trợ lý) | Có | Không có, giai đoạn 5 |
@@ -89,30 +90,37 @@ Bốn bước, lưu ở `?step=`: **Dịch vụ** (`service`), **Thợ và giờ
 |---|---|---|---|
 | 1 | Chi nhánh | Ô chọn | Chỉ khi có từ hai chi nhánh; đổi chi nhánh thì xóa lựa chọn dịch vụ |
 | 2 | Dịch vụ | Nhóm, rồi dịch vụ, rồi biến thể (chọn nhiều) | Dữ liệu #6. Chọn biến thể nào thì thêm vào giỏ; chọn lại biến thể khác của cùng dịch vụ thì thay; bấm lại biến thể đang chọn thì bỏ. Tối đa 4 dịch vụ (BR-18) |
-| 3 | Giỏ dịch vụ | Danh sách xếp thứ tự | Nút lên, xuống, bỏ. Dòng chú: "Dịch vụ sau bắt đầu ngay khi dịch vụ trước xong. Tổng {thời lượng}." (MH-13) |
+| 3 | Giỏ dịch vụ | Danh sách xếp thứ tự | Hiện từ một dịch vụ, kèm "{n}/4 dịch vụ". Nút lên, xuống, bỏ. Từ hai dịch vụ có dòng chú: "Dịch vụ sau bắt đầu ngay khi dịch vụ trước xong. Tổng {thời lượng}." (MH-13) |
 | 4 | Đặt cho nhiều người | Nút ghost | Chuyển sang chế độ nhóm (MH-14), bên dưới |
-| 5 | Tiếp tục | Nút ở thanh dưới | Khóa khi chưa chọn gì. Gọi #7 cho từng mục ở bước sau |
+| 5 | Tiếp tục | Nút ở thanh dưới | Khóa khi chưa chọn gì. Gọi #7 cho từng mục ở bước sau. Một dịch vụ: tên, biến thể và giá. Từ hai dịch vụ: tổng giá và "{n} dịch vụ · {thời lượng}" |
 
+- Dưới tiêu đề có dòng "Chọn được nhiều dịch vụ, làm lần lượt trong một lần đến." Nút "Đặt cho nhiều người" đứng trên giỏ.
+- Giỏ đầy 4 dịch vụ thì biến thể của dịch vụ chưa có trong giỏ khóa.
+- Đổi dịch vụ trong giỏ (thêm, bỏ, thay biến thể) thì mọi mục về "Bất kỳ ai"; đổi thứ tự thì người đã chọn đi theo từng dịch vụ.
 - `?service={id}` chọn sẵn biến thể đầu của dịch vụ đó (từ nút "Đặt" ở MH-11).
 - Dịch vụ có đoạn Chờ ghi chú: "{Dịch vụ} có thời gian chờ; thợ làm cho khách khác trong lúc đó." (`waitMinutes` lớn hơn 0).
 - Đang tải #6: khung xám. Lỗi tải: hộp thông báo và "Thử lại". Rỗng: "Cơ sở chưa có dịch vụ nhận đặt lịch online."
 - Đổi lựa chọn khi đang có giữ chỗ (quay lại từ bước sau): gọi #4 để trả giữ chỗ cũ, rồi tiếp tục như chưa giữ chỗ.
 
-**Đặt nhóm (MH-14).** "Đặt cho nhiều người" mở bước "Đi mấy người?": ô số người (2 đến 4, BR-19), mỗi người một dịch vụ; người đặt tên "Bạn", người đi cùng nhập "Tên người đi cùng" ("Để thợ gọi tên. Không cần số điện thoại.", 1 đến 60 ký tự). Dòng chú: "Mỗi người một thợ, bắt đầu cùng giờ hoặc lệch nhau không quá 60 phút. Bạn nhận một email xác nhận cho cả nhóm." Nút "Chỉ mình tôi" về chế độ một người. Tên người đi cùng được giữ ở trình duyệt và gửi ở `guests` của #9; mục thiếu tên khóa "Tiếp tục".
+**Đặt nhóm (MH-14).** "Đặt cho nhiều người" mở bước "Đi mấy người?": ô số người (2 đến 4, BR-19), mỗi người một dịch vụ; người đặt tên "Bạn", người đi cùng nhập "Tên người đi cùng" ("Để thợ gọi tên. Không cần số điện thoại.", 1 đến 60 ký tự). Dòng chú: "Mỗi người một thợ, bắt đầu cùng giờ hoặc lệch nhau không quá 60 phút. Bạn nhận một email xác nhận cho cả nhóm." Nút "Chỉ mình tôi" về chế độ một người, giữ dịch vụ của "Bạn". Tên người đi cùng được giữ ở trình duyệt và gửi ở `guests` của #9; mục thiếu tên hoặc dịch vụ khóa "Tiếp tục".
+
+- Mỗi người một thẻ ("Bạn", "Người thứ {n}"): người đi cùng có ô tên, rồi một biến thể chọn trong cả danh mục. Đã chọn thì thẻ ghi dịch vụ, biến thể, thời lượng, giá và nút "Đổi dịch vụ" mở lại danh sách.
+- Ô số người có nút "Bớt một người", "Thêm một người". Nhóm mới có hai người, "Bạn" mang biến thể đầu của giỏ nếu có.
+- Thanh dưới ghi "Chưa đủ tên và dịch vụ" cho tới khi đủ, rồi tổng giá và "{n} người · {dịch vụ}".
 
 ### Bước 2. Thợ và giờ
 
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
 | 1 | Tóm tắt | Khối | Chỉ trên điện thoại; trên máy tính ở cột trái |
-| 2 | Người làm | Điện thoại: một dòng "Bất kỳ ai · Đổi" mở bảng trượt từ dưới lên (D-12); máy tính: danh sách dọc ở cột trái | Dữ liệu #7. "Bất kỳ ai" đứng đầu và chọn sẵn, kèm giờ sớm nhất và giá; mỗi người: tên hiển thị, chức danh, thế mạnh, giá theo cấp, giờ sớm nhất. Người `fullyBooked` làm mờ, ghi "Hết giờ ngày này", không chọn được (BR-14). Không dùng hàng thẻ cuộn ngang |
-| 3 | Chọn thợ riêng từng dịch vụ | Link, khi đặt chuỗi | Bảng trượt "Thợ cho từng dịch vụ" |
+| 2 | Người làm | Điện thoại: một dòng "Bất kỳ ai · Đổi" mở bảng trượt từ dưới lên (D-12); máy tính: danh sách dọc ở cột trái | Dữ liệu #7. "Bất kỳ ai" đứng đầu và chọn sẵn, kèm giờ sớm nhất và giá; mỗi người: tên hiển thị, chức danh, thế mạnh, giá theo cấp, giờ sớm nhất. Người `fullyBooked` làm mờ, ghi "Hết giờ ngày này", không chọn được (BR-14). Không dùng hàng thẻ cuộn ngang. Chuỗi mà các mục có người khác nhau: dòng ghi "Theo từng dịch vụ" và không ai trong danh sách được chọn. Đặt nhóm: không có danh sách chung; một thẻ "Bất kỳ ai" (hoặc "Chọn riêng từng người") kèm nút "Đổi" mở bảng trượt "Thợ cho từng người", mỗi người một thợ khác nhau |
+| 3 | Chọn thợ riêng từng dịch vụ | Link, khi đặt chuỗi | Bảng trượt "Thợ cho từng dịch vụ": mỗi dịch vụ một ô chọn ("Bất kỳ ai" và những người làm được, kèm giá), áp dụng bằng "Xong", bỏ bằng "Hủy" |
 | 4 | Ngày | Dải 7 ngày từ hôm nay (đến `maxDaysAhead`) | Ngày đóng cửa (`openingHours`, `specialDays`) làm mờ, không chọn được |
 | 5 | Buổi | Thanh Sáng, Chiều, Tối kèm số giờ trống mỗi buổi (D-14) | Sáng: giờ bắt đầu trước 12:00; Chiều: từ 12:00 đến trước 17:00; Tối: từ 17:00. Mặc định buổi sớm nhất còn giờ; buổi hết giờ khóa |
-| 6 | Giờ | Lưới ô giờ `HH:mm` của buổi đang chọn | Dữ liệu #1 |
-| 7 | Giờ lệch nhau | Danh sách chọn một, tối đa 3 mỗi buổi | Chỉ khi đặt nhóm không có giờ chung (`staggered`, BR-19); mỗi dòng "Bạn 10:00 · Hà 10:30", dòng nhỏ "Xong lúc {giờ}" |
-| 8 | Lịch của bạn | Khối | Khi đã chọn giờ cho chuỗi hoặc nhóm: giờ, dịch vụ, người của từng mục, chờ giữa hai mục (MH-13, MH-14) |
-| 9 | Tiếp tục | Nút ở thanh dưới | Khóa khi chưa chọn giờ. Hiện giờ đã chọn và giá |
+| 6 | Giờ | Lưới ô giờ `HH:mm` của buổi đang chọn | Dữ liệu #1. Đặt nhóm: nhãn của lưới là "{n} người cùng giờ" |
+| 7 | Giờ lệch nhau | Danh sách chọn một, tối đa 3 mỗi buổi | Chỉ khi đặt nhóm không có giờ chung (`staggered`, BR-19); mỗi dòng "Bạn 10:00 · Hà 10:30" xếp theo giờ bắt đầu, dòng nhỏ "Xong lúc {giờ}". Dòng chú: "Không có giờ chung cho cả nhóm. Mỗi người bắt đầu một lúc, cách nhau không quá 60 phút." Giờ lệch chọn từ gợi ý của 409 nằm thay dòng thứ ba của buổi nếu không có trong ba dòng đầu |
+| 8 | Lịch của bạn | Khối | Khi đã chọn giờ cho chuỗi hoặc nhóm: giờ, dịch vụ, người của từng mục, chờ giữa hai mục (MH-13, MH-14). Chuỗi: "{dịch vụ} · {biến thể}", chờ ghi "Chờ {n} phút" ở mục sau. Nhóm: "{tên} · {dịch vụ}", "Bạn" cho người đặt. Người làm ghi "Bất kỳ ai" cho tới khi #2 xếp người; sau đó ghi "{tên}, xếp tự động". Dòng cuối: "Xong khoảng {giờ}." |
+| 9 | Tiếp tục | Nút ở thanh dưới | Khóa khi chưa chọn giờ. Một dịch vụ: giờ đã chọn, giá và người. Chuỗi hoặc nhóm: tổng giá, rồi giờ ("09:00–10:30 · ngày", nhóm lệch "Bạn 10:00 · Hà 10:30 · ngày") |
 
 Xử lý:
 
@@ -140,7 +148,7 @@ Xử lý:
 | 5 | Nhận khuyến mãi | Ô tick, mặc định tắt | "Nhận email ưu đãi của {tên cơ sở}." (BR-64) |
 | 6 | Gửi mã | Nút | Khi email hợp lệ và chưa gửi. Gọi #8 |
 | 7 | Mã 6 số | Ô nhập mã | Hiện sau khi gửi: "Đã gửi mã 6 số tới {email}. Mã hết hạn lúc {HH:mm}." Kèm "Gửi lại mã sau {m:ss}" đếm ngược theo `resendAfter`, hết giờ thì thành nút "Gửi lại mã" |
-| 8 | Người đi cùng | Danh sách chữ | Chỉ khi đặt nhóm: "{tên}: {dịch vụ}", không sửa ở bước này |
+| 8 | Người đi cùng | Danh sách chữ | Chỉ khi đặt nhóm, sau ô mã: "{tên}: {dịch vụ} · {biến thể}", không sửa ở bước này |
 | 9 | Tiếp tục | Nút ở thanh dưới | Bấm được khi: họ tên, số điện thoại, email hợp lệ, đã tick đồng ý, và đã nhập đủ 6 số hoặc có phiên khớp email |
 
 Khách đã có phiên: vào bước thì gọi #10 và điền sẵn họ tên, số điện thoại, email, ô nhận khuyến mãi. Khi `email` của ô bằng email của phiên, ô mã và nút "Gửi mã" ẩn, thay bằng dòng "Bạn đã xác nhận email này. Không cần nhập mã." Đổi email khác thì ô mã hiện lại.
@@ -162,7 +170,7 @@ Xử lý:
 
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
-| 1 | Lịch của bạn | Khối | Chuỗi hoặc nhóm: từng mục như ở bước 2 |
+| 1 | Lịch của bạn | Khối | Chuỗi hoặc nhóm: từng mục như ở bước 2, theo giờ và người của giữ chỗ (#2) |
 | 2 | Chi tiết | Bảng hai cột | Một dịch vụ: Dịch vụ, Thời gian, Thợ, Liên hệ, Giá. Chuỗi hoặc nhóm: Liên hệ, Giá. Thợ ghi "{tên}, xếp tự động" khi chọn "Bất kỳ ai" |
 | 3 | Xác nhận đặt lịch | Nút chính ở thanh dưới | Tiêu đề thanh: giá; phụ đề: giờ. Gọi #9 |
 
@@ -199,7 +207,7 @@ Tiêu đề "Đã đặt lịch". Dòng "Lịch hẹn đã xác nhận" kèm nh�
 |---|---|---|
 | Bước Dịch vụ | Giỏ tối đa 4 dịch vụ, có thứ tự | Số người 2 đến 4, mỗi người một dịch vụ và tên |
 | Chế độ gọi API | `mode = chain` | `mode = group`; không có giờ chung thì `staggered` |
-| Chọn người | Một người cho cả chuỗi (phải làm được mọi dịch vụ), hoặc "Chọn thợ riêng từng dịch vụ" | Mỗi người một thợ khác nhau, làm cùng lúc; chọn trùng người thì không có giờ cùng lúc |
+| Chọn người | Một người cho cả chuỗi (phải làm được mọi dịch vụ), hoặc "Chọn thợ riêng từng dịch vụ" ("Thợ cho từng dịch vụ") | Mỗi người một thợ khác nhau, làm cùng lúc, chọn ở bảng trượt "Thợ cho từng người"; chọn trùng người thì không có giờ cùng lúc |
 | Giờ | Một giờ bắt đầu cho cả chuỗi | Lưới "{n} người cùng giờ"; không có thì mục "Giờ lệch nhau" |
 | Tên người đi cùng | Không | `guests` ở #9 (BR-98.19) |
 | Email xác nhận | Một email | Một email cho cả nhóm |

@@ -677,3 +677,87 @@ Dùng Vitest, Testing Library, MSW. Tên test bắt đầu bằng mã BR hoặc 
 - [ ] Ảnh đã so với bản vẽ ở 390×844 và 1440×900.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
 ````
+
+## Prompt Đ3c
+
+````text
+# Prompt Đ3c: nhiều dịch vụ (MH-13) và đặt nhóm (MH-14)
+
+## Đọc trước
+
+- `apps/web/AGENTS.md`.
+- `datn-docs/sessions/plans/booking-page.md`, mục Đ3c.
+- `datn-docs/content/docs/screens/booking.md`: MH-12 bước 1 (giỏ, "Đặt nhóm"), bước 2 (mục 3, 7, 8 và dòng "Nhiều mục" trong bảng xử lý), bước 4 (khối "Lịch của bạn"), mục "Nhiều dịch vụ (MH-13) và đặt nhóm (MH-14)".
+- `features/booking.md`: BR-18, BR-19, chế độ `chain`, `group`, `staggered`. `features/booking-confirm.md`: BR-98.19 (`guests`).
+- `api/booking.md` #1, #2, #9.
+- Bản vẽ: `design/screens/KhachNhieuDichVu.dc.html`, `KhachDatNhom.dc.html`. Mock: `app/mock/(site)/[tenant]/book/booking-flow.tsx`.
+- Code của Đ3b: `apps/web/src/features/site/book/*`.
+
+## Nhánh
+
+- `datn-saas`: `feat/site-web-c` từ `main`.
+- `datn-docs`: `docs/booking-page-d3c` từ `main`.
+
+Mở PR, không tự merge.
+
+## Làm
+
+### 1. Chuỗi dịch vụ (MH-13)
+
+- **Bước Dịch vụ:**
+  - Chọn được nhiều dịch vụ, tối đa 4 (BR-18). Chọn biến thể khác của cùng dịch vụ thì thay; bấm lại biến thể đang chọn thì bỏ.
+  - Giỏ có nút lên, xuống, bỏ, và dòng chú "Dịch vụ sau bắt đầu ngay khi dịch vụ trước xong. Tổng {thời lượng}."
+- **Bước Thợ và giờ:**
+  - Danh sách người làm là giao các kết quả #7 của từng mục. Giá là tổng. Giờ sớm nhất của mỗi người lấy bằng #1 với chuỗi của người đó.
+  - Link "Chọn thợ riêng từng dịch vụ" mở bảng trượt "Thợ cho từng dịch vụ".
+  - Khối "Lịch của bạn": giờ, dịch vụ, người làm của từng mục, và thời gian chờ giữa hai mục.
+  - #1 và #2 gọi với `mode=chain` và `items` theo thứ tự trong giỏ.
+
+### 2. Đặt nhóm (MH-14)
+
+- **"Đặt cho nhiều người"** mở bước "Đi mấy người?":
+  - Số người từ 2 đến 4 (BR-19), mỗi người một dịch vụ.
+  - "Bạn" là người đặt. Mỗi người đi cùng có ô "Tên người đi cùng", từ 1 đến 60 ký tự, kèm gợi ý "Để thợ gọi tên. Không cần số điện thoại."
+  - Có dòng chú theo đặc tả và nút "Chỉ mình tôi" để quay về đặt một người.
+  - Còn người thiếu tên thì "Tiếp tục" khóa.
+- **Bước Thợ và giờ:**
+  - Lưới giờ theo nhãn "{n} người cùng giờ", gọi #1 với `mode=group`.
+  - Không có giờ chung: hiện mục "Giờ lệch nhau", tối đa 3 lựa chọn mỗi buổi. Mỗi dòng dạng "Bạn 10:00 · Hà 10:30", có dòng nhỏ "Xong lúc {giờ}".
+  - Chọn một dòng giờ lệch thì gọi #2 với `mode=staggered` và `items[].start`.
+- **Bước Thông tin:** danh sách người đi cùng dạng "{tên}: {dịch vụ}", không sửa được.
+- **Gửi #9:** `guests` theo thứ tự các mục.
+
+### 3. Hai ghi chú từ review Đ3b
+
+- Mọi lần gọi #1 và #2, kể cả "Giữ lại giờ này" trong hộp hết hạn, lấy `mode` từ lựa chọn (hoặc từ `suggestionMode`), không viết cứng `'chain'`.
+- `dropHold` giữ lại promise của lần #4 đang chạy. Lần #2 kế tiếp phải chờ promise đó xong, để #4 không xóa giữ chỗ mới. Có test cho trường hợp này.
+
+### 4. Test
+
+Dùng Vitest, Testing Library, MSW. Tên test bắt đầu bằng mã BR hoặc AC.
+
+- **Hàm thuần:** giao danh sách người làm, tổng giá và tổng thời lượng, thứ tự trong giỏ, giới hạn 4 dịch vụ và 2 đến 4 người, dựng `items` và `guests`.
+- **MH-13:** chọn 2 dịch vụ, đổi thứ tự rồi giữ chỗ, kiểm thân #2.
+- **MH-14:**
+  - Nhóm có giờ chung.
+  - Nhóm không có giờ chung, chọn giờ lệch, kiểm `mode=staggered`.
+  - Thiếu tên người đi cùng thì "Tiếp tục" khóa.
+  - Thân #9 có `guests`.
+
+### 5. So với bản vẽ
+
+- Mở rộng `e2e/site-shots.spec.ts` cho giỏ, bảng trượt thợ từng dịch vụ, "Đi mấy người?", giờ lệch nhau. Chụp ở 1440×900 và 390×844.
+- So với `KhachNhieuDichVu` và `KhachDatNhom`. Chỗ cố ý khác bản vẽ ghi vào "Tự quyết".
+
+## datn-docs
+
+- Ghi "Prompt Đ3c" vào kế hoạch và một mục vào `sessions/progress/2026-12.md`.
+- Chỗ nào làm khác đặc tả thì sửa `screens/booking.md` cho khớp.
+
+## Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh.
+- [ ] Mỗi mục ở phần 4 có test.
+- [ ] Ảnh đã so với bản vẽ ở 390×844 và 1440×900.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ bạn tự chọn.
+````
