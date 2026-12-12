@@ -41,4 +41,4 @@ Kiểm thử là **sản phẩm chính** của đồ án, không phải phần p
 
 Kết quả các thực nghiệm E1–E8 lưu thành file JSON hoặc CSV trong `datn-saas/experiments/results/` (có ngày và commit), để vẽ bảng, biểu đồ cho chương 5. Không ghi số liệu bằng tay.
 
-E5 (cô lập tenant) chạy ba chế độ trên cùng một bộ ca, kết quả ở `datn-saas/experiments/e5/result.json`; cách đo ở [Cô lập dữ liệu](./tenant-isolation.md#thực-nghiệm-e5).
+E5 (cô lập tenant) chạy bốn chế độ trên cùng một bộ ca, kết quả ở `datn-saas/experiments/e5/result.json`; cách đo ở [Cô lập dữ liệu](./tenant-isolation.md#thực-nghiệm-e5).

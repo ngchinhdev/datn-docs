@@ -169,7 +169,7 @@ Mỗi bài toán là một mục trong chương 4 của báo cáo, theo khung: *
 - **Vấn đề:** một lỗi quên điều kiện `tenant_id` là lộ dữ liệu tiệm khác.
 - **Hướng giải:** hai lớp: (1) tầng ứng dụng luôn lấy `tenant_id` từ phiên; (2) **Row Level Security**, mỗi transaction chạy `SET LOCAL app.tenant_id = ...`.
 - **Chứng minh:** test truy cập chéo tenant qua mọi endpoint → 100% bị chặn, kể cả khi tắt lớp kiểm tra ở tầng ứng dụng.
-- **Đặc tả:** [Cô lập dữ liệu giữa các cơ sở](../architecture/tenant-isolation.md) (BR-68, AC-400 đến AC-426, cách đo E5).
+- **Đặc tả:** [Cô lập dữ liệu giữa các cơ sở](../architecture/tenant-isolation.md) (BR-68, AC-400 đến AC-430, cách đo E5).
 
 ### BT7. Chatbot đặt lịch an toàn
 
