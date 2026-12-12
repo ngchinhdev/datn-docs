@@ -18,7 +18,7 @@ Bước đã xong ghi "(xong)" ở cột Bước.
 | C0 (xong) | `datn-docs`, `docs/tenant-isolation-c0` | Đặc tả: trang cô lập dữ liệu, BR-68, kế hoạch này | |
 | C1 (xong) | `datn-saas`, `test/tenant-isolation-db`; `datn-docs`, `docs/tenant-isolation-c1` | Dữ liệu mẫu hai cơ sở phủ mọi bảng; kiểm catalog và role; kiểm lớp DB riêng | AC-400 đến AC-411 |
 | C2 (xong) | `datn-saas`, `test/tenant-isolation-api`; `datn-docs`, `docs/tenant-isolation-c2` | Bộ ca cô lập sinh từ `openapi.json`, danh sách miễn trừ, API nội bộ | AC-412 đến AC-418 |
-| C3 | `datn-saas`, `test/tenant-isolation-site`; `datn-docs`, `docs/tenant-isolation-c3` | Phía khách, chế độ gỡ điều kiện `tenant_id`, script E5 ở `experiments/e5/` | AC-419 đến AC-426 |
+| C3 (xong) | `datn-saas`, `test/tenant-isolation-site`; `datn-docs`, `docs/tenant-isolation-c3` | Phía khách, chế độ gỡ điều kiện `tenant_id`, script E5 ở `experiments/e5/` | AC-419 đến AC-426 |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Các bước chỉ thêm test và script; code chạy thật không có cờ hay đường tắt nào cho test.
 
@@ -73,12 +73,14 @@ Rà hiện trạng ở C0 đọc migration và code, chưa chạy test nào, và
 
 ### Xong khi
 
-- [ ] Như C1.
-- [ ] AC-419 đến AC-426 có test; AC-423 in số câu SQL bị gỡ điều kiện lớn hơn 0; AC-424 lộ dữ liệu ở ít nhất một ca.
-- [ ] `pnpm --filter @datn/api e5` ghi `result.json` với tỉ lệ 100% ở cả ba chế độ.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Như C1.
+- [x] AC-419 đến AC-426 có test; AC-423 in số câu SQL bị gỡ điều kiện lớn hơn 0; AC-424 lộ dữ liệu ở ít nhất một ca.
+- [x] `pnpm --filter @datn/api e5` ghi `result.json` với tỉ lệ 100% ở cả ba chế độ.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Việc ngoài kế hoạch, chờ quyết định
 
 - `app_user` có `SELECT`, `INSERT`, `UPDATE`, `DELETE` trên `users`, `sessions` và các bảng toàn cục khác. Thu hẹp bằng quyền theo cột hoặc theo bảng là đổi quyết định T-07, nên chỉ làm khi người dùng đồng ý.
-- Truy vấn theo `hold_token_hash` ở `holds.repository.ts` không có điều kiện `tenant_id`; chỉ RLS chặn. C3 đo chỗ này ở chế độ 3.
+- Truy vấn theo `hold_token_hash` ở `holds.repository.ts` không có điều kiện `tenant_id`; chỉ RLS chặn. E5 chế độ 3 đo chỗ này: bị chặn hết.
+- Điều kiện `tenant_id` trong truy vấn của ứng dụng chỉ có ở `booking_policies`, `customer_sessions`, `customers`, `otp_requests` và `subscriptions`; truy vấn của các bảng còn lại chỉ có `withTenant()` và RLS (mức Thấp: một lớp còn giữ). Với role `BYPASSRLS` và điều kiện giữ nguyên, 28 trong 90 ca của chế độ 3 lộ hoặc đổi dữ liệu của B. Thêm điều kiện vào các truy vấn là đổi code chạy thật, nên chỉ làm khi người dùng đồng ý.
+- `subscriptions`, `tenant_slug_history` và `trial_claims` không có RLS, nên điều kiện `tenant_id` là lớp duy nhất giữ chúng. Chưa có ca cho chỗ này: A hết hạn, B còn hạn.

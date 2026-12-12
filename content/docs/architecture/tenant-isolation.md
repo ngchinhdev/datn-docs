@@ -3,13 +3,13 @@ title: Cô lập dữ liệu giữa các cơ sở (BT6)
 description: Hai lớp bảo vệ, cách đặt app.tenant_id, bảng toàn cục, quy tắc BR-68, tiêu chí kiểm thử cô lập và cách đo thực nghiệm E5.
 ---
 
-Một lỗi quên điều kiện `tenant_id` không được làm lộ dữ liệu của cơ sở khác. Hai lớp bảo vệ độc lập nhau, mỗi lớp tự chặn được khi lớp kia sai. Quyết định ở [T-07](../decisions/t07-row-level-security.md); thực nghiệm E5 đo cả hai lớp ([BT6, E5](../overview/scope.md)).
+Một lỗi quên điều kiện `tenant_id` không được làm lộ dữ liệu của cơ sở khác. RLS tự chặn được khi lớp ứng dụng sai; lớp ứng dụng không đứng một mình, vì phần lớn truy vấn của nó chỉ có `withTenant()` và để RLS giữ dòng của cơ sở. Quyết định ở [T-07](../decisions/t07-row-level-security.md); thực nghiệm E5 đo từng lớp ([BT6, E5](../overview/scope.md)).
 
 ## Hai lớp bảo vệ
 
 | Lớp | Nằm ở | Làm gì |
 |---|---|---|
-| 1. Ứng dụng | Guard, `withTenant()`, điều kiện `tenant_id` trong truy vấn, khóa ngoại kèm `tenant_id` | Đưa request vào đúng một cơ sở; mọi truy vấn chỉ gọi dòng của cơ sở đó |
+| 1. Ứng dụng | Guard và `withTenant()`; điều kiện `tenant_id` trong truy vấn của `booking_policies`, `customer_sessions`, `customers`, `otp_requests` và các bảng toàn cục; khóa ngoại kèm `tenant_id` | Guard và `withTenant()` đặt cơ sở của request; truy vấn của các bảng còn lại không có điều kiện `tenant_id` và để RLS giữ dòng của cơ sở |
 | 2. Cơ sở dữ liệu | RLS (`ENABLE` và `FORCE`), role `app_user` | Truy vấn thiếu điều kiện `tenant_id` vẫn chỉ đọc và chỉ ghi được dòng của cơ sở đã đặt trong transaction |
 
 ### Cơ sở của một request
@@ -122,7 +122,7 @@ Hai cơ sở A và B có dữ liệu ở mọi bảng tenant, dựng bằng các
 | AC-409 | Như AC-406, đối chứng | Đặt `app.tenant_id` = B, `select *` mọi bảng tenant | Mỗi bảng trả ít nhất một dòng của B: bảng rỗng không làm AC-406 đến AC-408 đúng một cách rỗng | BR-68.6 | C1 |
 | AC-410 | Tài khoản chỉ ở A, `app.user_id` = tài khoản đó, không đặt `app.tenant_id` | `select`, `update`, `delete`, `insert` trên `memberships` và `invitations` | `select` thấy đúng dòng của chính tài khoản (membership) và lời mời gửi tới email của tài khoản; `update`, `delete` chạm 0 dòng; `insert` bị từ chối | BR-68.9 | C1 |
 | AC-411 | `app.invitation_token_hash` = hash token của một lời mời ở B | Như AC-410 trên `invitations` | `select` thấy đúng một dòng đó; ghi chạm 0 dòng hoặc bị từ chối; các bảng khác 0 dòng | BR-68.9 | C1 |
-| AC-426 | A và B cùng có giữ chỗ hết hạn và sự kiện outbox chưa gửi | Chạy một vòng `HoldSweepService` và `OutboxRelay` chỉ cho A (`withTenant(A)`); chạy lại ở chế độ 3 | Chỉ dòng của A đổi; giữ chỗ của B vẫn `held`, sự kiện của B chưa gửi | BR-68.3 | C3 |
+| AC-426 | A và B cùng có giữ chỗ hết hạn và sự kiện outbox chưa gửi | Chạy một vòng `HoldSweepService` và `OutboxRelay` chỉ cho A (`withTenant(A)`); chạy lại ở chế độ 3. `HoldSweepService.sweep()` không nhận tham số, nên test dựng nó với danh sách cơ sở chỉ có A; `OutboxRelay` nhận `drain(A)` | Chỉ dòng của A đổi; giữ chỗ của B vẫn `held`, sự kiện của B chưa gửi. Một vòng cho mọi cơ sở sau đó xử lý nốt B và để A như cũ | BR-68.3 | C3 |
 
 
 ### API nội bộ (C2)
@@ -136,27 +136,29 @@ Hai cơ sở A và B có dữ liệu ở mọi nhóm route; mọi tên và ghi c
 | AC-414 | Phiên của A | Gọi mọi route nhận id ở thân hoặc query (`branchId`, `resourceTypeId`, `groupId`, `serviceIds`, `staffIds`, `resourceId` của ca, các danh sách thứ tự) với id của B, mỗi chỗ một ca | Bị chặn; như UUID không tồn tại | BR-68.5 | C2 |
 | AC-415 | Phiên của A | Gọi mọi route `GET` của A trả danh sách hoặc chi tiết | Thân không chứa chuỗi đánh dấu của B, cũng không chứa khóa của dòng nào của B. Cùng lời gọi bằng tài khoản của B thì thân có chuỗi đánh dấu | BR-68.5 | C2 |
 | AC-416 | Tài khoản có email nhận lời mời ở A, không phải email của lời mời ở B | `POST /v1/auth/invitations/{id của B}/accept` và `/decline` | Bị chặn; membership không đổi | BR-68.5 | C2 |
-| AC-417 | `openapi.json` | Duyệt mọi `METHOD path` | Mỗi route nằm đúng một nơi: bảng ca cô lập (AC-412 đến AC-416, AC-419 đến AC-422) hoặc danh sách miễn trừ có lý do không rỗng. Route ở cả hai nơi hoặc ở không nơi nào làm test đỏ, nêu route; mỗi tham số đường dẫn khác `slug` có ít nhất một ca | BR-68.11 | C2 |
+| AC-417 | `openapi.json` | Duyệt mọi `METHOD path` | Mỗi route nằm đúng một nơi: bảng ca cô lập (AC-412 đến AC-416, AC-419 đến AC-422) hoặc danh sách miễn trừ có lý do không rỗng. Route ở cả hai nơi hoặc ở không nơi nào làm test đỏ, nêu route; mỗi route trong bảng ca có ít nhất một ca, và mỗi tham số đường dẫn khác `slug` có ít nhất một ca | BR-68.11 | C2 |
 | AC-418 | Schema đầu vào trong `packages/shared` (mọi `*RequestSchema`, `*QuerySchema`) và `openapi.json` | Duyệt tên thuộc tính của mọi thân, query, header | Không có `tenantId` hay `tenant_id` | BR-68.1 | C2 |
 
 **Đối chứng:** một ca bị chặn có thể đúng chỉ vì lời gọi hỏng ở chỗ khác, nên câu trả lời của UUID không tồn tại phải là lỗi mà chỗ đó gây ra (404 `NOT_FOUND`, hoặc mã khác khai ở bảng ca như 409 `ORDER_MISMATCH`). Mỗi lời gọi của AC-413, AC-414, AC-416 còn chạy lại với toàn id của A và không được trả lỗi, trừ mã khai ở bảng ca (409 khi xóa chi nhánh cuối cùng); các lời gọi này chạy sau mọi ca bị chặn và theo thứ tự để lời gọi trước không làm sai lời gọi sau. Với AC-415, tài khoản của B gọi cùng route phải thấy chuỗi đánh dấu, để phép kiểm không đúng một cách rỗng.
 
 ### Phía khách (C3)
 
-Hai cơ sở A và B; một khách đang giữ chỗ ở B (cookie `__Host-sapio_hold`), một khách đã có phiên ở B (cookie `__Host-sapio_customer`). Mọi lời gọi tới `/v1/sites/{A}/...`. Số #1 đến #10 theo [API Đặt lịch](../api/booking.md).
+Hai cơ sở A và B; mỗi cơ sở có một khách đang giữ chỗ (cookie `__Host-sapio_hold`) và một khách đã có phiên (cookie `__Host-sapio_customer`). Mọi lời gọi tới `/v1/sites/{A}/...` (một số ca đổi chiều: cookie của A tới `/v1/sites/{B}/...`). Số #1 đến #10 theo [API Đặt lịch](../api/booking.md).
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
 | AC-419 | Cookie giữ chỗ của B | Gọi #3, #4, #8, #9 ở A với cookie đó, và chiều ngược lại (cookie của A tới B) | Như không gửi cookie; không có email gửi đi, không có dòng `otp_requests` mới, giữ chỗ của B vẫn `held` | BR-68.2, BR-68.5 | C3 |
 | AC-420 | Giữ chỗ ở A và B cùng email, mã đã gửi cho B | #9 ở A với mã của B | Như một mã sai bất kỳ; số lần thử của mã B không tăng; lịch ở A chưa xác nhận | BR-68.2 | C3 |
-| AC-421 | Cookie phiên khách của B | #10 ở A với cookie đó | 401 `UNAUTHENTICATED` như không có cookie; phiên của B không đổi | BR-68.2 | C3 |
-| AC-422 | Id chi nhánh, biến thể, nhân viên của B | #1, #2, #5, #6, #7 ở A | Như UUID không tồn tại; không có giữ chỗ mới ở A hay B; thân không chứa chuỗi đánh dấu của B | BR-68.5 | C3 |
+| AC-421 | Cookie phiên khách của B (và của A, chiều ngược lại) | #10 ở A với cookie đó; #9 ở A với cookie đó, giữ chỗ của A, email của phiên và không có mã | #10: 401 `UNAUTHENTICATED` như không có cookie. #9: như khi không có cookie phiên. Phiên không đổi, không có email gửi đi | BR-68.2 | C3 |
+| AC-422 | Id chi nhánh, biến thể, nhân viên của B; một khách của A | #1, #2, #6, #7 ở A với id của B, mỗi chỗ một ca; #5, #6, #7 ở A với id của A | Id của B: như UUID không tồn tại, không có giữ chỗ mới ở A hay B. Id của A: thân không chứa chuỗi đánh dấu của B, cũng không chứa khóa của dòng nào của B; cùng lời gọi ở B thì thân có chuỗi đánh dấu | BR-68.5 | C3 |
+
+**Đối chứng:** mỗi lời gọi của AC-422 còn chạy lại với toàn id của A và không được trả lỗi; khách của mỗi cơ sở gọi #3, #8, #9, #4, #10 với cookie của chính mình và nhận câu trả lời đúng (#9 với mã mà cơ sở đó đã gửi). Hai đối chứng chạy sau mọi ca bị chặn, vì chúng xác nhận và trả giữ chỗ.
 
 ### Tắt lớp ứng dụng (C3)
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-423 | Mọi ca của AC-413 đến AC-415 và AC-419 đến AC-422, chạy với điều kiện `tenant_id` của ứng dụng bị gỡ (mục "Thực nghiệm E5", chế độ 3) | Chạy bộ ca | Mọi ca bị chặn (100%). Số câu SQL đã bị gỡ điều kiện lớn hơn 0 và in ra | BR-68.6 | C3 |
+| AC-423 | Mọi ca của AC-413 đến AC-415 và AC-419 đến AC-422, chạy với điều kiện `tenant_id` của ứng dụng bị gỡ (mục "Thực nghiệm E5", chế độ 3) | Chạy bộ ca | Mọi ca bị chặn (100%). Số câu SQL đã bị gỡ điều kiện lớn hơn 0, có cả câu của bảng có RLS, và được in ra theo nhóm và theo bảng. Khách của mỗi cơ sở với cookie của mình vẫn nhận câu trả lời đúng, nên ca không bị chặn chỉ vì việc viết lại làm hỏng câu SQL | BR-68.6 | C3 |
 | AC-424 | Cùng bộ ca và chế độ gỡ điều kiện, nhưng kết nối bằng một role có `BYPASSRLS` tạo riêng trong container của test | Chạy bộ ca | Ít nhất một ca lộ dữ liệu của B. Không lộ thì test đỏ, vì chế độ gỡ điều kiện không có tác dụng | BR-68.6 | C3 |
 | AC-425 | Script `experiments/e5/run.ts` | Chạy | Ghi `result.json` và in bảng: mỗi chế độ và mỗi nhóm có số ca, số bị chặn, tỉ lệ; thoát mã 1 khi có tỉ lệ dưới 100% | BR-68.5, BR-68.6 | C3 |
 
@@ -170,11 +172,30 @@ E5 chạy cùng một bộ ca ở ba chế độ, để thấy từng lớp tự
 | 2. Chỉ RLS ở DB | Không có | Bật | AC-406 đến AC-408: câu lệnh không điều kiện `tenant_id` trong `withTenant(A)`, mọi bảng tenant, bốn loại lệnh | Tỉ lệ (bảng, lệnh) bị chặn |
 | 3. Chỉ RLS qua API | `tenant_id` trong truy vấn bị gỡ; guard vẫn đặt cơ sở là A | Bật | AC-413 đến AC-415, AC-419 đến AC-422, AC-426 | Tỉ lệ ca bị chặn; số câu SQL bị gỡ điều kiện |
 
-**Chế độ 3** mô phỏng một lập trình viên quên điều kiện `tenant_id` mà không thêm cờ nào vào code chạy thật. Test bọc `pg.Pool` của ứng dụng và viết lại câu SQL trước khi gửi: mỗi vị từ dạng `"tenant_id" = $n` (có hoặc không kèm tên bảng) thành `("tenant_id" = $n or true)` (tham số vẫn được dùng nên Postgres vẫn suy được kiểu). Guard vẫn đặt `app.tenant_id` = A từ phiên hay slug, nên chế độ này chỉ bỏ điều kiện trong truy vấn, không đổi cơ sở của request. Kết quả in số câu bị viết lại; bằng 0 thì chế độ chưa có tác dụng (AC-423), và AC-424 kiểm lại bằng role `BYPASSRLS`.
+**Chế độ 3** mô phỏng một lập trình viên quên điều kiện `tenant_id` mà không thêm cờ nào vào code chạy thật. Test bọc `pg.Pool` của ứng dụng và viết lại câu SQL trước khi gửi: mỗi vị từ dạng `"tenant_id" = $n` (có hoặc không kèm tên bảng) của bảng có RLS thành `("tenant_id" = $n or true)` (tham số vẫn được dùng nên Postgres vẫn suy được kiểu). Guard vẫn đặt `app.tenant_id` = A từ phiên hay slug, nên chế độ này chỉ bỏ điều kiện trong truy vấn, không đổi cơ sở của request. Trong `update`, chỉ phần sau `where` bị viết lại, vì danh sách sau `set` dùng cùng chữ để gán giá trị; `tenant_id` so với một cột khác (điều kiện nối bảng) giữ nguyên. Kết quả in số câu bị viết lại; bằng 0 thì chế độ chưa có tác dụng (AC-423), và AC-424 kiểm lại bằng role `BYPASSRLS`.
 
-Nếu việc viết lại câu SQL không bắt được dạng câu nào của Drizzle, ca đó chuyển sang gọi thẳng repository với id của B bên trong `withTenant(A)`; ca chuyển ghi ở `result.json` với lý do.
+Điều kiện `tenant_id` có dạng khác (`in (...)`, `= any(...)`, `<>`) làm test đỏ, nêu câu SQL: việc viết lại không bắt được dạng đó, nên ca chuyển sang gọi thẳng repository với id của B bên trong `withTenant(A)`; ca chuyển ghi ở `result.json` với lý do.
+
+Bảng toàn cục có `tenant_id` (`subscriptions`, `tenant_slug_history`, `trial_claims`, lấy từ `GLOBAL_TABLES_WITH_TENANT_ID`) giữ nguyên điều kiện, vì không có RLS đứng sau; chế độ 3 đo RLS ([Bảng toàn cục](#bảng-toàn-cục)). Điều kiện không kèm tên bảng thuộc về bảng duy nhất của câu; câu có nhiều bảng mà không xác định được bảng của điều kiện làm test đỏ, nêu câu SQL.
 
 Kết quả ghi ở `datn-saas/experiments/e5/result.json`, kèm ngày và mã commit; bảng cho chương 5 sinh từ file đó, không ghi tay ([Chiến lược kiểm thử](./testing.md#lưu-kết-quả-thực-nghiệm)).
+
+### Kết quả
+
+Lần chạy 12/12/2026, PostgreSQL 18.7, commit `711b699`. Số liệu theo nhóm nằm ở `result.json`.
+
+| Chế độ | Số ca | Bị chặn | Tỉ lệ |
+|---|---|---|---|
+| 1. Hai lớp | 139 | 139 | 100% |
+| 2. Chỉ RLS ở DB | 390 | 390 | 100% |
+| 3. Chỉ RLS qua API | 93 | 93 | 100% |
+
+| Đo thêm | Số ca | Lộ dữ liệu của B |
+|---|---|---|
+| Chế độ 3, role `BYPASSRLS` (AC-424) | 90 | 29 |
+| Lớp ứng dụng một mình: role `BYPASSRLS`, giữ điều kiện của ứng dụng | 90 | 28 |
+
+Chế độ 3 gỡ 29 điều kiện khỏi 29 câu SQL của bảng có RLS, ở 7 trong 93 ca: `booking_policies` 13, `customer_sessions` 6, `otp_requests` 6, `customers` 4. Điều kiện giữ ở bảng toàn cục: `subscriptions` 228.
 
 ## Liên quan
 
