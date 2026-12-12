@@ -62,7 +62,7 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 - [x] Đăng ký khách thuê, xác thực email, slug (MH-02; 28/11, [kế hoạch](./signup.md))
 - [x] Đăng nhập bằng session token trong cookie httpOnly ([T-08](../../content/docs/decisions/t08-staff-session-cookie.md)), `memberships`, chọn cơ sở (24/11 đến 26/11, A1 đến A4 của [kế hoạch](./auth.md))
 - [ ] Guard theo (tenant, role) (cùng [kế hoạch chi nhánh và tài nguyên](./branch-settings.md))
-- [ ] **RLS** trên mọi bảng nghiệp vụ + bộ test truy cập chéo tenant (BT6)
+- [x] **RLS** trên mọi bảng nghiệp vụ + bộ test truy cập chéo tenant (BT6; 12/12, [kế hoạch](./tenant-isolation.md), E5 100% ở ba chế độ)
 - [ ] CRUD chi nhánh, giờ mở cửa, ngày đặc biệt, loại tài nguyên, tài nguyên ([kế hoạch](./branch-settings.md)), dịch vụ (biến thể, đoạn, yêu cầu tài nguyên), nhân sự, kỹ năng, ca làm
 - [ ] Nhật ký thao tác nhạy cảm
 
