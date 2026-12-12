@@ -16,7 +16,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | N0 (xong) | `datn-docs`, `docs/audit-log-n0` | Đặc tả: trang tính năng, API, màn hình MH-57, sửa ERD và các trang liên quan, kế hoạch này | |
 | N1 (xong) | `datn-saas`, `feat/audit-log-write`; `datn-docs`, `docs/audit-log-n1` | Migration `audit_logs` (RLS, quyền, trigger), dịch vụ ghi nhật ký, gắn vào sáu thao tác, script dọn | AC-431 đến AC-447 |
 | N2 (xong) | `datn-saas`, `feat/audit-log-read`; `datn-docs`, `docs/audit-log-n2` | API đọc và CSV, hàm câu "Chi tiết" ở `packages/shared`, dữ liệu mẫu, bảng ca cô lập | AC-448 đến AC-462 |
-| N3 | `datn-saas`, `feat/audit-log-web`; `datn-docs`, `docs/audit-log-n3` | MH-57 ở `apps/web` theo `NhatKy.dc.html`, Playwright với axe | AC-463 đến AC-470 |
+| N3 (xong) | `datn-saas`, `feat/audit-log-screen`; `datn-docs`, `docs/audit-log-n3` | MH-57 ở `apps/web` theo `NhatKy.dc.html`, Playwright với axe | AC-463 đến AC-470 |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Mỗi bước mở hai PR (mỗi repo một PR), không tự merge. Bước thêm hay đổi API thì chạy `pnpm sync:openapi` ở `datn-docs`, commit cùng PR.
 
@@ -77,13 +77,13 @@ Chạy lại E5 ở bước này không bắt buộc.
 - Bộ lọc lưu ở URL (`?actor=&action=&from=&to=`); chip khoảng ngày có hộp "Chọn ngày"; chip Thao tác chọn nhiều; trạng thái rỗng, đang tải, lỗi theo bảng "Trạng thái".
 - Mục "Nhật ký thao tác" trong menu Cài đặt chỉ hiện với chủ cơ sở; chủ cơ sở thấy, vai trò khác thấy 403 trong khung.
 - Playwright với `@axe-core/playwright` (AC-470): dữ liệu, rỗng, lỗi tải; 1440×900 và 390×844; sáng và tối. Test thành phần bằng Testing Library và MSW.
-- **So với bản vẽ:** `pnpm dev`, rồi `pnpm shot` cho `/app/toc-may/audit-log` ở 1440×900 và `--phone`, thêm `--dark`. Mở từng ảnh, so với `NhatKy.dc.html`: bố cục, khoảng cách, màu chữ, chữ bị cắt, phần tử chồng nhau. Chỗ khác bản vẽ do đặc tả (bảng "Bản vẽ và đặc tả") không phải lỗi; chỗ khác ngoài bảng đó thì sửa hoặc ghi vào "Tự quyết".
+- **So với bản vẽ:** chạy `SHOTS_DIR=.shots pnpm --filter @datn/web test:e2e -- audit-log-shots` (`e2e/audit-log-shots.spec.ts`: danh sách, menu, hộp ngày, rỗng do lọc; 1440×900 và 390×844, sáng và tối; ảnh ở `apps/web/.shots/`, không commit). Mở từng ảnh, so với `NhatKy.dc.html`: bố cục, khoảng cách, màu chữ, chữ bị cắt, phần tử chồng nhau. Chỗ khác bản vẽ do đặc tả (bảng "Bản vẽ và đặc tả") không phải lỗi; chỗ khác ngoài bảng đó thì sửa hoặc ghi vào "Tự quyết".
 
 ### Xong khi
 
 - [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` xanh; Playwright của MH-57 xanh.
 - [ ] AC-463 đến AC-470 có test.
-- [ ] Ảnh `pnpm shot` đã so với bản vẽ ở 390×844 và 1440×900: bố cục, khoảng cách, màu, chữ bị cắt.
+- [ ] Ảnh của `audit-log-shots` đã so với bản vẽ ở 390×844 và 1440×900: bố cục, khoảng cách, màu, chữ bị cắt.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
 
 ### Tự quyết (ghi vào PR)

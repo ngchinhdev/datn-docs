@@ -47,10 +47,10 @@ Chỗ nào khác nhau thì theo đặc tả:
 |---|---|---|---|
 | 1 | Đường dẫn | Breadcrumb | Cài đặt › Nhật ký thao tác |
 | 2 | Tiêu đề, dòng dưới | `h1`, chữ | "Nhật ký thao tác"; "Thao tác về tiền, quyền, chính sách và dữ liệu khách" |
-| 3 | Xuất CSV | Nút phụ (`ghost`), biểu tượng tải xuống | Tải `audit-log.csv` theo bộ lọc đang chọn. Khóa khi danh sách đang rỗng hoặc đang tải; vòng xoay trong lúc chờ |
-| 4 | Người | Chip có menu | Nhãn "Người" kèm giá trị: "Tất cả", tên một người, hoặc "Hệ thống". Menu: "Tất cả", từng người (tên, vai trò chụp ở dòng mới nhất, thêm "đã gỡ" khi `removed`), "Hệ thống" chỉ khi `hasSystem`. Lưu ở `?actor=` (id hoặc `system`) |
+| 3 | Xuất CSV | Nút phụ (`ghost`), biểu tượng tải xuống | Tải file CSV theo bộ lọc đang chọn, tên file do API đặt (`nhat-ky-{slug}-{từ}-{đến}.csv`). Khóa khi danh sách đang rỗng, đang tải hoặc đang xuất; vòng xoay trong lúc chờ |
+| 4 | Người | Chip có menu | Nhãn "Người" kèm giá trị: "Tất cả", tên một người, hoặc "Hệ thống". Menu: "Tất cả", từng người (tên; dòng dưới là vai trò chụp ở dòng mới nhất, thêm "· đã gỡ" khi `removed`), "Hệ thống" chỉ khi `hasSystem`. Lưu ở `?actor=` (id hoặc `system`). Khi `?actor=` đã có mà danh sách người chưa về, chip ghi "…" |
 | 5 | Thao tác | Chip có menu nhiều lựa chọn | Hộp kiểm theo nhãn của mọi mã trong `AUDIT_ACTIONS`. Giá trị: "Tất cả" khi không chọn; tên mã khi chọn một; "{n} thao tác" khi chọn nhiều. Lưu ở `?action=` lặp lại |
-| 6 | Khoảng ngày | Chip có menu | "7 ngày" (mặc định), "30 ngày", "12 tháng", "Chọn ngày". "Chọn ngày" mở hộp nhỏ có hai ô ngày "Từ ngày", "Đến ngày" và nút "Áp dụng"; giá trị chip là "{dd/mm} – {dd/mm}". Lưu ở `?from=&to=`; không có hai tham số thì là 7 ngày |
+| 6 | Khoảng ngày | Chip có menu | "7 ngày" (mặc định), "30 ngày", "12 tháng", "Chọn ngày". "Chọn ngày" mở hộp nhỏ có hai ô ngày "Từ ngày", "Đến ngày" và nút "Áp dụng"; giá trị chip là "{dd/mm} – {dd/mm}"; ngày lớn nhất chọn được là hôm nay. Lưu ở `?from=&to=`; không có hai tham số thì là 7 ngày. "30 ngày" và "12 tháng" chỉ lưu `from` (ngày đầu của khoảng; không có `to` là đến hôm nay), "7 ngày" không lưu gì. `from`, `to` khác ba khoảng đó thì chip ghi hai ngày |
 | 7 | Bảng nhật ký | `DataTable` | Cột bên dưới. Mới nhất trước |
 | 8 | Xem thêm | Nút phụ, cuối bảng | Chỉ khi `nextCursor` khác `null`. Nối 50 dòng tiếp theo vào bảng, giữ vị trí cuộn; vòng xoay trong lúc chờ |
 | 9 | Chân bảng | Chữ | "Chỉ thêm, không sửa, không xóa; giữ 12 tháng (BR-63)" |
@@ -59,7 +59,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 
 | Cột | Nội dung |
 |---|---|
-| Giờ | Giờ theo múi giờ của chi nhánh đầu tiên (`range.timeZone`), số căn thẳng (`sp-num`): `dd/MM HH:mm`, thêm năm (`dd/MM/yyyy HH:mm`) khi khác năm hiện tại theo `Clock` |
+| Giờ | Giờ theo múi giờ của chi nhánh đầu tiên (`range.timeZone`), số căn thẳng (`sp-num`): `dd/MM HH:mm`, thêm năm (`dd/MM/yyyy HH:mm`) khi khác năm của hôm nay (cùng múi giờ) |
 | Người | Ảnh chữ cái đầu (`sp-avatar--sm`) và tên chụp lại; dòng phụ là vai trò chụp lại ("Chủ cơ sở", "Quản lý", "Lễ tân", "Kỹ thuật viên"). Hệ thống: chữ cái "S", tên "Hệ thống", dòng phụ "Tự động" |
 | Thao tác | `auditActionLabel(action)` |
 | Đối tượng | Nhãn chụp lại của đối tượng. Dịch vụ là liên kết tới MH-45 (`/app/{slug}/settings/services/{id}`), thành viên tới MH-48 (`/app/{slug}/settings/staff/{id}`); lời mời và đối tượng không có id là chữ |
@@ -74,12 +74,12 @@ Bảng có tiêu đề ẩn cho trình đọc màn hình ("Nhật ký thao tác"
 | Có dữ liệu | Bảng như trên |
 | Đang tải lần đầu | Khung bảng giữ nguyên chỗ, ba dòng xám; ba chip và "Xuất CSV" chưa bấm được |
 | Đang tải lại khi đổi bộ lọc | Các dòng cũ mờ đi cho tới khi có dòng mới; không nháy trống |
-| Rỗng, chưa có thao tác nào | Khi khoảng là 12 tháng, không lọc Người và Thao tác mà vẫn không có dòng: "Chưa có thao tác nào được ghi." |
+| Rỗng, chưa có thao tác nào | Khi chip khoảng ngày ghi "12 tháng", không lọc Người và Thao tác mà vẫn không có dòng: "Chưa có thao tác nào được ghi." |
 | Rỗng do bộ lọc | Mọi trường hợp rỗng khác: "Không có dòng nào khớp. Thử bỏ bớt bộ lọc." kèm nút "Bỏ lọc". "Bỏ lọc" đặt Người, Thao tác về "Tất cả" và khoảng ngày về "12 tháng" |
 | Lỗi tải (5xx, mất mạng) | Dải báo ở đầu trang: "Chưa tải được dữ liệu, thử lại sau." kèm nút "Thử lại"; 5xx có `requestId` thì thêm "Mã lỗi: {requestId}" (BR-79) |
 | Lỗi "Xem thêm" | Các dòng đã có giữ nguyên; dải báo như trên, "Thử lại" gọi lại trang đó |
 | Lỗi 429 | Dải báo "Thao tác quá nhanh, thử lại sau giây lát." |
-| Xuất CSV quá 10.000 dòng (409 `AUDIT_EXPORT_TOO_LARGE`) | Hộp thông báo "Có hơn 10.000 dòng. Thu hẹp khoảng ngày hoặc bộ lọc rồi xuất lại." kèm nút "Đóng"; không tải file |
+| Xuất CSV quá 10.000 dòng (409 `AUDIT_EXPORT_TOO_LARGE`) | Hộp thông báo, tiêu đề "Chưa xuất được", nội dung "Có hơn 10.000 dòng. Thu hẹp khoảng ngày hoặc bộ lọc rồi xuất lại." kèm nút "Đóng"; không tải file |
 | Xuất CSV lỗi khác | Dải báo như lỗi tải |
 
 Đổi bộ lọc trở về trang đầu: bỏ con trỏ, gọi lại API với bộ lọc mới.
