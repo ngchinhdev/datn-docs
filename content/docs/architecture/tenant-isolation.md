@@ -199,24 +199,24 @@ Kết quả ghi ở `datn-saas/experiments/e5/result.json`, kèm ngày và mã c
 
 ### Kết quả
 
-Lần chạy 12/12/2026, PostgreSQL 18.7, commit `3265fc3`. Số liệu theo nhóm nằm ở `result.json`.
+Lần chạy 12/12/2026, PostgreSQL 18.7, commit `2cbff90`. Số liệu theo nhóm nằm ở `result.json`.
 
 | Chế độ | Số ca | Bị chặn | Tỉ lệ |
 |---|---|---|---|
-| 1. Hai lớp | 139 | 139 | 100% |
-| 2. Chỉ RLS ở DB | 390 | 390 | 100% |
-| 3. Chỉ RLS qua API | 93 | 93 | 100% |
-| 4. Chỉ ứng dụng | 93 | 93 | 100% |
+| 1. Hai lớp | 147 | 147 | 100% |
+| 2. Chỉ RLS ở DB | 403 | 403 | 100% |
+| 3. Chỉ RLS qua API | 98 | 98 | 100% |
+| 4. Chỉ ứng dụng | 98 | 98 | 100% |
 
 | Đo thêm | Số ca | Lộ dữ liệu của B |
 |---|---|---|
-| Chế độ 3, role `BYPASSRLS` (AC-424) | 90 | 28 |
+| Chế độ 3, role `BYPASSRLS` (AC-424) | 95 | 33 |
 
 Số ca lộ ở AC-424 là số ca lộ khi không còn điều kiện lẫn RLS; nó không đo điều kiện có ở bao nhiêu câu, nên AC-430 đo tỉ lệ ca bị gỡ điều kiện.
 
-Chế độ 3 gỡ 764 điều kiện khỏi 760 câu SQL của bảng có RLS, ở 90 trong 93 ca; nhiều nhất là `branches` 123, `resources` 85, `services` 62, `service_variants` 46, `resource_types` 45, `appointments` 40, `service_groups` 38. Điều kiện giữ ở bảng toàn cục: `subscriptions` 228.
+Chế độ 3 gỡ 801 điều kiện khỏi 797 câu SQL của bảng có RLS, ở 95 trong 98 ca; nhiều nhất là `branches` 133, `resources` 85, `services` 62, `service_variants` 46, `resource_types` 45, `appointments` 40, `service_groups` 38. Điều kiện giữ ở bảng toàn cục: `subscriptions` 240.
 
-Chế độ 1 xét 1437 câu `select`, `update`, `delete` trên bảng có cột `tenant_id` (AC-427): 1171 câu có điều kiện cho mọi bảng tenant của câu, 266 câu thuộc danh sách miễn trừ (`memberships` của một tài khoản 255, lời mời theo email của tài khoản 8, lời mời theo token 1, `trial_claims` theo email 1, `tenant_slug_history` theo slug 1), không câu nào vi phạm.
+Chế độ 1 xét 1504 câu `select`, `update`, `delete` trên bảng có cột `tenant_id` (AC-427): 1220 câu có điều kiện cho mọi bảng tenant của câu, 284 câu thuộc danh sách miễn trừ (`memberships` của một tài khoản 273, lời mời theo email của tài khoản 8, lời mời theo token 1, `trial_claims` theo email 1, `tenant_slug_history` theo slug 1), không câu nào vi phạm.
 
 ## Liên quan
 

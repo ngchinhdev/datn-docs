@@ -15,7 +15,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | ---- | ----------- | -------- | -- |
 | N0 (xong) | `datn-docs`, `docs/audit-log-n0` | Đặc tả: trang tính năng, API, màn hình MH-57, sửa ERD và các trang liên quan, kế hoạch này | |
 | N1 (xong) | `datn-saas`, `feat/audit-log-write`; `datn-docs`, `docs/audit-log-n1` | Migration `audit_logs` (RLS, quyền, trigger), dịch vụ ghi nhật ký, gắn vào sáu thao tác, script dọn | AC-431 đến AC-447 |
-| N2 | `datn-saas`, `feat/audit-log-api`; `datn-docs`, `docs/audit-log-n2` | API đọc và CSV, hàm câu "Chi tiết" ở `packages/shared`, dữ liệu mẫu, bảng ca cô lập | AC-448 đến AC-462 |
+| N2 (xong) | `datn-saas`, `feat/audit-log-read`; `datn-docs`, `docs/audit-log-n2` | API đọc và CSV, hàm câu "Chi tiết" ở `packages/shared`, dữ liệu mẫu, bảng ca cô lập | AC-448 đến AC-462 |
 | N3 | `datn-saas`, `feat/audit-log-web`; `datn-docs`, `docs/audit-log-n3` | MH-57 ở `apps/web` theo `NhatKy.dc.html`, Playwright với axe | AC-463 đến AC-470 |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Mỗi bước mở hai PR (mỗi repo một PR), không tự merge. Bước thêm hay đổi API thì chạy `pnpm sync:openapi` ở `datn-docs`, commit cùng PR.
@@ -52,16 +52,16 @@ Chạy lại E5 ở bước này không bắt buộc.
 - `GET .../audit-log`, `.../audit-log/actors`, `.../audit-log.csv` theo `api/audit-log.md`; `@Roles('owner')`; mọi truy vấn qua `ofTenant` (BR-68.12). Con trỏ `(at, id)` là so sánh bộ hai cột (keyset), không `offset`.
 - Khoảng ngày theo múi giờ của chi nhánh đầu tiên: dùng lại hàm tính "hôm nay" của giới hạn lời mời (BR-95.32), không viết lần hai.
 - CSV: BOM, CRLF, RFC 4180, thêm `'` cho ô bắt đầu bằng `=`, `+`, `-`, `@`, tab; đếm tối đa 10.001 dòng trước khi gửi byte đầu; `Content-Disposition` theo `api/audit-log.md`.
-- `packages/shared`: `AuditLogQuerySchema`, `AuditLogExportQuerySchema`, schema phản hồi, `auditActionLabel`, `auditDetail` và test ví dụ từng mã (AC-458). Hàm không đọc `Clock`.
+- `packages/shared`: `auditLogQuerySchema`, `auditLogExportQuerySchema`, schema phản hồi, `auditActionLabel`, `auditDetail` và test ví dụ từng mã (AC-458). Hàm không đọc `Clock`.
 - `export-module.ts` và `document.spec.ts` liệt kê tay controller và route: thêm ba route. Ví dụ Scalar ở `apps/api/src/openapi/examples/audit-log.ts`. `pnpm sync:openapi` và link "Tham chiếu" ở `api/audit-log.md` (bước N2 của `datn-docs`).
 - `db:seed`: 60 dòng nhật ký mỗi cơ sở mẫu trải trong 10 tháng, đủ sáu mã (số dòng khớp bảng "Thử trong Scalar").
 - `test/support/isolation-routes.ts`: ba route vào bảng `ROUTES` (slug của B ở AC-412, tham số `actor` là id tài khoản của B), không vào `EXEMPT`.
 
 ### Xong khi
 
-- [ ] Như N1.
-- [ ] AC-448 đến AC-462 có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
-- [ ] Ca Scalar của `api/audit-log.md` chạy đúng bằng test.
+- [x] Như N1.
+- [x] AC-448 đến AC-462 có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
+- [x] Ca Scalar của `api/audit-log.md` chạy đúng bằng test.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
