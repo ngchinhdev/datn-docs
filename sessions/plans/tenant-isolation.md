@@ -2,7 +2,7 @@
 
 Đặc tả chính thức:
 
-- Hai lớp, bảng toàn cục, quy tắc BR-68.1 đến 68.11, tiêu chí AC-400 đến AC-426, cách đo E5: `content/docs/architecture/tenant-isolation.md`
+- Hai lớp, bảng toàn cục, quy tắc BR-68.1 đến 68.12, tiêu chí AC-400 đến AC-430, cách đo E5: `content/docs/architecture/tenant-isolation.md`
 - Quyết định: T-07 (`decisions/t07-row-level-security.md`), T-16, T-23
 - Bảng, khóa ngoại kèm `tenant_id`: `content/docs/architecture/erd.md`; quy ước route: `content/docs/api/index.md` mục "Quyền theo cơ sở và vai trò"
 - Cách viết test, lưu kết quả thực nghiệm: `content/docs/architecture/testing.md`; BT6, E5: `content/docs/overview/scope.md`
@@ -19,8 +19,9 @@ Bước đã xong ghi "(xong)" ở cột Bước.
 | C1 (xong) | `datn-saas`, `test/tenant-isolation-db`; `datn-docs`, `docs/tenant-isolation-c1` | Dữ liệu mẫu hai cơ sở phủ mọi bảng; kiểm catalog và role; kiểm lớp DB riêng | AC-400 đến AC-411 |
 | C2 (xong) | `datn-saas`, `test/tenant-isolation-api`; `datn-docs`, `docs/tenant-isolation-c2` | Bộ ca cô lập sinh từ `openapi.json`, danh sách miễn trừ, API nội bộ | AC-412 đến AC-418 |
 | C3 (xong) | `datn-saas`, `test/tenant-isolation-site`; `datn-docs`, `docs/tenant-isolation-c3` | Phía khách, chế độ gỡ điều kiện `tenant_id`, script E5 ở `experiments/e5/` | AC-419 đến AC-426 |
+| C4 (xong) | `datn-saas`, `feat/tenant-conditions`; `datn-docs`, `docs/tenant-isolation-c4` | Điều kiện `tenant_id` trong mọi truy vấn của ứng dụng (BR-68.12), bộ kiểm từng câu, chế độ 4 của E5 | AC-427 đến AC-430 |
 
-Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Các bước chỉ thêm test và script; code chạy thật không có cờ hay đường tắt nào cho test.
+Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. C1 đến C3 chỉ thêm test và script; C4 đổi code chạy thật (truy vấn của repository, `HoldSweepService.sweep(tenantId?)`) và giữ nguyên hành vi: mọi test cũ xanh không đổi kỳ vọng. Code chạy thật không có cờ hay đường tắt nào cho test.
 
 ## Lỗ hổng tìm thấy khi test
 
@@ -78,9 +79,24 @@ Rà hiện trạng ở C0 đọc migration và code, chưa chạy test nào, và
 - [x] `pnpm --filter @datn/api e5` ghi `result.json` với tỉ lệ 100% ở cả ba chế độ.
 - [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
+## C4. Điều kiện `tenant_id` trong mọi truy vấn
+
+- `ofTenant(table, tenantId, ...conditions)` ở `apps/api/src/database/tenant-condition.ts` trả `and(eq(table.tenantId, tenantId), ...conditions)`; mọi `where` trên bảng tenant dùng nó. Câu có `join` bảng tenant thêm điều kiện nối `tenant_id` hoặc điều kiện trên bảng được nối. Không có lớp repository mới.
+- Repository và service có truy vấn trực tiếp (`*.repository.ts`, `plan-state.ts`, `staff-resources.ts`, `outbox-relay.ts`, `HoldSweepService`) nhận `tenantId` từ chỗ gọi `withTenant(tenantId, ...)`; không đọc lại `app.tenant_id` từ DB. Truy vấn trong `withUser` hay `withInvitation` theo khóa của chính nó (user, email, hash token).
+- `HoldSweepService.sweep(tenantId?)` như `OutboxRelay.drain(tenantId?)`.
+- `test/support/tenant-predicate.ts`: `missingTenantConditions` xét từng câu bằng cùng regex và cách tách bảng của chế độ gỡ điều kiện; `createTenantConditionAuditor` bọc pool. `test/support/tenant-condition-exemptions.ts` là danh sách miễn trừ đóng. AC-427 chạy trong spec C2 (`tenant-isolation-api`), C3 (`tenant-isolation-site`) và chế độ 1 của E5.
+- AC-428: `tenant-isolation-app-only.int-spec.ts`. AC-429: `tenant-isolation-plan.int-spec.ts`, dùng tham số `keep` của bộ gỡ điều kiện. AC-430: chế độ 4 ở `experiments/e5/parts/mode-4.ts`.
+
+### Xong khi
+
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` và `pnpm test:integration` xanh, không đổi kỳ vọng của test cũ.
+- [x] AC-427 đến AC-430 có test; AC-427 có danh sách miễn trừ đóng, mỗi dòng có lý do.
+- [x] `pnpm --filter @datn/api e5`: bốn chế độ đều 100%, chế độ 3 gỡ điều kiện khỏi ít nhất 80% số ca, AC-424 lộ ít nhất một ca; `result.json` từ cây sạch.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, mọi truy vấn miễn trừ và mọi chỗ phải thêm tham số `tenantId`.
+
 ## Việc ngoài kế hoạch, chờ quyết định
 
 - `app_user` có `SELECT`, `INSERT`, `UPDATE`, `DELETE` trên `users`, `sessions` và các bảng toàn cục khác. Thu hẹp bằng quyền theo cột hoặc theo bảng là đổi quyết định T-07, nên chỉ làm khi người dùng đồng ý.
-- Truy vấn theo `hold_token_hash` ở `holds.repository.ts` không có điều kiện `tenant_id`; chỉ RLS chặn. E5 chế độ 3 đo chỗ này: bị chặn hết.
-- Điều kiện `tenant_id` trong truy vấn của ứng dụng chỉ có ở `booking_policies`, `customer_sessions`, `customers`, `otp_requests` và `subscriptions`; truy vấn của các bảng còn lại chỉ có `withTenant()` và RLS (mức Thấp: một lớp còn giữ). Với role `BYPASSRLS` và điều kiện giữ nguyên, 28 trong 90 ca của chế độ 3 lộ hoặc đổi dữ liệu của B. Thêm điều kiện vào các truy vấn là đổi code chạy thật, nên chỉ làm khi người dùng đồng ý.
-- `subscriptions`, `tenant_slug_history` và `trial_claims` không có RLS, nên điều kiện `tenant_id` là lớp duy nhất giữ chúng. Chưa có ca cho chỗ này: A hết hạn, B còn hạn.
+- (xong ở C4) Truy vấn theo `hold_token_hash` ở `holds.repository.ts` có điều kiện `tenant_id`.
+- (xong ở C4) Truy vấn của mọi bảng tenant có điều kiện `tenant_id` (BR-68.12, AC-427), và chế độ 4 đo lớp ứng dụng một mình (AC-428, AC-430).
+- (xong ở C4) Ca cho `subscriptions`: A hết hạn, B còn hạn, kèm đối chứng gỡ điều kiện của bảng này (AC-429). `tenant_slug_history` và `trial_claims` tra theo slug và email trước khi có cơ sở, nên nằm trong danh sách miễn trừ của AC-427.
