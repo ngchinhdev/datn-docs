@@ -35,7 +35,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 
 ## Tham số lọc
 
-Dùng chung ở #1 và #3; schema `AuditLogQuerySchema` (#1, thêm `cursor`) và `AuditLogExportQuerySchema` (#3) ở `packages/shared`.
+Dùng chung ở #1 và #3; schema `auditLogQuerySchema` (#1, thêm `cursor`) và `auditLogExportQuerySchema` (#3) ở `packages/shared`.
 
 | Tham số | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
@@ -45,7 +45,7 @@ Dùng chung ở #1 và #3; schema `AuditLogQuerySchema` (#1, thêm `cursor`) và
 | `to` | `YYYY-MM-DD` | Không | Ngày cuối, gồm cả ngày đó. Sau `from` hoặc bằng `from`, không thì `INVALID_VALUE` ở `to` |
 | `cursor` | string | Không | Chỉ ở #1. Giá trị `nextCursor` của trang trước; chuỗi đục, không đoán, không tự dựng |
 
-Ngày là ngày theo múi giờ của chi nhánh đầu tiên của cơ sở (theo ngày tạo), như hạn mời mỗi ngày (BR-95.32). Mặc định và quy tắc 12 tháng ở BR-63.13, BR-63.14: không có `from`, `to` thì 7 ngày tính đến hôm nay; chỉ có `from` thì đến hôm nay; chỉ có `to` thì 7 ngày kết thúc ở `to`; dòng cũ hơn 12 tháng không bao giờ trả về.
+Ngày là ngày theo múi giờ của chi nhánh đầu tiên của cơ sở (theo ngày tạo, kể cả chi nhánh đã ngừng), như hạn mời mỗi ngày (BR-95.32). Chỉ có `from` mà `from` sau hôm nay thì `to` là hôm nay, nên `from` sau `to`: `INVALID_VALUE` ở `to`. Mặc định và quy tắc 12 tháng ở BR-63.13, BR-63.14: không có `from`, `to` thì 7 ngày tính đến hôm nay; chỉ có `from` thì đến hôm nay; chỉ có `to` thì 7 ngày kết thúc ở `to`; dòng cũ hơn 12 tháng không bao giờ trả về.
 
 ## Hình dạng dùng chung
 
@@ -81,6 +81,8 @@ Một dòng nhật ký:
 
 ## 1. Danh sách
 
+Tham chiếu: [Danh sách nhật ký thao tác](./reference/audit-log/auditLogList.mdx)
+
 `GET /v1/tenants/{slug}/audit-log?actor=&action=&from=&to=&cursor=`
 
 Xử lý, sau các bước chung:
@@ -102,6 +104,8 @@ Trả về 200:
 
 ## 2. Danh sách người
 
+Tham chiếu: [Danh sách người trong nhật ký](./reference/audit-log/auditLogActors.mdx)
+
 `GET /v1/tenants/{slug}/audit-log/actors`
 
 Không có tham số. Trả về 200:
@@ -122,13 +126,15 @@ Không có tham số. Trả về 200:
 
 ## 3. Xuất CSV
 
+Tham chiếu: [Xuất nhật ký thao tác ra CSV](./reference/audit-log/auditLogExportCsv.mdx)
+
 `GET /v1/tenants/{slug}/audit-log.csv?actor=&action=&from=&to=`
 
 Cùng tham số lọc như #1, không có `cursor`.
 
 1. Tính khoảng ngày và 12 tháng như #1.
-2. Đếm tối đa 10.001 dòng khớp. Hơn 10.000: **409** `AUDIT_EXPORT_TOO_LARGE` kèm `max = 10000`, chưa gửi byte nào của file.
-3. Gửi file theo BR-63.16, sắp `at` rồi `id` giảm dần.
+2. Đọc tối đa 10.001 dòng khớp, sắp `at` rồi `id` giảm dần. Hơn 10.000: **409** `AUDIT_EXPORT_TOO_LARGE` kèm `max = 10000`, chưa gửi byte nào của file.
+3. Dựng cả file từ các dòng đã đọc (theo BR-63.16) và gửi.
 
 Trả về 200 với:
 
@@ -137,7 +143,7 @@ Trả về 200 với:
 | `Content-Type` | `text/csv; charset=utf-8` |
 | `Content-Disposition` | `attachment; filename="nhat-ky-{slug}-{from}-{to}.csv"` (`from`, `to` của khoảng đã dùng) |
 
-Thân bắt đầu bằng BOM UTF-8, rồi dòng tiêu đề `Giờ,Người,Thao tác,Đối tượng,Chi tiết`, rồi mỗi dòng nhật ký một dòng CSV, ngăn bằng CRLF:
+Thân bắt đầu bằng BOM UTF-8, rồi dòng tiêu đề `Giờ,Người,Thao tác,Đối tượng,Chi tiết`, rồi mỗi dòng nhật ký một dòng CSV, ngăn bằng CRLF (không có CRLF sau dòng cuối):
 
 ```text
 Giờ,Người,Thao tác,Đối tượng,Chi tiết
@@ -152,18 +158,19 @@ Giờ theo múi giờ của chi nhánh đầu tiên, dạng `dd/MM/yyyy HH:mm`; 
 
 ## Thử trong Scalar
 
-Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-may` và `la-sen` như ở [Nhân sự](./staff.md#thử-trong-scalar); mỗi cơ sở mẫu có 60 dòng nhật ký trải trong 10 tháng, gồm đủ sáu mã ghi ngay. Danh sách ca nằm ở `apps/api/src/openapi/examples/audit-log.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Nhóm này chỉ đọc nên chạy ca nào cũng không đổi dữ liệu.
+Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-may` và `la-sen` như ở [Nhân sự](./staff.md#thử-trong-scalar); mỗi cơ sở có 60 dòng nhật ký, gồm đủ sáu mã ghi ngay, mỗi mã mười dòng: tám dòng mới nhất nằm trong 6 ngày trước lúc chạy `db:seed`, các dòng còn lại trải tới 264 ngày trước (`apps/api/src/openapi/examples/sample-audit-log.ts`). Nhật ký chỉ thêm, nên chạy lại `db:seed` không thêm dòng và `--reset` không xóa dòng nào. Danh sách ca nằm ở `apps/api/src/openapi/examples/audit-log.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Nhóm này chỉ đọc nên chạy ca nào, theo thứ tự nào cũng không đổi dữ liệu, trừ ca "Lọc người" cần id lấy ở ca "Danh sách người". "Mười tháng trước" là `2026-01-24` với đồng hồ của test; chạy trên dữ liệu seed lúc khác thì đổi `from` cho đúng.
 
 | Ca | Endpoint | Đăng nhập là | Đầu vào | Kết quả |
 |---|---|---|---|---|
-| Mặc định | #1 | `chinh@tocmay.vn` | `slug = toc-may` | 200, dòng của 7 ngày gần nhất, mới nhất trước; `range` có `timeZone` `Asia/Ho_Chi_Minh` |
-| Lọc nhiều mã | #1 | `chinh@tocmay.vn` | `action = invitation.sent` và `action = invitation.revoked` | 200, chỉ hai mã đó |
-| Lọc người | #1 | `chinh@tocmay.vn` | `actor` là id của chủ cơ sở, `from` mười tháng trước | 200, chỉ dòng của chủ cơ sở |
-| Trang kế | #1 | `chinh@tocmay.vn` | `from` mười tháng trước; rồi thêm `cursor` là `nextCursor` của lần gọi đó | 200 với 50 dòng và `nextCursor`; rồi 200 với 10 dòng còn lại và `nextCursor` là `null` |
+| Mặc định | #1 | `chinh@tocmay.vn` | `slug = toc-may` | 200, 8 dòng của 7 ngày gần nhất ngay sau khi seed, mới nhất trước; `range` có `timeZone` `Asia/Ho_Chi_Minh` |
+| Danh sách người | #2 | `chinh@tocmay.vn` | `slug = toc-may` | 200, năm người, mỗi người một lần, `removed` là `false`, `hasSystem` là `false` |
+| Lọc nhiều mã | #1 | `chinh@tocmay.vn` | `action = invitation.sent` và `action = invitation.revoked`, `from` mười tháng trước | 200, 20 dòng, chỉ hai mã đó |
+| Lọc người | #1 | `chinh@tocmay.vn` | `actor` là id của chủ cơ sở (lấy ở "Danh sách người"), `from` mười tháng trước | 200, 40 dòng, chỉ dòng của chủ cơ sở |
+| Trang đầu | #1 | `chinh@tocmay.vn` | `from` mười tháng trước | 200 với 50 dòng và `nextCursor` |
+| Trang kế | #1 | `chinh@tocmay.vn` | `from` như trên và `cursor` là `nextCursor` của "Trang đầu" | 200 với 10 dòng còn lại và `nextCursor` là `null` |
 | Mã chưa làm | #1 | `chinh@tocmay.vn` | `action = payment.collected` | 400 `VALIDATION_FAILED`, `action` |
 | Ngày ngược | #1 | `chinh@tocmay.vn` | `from = 2026-12-10`, `to = 2026-12-01` | 400 `VALIDATION_FAILED`, `to` |
-| Danh sách người | #2 | `chinh@tocmay.vn` | `slug = toc-may` | 200, mỗi người có dòng một lần, `removed` đúng |
-| Xuất CSV | #3 | `chinh@tocmay.vn` | `from` mười tháng trước | 200, file có BOM và dòng tiêu đề |
+| Xuất CSV | #3 | `chinh@tocmay.vn` | `from` mười tháng trước | 200, file có BOM, dòng tiêu đề và 60 dòng |
 | Quản lý | #1 | `hung@tocmay.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
 | Lễ tân | #3 | `linh.pham@email.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
 | Không thuộc cơ sở | #1 | `ha.le@lasen.vn` | `slug = toc-may` | 404 `NOT_FOUND` |
