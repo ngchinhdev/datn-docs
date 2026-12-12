@@ -825,10 +825,10 @@ const rows: Row[] = [
     title: 'Nhật ký thao tác',
     zone: 'G',
     roles: ['owner'],
-    wave: 3,
+    wave: 1,
     level: 'DS',
     routes: ['/app/[tenant]/audit-log'],
-    note: 'BR-63; cột: giờ, người, thao tác, đối tượng',
+    note: 'BR-63; cột giờ, người, thao tác, đối tượng, chi tiết; lọc người, thao tác, khoảng ngày; "Xem thêm"; xuất CSV',
   },
   {
     code: 'MH-58',
@@ -895,6 +895,7 @@ const APPROVED = new Set([
   'MH-46',
   'MH-47',
   'MH-48',
+  'MH-57',
 ]);
 
 /** Screens to agree on with the supervisor. */

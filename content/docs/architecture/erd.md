@@ -13,7 +13,7 @@ description: Các bảng của Sapio theo phân hệ, khóa, ràng buộc, RLS, 
 - **Thời điểm:** `timestamptz`. Ngày địa phương (`date`) và giờ địa phương (`time`) chỉ dùng cho thứ gắn với lịch của chi nhánh: giờ mở cửa, ngày đặc biệt.
 - **Tiền:** `bigint`, đơn vị đồng (quy tắc 1). Cột tiền tên kết thúc bằng `_vnd`.
 - **Trạng thái:** `text` kèm `check (status in (...))`, dễ thêm giá trị hơn kiểu `enum` của Postgres. Dữ liệu trạng thái mô tả ở [mục 11](#11-vòng-đời-trạng-thái).
-- **Xóa:** cấu hình (dịch vụ, tài nguyên, nhân viên) không xóa cứng khi đã có lịch tham chiếu, mà đặt `archived_at`. Lịch hẹn, tiền, sổ cái, nhật ký không bao giờ xóa.
+- **Xóa:** cấu hình (dịch vụ, tài nguyên, nhân viên) không xóa cứng khi đã có lịch tham chiếu, mà đặt `archived_at`. Lịch hẹn, tiền, sổ cái không bao giờ xóa. Nhật ký thao tác chỉ bị script dọn xóa, sau 12 tháng (BR-63.10).
 - **Cột chung:** `created_at timestamptz not null default now()`. Bảng sửa được có thêm `updated_at`. Không liệt kê lại hai cột này trong các bảng dưới đây.
 - **JSONB** chỉ dùng cho cấu hình có hình dạng thay đổi theo cơ sở: quy tắc hoàn cọc. Hình dạng được kiểm bằng schema Zod trong `packages/shared` (quy tắc 8).
 - **Tên:** bảng và cột viết `snake_case` (`password_resets.expires_at`); code TypeScript dùng camelCase, Drizzle đổi qua lại bằng `casing: 'snake_case'`.
@@ -38,6 +38,7 @@ Các bảng này **không có RLS theo tenant**: chúng là dữ liệu của n�
 | `plans` | `code`, `name`, `monthly_price_vnd`, `features text[]`, `limits jsonb` | Như [T-17](../decisions/t17-plan-entitlements.md) |
 | `subscriptions` | `tenant_id` U, `plan_code`, `status`, `trial_ends_at?`, `current_period_end?`, `pending_plan_code?` | Như T-17 |
 | `platform_payments` | `tenant_id`, `provider_ref` U, `kind` (`buy`, `renew`, `upgrade`), `plan_code`, `months`, `amount_vnd`, `paid_at` | Chỉ thêm (BR-88) |
+| `platform_audit_logs` | `at timestamptz`, `actor_user_id` FK `users`, `actor_name`, `action` (`tenant.locked`, `tenant.unlocked`, `subscription.extended`...), `tenant_id?`, `target_label`, `reason?`, `data jsonb`, `request_id?` | Nhật ký của quản trị nền tảng: khóa, mở khóa, gia hạn thủ công, đổi gói (BR-75, BR-90, BR-91). Bảng toàn cục, làm cùng quản trị nền tảng. Không phải nhật ký của cơ sở: chủ cơ sở không đọc được và [Nhật ký thao tác](../features/audit-log.md) không có dòng của bảng này. `tenant_id` là cơ sở bị tác động, không có RLS, nên khi tạo bảng phải vào danh sách bảng toàn cục kèm lý do ([Cô lập dữ liệu](./tenant-isolation.md#bảng-toàn-cục)). Chỉ thêm: trigger chặn `UPDATE`, `DELETE`; không có script dọn |
 
 **Thành viên** cần cả hai phía: biết tenant để RLS chặn, và liệt kê được mọi cơ sở của một tài khoản lúc đăng nhập.
 
@@ -198,7 +199,7 @@ Hoa hồng là bút toán vào tài khoản `commission_payable` của từng nh
 |---|---|---|
 | `outbox_events` | `tenant_id`, `type`, `payload jsonb`, `available_at`, `processed_at?`, `attempts`, `last_error?` | Ghi cùng transaction với thay đổi nghiệp vụ; worker lấy bằng `FOR UPDATE SKIP LOCKED` (T-09) |
 | `notifications` | `tenant_id`, `channel` (`email`), `to`, `template`, `payload`, `status`, `sent_at?`, `dedupe_key` | U `(tenant_id, dedupe_key)`: nhắc 24h và 2h không gửi hai lần |
-| `audit_logs` | `tenant_id?`, `actor_user_id?`, `action`, `target_type`, `target_id`, `data jsonb`, `at` | Chỉ thêm. Hoàn tiền, xuất danh sách khách, đổi giá (BR-63); khóa, mở khóa, gia hạn thủ công (BR-75) |
+| `audit_logs` | `tenant_id`, `at timestamptz`, `actor_user_id?` FK `users`, `actor_name?`, `actor_role?`, `action`, `target_type`, `target_id?`, `target_label`, `data jsonb`, `request_id?` | Nhật ký thao tác của một cơ sở (BR-63, [Nhật ký thao tác](../features/audit-log.md)). `at` là giờ theo `Clock`, thay cho `created_at`; không có `updated_at`. `actor_*` chụp tại lúc làm; ba cột cùng rỗng khi do Hệ thống làm (`check ((actor_user_id is null) = (actor_name is null) and (actor_user_id is null) = (actor_role is null))`). `data` là đối tượng (`check (jsonb_typeof(data) = 'object')`), hình dạng kiểm bằng Zod theo `action`. `target_id` không có khóa ngoại: đối tượng có nhiều loại. Chỉ mục `(tenant_id, at desc, id desc)` cho danh sách và con trỏ, `(tenant_id, actor_user_id, at desc)` cho danh sách người. RLS như mọi bảng tenant; `app_user` chỉ có `SELECT`, `INSERT`; trigger chặn `UPDATE`, và `DELETE` trừ script dọn (mục 10) |
 | `chat_sessions` | `tenant_id`, `customer_id?`, `appointment_id?`, `status`, `handed_off_at?` | BT7 |
 | `chat_messages` | `tenant_id`, `session_id` FK, `role`, `content`, `tool_name?`, `tool_payload jsonb?` | |
 
@@ -268,7 +269,8 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 ```
 
 **Trigger** (viết bằng migration SQL tùy chỉnh, có test, T-06):
-- `ledger_entries`, `audit_logs`, `platform_payments`, `package_usages`: chặn `UPDATE`, `DELETE`. Riêng `reversed_at` của `package_usages` được phép đặt một lần.
+- `ledger_entries`, `platform_payments`, `platform_audit_logs`, `package_usages`: chặn `UPDATE`, `DELETE`. Riêng `reversed_at` của `package_usages` được phép đặt một lần.
+- `audit_logs`: trigger `BEFORE UPDATE` từ chối mọi lần sửa. Trigger `BEFORE DELETE` chỉ cho xóa khi `current_user = 'datn_owner'` và `old.at < now() - interval '12 months'`; role khác, hay dòng trong 12 tháng, bị từ chối. Chỉ script dọn nhật ký xóa dòng, bằng `datn_owner` và `app.tenant_id` đặt cho từng cơ sở (`datn_owner` cũng chịu `FORCE`). `app_user` không có quyền `UPDATE`, `DELETE` trên bảng (BR-63.9, BR-63.10).
 - `ledger_transactions`: tổng bút toán bằng 0, kiểm lúc commit.
 - `service_segments` (constraint trigger hoãn, chạy lúc commit, kiểm cả dãy đoạn của biến thể có dòng bị đổi; thêm một biến thể cũng được kiểm): Chuẩn bị chỉ ở vị trí đầu và đoạn liền sau là Làm; Chờ nằm giữa hai đoạn Làm; có ít nhất một đoạn Làm; phần khách thấy, từ đầu đoạn Làm đầu đến cuối đoạn Làm cuối, tối đa 480 phút (BR-94.23 đến 94.27). Biến thể đã xóa (`archived_at`) không bị kiểm. Mỗi luật có tên constraint riêng (`service_segments_prep_check`, `_wait_check`, `_work_check`, `_visible_check`) để ứng dụng chuyển thành `VALIDATION_FAILED`.
 - `segment_resource_types` (hoãn, lúc commit): mỗi đoạn có ít nhất một loại; đoạn Làm có loại nhân viên; đoạn Chờ không có loại nhân viên (BR-94.26; `segment_resource_types_min_check`, `_work_staff_check`, `_wait_staff_check`). `variant_cleanups` (hoãn): loại không phải nhân viên (BR-94.28; `variant_cleanups_staff_check`).
@@ -341,7 +343,8 @@ Tiêu chí của giai đoạn 1: mọi BR có chỗ đứng trong ERD.
 | BR-97 | `appointments` (`held`, `hold_expires_at`, `hold_token_hash`), `appointment_items`, `resource_bookings` (`hold`, `expires_at`), `booking_policies` |
 | BR-60, BR-61 | unique `(tenant_id, phone_e164)` |
 | BR-62 | `customer_notes` |
-| BR-63, BR-75 | `audit_logs`; `tenants.locked_at` |
+| BR-63 | `audit_logs` (RLS, `app_user` chỉ `SELECT` và `INSERT`, trigger chặn `UPDATE` và `DELETE`) |
+| BR-75 | `tenants.locked_at`, `platform_audit_logs` |
 | BR-64 | `customers.data_consent_at`, `marketing_consent_at` |
 | BR-72 | unique `tenants.slug`, `tenant_slug_history` |
 | BR-73 | `users.password_hash` (kiểm lúc đặt) |

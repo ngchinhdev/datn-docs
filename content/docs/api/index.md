@@ -136,4 +136,5 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Nhóm dịch vụ, dịch vụ, biến thể, đoạn, dọn dẹp, giá chi nhánh, phụ thu theo cấp | [Dịch vụ](./services.md) |
 | Thành viên, lời mời, cấp nhân viên, hồ sơ và kỹ năng | [Nhân sự](./staff.md) |
 | Lưới ca tuần của chi nhánh, lưu ca theo ô (nhân viên, ngày) | [Xếp ca](./shifts.md) |
+| Nhật ký thao tác: danh sách có lọc, danh sách người, xuất CSV | [Nhật ký thao tác](./audit-log.md) |
 | Trang khách: danh mục công khai, tìm giờ, giữ chỗ, gửi mã và xác nhận lịch, hồ sơ để điền sẵn | [Đặt lịch (trang khách)](./booking.md) |

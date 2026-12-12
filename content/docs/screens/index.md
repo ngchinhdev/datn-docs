@@ -139,7 +139,7 @@ Báo cáo chi nhánh dùng chung MH-55 với bộ lọc chi nhánh.
 | MH-54 | Chatbot | `/app/[tenant]/settings/chatbot` | CCS | 3 | Form | **Đã chọn.** Bật/tắt, lời chào, giới hạn lượt |
 | MH-55 | Báo cáo | `/app/[tenant]/reports` | CCS, QL | 3 | Vẽ | **Đã chọn.** BR-45 đến BR-47. Năm ô số so với khoảng trước; biểu đồ theo ngày (doanh thu thực hiện và tiền thu vào); bảng theo nhân viên, theo dịch vụ; lọc chi nhánh và khoảng ngày; xuất CSV. Gói Cơ bản khóa (BR-87) |
 | MH-56 | Hoa hồng | `/app/[tenant]/commission`, `/commission/periods/[id]` | CCS | 3 | Vẽ | **Đã chọn.** Quy tắc theo phạm vi, cấp, tỉ lệ, ngày hiệu lực; cụ thể hơn thắng (BR-41). Kỳ theo tháng, chốt tay, khoản thu hồi vào kỳ của ngày duyệt hoàn (BR-42). Chi tiết kỳ của một người: từng dòng gắn dòng hóa đơn. Gói Cơ bản khóa (BR-87) |
-| MH-57 | Nhật ký thao tác | `/app/[tenant]/audit-log` | CCS | 3 | DS | **Đã chọn.** BR-63; cột: giờ, người, thao tác, đối tượng |
+| MH-57 | Nhật ký thao tác | `/app/[tenant]/audit-log` | CCS | 1 | DS | **Đã chốt.** BR-63; cột giờ, người, thao tác, đối tượng, chi tiết; lọc người, thao tác, khoảng ngày; "Xem thêm" 50 dòng; xuất CSV; dòng "Hệ thống". [Đặc tả](./audit-log.md) |
 | MH-61 | Gói Sapio | `/app/[tenant]/settings/plan` | CCS | 2 | Vẽ | Trạng thái gói, hai thẻ gói, chọn kỳ 1/3/12 tháng, thanh toán QR, lịch sử thanh toán (BR-83, BR-84). Hết hạn: mọi route khu nội bộ chuyển về đây, kèm bảng lịch đã đặt sau hạn chỉ để đọc (BR-82). Trang của tính năng bị khóa có bảng tiền nâng gói (BR-85, BR-87) |
 
 ## H. Quản trị nền tảng: `/admin`
@@ -156,9 +156,9 @@ Báo cáo chi nhánh dùng chung MH-55 với bộ lọc chi nhánh.
 
 | Đợt | Vẽ | DS | Form | Nhẹ | Cộng |
 |---|---|---|---|---|---|
-| 1 | 20 | 7 | 6 | 10 | 43 |
+| 1 | 20 | 8 | 6 | 10 | 44 |
 | 2 | 3 | 2 | 3 | 3 | 11 |
-| 3 | 4 | 1 | 2 | 2 | 9 |
+| 3 | 4 | 0 | 2 | 2 | 8 |
 | **Cộng** | **27** | **10** | **11** | **15** | **63** |
 
 Đợt 1 nhiều nhất vì giai đoạn 2–3 là phần lớn mã nguồn. Trong đợt 1, thứ tự vẽ đề xuất:

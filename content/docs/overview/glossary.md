@@ -13,6 +13,8 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Lời mời | `invitation` | Một email, một vai trò, một phạm vi, link dùng một lần hết hạn sau 7 ngày (BR-78, BR-95.30) |
 | Đã gỡ | `disabledAt` | Thành viên không vào được cơ sở; dòng và dữ liệu giữ nguyên (BR-95.7) |
 | Chi nhánh | `branch` | Một địa điểm của khách thuê |
+| Nhật ký thao tác | `audit_logs`, `AuditLogEntry` | Danh sách chỉ thêm các thao tác nhạy cảm của một cơ sở, giữ 12 tháng, chỉ chủ cơ sở xem (BR-63). Nhật ký của quản trị nền tảng là `platform_audit_logs` (BR-75) |
+| Mã thao tác | `action` | Mã ổn định của một dòng nhật ký, dạng `nhóm.sự_kiện` (`service.price_changed`); danh sách `AUDIT_ACTIONS` ở `packages/shared` (BR-63.1) |
 | Khách hàng | `customer` | Người đặt lịch và trả tiền tại một khách thuê; nhận diện theo email; số điện thoại chuẩn hóa không dùng để chọn hồ sơ ([D-17](../decisions/d17-customer-identity-by-email.md)) |
 | Phiên khách | `customerSession` | Một trình duyệt đã xác nhận email ở một khách thuê; cookie `__Host-sapio_customer`, 30 ngày ([T-24](../decisions/t24-customer-otp-and-session.md)) |
 | Mã xác nhận | `otp` | 6 chữ số gửi tới email của khách để xác nhận lịch (BR-16, BR-98.11) |

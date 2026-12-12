@@ -22,7 +22,7 @@ description: Thành viên của cơ sở, lời mời, vai trò, chi nhánh, nh�
 | Một người có cột lịch ở nhiều chi nhánh | Một thành viên có một tài nguyên nhân viên, thuộc một chi nhánh (BR-95.12) | |
 | Chuyển quyền chủ cơ sở, chủ cơ sở rời cơ sở | Mỗi cơ sở một chủ (BR-95.4) | |
 | Tải ảnh đại diện | Chưa có chỗ lưu tệp; trang khách hiện chữ cái đầu (BR-15) | |
-| Nhật ký thao tác cho mời, nhận, gỡ, đổi vai trò, đổi giá (BR-63, BR-78) | Chưa có bảng `audit_logs` và màn Nhật ký | Nhật ký thao tác (MH-57), giai đoạn 3 |
+| Nhật ký cho gửi, thu hồi, nhận lời mời, đổi vai trò, phạm vi, chi nhánh có cột lịch, cấp, gỡ thành viên (BR-63.1) | Chưa có bảng `audit_logs` | [Nhật ký thao tác](./audit-log.md), bước N1 |
 | Lịch sắp tới của người bị gỡ, ngừng nhận khách, đổi chi nhánh, bỏ kỹ năng | Cần lịch hẹn. Hành vi mô tả ở dưới, đánh dấu **áp dụng khi có lịch hẹn** | Lõi đặt lịch, giai đoạn 3 |
 | Nút "Xem lịch" của nhân viên ở MH-47, MH-48 | Chưa có lịch | Lõi đặt lịch, giai đoạn 3 |
 | Cấp nhân viên ở màn Hoa hồng (BR-41) | Màn Hoa hồng chưa làm | Hoa hồng, giai đoạn 5 |
