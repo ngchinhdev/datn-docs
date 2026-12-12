@@ -12,6 +12,7 @@ description: Thành viên của cơ sở, lời mời, vai trò, chi nhánh, nh�
 | Nhận khách trên lịch: có cột trên lịch hay không (BR-78) | Lịch, đặt lịch, giờ trống: lõi đặt lịch, giai đoạn 3 |
 | Hồ sơ nhân viên hai lớp (BR-15), kỹ năng (BR-03), cấp nhân viên | Hoa hồng theo cấp: [Quy tắc nghiệp vụ](./business-rules.md) BR-41, MH-56 |
 | Phụ thu theo cấp của biến thể (BR-56), "Ai làm được" ở MH-45, cột "Người làm" ở MH-44 | Dịch vụ, biến thể, đoạn, giá gốc, giá chi nhánh: [Dịch vụ](./services.md) |
+| Ghi nhật ký khi gửi, thu hồi, nhận lời mời, đổi vai trò, phạm vi, chi nhánh có cột lịch, cấp, gỡ thành viên (BR-63.1) | Xem, lọc, xuất nhật ký: [Nhật ký thao tác](./audit-log.md) (MH-57) |
 | Guard theo (cơ sở, vai trò) dùng chung ([Quy ước API](../api/index.md#quyền-theo-cơ-sở-và-vai-trò)) | Chi nhánh, tài nguyên không phải nhân viên: [Chi nhánh và tài nguyên](./branch-settings.md) |
 
 ## Để sau
@@ -22,7 +23,6 @@ description: Thành viên của cơ sở, lời mời, vai trò, chi nhánh, nh�
 | Một người có cột lịch ở nhiều chi nhánh | Một thành viên có một tài nguyên nhân viên, thuộc một chi nhánh (BR-95.12) | |
 | Chuyển quyền chủ cơ sở, chủ cơ sở rời cơ sở | Mỗi cơ sở một chủ (BR-95.4) | |
 | Tải ảnh đại diện | Chưa có chỗ lưu tệp; trang khách hiện chữ cái đầu (BR-15) | |
-| Nhật ký cho gửi, thu hồi, nhận lời mời, đổi vai trò, phạm vi, chi nhánh có cột lịch, cấp, gỡ thành viên (BR-63.1) | Chưa có bảng `audit_logs` | [Nhật ký thao tác](./audit-log.md), bước N1 |
 | Lịch sắp tới của người bị gỡ, ngừng nhận khách, đổi chi nhánh, bỏ kỹ năng | Cần lịch hẹn. Hành vi mô tả ở dưới, đánh dấu **áp dụng khi có lịch hẹn** | Lõi đặt lịch, giai đoạn 3 |
 | Nút "Xem lịch" của nhân viên ở MH-47, MH-48 | Chưa có lịch | Lõi đặt lịch, giai đoạn 3 |
 | Cấp nhân viên ở màn Hoa hồng (BR-41) | Màn Hoa hồng chưa làm | Hoa hồng, giai đoạn 5 |

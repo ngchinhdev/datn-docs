@@ -14,6 +14,7 @@ description: Chủ cơ sở quản lý nhóm dịch vụ, dịch vụ, biến th
 | Dọn dẹp theo loại tài nguyên (BR-52) | Lễ tân và khách đọc dịch vụ: API đặt lịch, giai đoạn 3 |
 | Giá riêng của từng chi nhánh (BR-02) | Tính giờ trống từ các đoạn: [Thuật toán giờ trống](../architecture/availability-algorithm.md) |
 | Nhận đặt online bật hoặc tắt (BR-14) | |
+| Ghi nhật ký khi giá gốc, giá chi nhánh hoặc phụ thu theo cấp đổi (BR-63.1) | Xem, lọc, xuất nhật ký: [Nhật ký thao tác](./audit-log.md) (MH-57) |
 | Guard theo (cơ sở, vai trò) dùng chung ([Quy ước API](../api/index.md#quyền-theo-cơ-sở-và-vai-trò)) | |
 
 ## Để sau
@@ -21,7 +22,6 @@ description: Chủ cơ sở quản lý nhóm dịch vụ, dịch vụ, biến th
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
 | Đặt cọc khi đặt online (BR-29) | Cột `services.deposit_vnd` có sẵn; API chưa nhận và chưa trả trường này | Giai đoạn 4 |
-| Nhật ký đổi giá gốc, giá chi nhánh, phụ thu theo cấp (BR-63.1) | Chưa có bảng `audit_logs` | [Nhật ký thao tác](./audit-log.md), bước N1 |
 | Số lịch sắp tới dùng dịch vụ, lịch đã đặt giữ nguyên khi sửa hay ngừng dùng (BR-12, BR-59) | Cần lịch hẹn. Hành vi mô tả ở dưới, đánh dấu **áp dụng khi có lịch hẹn** | Lõi đặt lịch, giai đoạn 3 |
 | Lễ tân, khách, chatbot đọc dịch vụ | Qua endpoint của tính năng dùng nó; nhóm endpoint này giữ chỉ chủ cơ sở (BR-94.1) | API đặt lịch, giai đoạn 3 |
 
