@@ -64,7 +64,7 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 - [ ] Guard theo (tenant, role) (cùng [kế hoạch chi nhánh và tài nguyên](./branch-settings.md))
 - [x] **RLS** trên mọi bảng nghiệp vụ + bộ test truy cập chéo tenant (BT6; 12/12, [kế hoạch](./tenant-isolation.md), E5 100% ở ba chế độ)
 - [ ] CRUD chi nhánh, giờ mở cửa, ngày đặc biệt, loại tài nguyên, tài nguyên ([kế hoạch](./branch-settings.md)), dịch vụ (biến thể, đoạn, yêu cầu tài nguyên), nhân sự, kỹ năng, ca làm
-- [ ] Nhật ký thao tác nhạy cảm
+- [ ] Nhật ký thao tác nhạy cảm (BR-63, MH-57; [kế hoạch](./audit-log.md), bước N0 đến N3)
 
 **Tiêu chí:** một tenant salon tóc (Tóc Mây) và một tenant spa (Spa Lá Sen) seed chạy song song; test cô lập xanh 100%.
 

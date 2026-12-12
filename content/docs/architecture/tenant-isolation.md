@@ -44,7 +44,9 @@ Chủ bảng không chịu RLS, trừ khi bảng `FORCE`; superuser và `BYPASSR
 | Role | Dùng cho | Thuộc tính |
 |---|---|---|
 | `datn_owner` | Chạy migration, sở hữu bảng | `NOSUPERUSER`, `NOBYPASSRLS` |
-| `app_user` | Kết nối của API và worker | Không sở hữu bảng nào, `NOSUPERUSER`, `NOBYPASSRLS`, không có `CREATE` trên schema `public`. Trên bảng chỉ có `SELECT`, `INSERT`, `UPDATE`, `DELETE` (không `TRUNCATE`, vì `TRUNCATE` không chịu RLS); trên `plans` chỉ có `SELECT` |
+| `app_user` | Kết nối của API và worker | Không sở hữu bảng nào, `NOSUPERUSER`, `NOBYPASSRLS`, không có `CREATE` trên schema `public`. Trên bảng chỉ có `SELECT`, `INSERT`, `UPDATE`, `DELETE` (không `TRUNCATE`, vì `TRUNCATE` không chịu RLS); trên `plans` chỉ có `SELECT`; trên `audit_logs` chỉ có `SELECT` và `INSERT` ([Nhật ký thao tác](../features/audit-log.md), BR-63.9) |
+
+Ngoài ứng dụng, script dọn nhật ký (`apps/api/scripts/audit-purge.ts`, BR-63.10) chạy bằng `datn_owner` và cũng chịu `FORCE`: nó đặt `app.tenant_id` cho từng cơ sở trong một transaction riêng trước khi xóa dòng quá 12 tháng của cơ sở đó. Script nằm ngoài `apps/api/src`, nên không nằm trong phép quét của AC-405.
 
 Kiểm tra khóa ngoại chạy với quyền chủ bảng nên không chịu RLS. Vì vậy khóa ngoại giữa hai bảng tenant là cặp `(tenant_id, x_id)` ([ERD](./erd.md)): dòng của cơ sở này không trỏ được sang dòng của cơ sở khác, và lỗi khóa ngoại không cho biết một id có tồn tại ở cơ sở khác hay không.
 
@@ -63,7 +65,7 @@ Các bảng dưới đây không có RLS theo tenant. Danh sách này đóng: b�
 | `sessions` | Không | `StaffSessionGuard` | Phiên thuộc tài khoản, không thuộc cơ sở |
 | `login_throttles`, `password_resets`, `email_verifications` | Không | Đăng nhập, quên mật khẩu, đăng ký | Theo email hoặc tài khoản, trước khi có cơ sở |
 
-Bảng của nền tảng thêm sau (như `platform_payments`) theo cùng luật: có `tenant_id` thì hoặc có RLS, hoặc vào danh sách này kèm lý do. Chỗ gọi trực tiếp `Database.db` (không qua `withTenant`) chỉ ở các module đọc những bảng này: `auth`, `signup`, `site` (`SiteAccessRepository`), `staff` (tra `tenants` của lời mời), job giữ chỗ hết hạn và outbox.
+Bảng của nền tảng thêm sau (như `platform_payments`, `platform_audit_logs`) theo cùng luật: có `tenant_id` thì hoặc có RLS, hoặc vào danh sách này kèm lý do. Chỗ gọi trực tiếp `Database.db` (không qua `withTenant`) chỉ ở các module đọc những bảng này: `auth`, `signup`, `site` (`SiteAccessRepository`), `staff` (tra `tenants` của lời mời), job giữ chỗ hết hạn và outbox.
 
 ## Quy tắc
 
@@ -83,7 +85,7 @@ Bảng của nền tảng thêm sau (như `platform_payments`) theo cùng luật
 | Mã | Quy tắc |
 |---|---|
 | BR-68.6 | Mọi bảng `public` có cột `tenant_id`, ngoài bảng toàn cục, có `ENABLE` và `FORCE ROW LEVEL SECURITY` và policy `FOR ALL` với `USING` và `WITH CHECK` là `tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid` |
-| BR-68.7 | Ứng dụng kết nối bằng `app_user`: không sở hữu bảng, không `SUPERUSER`, không `BYPASSRLS`, không `CREATE` trên `public`, không `TRUNCATE`, `REFERENCES`, `TRIGGER` trên bảng nào. Migration chạy bằng `datn_owner` |
+| BR-68.7 | Ứng dụng kết nối bằng `app_user`: không sở hữu bảng, không `SUPERUSER`, không `BYPASSRLS`, không `CREATE` trên `public`, không `TRUNCATE`, `REFERENCES`, `TRIGGER` trên bảng nào; trên `audit_logs` chỉ `SELECT` và `INSERT`. Migration chạy bằng `datn_owner` |
 | BR-68.8 | Không đặt `app.tenant_id` (chưa đặt, hoặc `''` sau một transaction) thì `SELECT`, `UPDATE`, `DELETE` chạm 0 dòng và `INSERT` bị từ chối |
 | BR-68.9 | Ngoài policy theo `app.tenant_id`, chỉ có ba policy phụ, cả ba `FOR SELECT`: `memberships_user_read`, `invitations_user_read`, `invitations_token_read`. Thêm policy phụ phải ghi vào bảng ở mục "Cách `app.tenant_id` được đặt" và có test riêng |
 | BR-68.10 | Khóa ngoại giữa hai bảng cùng có `tenant_id` là khóa kép, có `tenant_id` ở cả hai phía |
@@ -107,13 +109,13 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 | AC-400 | DB đã migrate (Testcontainers) | Đọc `pg_class`, `pg_attribute`, `pg_policy` cho mọi bảng `public` có cột `tenant_id` ngoài bảng toàn cục | Mỗi bảng có `relrowsecurity` và `relforcerowsecurity`; có đúng một policy `FOR ALL` với `USING` và `WITH CHECK` đúng biểu thức BR-68.6, cộng policy phụ nếu là `memberships` hoặc `invitations`. Danh sách bảng đọc từ catalog, không viết tay | BR-68.6 | C1 |
 | AC-401 | Một bảng có `tenant_id` tạo trong test bằng `datn_owner`, không RLS, không nằm trong danh sách toàn cục | Chạy kiểm của AC-400 | Test đỏ, thông báo nêu tên bảng. Bật RLS cho bảng đó (hoặc đưa vào danh sách kèm lý do) thì xanh. Bảng tạm xóa sau test | BR-68.6 | C1 |
 | AC-402 | Danh sách bảng toàn cục của test, mỗi dòng có lý do | So với catalog | Mỗi tên là bảng có thật; bảng toàn cục có `tenant_id` chỉ gồm `tenant_slug_history`, `subscriptions`, `trial_claims` (và bảng của nền tảng thêm vào có lý do); lý do không rỗng | BR-68.6 | C1 |
-| AC-403 | Role `app_user` | Đọc `pg_roles`, `pg_tables`, `has_table_privilege`, `has_schema_privilege` | `rolsuper` và `rolbypassrls` đều false; không sở hữu bảng nào ở `public`; không có `CREATE` trên `public`; không bảng nào có `TRUNCATE`, `REFERENCES`, `TRIGGER`; `plans` chỉ có `SELECT` | BR-68.7 | C1 |
+| AC-403 | Role `app_user` | Đọc `pg_roles`, `pg_tables`, `has_table_privilege`, `has_schema_privilege` | `rolsuper` và `rolbypassrls` đều false; không sở hữu bảng nào ở `public`; không có `CREATE` trên `public`; không bảng nào có `TRUNCATE`, `REFERENCES`, `TRIGGER`; `plans` chỉ có `SELECT`; `audit_logs` chỉ có `SELECT` và `INSERT` | BR-68.7 | C1 |
 | AC-404 | Mọi khóa ngoại giữa hai bảng cùng có `tenant_id` (đọc từ `pg_constraint`) | Kiểm cột của khóa | Khóa có `tenant_id` ở cả bảng gốc và bảng đích; khóa tới bảng toàn cục (`users`, `tenants`) không xét | BR-68.10 | C1 |
 | AC-405 | Mã nguồn `apps/api/src`, không kể file spec | Quét các file gọi `database.db` | Chỉ file trong danh sách đóng của test (kèm bảng toàn cục mỗi file đọc) mới gọi; file khác gọi thì test đỏ, nêu tên file | BR-68.4 | C1 |
 
 ### Lớp DB riêng (C1)
 
-Hai cơ sở A và B có dữ liệu ở mọi bảng tenant, dựng bằng các hàm tạo dữ liệu của test; bảng nào thiếu dòng của A hoặc của B làm test đỏ, nêu tên bảng. Kết nối bằng `app_user`; câu lệnh sinh từ catalog cho từng bảng, không viết tay từng bảng, và không có điều kiện `tenant_id`.
+Hai cơ sở A và B có dữ liệu ở mọi bảng tenant, dựng bằng các hàm tạo dữ liệu của test; bảng nào thiếu dòng của A hoặc của B làm test đỏ, nêu tên bảng. Kết nối bằng `app_user`; câu lệnh sinh từ catalog cho từng bảng, không viết tay từng bảng, và không có điều kiện `tenant_id`. Bảng mà `app_user` không có quyền `UPDATE` hoặc `DELETE` (đọc từ `has_table_privilege`; hiện là `audit_logs`): lệnh đó bị từ chối bằng SQLSTATE `42501` thay vì chạm 0 dòng, và tính là bị chặn. RLS của bảng đó được chứng minh riêng bằng đối chứng cấp tạm quyền ở [AC-447](../features/audit-log.md#tiêu-chí-chấp-nhận).
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|

@@ -7,6 +7,7 @@
     "services",
     "staff",
     "shifts",
+    "audit-log",
     "booking",
     "booking-confirm",
     "business-rules"
