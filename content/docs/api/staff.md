@@ -227,6 +227,8 @@ Xử lý, sau các bước chung (#3):
 7. Hồ sơ, cấp, kỹ năng (nếu gửi): tên hiển thị trùng tài nguyên đang dùng khác cùng chi nhánh: **409** `NAME_TAKEN`. Mọi điều có thể từ chối được xét trước khi ghi dòng nào, nên một lần bị từ chối không để lại gì. Thay cả tập `staff_skills` của người đó cho dịch vụ đang dùng (BR-95.23); dòng của dịch vụ đã ngừng dùng không bị chạm tới. Thứ tự khóa khi ghi kỹ năng: dịch vụ trước, tài nguyên sau, cùng thứ tự với [Dịch vụ #9](./services.md#9-lưu-cả-dịch-vụ).
 8. Ghi vai trò, phạm vi, `updated_at` của thành viên và của hồ sơ. Vi phạm chỉ mục duy nhất của tên tài nguyên do hai yêu cầu cùng lúc: **409** `NAME_TAKEN`; vi phạm khóa ngoại của cấp: **400** ở `level`.
 
+Cùng transaction ghi một dòng nhật ký `member.updated` khi vai trò, phạm vi vào, chi nhánh có cột lịch hoặc cấp đổi; không đổi thì không ghi ([BR-63.1](../features/audit-log.md#thao-tác-được-ghi-br-631-br-632), BR-63.7).
+
 Trả về 200 với [Chi tiết thành viên](#chi-tiết-thành-viên). **Áp dụng khi có lịch hẹn:** bỏ kỹ năng của người còn lịch sắp tới thì phản hồi có thêm `affectedAppointments` (số lịch cần xử lý, BR-95.24).
 
 | Status | `code` | Câu hiển thị (MH-48) |
@@ -249,6 +251,8 @@ Tham chiếu: [Gỡ thành viên](./reference/staff/membersDisable.mdx)
 1. Khóa dòng thành viên. Chủ cơ sở: **409** `OWNER_PROTECTED`. Đã gỡ: **409** `MEMBER_DISABLED`.
 2. **Áp dụng khi có lịch hẹn:** còn lịch sắp tới của người đó: **409** `STAFF_HAS_UPCOMING_APPOINTMENTS`.
 3. Đặt `disabled_at` bằng `Clock.now()`. Có tài nguyên đang dùng thì đặt `archived_at` và xóa các dòng `shifts` của nó có `starts_at` sau `Clock.now()`, trong cùng transaction (BR-96.18). Phiên của người đó không bị thu hồi: guard từ chối ở bước 3 từ lần gọi kế tiếp.
+
+Cùng transaction ghi một dòng nhật ký `member.disabled` ([BR-63.1](../features/audit-log.md#thao-tác-được-ghi-br-631-br-632)).
 
 Trả về 200 với [Chi tiết thành viên](#chi-tiết-thành-viên).
 
@@ -283,6 +287,8 @@ Xử lý, sau các bước chung:
 5. Email là thành viên chưa gỡ: **409** `ALREADY_MEMBER`. Có lời mời đang chờ chưa quá hạn: **409** `INVITATION_PENDING` kèm `invitationId`. Lời mời quá hạn của email đó được đặt `expired`.
 6. Tạo lời mời: token ngẫu nhiên 32 byte, lưu bản băm, `expires_at` bằng `Clock.now()` cộng 7 ngày. Đưa thư vào hàng đợi (BR-95.33) sau khi transaction ghi xong. Vi phạm chỉ mục duy nhất lời mời đang chờ của `(tenant_id, email)`: **409** `INVITATION_PENDING`.
 
+Cùng transaction với bước 6 ghi một dòng nhật ký `invitation.sent` ([BR-63.1](../features/audit-log.md#thao-tác-được-ghi-br-631-br-632)); ghi nhật ký lỗi thì lời mời không được tạo (BR-63.8).
+
 Trả về 201 với [Lời mời](#lời-mời).
 
 | Status | `code` | Câu hiển thị (MH-47) |
@@ -311,7 +317,7 @@ Tham chiếu: [Thu hồi lời mời](./reference/staff/tenantInvitationsRevoke.
 
 `POST /v1/tenants/{slug}/invitations/{invitationId}/revoke`, không có body.
 
-Lời mời đang chờ thì đặt `revoked`. Hết hạn, đã nhận, từ chối, thu hồi: **409** `INVITATION_NOT_PENDING`. Quản lý với lời mời vai Quản lý: **403** `FORBIDDEN`. Trả về 200 với [Lời mời](#lời-mời) (`status = revoked`).
+Lời mời đang chờ thì đặt `revoked`. Hết hạn, đã nhận, từ chối, thu hồi: **409** `INVITATION_NOT_PENDING`. Quản lý với lời mời vai Quản lý: **403** `FORBIDDEN`. Cùng transaction ghi một dòng nhật ký `invitation.revoked` ([BR-63.1](../features/audit-log.md#thao-tác-được-ghi-br-631-br-632)). Trả về 200 với [Lời mời](#lời-mời) (`status = revoked`).
 
 ## 9. Danh sách cấp nhân viên
 
@@ -405,6 +411,8 @@ Xử lý, theo thứ tự:
 5. Một transaction qua `withTenant()`: khóa dòng lời mời; còn `pending` chưa hết hạn thì tiếp, không thì **410**. Chi nhánh đã ngừng dùng: **409** `BRANCH_ARCHIVED`. Đã là thành viên chưa gỡ: **409** `ALREADY_MEMBER`.
 6. Tạo hoặc ghi đè tài khoản (`account = new`: đặt `email_verified_at`, thu hồi mã xác thực cũ, thu hồi phiên cũ của tài khoản chưa xác thực). Tạo thành viên, hoặc mở lại thành viên đã gỡ (BR-95.8). Nhận khách thì tạo hoặc mở tài nguyên và hồ sơ trống (BR-95.11). Đặt lời mời `accepted`.
 7. Chưa có phiên thì tạo phiên `staff` với `remember = false` và đặt cookie. Ghi `users.last_tenant_id`.
+
+Cùng transaction với bước 5 và 6 ghi một dòng nhật ký `invitation.accepted` (người là tài khoản vừa nhận; [BR-63.1](../features/audit-log.md#thao-tác-được-ghi-br-631-br-632)); #17 ghi cùng dòng đó.
 
 Trả về 200 `{ "user": { "id", "email", "name" }, "redirectTo": "/app/toc-may/calendar" }`. `redirectTo` theo vai trò như [đăng nhập](./auth.md): Lịch, hoặc Lịch của tôi với kỹ thuật viên.
 

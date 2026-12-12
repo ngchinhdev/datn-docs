@@ -299,6 +299,8 @@ Xử lý, sau các bước chung:
    5. Nếu gửi `staffIds`: thay các dòng `staff_skills` của dịch vụ cho nhân viên đang nhận khách; dòng của người đã ngừng nhận khách giữ nguyên (BR-95.25). Khóa dòng dịch vụ (bước 2) trước, rồi các dòng tài nguyên theo thứ tự `id` (bước 3); [Nhân sự #3](./staff.md#3-lưu-thành-viên) khóa mọi dịch vụ (`FOR SHARE`) trước tài nguyên, nên hai lần lưu chạm cùng một người xếp hàng ở dòng dịch vụ, không khóa chết.
 7. Vi phạm chỉ mục duy nhất của tên dịch vụ hoặc tên biến thể do hai yêu cầu cùng lúc: **409** `NAME_TAKEN`; vi phạm khóa ngoại của nhóm: **404** `NOT_FOUND`.
 
+Cùng transaction ghi một dòng nhật ký `service.price_changed` khi giá gốc, giá chi nhánh hoặc phụ thu theo cấp của một biến thể đổi; không đổi thì không ghi ([BR-63.1](../features/audit-log.md#thao-tác-được-ghi-br-631-br-632), BR-63.7).
+
 Trả về 200 với [Chi tiết dịch vụ](#hình-dạng-dùng-chung). Lịch đã đặt không bị chạm tới (BR-94.31).
 
 | Status | `code` | Câu hiển thị (MH-45) |

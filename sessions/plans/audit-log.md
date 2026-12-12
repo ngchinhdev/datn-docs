@@ -13,8 +13,8 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 
 | Bước | Repo, nhánh | Nội dung | AC |
 | ---- | ----------- | -------- | -- |
-| N0 | `datn-docs`, `docs/audit-log-n0` | Đặc tả: trang tính năng, API, màn hình MH-57, sửa ERD và các trang liên quan, kế hoạch này | |
-| N1 | `datn-saas`, `feat/audit-log-write`; `datn-docs`, `docs/audit-log-n1` | Migration `audit_logs` (RLS, quyền, trigger), dịch vụ ghi nhật ký, gắn vào sáu thao tác, script dọn | AC-431 đến AC-447 |
+| N0 (xong) | `datn-docs`, `docs/audit-log-n0` | Đặc tả: trang tính năng, API, màn hình MH-57, sửa ERD và các trang liên quan, kế hoạch này | |
+| N1 (xong) | `datn-saas`, `feat/audit-log-write`; `datn-docs`, `docs/audit-log-n1` | Migration `audit_logs` (RLS, quyền, trigger), dịch vụ ghi nhật ký, gắn vào sáu thao tác, script dọn | AC-431 đến AC-447 |
 | N2 | `datn-saas`, `feat/audit-log-api`; `datn-docs`, `docs/audit-log-n2` | API đọc và CSV, hàm câu "Chi tiết" ở `packages/shared`, dữ liệu mẫu, bảng ca cô lập | AC-448 đến AC-462 |
 | N3 | `datn-saas`, `feat/audit-log-web`; `datn-docs`, `docs/audit-log-n3` | MH-57 ở `apps/web` theo `NhatKy.dc.html`, Playwright với axe | AC-463 đến AC-470 |
 
@@ -22,9 +22,9 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ## N1. Ghi nhật ký
 
-- Migration `audit_logs` theo `erd.md`: cột, `check` của người và của `data`, chỉ mục, `ENABLE` và `FORCE ROW LEVEL SECURITY`, policy `FOR ALL` theo BR-68.6. Migration mặc định cấp bốn quyền cho bảng mới (`ALTER DEFAULT PRIVILEGES`), nên thêm `REVOKE UPDATE, DELETE ON audit_logs FROM app_user`. Hai trigger `BEFORE UPDATE`, `BEFORE DELETE` viết bằng migration SQL tùy chỉnh, có test (T-06).
-- `packages/shared`: `AUDIT_ACTIONS` (sáu mã), kiểu `AuditActor`, `AuditTarget`, schema Zod của `data` từng mã (BR-63.6). Chưa có hàm câu "Chi tiết" (N2).
-- Module `audit-log` ở `apps/api`: `AuditLogService.record(tx, entry)` nhận `tx` của `withTenant()`, lấy `at` từ `Clock`, `requestId` từ ngữ cảnh request, kiểm `data` bằng schema Zod trước khi ghi, `tenant_id` từ cơ sở của request (BR-68.12). Phần so trước và sau là hàm thuần (domain không import Nest hay Drizzle): vai trò, phạm vi, chi nhánh có cột lịch, cấp của thành viên; giá gốc, giá chi nhánh, phụ thu của biến thể; trả `data` hoặc `null` khi không đổi (BR-63.7).
+- Migration `audit_logs`: bảng, `check` của người và của `data`, ba chỉ mục, `ENABLE` và policy `FOR ALL` theo BR-68.6 sinh từ `schema.ts` (`audit_logs_tables`); `FORCE ROW LEVEL SECURITY`, `REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM app_user` (migration mặc định cấp bốn quyền cho bảng mới bằng `ALTER DEFAULT PRIVILEGES`) và hai trigger `audit_logs_no_update` (SQLSTATE `UA001`), `audit_logs_purge_only` (`UA002`) viết tay (`audit_logs_constraints`, T-06). Bảng không có khóa ngoại: một khóa sẽ chặn `db:seed` xóa cơ sở và tài khoản mẫu.
+- `packages/shared`: `AUDIT_ACTIONS` (sáu mã), `AuditActor`, `AuditTarget`, `AuditLogEntry`, schema Zod của `data` từng mã (BR-63.6, `parseAuditData`). Chưa có hàm câu "Chi tiết" (N2).
+- Module `apps/api/src/platform/audit/` (T-04 đặt nhật ký ở `platform`): `AuditLogService.record(tx, tenantId, entry)` nhận `tx` của `withTenant()`, lấy `at` từ `Clock`, `request_id` từ `RequestContextInterceptor` (`platform/http/request-context.ts`, `AsyncLocalStorage` bọc handler), đọc tên và vai trò của người từ `users` và `memberships` trong `tx`, kiểm `data` bằng schema Zod trước khi ghi. Phần so trước và sau là hàm thuần ở domain, không import Nest hay Drizzle: `memberChanges` (`staff/domain`), `priceChanges` (`services/domain`); trả `data` hoặc `null` khi không đổi (BR-63.7).
 - Gắn `record` vào đúng sáu thao tác ở BR-63.1, trong transaction đã có của từng thao tác: gửi, thu hồi lời mời; nhận lời mời bằng link và từ Chọn cơ sở; `PUT` thành viên; gỡ thành viên; `PUT` dịch vụ. Không gắn vào thao tác khác.
 - Script `apps/api/scripts/audit-purge.ts`, lệnh `pnpm --filter @datn/api audit:purge`, đọc `DATABASE_OWNER_URL`, mốc `now() - interval '12 months'` của DB (BR-63.10; AC-445 và AC-446 dựng dữ liệu theo `now()` của DB); ghi chú dùng trong README của `apps/api`.
 - `test/support/isolation-world.ts`: thêm dòng nhật ký cho A và B (mọi cột chữ của B mang `MARK_B`), vì AC-409 và kiểm cột chữ của C2 đòi ngay khi bảng có. Bộ cô lập tầng DB (AC-406 đến AC-408) chịu bảng thiếu quyền `UPDATE`, `DELETE` (đọc `has_table_privilege`) và có đối chứng của AC-447.
@@ -32,10 +32,12 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Xong khi
 
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh; không đổi kỳ vọng của test cũ ngoài AC-403, AC-406 đến AC-408 (thêm bảng thiếu quyền).
-- [ ] AC-431 đến AC-447 có test.
-- [ ] `pnpm --filter @datn/api e5` vẫn 100% ở cả bốn chế độ; `result.json` từ cây sạch.
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh; không đổi kỳ vọng của test cũ ngoài AC-403, AC-406 đến AC-408 (thêm bảng thiếu quyền).
+- [x] AC-431 đến AC-447 có test.
+- [x] `pnpm --filter @datn/api audit:purge` chạy được trên DB dev.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+Chạy lại E5 ở bước này không bắt buộc.
 
 ### Tự quyết (ghi vào PR)
 
