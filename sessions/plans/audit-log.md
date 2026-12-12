@@ -26,7 +26,7 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 - `packages/shared`: `AUDIT_ACTIONS` (sáu mã), kiểu `AuditActor`, `AuditTarget`, schema Zod của `data` từng mã (BR-63.6). Chưa có hàm câu "Chi tiết" (N2).
 - Module `audit-log` ở `apps/api`: `AuditLogService.record(tx, entry)` nhận `tx` của `withTenant()`, lấy `at` từ `Clock`, `requestId` từ ngữ cảnh request, kiểm `data` bằng schema Zod trước khi ghi, `tenant_id` từ cơ sở của request (BR-68.12). Phần so trước và sau là hàm thuần (domain không import Nest hay Drizzle): vai trò, phạm vi, chi nhánh có cột lịch, cấp của thành viên; giá gốc, giá chi nhánh, phụ thu của biến thể; trả `data` hoặc `null` khi không đổi (BR-63.7).
 - Gắn `record` vào đúng sáu thao tác ở BR-63.1, trong transaction đã có của từng thao tác: gửi, thu hồi lời mời; nhận lời mời bằng link và từ Chọn cơ sở; `PUT` thành viên; gỡ thành viên; `PUT` dịch vụ. Không gắn vào thao tác khác.
-- Script `apps/api/scripts/audit-purge.ts`, lệnh `pnpm --filter @datn/api audit:purge`, đọc `DATABASE_OWNER_URL`; ghi chú dùng trong README của `apps/api`.
+- Script `apps/api/scripts/audit-purge.ts`, lệnh `pnpm --filter @datn/api audit:purge`, đọc `DATABASE_OWNER_URL`, mốc `now() - interval '12 months'` của DB (BR-63.10; AC-445 và AC-446 dựng dữ liệu theo `now()` của DB); ghi chú dùng trong README của `apps/api`.
 - `test/support/isolation-world.ts`: thêm dòng nhật ký cho A và B (mọi cột chữ của B mang `MARK_B`), vì AC-409 và kiểm cột chữ của C2 đòi ngay khi bảng có. Bộ cô lập tầng DB (AC-406 đến AC-408) chịu bảng thiếu quyền `UPDATE`, `DELETE` (đọc `has_table_privilege`) và có đối chứng của AC-447.
 - Test chạy trên PostgreSQL thật (Testcontainers), không mock database. AC-442 làm `INSERT` lỗi bằng một trigger tạm của `datn_owner`, không bằng mock.
 
@@ -92,7 +92,6 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ## Việc ngoài kế hoạch, chờ quyết định
 
-- Mock còn khác đặc tả MH-57 (ô "Tìm theo đối tượng", khoảng ngày "Tất cả", không "Xem thêm") và `mock/screens.ts` còn ghi MH-57 ở đợt 3, chưa vào `APPROVED`. Sửa mock là đổi mã của `datn-docs`, nên chỉ làm khi người dùng đồng ý.
 - `platform_audit_logs` (BR-75): làm cùng quản trị nền tảng; khi tạo bảng, đưa vào danh sách bảng toàn cục kèm lý do và thêm AC-402.
 - Mỗi tính năng ở mục "Để sau" của `features/audit-log.md` ghi nhật ký trong cùng bước làm ra thao tác đó (thêm mã, ghi cùng transaction, thêm câu "Chi tiết", thêm dòng AC).
 - Lịch chạy script dọn trong môi trường triển khai (T-13): chưa có.

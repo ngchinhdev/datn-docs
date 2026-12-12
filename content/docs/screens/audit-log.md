@@ -20,12 +20,11 @@ Màn hình nằm trong khung Cài đặt của chủ cơ sở, mục cuối "Nh�
 
 | Phần | Ở mock | Ở web |
 |---|---|---|
-| Ô "Tìm theo đối tượng" | Có | Không có: API không tìm theo chữ |
-| Khoảng ngày | 7 ngày, 30 ngày, Tất cả | 7 ngày, 30 ngày, 12 tháng, Chọn ngày |
-| Ô Người | Tên người trong dữ liệu mẫu | Tài khoản có dòng trong 12 tháng; "Hệ thống" khi có dòng của Hệ thống; "đã gỡ" kèm tên |
+| Ô Người | Tên người trong dữ liệu mẫu (lọc theo tên) | Tài khoản có dòng trong 12 tháng (lọc theo id); "đã gỡ" kèm tên |
 | Thao tác | Mọi thao tác nhạy cảm của giai đoạn sau (thu tiền, hoàn tiền, chính sách, hoa hồng...) | Sáu mã đã ghi (BR-63.1); mã khác xuất hiện khi tính năng của nó làm xong |
-| "Xem thêm" | Không có: hiện cả danh sách | 50 dòng mỗi lần |
+| "Xem thêm" | 5 dòng mỗi lần, vì dữ liệu mẫu ít dòng | 50 dòng mỗi lần |
 | Xuất CSV | Báo "Xuất CSV: chưa có trong mock." | Tải file theo bộ lọc (BR-63.16) |
+| Dữ liệu | Lọc trong bộ nhớ trang, hôm nay là 07/11/2026 | API #1 đến #3, ngày của `Clock` theo giờ chi nhánh |
 | Chọn vai trò xem bằng `?role=` | Có | Không có: vai trò theo tài khoản |
 
 ## Bản vẽ và đặc tả
@@ -87,7 +86,7 @@ Bảng có tiêu đề ẩn cho trình đọc màn hình ("Nhật ký thao tác"
 
 ### Điện thoại
 
-Bảng thành danh sách thẻ (`cards`): mỗi dòng một thẻ, tiêu đề "{Thao tác} · {Đối tượng}", dòng phụ "{Giờ} · {Người} ({vai trò}) · {Chi tiết}"; thẻ có liên kết đối tượng thì có mũi tên bên phải và mở đối tượng đó. Ba chip nằm trên một hàng cuộn ngang. "Xem thêm" và chân bảng nằm dưới thẻ cuối. Không cuộn ngang cả trang.
+Bảng thành danh sách thẻ (`cards`): mỗi dòng một thẻ, tiêu đề "{Thao tác} · {Đối tượng}", dòng phụ "{Giờ} · {Người} ({vai trò}) · {Chi tiết}"; thẻ có liên kết đối tượng thì có mũi tên bên phải và mở đối tượng đó. Ba chip xuống dòng khi hết chỗ, như thanh công cụ của mọi màn danh sách (MH-08). "Xem thêm" và chân bảng nằm dưới thẻ cuối. Không cuộn ngang cả trang.
 
 ### Trợ năng
 
