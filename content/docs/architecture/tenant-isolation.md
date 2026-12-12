@@ -9,7 +9,7 @@ Một lỗi quên điều kiện `tenant_id` không được làm lộ dữ li�
 
 | Lớp | Nằm ở | Làm gì |
 |---|---|---|
-| 1. Ứng dụng | Guard, `withTenant()`, điều kiện `tenant_id` trong truy vấn, khóa ngoại kèm `tenant_id` | Đưa request vào đúng một cơ sở; mọi truy vấn chỉ gọi dòng của cơ sở đó |
+| 1. Ứng dụng | Guard và `withTenant()`; điều kiện `tenant_id` trong truy vấn của `booking_policies`, `customer_sessions`, `customers`, `otp_requests` và các bảng toàn cục; khóa ngoại kèm `tenant_id` | Guard và `withTenant()` đặt cơ sở của request; truy vấn của các bảng còn lại không có điều kiện `tenant_id` và để RLS giữ dòng của cơ sở |
 | 2. Cơ sở dữ liệu | RLS (`ENABLE` và `FORCE`), role `app_user` | Truy vấn thiếu điều kiện `tenant_id` vẫn chỉ đọc và chỉ ghi được dòng của cơ sở đã đặt trong transaction |
 
 ### Cơ sở của một request
@@ -172,17 +172,17 @@ E5 chạy cùng một bộ ca ở ba chế độ, để thấy từng lớp tự
 | 2. Chỉ RLS ở DB | Không có | Bật | AC-406 đến AC-408: câu lệnh không điều kiện `tenant_id` trong `withTenant(A)`, mọi bảng tenant, bốn loại lệnh | Tỉ lệ (bảng, lệnh) bị chặn |
 | 3. Chỉ RLS qua API | `tenant_id` trong truy vấn bị gỡ; guard vẫn đặt cơ sở là A | Bật | AC-413 đến AC-415, AC-419 đến AC-422, AC-426 | Tỉ lệ ca bị chặn; số câu SQL bị gỡ điều kiện |
 
-**Chế độ 3** mô phỏng một lập trình viên quên điều kiện `tenant_id` mà không thêm cờ nào vào code chạy thật. Test bọc `pg.Pool` của ứng dụng và viết lại câu SQL trước khi gửi: mỗi vị từ dạng `"tenant_id" = $n` (có hoặc không kèm tên bảng) thành `("tenant_id" = $n or true)` (tham số vẫn được dùng nên Postgres vẫn suy được kiểu). Guard vẫn đặt `app.tenant_id` = A từ phiên hay slug, nên chế độ này chỉ bỏ điều kiện trong truy vấn, không đổi cơ sở của request. Trong `update`, chỉ phần sau `where` bị viết lại, vì danh sách sau `set` dùng cùng chữ để gán giá trị; `tenant_id` so với một cột khác (điều kiện nối bảng) giữ nguyên. Kết quả in số câu bị viết lại; bằng 0 thì chế độ chưa có tác dụng (AC-423), và AC-424 kiểm lại bằng role `BYPASSRLS`.
+**Chế độ 3** mô phỏng một lập trình viên quên điều kiện `tenant_id` mà không thêm cờ nào vào code chạy thật. Test bọc `pg.Pool` của ứng dụng và viết lại câu SQL trước khi gửi: mỗi vị từ dạng `"tenant_id" = $n` (có hoặc không kèm tên bảng) của bảng có RLS thành `("tenant_id" = $n or true)` (tham số vẫn được dùng nên Postgres vẫn suy được kiểu). Guard vẫn đặt `app.tenant_id` = A từ phiên hay slug, nên chế độ này chỉ bỏ điều kiện trong truy vấn, không đổi cơ sở của request. Trong `update`, chỉ phần sau `where` bị viết lại, vì danh sách sau `set` dùng cùng chữ để gán giá trị; `tenant_id` so với một cột khác (điều kiện nối bảng) giữ nguyên. Kết quả in số câu bị viết lại; bằng 0 thì chế độ chưa có tác dụng (AC-423), và AC-424 kiểm lại bằng role `BYPASSRLS`.
 
 Điều kiện `tenant_id` có dạng khác (`in (...)`, `= any(...)`, `<>`) làm test đỏ, nêu câu SQL: việc viết lại không bắt được dạng đó, nên ca chuyển sang gọi thẳng repository với id của B bên trong `withTenant(A)`; ca chuyển ghi ở `result.json` với lý do.
 
-Các bảng toàn cục không có RLS ([Bảng toàn cục](#bảng-toàn-cục)): ở chế độ 3 điều kiện `tenant_id` trong truy vấn là thứ duy nhất giữ dòng của cơ sở, vì không có lớp RLS nào đứng sau.
+Bảng toàn cục có `tenant_id` (`subscriptions`, `tenant_slug_history`, `trial_claims`, lấy từ `GLOBAL_TABLES_WITH_TENANT_ID`) giữ nguyên điều kiện, vì không có RLS đứng sau; chế độ 3 đo RLS ([Bảng toàn cục](#bảng-toàn-cục)). Điều kiện không kèm tên bảng thuộc về bảng duy nhất của câu; câu có nhiều bảng mà không xác định được bảng của điều kiện làm test đỏ, nêu câu SQL.
 
 Kết quả ghi ở `datn-saas/experiments/e5/result.json`, kèm ngày và mã commit; bảng cho chương 5 sinh từ file đó, không ghi tay ([Chiến lược kiểm thử](./testing.md#lưu-kết-quả-thực-nghiệm)).
 
 ### Kết quả
 
-Lần chạy 12/12/2026, PostgreSQL 18.7, commit `3a7d68c`. Số liệu theo nhóm nằm ở `result.json`.
+Lần chạy 12/12/2026, PostgreSQL 18.7, commit `711b699`. Số liệu theo nhóm nằm ở `result.json`.
 
 | Chế độ | Số ca | Bị chặn | Tỉ lệ |
 |---|---|---|---|
@@ -195,7 +195,7 @@ Lần chạy 12/12/2026, PostgreSQL 18.7, commit `3a7d68c`. Số liệu theo nh�
 | Chế độ 3, role `BYPASSRLS` (AC-424) | 90 | 29 |
 | Lớp ứng dụng một mình: role `BYPASSRLS`, giữ điều kiện của ứng dụng | 90 | 28 |
 
-Chế độ 3 gỡ 257 điều kiện khỏi 257 câu SQL, ở 88 trong 93 ca: `subscriptions` 228, `booking_policies` 13, `customer_sessions` 6, `otp_requests` 6, `customers` 4.
+Chế độ 3 gỡ 29 điều kiện khỏi 29 câu SQL của bảng có RLS, ở 7 trong 93 ca: `booking_policies` 13, `customer_sessions` 6, `otp_requests` 6, `customers` 4. Điều kiện giữ ở bảng toàn cục: `subscriptions` 228.
 
 ## Liên quan
 
