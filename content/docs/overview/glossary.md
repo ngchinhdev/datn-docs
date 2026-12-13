@@ -15,6 +15,10 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Chi nhánh | `branch` | Một địa điểm của khách thuê |
 | Nhật ký thao tác | `audit_logs`, `AuditLogEntry` | Danh sách chỉ thêm các thao tác nhạy cảm của một cơ sở, giữ 12 tháng, chỉ chủ cơ sở xem (BR-63). Nhật ký của quản trị nền tảng là `platform_audit_logs` (BR-75) |
 | Mã thao tác | `action` | Mã ổn định của một dòng nhật ký, dạng `nhóm.sự_kiện` (`service.price_changed`); danh sách `AUDIT_ACTIONS` ở `packages/shared` (BR-63.1) |
+| Đơn nghỉ | `leave_request` | Một lần xin nghỉ của nhân viên có cột lịch: cả ngày (1 đến 14 ngày liền) hoặc vài giờ; chờ duyệt, đã duyệt, từ chối, đã rút ([Nghỉ phép](../features/leave.md), BR-99) |
+| Lịch bị ảnh hưởng | `affected appointment` | Lịch hẹn có mục của người nghỉ chạm khoảng nghỉ (BR-99.17) |
+| Cách xử lý | `leave_handling` | Một cách cho một lịch bị ảnh hưởng: đổi người cùng giờ, dời giờ, hủy và báo khách; lưu thành kế hoạch trên đơn, lịch thật chưa đổi tới lúc duyệt (BR-34, BR-99.20) |
+| Hỏi ý khách | `consent` | Đề nghị gửi khách khi đổi người cho khách chọn đích danh và khi dời giờ; email có link trả lời dùng một lần, hoặc ghi nhận qua điện thoại (BR-33, BR-99.25) |
 | Khách hàng | `customer` | Người đặt lịch và trả tiền tại một khách thuê; nhận diện theo email; số điện thoại chuẩn hóa không dùng để chọn hồ sơ ([D-17](../decisions/d17-customer-identity-by-email.md)) |
 | Phiên khách | `customerSession` | Một trình duyệt đã xác nhận email ở một khách thuê; cookie `__Host-sapio_customer`, 30 ngày ([T-24](../decisions/t24-customer-otp-and-session.md)) |
 | Mã xác nhận | `otp` | 6 chữ số gửi tới email của khách để xác nhận lịch (BR-16, BR-98.11) |

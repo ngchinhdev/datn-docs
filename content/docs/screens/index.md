@@ -83,7 +83,8 @@ Route trong bảng là đường dẫn trên tên miền con của cơ sở (ví
 | MH-20 | Gói và ví | `/me/wallet` | KH | 2 | Nhẹ | **Đã chọn.** Số buổi còn và hạn của gói; số dư tiền thật, tiền tặng; lịch sử |
 | MH-21 | Thông tin cá nhân | `/me/profile` | KH | 1 | Form | **Đã chọn.** Họ tên, số điện thoại, email; đồng ý nhận quảng cáo (BR-64) |
 | MH-22 | Khung chat đặt lịch | nổi trên MH-11, MH-12 | KH | 3 | Vẽ | **Đã chọn.** BT7, BR-92: hỏi giá, giờ; giữ chỗ rồi chuyển sang bước Thông tin liên hệ (OTP); "Gặp lễ tân"; hết lượt (BR-67); điện thoại toàn màn hình, máy tính khung góc phải |
-| MH-23 | Email gửi khách | | KH | 1 (OTP), 3 | Nhẹ | **Đã chọn.** Mã OTP, xác nhận lịch, nhắc 24h và 2h, đã đổi, đã hủy, đã hoàn tiền |
+| MH-23 | Email gửi khách | | KH | 1 (OTP), 3 | Nhẹ | **Đã chọn.** Mã OTP, xác nhận lịch, nhắc 24h và 2h, đã đổi, đã hủy, đã hoàn tiền, hỏi ý đổi người hoặc dời giờ (BR-99.36) |
+| MH-64 | Khách trả lời đề nghị | `/reply/[token]` | KH | 1 | Nhẹ | **Đã chọn.** Link ký trong thư hỏi ý, không đăng nhập, dùng một lần: xem đề nghị đổi người hoặc dời giờ, "Đồng ý" hoặc "Không đồng ý" trước hạn trả lời; trạng thái hết hạn, đã trả lời, đã đóng, link sai (BR-33, BR-99.27). Mock chưa có. [Đặc tả](./leave.md) |
 
 ## D. Lễ tân và thu ngân: `/app/[tenant]`
 
@@ -106,7 +107,7 @@ Route trong bảng là đường dẫn trên tên miền con của cơ sở (ví
 | Mã | Màn hình | Route | Vai trò | Đợt | Mức | Ghi chú |
 |---|---|---|---|---|---|---|
 | MH-35 | Lịch của tôi | `/app/[tenant]/my/schedule` | KTV | 1 | Vẽ | **Đã chọn.** Chỉ lịch của mình, theo ngày và tuần; cập nhật trạng thái dịch vụ; ghi chú về khách (không thấy số điện thoại nếu cơ sở tắt) |
-| MH-36 | Xin nghỉ | `/app/[tenant]/my/time-off` | KTV | 1 | Form | **Đã chọn.** Chọn ngày, cả ngày hay vài giờ, lý do; thấy trước số lịch bị ảnh hưởng |
+| MH-36 | Xin nghỉ | `/app/[tenant]/my/time-off` | KTV, người có cột lịch | 1 | Form | **Đã chốt.** Chọn 1 đến 14 ngày liền (ngày đầu tới 12 tuần sau), cả ngày hay vài giờ bước 15 phút, lý do; thấy trước số lịch bị ảnh hưởng; rút đơn chờ duyệt (BR-99). [Đặc tả](./leave.md) |
 | MH-37 | Hoa hồng tạm tính | `/app/[tenant]/my/commission` | KTV | 3 | Nhẹ | **Đã chọn.** BR-44. Tạm tính kỳ đang mở của chính mình, các dòng gần đây, khoản thu hồi; tên khách không kèm số điện thoại |
 
 ## F. Quản lý chi nhánh
@@ -114,8 +115,8 @@ Route trong bảng là đường dẫn trên tên miền con của cơ sở (ví
 | Mã | Màn hình | Route | Vai trò | Đợt | Mức | Ghi chú |
 |---|---|---|---|---|---|---|
 | MH-38 | Xếp ca | `/app/[tenant]/shifts?branch=&week=` | QL, CCS | 1 | Vẽ | **Đã chốt.** Lưới tuần × nhân viên đang nhận khách của một chi nhánh (bộ chọn chi nhánh khi có từ hai); nhiều khung mỗi ngày, ngày chưa xếp ca làm theo giờ mở cửa; chỉ sửa ngày từ hôm nay tới 12 tuần sau; áp cho mọi Thứ X trong 1 đến 12 tuần, chép tuần trước rồi lưu cả tuần; hàng "Mở cửa" cảnh báo giờ không ai trực (BR-35, BR-96). Bớt ca mà còn lịch thì cảnh báo: áp dụng khi có lịch hẹn. [Đặc tả](./shifts.md) |
-| MH-39 | Đơn nghỉ phép | `/app/[tenant]/time-off` | QL, CCS | 1 | DS | **Đã chọn.** Cột: nhân viên, thời gian, số lịch bị ảnh hưởng, trạng thái |
-| MH-40 | Xử lý lịch bị ảnh hưởng | `/app/[tenant]/time-off/[id]` | QL, CCS | 1 | Vẽ | **Đã chọn.** BR-11: từng lịch bị ảnh hưởng, gợi ý người thay còn trống, khách chọn đích danh thì gửi hỏi ý; chỉ duyệt được khi mọi lịch đã xử lý |
+| MH-39 | Đơn nghỉ phép | `/app/[tenant]/time-off?status=&upcoming=&staff=` | QL, CCS | 1 | DS | **Đã chốt.** Cột: nhân viên, thời gian, lý do, số lịch bị ảnh hưởng, trạng thái, gửi lúc; đơn chờ duyệt trước; lọc chờ duyệt, sắp tới, nhân viên; số đơn chờ ở menu (BR-99). [Đặc tả](./leave.md) |
+| MH-40 | Xử lý lịch bị ảnh hưởng | `/app/[tenant]/time-off/[id]` | QL, CCS | 1 | Vẽ | **Đã chốt.** BR-11, BR-34: từng lịch bị ảnh hưởng có một cách xử lý (đổi người, dời giờ, hủy và báo khách), gợi ý người thay còn trống, hỏi ý khách bằng email hoặc ghi nhận qua điện thoại; chỉ duyệt được khi mọi lịch đã xử lý, duyệt là một transaction kiểm lại từng cách; từ chối cần lý do (BR-99). Màn "Cần xếp lại" dùng lại sau. [Đặc tả](./leave.md) |
 
 Báo cáo chi nhánh dùng chung MH-55 với bộ lọc chi nhánh.
 
@@ -156,10 +157,10 @@ Báo cáo chi nhánh dùng chung MH-55 với bộ lọc chi nhánh.
 
 | Đợt | Vẽ | DS | Form | Nhẹ | Cộng |
 |---|---|---|---|---|---|
-| 1 | 20 | 8 | 6 | 10 | 44 |
+| 1 | 20 | 8 | 6 | 11 | 45 |
 | 2 | 3 | 2 | 3 | 3 | 11 |
 | 3 | 4 | 0 | 2 | 2 | 8 |
-| **Cộng** | **27** | **10** | **11** | **15** | **63** |
+| **Cộng** | **27** | **10** | **11** | **16** | **64** |
 
 Đợt 1 nhiều nhất vì giai đoạn 2–3 là phần lớn mã nguồn. Trong đợt 1, thứ tự vẽ đề xuất:
 

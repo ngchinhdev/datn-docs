@@ -81,8 +81,8 @@ Trả về 200:
       "displayName": "Mai",
       "title": "Thợ chính",
       "cells": [
-        { "date": "2026-11-02", "blocks": [{ "start": "08:45", "end": "17:00" }] },
-        { "date": "2026-11-08", "blocks": [] }
+        { "date": "2026-11-02", "blocks": [{ "start": "08:45", "end": "17:00" }], "leave": [] },
+        { "date": "2026-11-08", "blocks": [], "leave": [{ "requestId": "0193…", "status": "approved", "from": "10:00", "to": "12:00" }] }
       ]
     }
   ]
@@ -94,6 +94,7 @@ Trả về 200:
 - `rota` là `true` khi chi nhánh có dòng `rota_days` cho ngày đó (BR-96.8); `false` là ngày chưa xếp ca, mọi hàng làm theo giờ mở cửa. Hàm `hasRota` đọc trường này.
 - `title` là chức danh trong hồ sơ, chuỗi rỗng khi không có.
 - `rows` rỗng khi chi nhánh chưa có ai nhận khách (BR-96.4).
+- `leave` của một ô là các khoảng nghỉ của người đó trong ngày thuộc đơn `pending` hoặc `approved` ([Nghỉ phép](./leave.md#thay-đổi-ở-xếp-ca), BR-99.39): `status` và khoảng `from`, `to` (`null` là cả ngày). Rỗng khi không có. Giờ không ai trực của hàng "Mở cửa" trừ khoảng của đơn `approved`, không trừ đơn `pending` (BR-99.14).
 
 ## 2. Lưu ca
 

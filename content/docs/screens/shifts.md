@@ -20,7 +20,7 @@ Chủ cơ sở và quản lý thấy mục "Xếp ca" ở nhóm Nhân sự của
 | Phần | Ở mock | Ở web |
 |---|---|---|
 | Chọn vai trò xem bằng `?role=` | Có | Không có: vai trò theo tài khoản |
-| Ô "Nghỉ phép" kèm nhãn "Chờ duyệt", "Đã duyệt", ô "Nghỉ 10:00–12:00", giờ nghỉ đã duyệt trừ khỏi giờ không ai trực | Có, đọc đơn nghỉ mẫu | Không có: nghỉ phép làm ở giai đoạn 3 |
+| Ô "Nghỉ phép" kèm nhãn "Chờ duyệt", "Đã duyệt", ô "Nghỉ 10:00–12:00", giờ nghỉ đã duyệt trừ khỏi giờ không ai trực | Có, đọc đơn nghỉ mẫu | Có, đọc `leave` của các ô ở API #1 ([Nghỉ phép](../features/leave.md), BR-99.39); đơn chờ duyệt có nhãn "Chờ duyệt" và không đổi giờ không ai trực |
 | Dải "{n} lịch cần xếp lại" kèm nút "Xử lý", cảnh báo "{n} lịch ... sẽ không còn người làm", nút "Lưu và xếp lại {n} lịch" | Có, đếm từ lịch hẹn mẫu | **Áp dụng khi có lịch hẹn**; `affectedAppointments` là 0 |
 | Bộ chọn chi nhánh | Hiện khi cơ sở có từ hai chi nhánh (thêm ở Cài đặt › Chi nhánh) | Theo phạm vi người dùng |
 | Hôm nay | 07/11/2026 | Ngày của `Clock` theo giờ chi nhánh |

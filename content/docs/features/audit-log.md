@@ -24,7 +24,8 @@ Mỗi thao tác dưới đây có mã riêng. Tính năng nào làm sau thì ghi
 | `wallet.withdrawn` | Rút ví của khách | Gói và ví (MH-30), giai đoạn 4 |
 | `customers.exported` | Xuất danh sách khách | Khách hàng (MH-32), giai đoạn 3 |
 | `policy.updated` | Sửa chính sách đặt lịch, hủy, hoàn cọc | Chính sách (MH-49) |
-| `leave.approved` | Duyệt nghỉ phép (BR-11) | Nghỉ phép (MH-39, MH-40), giai đoạn 3 |
+| `leave.approved` | Duyệt đơn nghỉ (BR-11, [BR-99.37](./leave.md#nhật-ký-br-9937)); `data` và câu "Chi tiết" ở trang đó | Nghỉ phép (MH-39, MH-40), giai đoạn 3 |
+| `leave.rejected` | Từ chối đơn nghỉ, kèm lý do (BR-99.34, BR-99.37) | Nghỉ phép (MH-39, MH-40), giai đoạn 3 |
 | `commission_rule.saved` | Thêm, sửa quy tắc hoa hồng (BR-41) | Hoa hồng (MH-56), giai đoạn 5 |
 | `commission_period.closed` | Chốt kỳ hoa hồng (BR-42) | Hoa hồng (MH-56), giai đoạn 5 |
 | `deposit.required_enabled` | **Hệ thống** bật bắt buộc đặt cọc cho một khách sau K lần không đến (BR-10) | Đặt cọc, giai đoạn 4 |

@@ -8,7 +8,7 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 | Có trong tính năng này | Ở tính năng khác |
 |---|---|
 | API trang khách dưới `/v1/sites/{slug}` ([T-23](../decisions/t23-customer-site-api.md)) | Giao diện luồng đặt lịch (MH-12 đến MH-14): [Trang đặt lịch](../screens/booking.md) |
-| Dựng đầu vào cho lõi giờ trống từ DB: giờ mở cửa, ngày đặc biệt, ca, tạm ngưng, lịch bận, kỹ năng, cấp | Thuật toán: [Thuật toán tính giờ trống](../architecture/availability-algorithm.md) |
+| Dựng đầu vào cho lõi giờ trống từ DB: giờ mở cửa, ngày đặc biệt, ca, nghỉ phép (đơn chờ duyệt và đã duyệt, [Nghỉ phép](./leave.md)), tạm ngưng, lịch bận, kỹ năng, cấp | Thuật toán: [Thuật toán tính giờ trống](../architecture/availability-algorithm.md) |
 | Tìm giờ cho một mục, chuỗi dịch vụ, nhóm cùng giờ, gợi ý giờ lệch nhau (BR-18, BR-19) | Bước chọn thợ (BR-14), giờ sớm nhất của từng người (BR-15): [Danh mục công khai](./booking-confirm.md#danh-mục-công-khai-br-981-đến-br-989) |
 | Giữ chỗ 10 phút, chốt giá lúc giữ (BR-07, BR-56), trả giữ chỗ, job dọn | Xác nhận bằng mã email, bảng `customers` (BR-16, BR-17): [Xác nhận lịch](./booking-confirm.md) |
 | Chống trùng khi đặt đồng thời, gợi ý 3 giờ gần nhất (BR-01, BT2, E2) | Lễ tân tạo lịch tại quầy (BR-30): lịch lễ tân |
@@ -17,7 +17,6 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
-| Trừ nghỉ phép đã duyệt, chặn khoảng của đơn chờ duyệt (BR-11) | Chưa có bảng đơn nghỉ. Phần dựng đầu vào có sẵn bước trừ nghỉ phép, hiện không trừ gì | Nghỉ phép (MH-39, MH-40) |
 | Trạng thái `awaiting_deposit`, gia hạn giữ chỗ khi trả cọc (BR-29) | Cần thanh toán | Đặt cọc, giai đoạn 4 |
 | Màn sửa bước lưới của chi nhánh (BR-58) | Chưa có màn Chính sách; chi nhánh dùng mặc định 15 phút | Chính sách đặt lịch |
 | Màn sửa chính sách đặt lịch (BR-06, BR-07) | Như trên; cơ sở dùng giá trị mặc định | Chính sách đặt lịch |
@@ -48,7 +47,7 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 | Mã | Quy tắc |
 |---|---|
 | BR-97.4 | Giờ mở cửa của ngày là các khung của ngày đặc biệt nếu ngày đó có dòng `special_days`, không thì các khung thường lệ của thứ đó (BR-02, BR-93.13). Không có khung nào là ngày đóng cửa: không có giờ. `day` là từ 00:00 đến 24:00 của ngày đó theo giờ chi nhánh; `step` là `slot_step_minutes` của chi nhánh; `now` là `Clock.now()`; `policy` đọc từ `booking_policies` |
-| BR-97.5 | Tài nguyên là mọi tài nguyên đang dùng của chi nhánh, theo thứ tự `sort` (BR-93.23); với nhân viên chỉ lấy người đang nhận khách (BR-95.10). Nhân viên: ngày đã xếp ca thì `avail` là các khung ca của người đó trong ngày, người không có khung là nghỉ; ngày chưa xếp ca thì `avail` là giờ mở cửa (BR-96.8); cấp, nhận đặt online lấy từ hồ sơ, kỹ năng từ `staff_skills`. Tài nguyên khác: `avail` là giờ mở cửa trừ các khoảng tạm ngưng (BR-37, BR-93.24) |
+| BR-97.5 | Tài nguyên là mọi tài nguyên đang dùng của chi nhánh, theo thứ tự `sort` (BR-93.23); với nhân viên chỉ lấy người đang nhận khách (BR-95.10). Nhân viên: ngày đã xếp ca thì `avail` là các khung ca của người đó trong ngày, người không có khung là nghỉ; ngày chưa xếp ca thì `avail` là giờ mở cửa (BR-96.8); rồi trừ khoảng nghỉ của mọi đơn nghỉ `pending` hoặc `approved` của người đó chồng lên ngày (BR-99.13, BR-99.14); cấp, nhận đặt online lấy từ hồ sơ, kỹ năng từ `staff_skills`. Tài nguyên khác: `avail` là giờ mở cửa trừ các khoảng tạm ngưng (BR-37, BR-93.24) |
 | BR-97.6 | Lịch bận là mọi `resource_bookings` trạng thái `hold` hoặc `active` của các tài nguyên đó, chồng lên ngày đang tính. Giữ chỗ đã quá `expires_at` so với `Clock.now()` chính xác đến mili giây bị bỏ trước khi làm tròn phút (BR-07), nên kết quả không phụ thuộc job dọn đã chạy hay chưa: giữ chỗ hết hạn lúc 10:20:30 là giờ trống từ 10:20:30. Các khoảng còn lại lõi đếm theo phút nguyên, đầu khoảng làm tròn xuống và cuối khoảng làm tròn lên |
 
 ### Tìm giờ (BR-97.7, BR-97.8)

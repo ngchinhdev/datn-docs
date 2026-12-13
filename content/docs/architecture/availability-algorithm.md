@@ -84,10 +84,12 @@ Biến thể nào được dùng thì đã chọn xong trước khi gọi thuậ
 Với mỗi tài nguyên `r`:
 
 - **Khả dụng** `avail_r`:
-  - Nhân viên: giờ của nhân viên trong ngày (`staffHours`, [BR-96.8](../features/shifts.md#quy-tắc)) trừ nghỉ phép đã duyệt. Ngày **đã xếp ca** (chi nhánh có dòng `rota_days` cho ngày đó): các khung ca của người đó, và người không có khung là nghỉ. Ngày **chưa xếp ca** (không có dòng `rota_days`): giờ mở cửa của ngày, cho mọi nhân viên nhận khách của chi nhánh. Ngày đóng cửa: rỗng.
+  - Nhân viên: giờ của nhân viên trong ngày (`staffHours`, [BR-96.8](../features/shifts.md#quy-tắc)) trừ khoảng nghỉ của mọi đơn nghỉ `pending` hoặc `approved` của người đó chồng lên ngày ([BR-99.13, BR-99.14](../features/leave.md#giờ-trống-br-9913-đến-br-9916)). Đơn chờ duyệt chỉ chặn đặt lịch mới: lịch đã có của người đó vẫn nằm trong `busy_r`. Khoảng nghỉ đổi sang phút từ mốc Unix ở rìa như mục 2.1, nửa mở `[từ, đến)`. Ngày **đã xếp ca** (chi nhánh có dòng `rota_days` cho ngày đó): các khung ca của người đó, và người không có khung là nghỉ. Ngày **chưa xếp ca** (không có dòng `rota_days`): giờ mở cửa của ngày, cho mọi nhân viên nhận khách của chi nhánh. Ngày đóng cửa: rỗng.
   - Tài nguyên khác: giờ mở cửa trừ thời gian tạm ngưng (bảo trì).
 - **Bận** `busy_r`: các `resourceBooking` của `r` có trạng thái `active`, cộng các `hold` còn hạn (`expiresAt > now`).
 - **Rảnh** `free_r = subtract(avail_r, busy_r)`.
+
+Gợi ý đổi người và dời giờ của [Nghỉ phép](../features/leave.md#cách-xử-lý-từng-lịch-br-9920-đến-br-9928) (BR-99.21, BR-99.22) dùng đúng đầu vào này, với `busy_r` đã bỏ các đặt chỗ của lịch đang xử lý và thêm các đặt chỗ sau các cách đã chọn cho lịch khác của cùng đơn; khoảng nghỉ của chính đơn đang xử lý vẫn được trừ.
 
 Mỗi tài nguyên thuộc đúng một loại. Trong một mục, mỗi loại dùng **đúng một tài nguyên suốt mục đó**: cùng một thợ, cùng một ghế ([mục 7](#7-đã-chốt), ý A).
 

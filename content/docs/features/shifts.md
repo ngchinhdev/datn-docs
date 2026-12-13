@@ -7,7 +7,7 @@ description: Ca làm của nhân viên nhận khách theo chi nhánh và theo tu
 
 | Có trong tính năng này | Ở tính năng khác |
 |---|---|
-| Lưới ca tuần của một chi nhánh, sửa ca một ô, lặp theo tuần, chép tuần trước (MH-38) | Nghỉ phép, xin nghỉ của kỹ thuật viên (MH-39, MH-40): giai đoạn 3 |
+| Lưới ca tuần của một chi nhánh, sửa ca một ô, lặp theo tuần, chép tuần trước (MH-38) | Đơn nghỉ, xin nghỉ, xử lý lịch bị ảnh hưởng (MH-36, MH-39, MH-40): [Nghỉ phép](./leave.md). Lưới đọc khoảng nghỉ để hiện ô "Nghỉ phép" và trừ giờ nghỉ đã duyệt khỏi giờ không ai trực (BR-99.14, BR-99.39) |
 | Ngày chưa xếp ca làm theo giờ mở cửa; hàng "Mở cửa" cảnh báo giờ không ai trực (BR-35) | Giờ mở cửa, ngày đặc biệt: [Chi nhánh và tài nguyên](./branch-settings.md) (BR-02, BR-93.11 đến BR-93.14) |
 | Hàm thuần của ca dùng chung cho web và API | Giờ trống đọc ca: [Thuật toán tính giờ trống](../architecture/availability-algorithm.md) |
 | Xóa ca chưa bắt đầu khi một người đổi chi nhánh có cột lịch, ngừng nhận khách hoặc bị gỡ (BR-96.18) | Nhận khách trên lịch, gỡ thành viên: [Nhân sự](./staff.md) (BR-95.7, BR-95.13, BR-95.14) |
@@ -16,9 +16,8 @@ description: Ca làm của nhân viên nhận khách theo chi nhánh và theo tu
 
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
-| Nghỉ phép: ô "Nghỉ phép", đơn chờ duyệt, trừ giờ nghỉ đã duyệt khỏi giờ của nhân viên (BR-11, BR-34) | Cần lịch hẹn để kiểm lịch bị ảnh hưởng | Nghỉ phép (MH-39, MH-40), giai đoạn 3 |
 | Đưa một ngày đã xếp ca về "làm theo giờ mở cửa" | Ngày đã đánh dấu không tự trở về chưa xếp ca (BR-96.8); chưa có thao tác nào xóa dấu | |
-| Danh sách "Cần xếp lại" và số lịch bị ảnh hưởng khi bớt ca (BR-34, BR-35) | Cần lịch hẹn. Hành vi mô tả ở dưới, đánh dấu **áp dụng khi có lịch hẹn**; API trả `affectedAppointments` bằng 0 | Lõi đặt lịch, giai đoạn 3 |
+| Danh sách "Cần xếp lại" và số lịch bị ảnh hưởng khi bớt ca (BR-34, BR-35) | Cần lịch hẹn. Hành vi mô tả ở dưới, đánh dấu **áp dụng khi có lịch hẹn**; API trả `affectedAppointments` bằng 0. Màn xử lý dùng lại MH-40 và module thao tác đổi lịch của [Nghỉ phép](./leave.md) (BR-99.38, BR-99.41) | Lõi đặt lịch, giai đoạn 3 |
 | Mẫu tuần lặp không giới hạn | Mỗi khung là một dòng; lặp tối đa 12 tuần (BR-96.13) | |
 | Ca qua nửa đêm | Một khung nằm trong một ngày địa phương (BR-96.6); cơ sở làm đẹp đóng cửa trước nửa đêm | |
 | Ca của thành viên không có cột lịch | Ca thuộc về cột trên lịch (BR-95.10) | |

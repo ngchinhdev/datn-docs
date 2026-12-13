@@ -7,6 +7,7 @@
     "services",
     "staff",
     "shifts",
+    "leave",
     "audit-log",
     "booking",
     "booking-confirm",
