@@ -94,7 +94,7 @@ Giờ trong ngày tính bằng phút từ 00:00 địa phương (0 đến 1440).
 |---|---|---|---|
 | `normalizeDayBlocks(blocks)` | Danh sách `{ start, end }` kiểu `HH:mm` của một người trong một ngày | Danh sách đã sắp theo giờ và gộp khung dính liền; hoặc danh sách lỗi theo trường (`blocks.{j}.start`, `blocks.{j}.end`, `blocks`) | BR-96.6 |
 | `hasRota(day)` | Một phần tử của `days` ở [API #1](../api/shifts.md#1-xem-ca-tuần) | `day.rota` | BR-96.8 |
-| `staffHours({ blocks, rota, open })` | Khung của người đó, ngày đã xếp ca hay chưa, khoảng giờ mở cửa của ngày | Khoảng giờ làm: `blocks` khi đã xếp ca, `open` khi chưa; rỗng khi `open` rỗng | BR-96.8 |
+| `staffHours({ blocks, rota, open, leave })` | Khung của người đó, ngày đã xếp ca hay chưa, khoảng giờ mở cửa của ngày; tùy chọn `leave`: trường `leave` của ô ([API #1](../api/shifts.md#1-xem-ca-tuần)) | Khoảng giờ làm: `blocks` khi đã xếp ca, `open` khi chưa, trừ khoảng nghỉ của đơn `approved` (đơn `pending` không trừ); rỗng khi `open` rỗng | BR-96.8, BR-99.14 |
 | `uncoveredOpenHours({ open, staff })` | Khoảng giờ mở cửa, giờ của từng nhân viên (`staffHours`) | Các khoảng của `open` không nằm trong giờ của ai; ngày chưa xếp ca và ngày đóng cửa cho rỗng | BR-35, BR-96.8 |
 | `weekMinutes({ days })` | `staffHours` của một người cho 7 ngày | Tổng phút; ngày đóng cửa là 0, ngày chưa xếp ca tính theo giờ mở cửa | BR-96.11 |
 | `repeatDates({ date, weeks, lastDate, isClosed })` | Ngày đang sửa, số tuần, ngày cuối sửa được, hàm hỏi ngày đóng cửa | `{ dates, skipped }`: các ngày áp, và các ngày bỏ qua kèm lý do `closed` hoặc `too_far` | BR-96.13 |

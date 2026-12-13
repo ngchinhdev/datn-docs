@@ -59,11 +59,11 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Xong khi
 
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh; không đổi kỳ vọng của test cũ ngoài các test dựng đầu vào giờ trống (thêm khoảng nghỉ) và AC-403, AC-406 đến AC-409 (thêm bảng).
-- [ ] AC-471 đến AC-491 có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
-- [ ] Scalar chạy được các ca #1 đến #7 của `api/leave.md` theo thứ tự và cho đúng kết quả.
-- [ ] `GET /v1/sites/toc-may/availability` cho ngày của `nghi-lan` không còn giờ của Lan; đơn rút thì giờ mở lại.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh; không đổi kỳ vọng của test cũ ngoài các test dựng đầu vào giờ trống (thêm khoảng nghỉ) và AC-403, AC-406 đến AC-409 (thêm bảng).
+- [x] AC-471 đến AC-491 có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
+- [x] Scalar chạy được các ca #1 đến #7 của `api/leave.md` theo thứ tự và cho đúng kết quả.
+- [x] `GET /v1/sites/toc-may/availability` cho ngày của `nghi-lan` không còn giờ của Lan; đơn rút thì giờ mở lại.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -150,6 +150,35 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 ## Prompt L1
 
 ```text
+# Bước L1: API đơn nghỉ (AC-471 đến AC-491)
+
+Nhánh: `feat/leave-requests-api` (datn-saas), `docs/leave-l1` (datn-docs). Tách từ `main` sau khi #65 đã merge.
+
+Làm đúng mục **L1** của `sessions/plans/leave.md`. Căn cứ là `features/leave.md`, `api/leave.md` và ERD. Chỗ nào kế hoạch nói khác đặc tả thì làm theo đặc tả và báo lại trong PR.
+
+## Chú ý thêm
+- **Hai đầu của khoảng nghỉ:**
+  - Exclusion constraint `leave_requests_no_overlap` dùng `tstzrange(starts_at, ends_at, '[)')`, nên hai khoảng nối liền nhau vẫn hợp lệ (BR-99.9).
+  - Lịch bị ảnh hưởng cũng tính theo khoảng nửa mở như vậy (BR-99.17).
+  - Viết test riêng cho trường hợp chạm đúng đầu hoặc cuối khoảng.
+- **Múi giờ (BR-99.7):** cả ngày là từ 00:00 ngày đầu đến 00:00 sau ngày cuối, theo giờ chi nhánh có cột lịch của người nghỉ. Viết test cho đơn nhiều ngày và cho `to = 24:00`.
+- **Giữ chỗ lập trước đơn, AC-483(b):** bước xác nhận (#9) không được thêm phép kiểm nghỉ phép. Test phải chứng minh xác nhận thành công và số lịch bị ảnh hưởng tăng 1.
+- **Đơn hết hạn, BR-99.12:** `expired` chỉ là trạng thái tính lúc đọc bằng `Clock`, không ghi vào DB. Đơn hết hạn không chặn giờ trống, kể cả khi DB vẫn ghi `pending`.
+- **Gỡ thành viên hoặc ngừng nhận khách, BR-99.16:** đơn chờ duyệt của người đó phải thành `withdrawn` trong cùng transaction với thao tác gỡ hoặc ngừng. Thư "lịch giữ nguyên" chưa cần ở bước này vì chưa có `leave_handlings` (L2). Ghi `todo` cho phần đó.
+- **Cô lập:**
+  - Mọi truy vấn đi qua `ofTenant`.
+  - Bảng mới có RLS ENABLE và FORCE.
+  - Thêm ca vào bảng ca cô lập; AC-417 phải đỏ nếu thiếu ca.
+  - Chạy lại bộ kiểm điều kiện AC-427 cho các route mới.
+- Không đổi kỳ vọng của test cũ, trừ các test kế hoạch đã nêu (đầu vào giờ trống, và AC-403, AC-406 đến AC-409 vì có bảng mới).
+
+## Docs (`docs/leave-l1`)
+- Dán prompt này vào mục "Prompt" của L1 trong `plans/leave.md` và tích "Xong khi".
+- Chạy `pnpm sync:openapi`. Thêm link "Tham chiếu" cho #1 đến #7 ở `api/leave.md`.
+- Thêm một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+Theo mục "Xong khi" của L1 trong kế hoạch. Mở hai PR kèm mục "Tự quyết", không tự merge.
 ```
 
 ## Prompt L2
