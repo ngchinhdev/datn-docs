@@ -49,8 +49,8 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 |---|---|---|---|
 | 409 | `LEAVE_DATE_PAST` | `date` | Ngày đầu trước hôm nay (BR-99.8). `detail`: "Ngày nghỉ đã qua." |
 | 409 | `LEAVE_DATE_TOO_FAR` | `lastAllowedDate` | Ngày đầu sau hôm nay cộng 84 ngày (BR-99.8). `detail`: "Chỉ xin nghỉ được trong 12 tuần tới." |
-| 409 | `LEAVE_OVERLAP` | `requestId` | Khoảng nghỉ chồng đơn chờ duyệt hoặc đã duyệt khác của người đó (BR-99.9). `detail`: "Bạn đã có đơn nghỉ trong khoảng này." |
-| 409 | `LEAVE_NOT_PENDING` | `status` | Đơn đã duyệt, từ chối hoặc rút (BR-99.4, BR-99.11). `detail`: "Đơn đã được xử lý." |
+| 409 | `LEAVE_OVERLAP` | `leaveRequestId` | Khoảng nghỉ chồng đơn chờ duyệt hoặc đã duyệt khác của người đó (BR-99.9); `leaveRequestId` là đơn đang chồng. `detail`: "Bạn đã có đơn nghỉ trong khoảng này." |
+| 409 | `LEAVE_NOT_PENDING` | `leaveStatus` | Đơn đã duyệt, từ chối hoặc rút (BR-99.4, BR-99.11); `leaveStatus` là trạng thái của đơn. `detail`: "Đơn đã được xử lý." |
 | 409 | `LEAVE_ENDED` | | Đơn chờ duyệt mà khoảng nghỉ đã qua hết (BR-99.12). `detail`: "Khoảng nghỉ của đơn đã qua." |
 | 409 | `LEAVE_OWN_REQUEST` | | Quản lý duyệt, từ chối hay xử lý đơn do chính mình gửi (BR-99.3). `detail`: "Bạn không xử lý được đơn của chính mình." |
 | 409 | `LEAVE_HANDLING_INVALID` | `reason` | Cách xử lý chọn không áp được (BR-99.21, BR-99.22). `reason`: `UNSKILLED` (không có kỹ năng hoặc không nhận khách ở chi nhánh), `NOT_FREE` (ca, nghỉ phép, giờ mở cửa hay lịch khác). `detail`: "Cách xử lý này không áp được." |
@@ -124,6 +124,8 @@ Một lịch bị ảnh hưởng (phần tử của `appointments` ở #2 và #7
 
 ## 1. Gửi đơn
 
+Tham chiếu: [Gửi đơn nghỉ](./reference/leave/leaveCreate.mdx)
+
 `POST /v1/tenants/{slug}/leave-requests`
 
 | Trường | Kiểu | Bắt buộc | Ghi chú |
@@ -140,11 +142,13 @@ Xử lý, sau các bước chung:
 
 1. Schema (bước chung 3): `firstDate` (`REQUIRED`, `INVALID_VALUE`), `lastDate` (`INVALID_VALUE`: sai dạng, trước `firstDate`, quá 14 ngày, hoặc khác `firstDate` khi có `from`), `from`, `to` (`REQUIRED` khi thiếu một trong hai, `INVALID_VALUE`: sai dạng, không chia hết 15, `to` không sau `from`), `reason` (`REQUIRED`, `TOO_LONG`).
 2. Tính "hôm nay" theo giờ chi nhánh của người gọi và `Clock.now()`. `firstDate` trước hôm nay: **409** `LEAVE_DATE_PAST` kèm `date`; sau hôm nay cộng 84 ngày: **409** `LEAVE_DATE_TOO_FAR` kèm `lastAllowedDate`.
-3. Đổi sang `starts_at`, `ends_at` UTC (BR-99.7), thêm một dòng `leave_requests` `pending`. Vi phạm exclusion constraint: **409** `LEAVE_OVERLAP` kèm `requestId` của đơn đang chồng.
+3. Đổi sang `starts_at`, `ends_at` UTC (BR-99.7), thêm một dòng `leave_requests` `pending`. Vi phạm exclusion constraint: **409** `LEAVE_OVERLAP` kèm `leaveRequestId` của đơn đang chồng.
 
 Trả về 201 một đơn nghỉ như trên (`affectedCount` đã tính).
 
 ## 2. Xem trước lịch bị ảnh hưởng
+
+Tham chiếu: [Xem trước lịch bị ảnh hưởng](./reference/leave/leavePreview.mdx)
 
 `GET /v1/tenants/{slug}/leave-requests/preview?firstDate=&lastDate=&from=&to=`
 
@@ -158,23 +162,29 @@ Tính theo BR-99.17 cho khoảng đang chọn. Khoảng chồng đơn khác củ
 
 ## 3. Đơn của tôi
 
+Tham chiếu: [Đơn của tôi](./reference/leave/leaveMine.mdx)
+
 `GET /v1/tenants/{slug}/leave-requests/mine`
 
 Trả về 200 `{ "items": [ /* đơn nghỉ */ ] }`: 20 đơn mới nhất của chính người gọi, theo ngày gửi giảm dần.
 
 ## 4. Rút đơn
 
+Tham chiếu: [Rút đơn](./reference/leave/leaveWithdraw.mdx)
+
 `POST /v1/tenants/{slug}/leave-requests/{id}/withdraw`
 
 Không có thân. Xử lý, sau các bước chung:
 
 1. Tìm đơn của chính người gọi: không có hoặc của người khác: **404** `NOT_FOUND`.
-2. Khóa dòng đơn. Không còn `pending`: **409** `LEAVE_NOT_PENDING` kèm `status`.
+2. Khóa dòng đơn. Không còn `pending`: **409** `LEAVE_NOT_PENDING` kèm `leaveStatus`.
 3. Đặt `withdrawn`, xóa các dòng `leave_handlings` của đơn, ghi sự kiện outbox `leave.withdrawn` kèm id các lịch đã hỏi ý (thư "Lịch giữ nguyên", BR-99.36).
 
 Trả về 200 đơn nghỉ.
 
 ## 5. Danh sách đơn
+
+Tham chiếu: [Danh sách đơn](./reference/leave/leaveList.mdx)
 
 `GET /v1/tenants/{slug}/leave-requests?status=&upcoming=&staffId=&page=`
 
@@ -195,11 +205,15 @@ Chỉ đơn trong phạm vi của người gọi (BR-99.2). Sắp xếp: đơn `
 
 ## 6. Số đơn chờ duyệt
 
+Tham chiếu: [Số đơn chờ duyệt](./reference/leave/leavePendingCount.mdx)
+
 `GET /v1/tenants/{slug}/leave-requests/pending-count`
 
 Trả về 200 `{ "count": 2 }`: số hiện ở menu "Nghỉ phép" (BR-99.40).
 
 ## 7. Chi tiết đơn
+
+Tham chiếu: [Chi tiết đơn](./reference/leave/leaveDetail.mdx)
 
 `GET /v1/tenants/{slug}/leave-requests/{id}`
 
@@ -404,7 +418,7 @@ Hùng có lịch bận 17:00–18:00 vào N+3, Mai hết ca 17:00, nên lịch 1
 | Xem trước | #2 | `lan@tocmay.vn` | `firstDate` N+3 | 200, bốn lịch, không có số điện thoại |
 | Gửi đơn cả ngày | #1 | `mai@tocmay.vn` | `firstDate` N+20, `reason` "Đi du lịch" | 201, `status` `pending`, `affectedCount` 0 |
 | Gửi đơn vài giờ | #1 | `lan@tocmay.vn` | `firstDate` N+10, `from` `14:00`, `to` `16:00` | 201, `allDay` `false` |
-| Đơn trùng | #1 | `lan@tocmay.vn` | `firstDate` N+3 | 409 `LEAVE_OVERLAP` kèm `requestId` của `nghi-lan` |
+| Đơn trùng | #1 | `lan@tocmay.vn` | `firstDate` N+3 | 409 `LEAVE_OVERLAP` kèm `leaveRequestId` của `nghi-lan` |
 | Ngày đã qua | #1 | `lan@tocmay.vn` | `firstDate` hôm qua | 409 `LEAVE_DATE_PAST` |
 | Quá 12 tuần | #1 | `lan@tocmay.vn` | `firstDate` N+85 | 409 `LEAVE_DATE_TOO_FAR` |
 | Giờ sai bước | #1 | `lan@tocmay.vn` | `from` `14:10`, `to` `16:00` | 400 `VALIDATION_FAILED` ở `from` |
