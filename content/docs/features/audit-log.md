@@ -7,7 +7,7 @@ description: Thao tác nhạy cảm được ghi một dòng cùng transaction; 
 
 | Có trong tính năng này | Ở tính năng khác |
 |---|---|
-| Bảng `audit_logs`, dịch vụ ghi nhật ký, các thao tác của Nhân sự và Dịch vụ (BR-63.1) | Nhật ký của quản trị nền tảng (khóa, mở khóa, gia hạn thủ công): `platform_audit_logs`, BR-75 |
+| Bảng `audit_logs`, dịch vụ ghi nhật ký, các thao tác của Nhân sự, Dịch vụ và Nghỉ phép (BR-63.1) | Nhật ký của quản trị nền tảng (khóa, mở khóa, gia hạn thủ công): `platform_audit_logs`, BR-75 |
 | Đọc có lọc, phân trang, danh sách người, xuất CSV (MH-57) | Thao tác của tính năng chưa làm: mục "Để sau" |
 | Chặn sửa, xóa và script dọn sau 12 tháng | Cô lập giữa các cơ sở: [Cô lập dữ liệu](../architecture/tenant-isolation.md) |
 
@@ -24,8 +24,6 @@ Mỗi thao tác dưới đây có mã riêng. Tính năng nào làm sau thì ghi
 | `wallet.withdrawn` | Rút ví của khách | Gói và ví (MH-30), giai đoạn 4 |
 | `customers.exported` | Xuất danh sách khách | Khách hàng (MH-32), giai đoạn 3 |
 | `policy.updated` | Sửa chính sách đặt lịch, hủy, hoàn cọc | Chính sách (MH-49) |
-| `leave.approved` | Duyệt đơn nghỉ (BR-11, [BR-99.37](./leave.md#nhật-ký-br-9937)); `data` và câu "Chi tiết" ở trang đó | Nghỉ phép (MH-39, MH-40), giai đoạn 3 |
-| `leave.rejected` | Từ chối đơn nghỉ, kèm lý do (BR-99.34, BR-99.37) | Nghỉ phép (MH-39, MH-40), giai đoạn 3 |
 | `commission_rule.saved` | Thêm, sửa quy tắc hoa hồng (BR-41) | Hoa hồng (MH-56), giai đoạn 5 |
 | `commission_period.closed` | Chốt kỳ hoa hồng (BR-42) | Hoa hồng (MH-56), giai đoạn 5 |
 | `deposit.required_enabled` | **Hệ thống** bật bắt buộc đặt cọc cho một khách sau K lần không đến (BR-10) | Đặt cọc, giai đoạn 4 |
@@ -49,7 +47,7 @@ Mỗi thao tác dưới đây có mã riêng. Tính năng nào làm sau thì ghi
 
 | Mã | Quy tắc |
 |---|---|
-| BR-63.1 | Các thao tác dưới đây ghi **đúng một dòng** khi thành công. Ngoài bảng, không thao tác nào của Nhân sự và Dịch vụ ghi nhật ký (gửi lại và từ chối lời mời, tạo dịch vụ, nhóm dịch vụ, cấp nhân viên, hồ sơ, kỹ năng, bật tắt nhận khách, thứ tự) |
+| BR-63.1 | Các thao tác dưới đây ghi **đúng một dòng** khi thành công. Ngoài bảng, không thao tác nào của Nhân sự, Dịch vụ và Nghỉ phép ghi nhật ký (gửi lại và từ chối lời mời, tạo dịch vụ, nhóm dịch vụ, cấp nhân viên, hồ sơ, kỹ năng, bật tắt nhận khách, thứ tự, gửi và rút đơn nghỉ, lưu, đổi và hoàn tác cách xử lý một lịch) |
 | BR-63.2 | Thao tác của tính năng chưa làm có mã giữ chỗ ở mục "Để sau". Mã giữ chỗ chưa nằm trong `AUDIT_ACTIONS`, nên chưa lọc và chưa ghi được |
 
 Mã ghi ngay:
@@ -62,6 +60,8 @@ Mã ghi ngay:
 | `member.updated` | `PUT` thành viên ([#3](../api/staff.md#3-lưu-thành-viên)) làm đổi vai trò, phạm vi vào, chi nhánh có cột lịch hoặc cấp (BR-63.7) | Chủ cơ sở | `member`, họ tên của thành viên | Trường đổi: `role`, `branch`, `staffBranch`, `level` (dạng trước → sau) |
 | `member.disabled` | Gỡ thành viên ([#4](../api/staff.md#4-gỡ-thành-viên)) | Chủ cơ sở | `member`, họ tên | `role`, `branchId`, `branchName` của thành viên lúc bị gỡ |
 | `service.price_changed` | `PUT` dịch vụ ([Dịch vụ #9](../api/services.md#9-lưu-cả-dịch-vụ)) làm đổi một trường quyết định giá | Chủ cơ sở | `service`, tên dịch vụ lúc lưu | `variants`: mỗi biến thể có trường giá đổi, dạng trước → sau |
+| `leave.approved` | Duyệt đơn nghỉ ([Nghỉ phép #11](../api/leave.md#11-duyệt)), cùng transaction với việc áp các cách xử lý (BR-99.37) | Người duyệt (chủ cơ sở, quản lý) | `leave_request`, tên hiển thị của người nghỉ | `staffName`, `firstDate`, `lastDate`, `from`, `to` (rỗng là cả ngày), `swapped`, `moved`, `cancelled` |
+| `leave.rejected` | Từ chối đơn nghỉ ([Nghỉ phép #12](../api/leave.md#12-từ-chối), BR-99.34) | Người từ chối | `leave_request`, tên hiển thị của người nghỉ | `staffName`, `firstDate`, `lastDate`, `from`, `to`, `reason` |
 
 **Trường quyết định giá.** Giá khách trả của một biến thể là giá gốc, hoặc giá riêng của chi nhánh nếu có, cộng phụ thu theo cấp của người làm (BR-95.27). Vì vậy `service.price_changed` ghi khi đổi một trong ba trường:
 
@@ -176,6 +176,8 @@ Nhãn và ví dụ câu "Chi tiết":
 | `member.updated` | Sửa thành viên | `Vai trò: Lễ tân → Quản lý; Chi nhánh: Tóc Mây Quận 3 → Mọi chi nhánh; Cấp: Thợ → Thợ chính` |
 | `member.disabled` | Gỡ thành viên | `Lễ tân · Tóc Mây Quận 3` |
 | `service.price_changed` | Đổi giá dịch vụ | `Tóc ngắn: giá 500.000 ₫ → 520.000 ₫; Tóc Mây Quận 7: chưa đặt → 540.000 ₫; phụ thu Thợ chính: 50.000 ₫ → 60.000 ₫` (nhiều biến thể ngăn nhau bằng `. `) |
+| `leave.approved` | Duyệt đơn nghỉ | `Lan · Thứ Ba 10/11, cả ngày · đổi người 2, dời giờ 1, hủy 1` ([câu đầy đủ](./leave.md#nhật-ký-br-9937)) |
+| `leave.rejected` | Từ chối đơn nghỉ | `Hùng · Thứ Bảy 14/11, 14:00–17:00 · Lý do: Cuối tuần đông khách` |
 
 Tiền viết `520.000 ₫`; "không đặt" viết "chưa đặt" khi là giá trước, "bỏ" khi là giá sau; vai trò viết "Chủ cơ sở", "Quản lý", "Lễ tân", "Kỹ thuật viên". Phạm vi rỗng viết "mọi chi nhánh" ở câu của lời mời và của việc gỡ, và "Mọi chi nhánh" sau "Chi nhánh:" của `member.updated`; chi nhánh có cột lịch viết `Chi nhánh có cột lịch: Tóc Mây Quận 3 → Tóc Mây Quận 7`. Câu của `member.updated` nối các trường đổi bằng `; ` theo thứ tự vai trò, chi nhánh, chi nhánh có cột lịch, cấp.
 

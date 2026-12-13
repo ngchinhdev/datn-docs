@@ -53,7 +53,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 | 409 | `LEAVE_NOT_PENDING` | `leaveStatus` | Đơn đã duyệt, từ chối hoặc rút (BR-99.4, BR-99.11); `leaveStatus` là trạng thái của đơn. `detail`: "Đơn đã được xử lý." |
 | 409 | `LEAVE_ENDED` | | Đơn chờ duyệt mà khoảng nghỉ đã qua hết (BR-99.12). `detail`: "Khoảng nghỉ của đơn đã qua." |
 | 409 | `LEAVE_OWN_REQUEST` | | Quản lý duyệt, từ chối hay xử lý đơn do chính mình gửi (BR-99.3). `detail`: "Bạn không xử lý được đơn của chính mình." |
-| 409 | `LEAVE_HANDLING_INVALID` | `reason` | Cách xử lý chọn không áp được (BR-99.21, BR-99.22). `reason`: `UNSKILLED` (không có kỹ năng hoặc không nhận khách ở chi nhánh), `NOT_FREE` (ca, nghỉ phép, giờ mở cửa hay lịch khác). `detail`: "Cách xử lý này không áp được." |
+| 409 | `LEAVE_HANDLING_INVALID` | `reason` | Cách xử lý chọn không áp được (BR-99.21, BR-99.22). `reason`: `UNSKILLED` (không có kỹ năng, hoặc đã ngừng nhận khách), `NOT_FREE` (ca, nghỉ phép, giờ mở cửa hay lịch khác). `detail`: "Cách xử lý này không áp được." |
 | 409 | `LEAVE_NO_CUSTOMER_EMAIL` | | Gửi email hỏi ý cho khách chưa có email (BR-99.25). `detail`: "Khách chưa có email." |
 | 409 | `LEAVE_ASK_TOO_LATE` | | Hạn trả lời không sau lúc gửi (BR-99.26). `detail`: "Còn quá ít thời gian để hỏi ý bằng email." |
 | 409 | `LEAVE_CONSENT_NOT_ASKED` | | Ghi nhận khách đồng ý cho lịch không ở trạng thái đang hỏi (BR-99.25). `detail`: "Lịch này chưa gửi hỏi ý khách." |
@@ -268,6 +268,8 @@ Trả về 200 một đơn nghỉ kèm:
 
 ## 8. Lưu cách xử lý
 
+Tham chiếu: [Lưu cách xử lý một lịch](./reference/leave/leaveSave.mdx)
+
 `PUT /v1/tenants/{slug}/leave-requests/{id}/handlings/{appointmentId}`
 
 Thay cách xử lý của một lịch (BR-99.20). Thân là một trong ba dạng:
@@ -295,7 +297,7 @@ Xử lý, sau các bước chung:
 
 1. Schema: `kind` (`REQUIRED`, `INVALID_VALUE`), `staffId` (`REQUIRED` khi `swap`, `move`; `INVALID_VALUE` khi gửi cho `cancel` hoặc là chính người nghỉ), `startsAt` (`REQUIRED` khi `move`; `INVALID_VALUE`: sai dạng hoặc khác ngày), `consent` (`REQUIRED` khi cần hỏi ý; `INVALID_VALUE` khi không cần, hoặc `by` lạ), `consent.note` (`REQUIRED` khi `by = phone`, `TOO_LONG`).
 2. Đơn: không còn chờ duyệt **409** `LEAVE_NOT_PENDING`; khoảng nghỉ đã qua **409** `LEAVE_ENDED`; quản lý và đơn của chính mình **409** `LEAVE_OWN_REQUEST`.
-3. Lịch phải nằm trong lịch bị ảnh hưởng của đơn (tính lúc này, BR-99.17), không thì **404** `NOT_FOUND`. `staffId` phải là nhân viên của cơ sở, không thì **404** `NOT_FOUND`.
+3. Lịch phải nằm trong lịch bị ảnh hưởng của đơn (tính lúc này, BR-99.17), không thì **404** `NOT_FOUND`. `staffId` phải là nhân viên làm ở chi nhánh của lịch hẹn (người ở chi nhánh khác, người không có trong cơ sở: như nhau), không thì **404** `NOT_FOUND`.
 4. Kiểm cách xử lý bằng `checkStart` trên lịch sau các cách đã lưu cho lịch khác của đơn (BR-99.21, BR-99.22). Không áp được: **409** `LEAVE_HANDLING_INVALID` kèm `reason`.
 5. `consent.by = 'email'`: khách không có email **409** `LEAVE_NO_CUSTOMER_EMAIL`; tính `answer_by` (BR-99.26), không sau lúc gửi **409** `LEAVE_ASK_TOO_LATE`.
 6. Trong một transaction: thay dòng `leave_handlings` của lịch (xóa dòng cũ nếu có, vô hiệu link cũ), đặt `consent` (`not_needed`; `asked` kèm `asked_at`, `answer_by`; hoặc `agreed` kèm `answered_via = phone`, `note`, người ghi nhận); với `email` ghi sự kiện outbox `leave.consent_requested` (thư hỏi ý, BR-99.36).
@@ -304,17 +306,23 @@ Trả về 200 `handling` như ở #7.
 
 ## 9. Ghi nhận khách đồng ý
 
+Tham chiếu: [Ghi nhận khách đồng ý](./reference/leave/leaveRecordConsent.mdx)
+
 `POST /v1/tenants/{slug}/leave-requests/{id}/handlings/{appointmentId}/consent`
 
 Thân `{ "note": "Khách đồng ý qua điện thoại" }`, `note` 1 đến 200 ký tự (`REQUIRED`, `TOO_LONG`). Dùng khi cách xử lý đang `asked`, kể cả đã quá hạn, sau khi gọi khách. Lịch không có cách xử lý: **404** `NOT_FOUND`; cách xử lý không `asked`: **409** `LEAVE_CONSENT_NOT_ASKED`. Đặt `agreed`, `answered_via = 'phone'`, `note`, người ghi nhận; link trong thư không dùng được nữa. Trả về 200 `handling`.
 
 ## 10. Hoàn tác cách xử lý
 
+Tham chiếu: [Hoàn tác cách xử lý](./reference/leave/leaveRemove.mdx)
+
 `DELETE /v1/tenants/{slug}/leave-requests/{id}/handlings/{appointmentId}`
 
 Xóa dòng `leave_handlings` của lịch; lịch trở về chưa xử lý, link cũ hết hiệu lực (BR-99.28). Lịch chưa có cách xử lý: **404** `NOT_FOUND`. Trả về 204.
 
 ## 11. Duyệt
+
+Tham chiếu: [Duyệt đơn](./reference/leave/leaveApprove.mdx)
 
 `POST /v1/tenants/{slug}/leave-requests/{id}/approve`
 
@@ -334,11 +342,15 @@ Trả về 200:
 
 ## 12. Từ chối
 
+Tham chiếu: [Từ chối đơn](./reference/leave/leaveReject.mdx)
+
 `POST /v1/tenants/{slug}/leave-requests/{id}/reject`
 
 Thân `{ "reason": "Cuối tuần đông khách" }`, `reason` 1 đến 200 ký tự (`REQUIRED`, `TOO_LONG`). Sau các bước chung, trong một transaction: khóa dòng đơn, kiểm như bước chung 6, ghi `affected_count`, đặt `rejected` kèm `reject_reason`, `decided_by`, `decided_at`, xóa `leave_handlings`, ghi `audit_logs` `leave.rejected`, ghi sự kiện outbox `leave.rejected` kèm id các lịch đã hỏi ý (thư, BR-99.35). Trả về 200 đơn nghỉ.
 
 ## 13. Xem đề nghị (trang khách)
+
+Tham chiếu: [Xem đề nghị](./reference/leave/leaveReplyView.mdx)
 
 `GET /v1/sites/{slug}/replies/{token}`
 
@@ -374,6 +386,8 @@ Trả về 200:
 
 ## 14. Trả lời đề nghị (trang khách)
 
+Tham chiếu: [Trả lời đề nghị](./reference/leave/leaveReplyAnswer.mdx)
+
 `POST /v1/sites/{slug}/replies/{token}`
 
 Thân `{ "answer": "agree" }` hoặc `{ "answer": "decline" }` (`answer`: `REQUIRED`, `INVALID_VALUE`). Kiểm `Origin` như mọi request ghi. Trong một transaction, sau các bước của #13:
@@ -406,7 +420,7 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu của `toc
 | `nghi-mai` | Mai | N+5 09:00–12:00, "Học thêm màu" | Đã duyệt | 0 |
 | `nghi-lan-tu-choi` | Lan | N+12 cả ngày, "Đám cưới bạn" | Từ chối, lý do "Cuối tuần đông khách" | |
 
-Hùng có lịch bận 17:00–18:00 vào N+3, Mai hết ca 17:00, nên lịch 17:30 của Chị Lam không có người trống cùng giờ (gần nhất 18:00 với Hùng). Danh sách ca nằm ở `apps/api/src/openapi/examples/leave.ts`, và một test chạy từng ca theo thứ tự của bảng dưới trên dữ liệu mẫu với `Clock` giả để kiểm kết quả. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu.
+Hùng có lịch bận 17:00–18:00 vào N+3, Mai hết ca 17:00, nên lịch 17:30 của Chị Lam không có người trống cùng giờ (gần nhất 18:00 với Hùng). Danh sách ca nằm ở `apps/api/src/openapi/examples/leave.ts`, và một test chạy từng ca theo thứ tự của bảng dưới trên dữ liệu mẫu với `Clock` giả để kiểm kết quả. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu. Thư hỏi ý nằm ở Mailpit (`http://localhost:8025`), gửi tới `quyen@example.com`; link của nó là `http://toc-may.localhost:3000/reply/{token}`, và phần sau `/reply/` là `{token}` của #13 và #14. Trang khách (#13, #14) không đăng nhập, nên gọi thẳng tới API với `slug = toc-may`.
 
 | Ca | Endpoint | Đăng nhập là | Đầu vào | Kết quả |
 |---|---|---|---|---|
@@ -414,7 +428,7 @@ Hùng có lịch bận 17:00–18:00 vào N+3, Mai hết ca 17:00, nên lịch 1
 | Quản lý trong phạm vi | #5 | `hung@tocmay.vn` | `slug = toc-may` | 200, cùng các đơn của Quận 3 |
 | Lễ tân xem | #5 | `linh.pham@email.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
 | Không thuộc cơ sở | #5 | `ha.le@lasen.vn` | `slug = toc-may` | 404 `NOT_FOUND` |
-| Chi tiết có gợi ý | #7 | `chinh@tocmay.vn` | `nghi-lan` | 200, bốn lịch `unhandled`; lịch 12:00 gợi ý Mai, lịch 13:00 gợi ý Hùng, lịch 17:30 không có `swap`, có `moves` 18:00 với Hùng |
+| Chi tiết có gợi ý | #7 | `chinh@tocmay.vn` | `nghi-lan` | 200, bốn lịch `unhandled`; lịch 12:00, 13:00 và 14:00 gợi ý Mai (Mai và Hùng cùng cấp, Mai ít phút bận hơn), lịch 17:30 không có `swap`, có `moves` 18:00 với Hùng |
 | Xem trước | #2 | `lan@tocmay.vn` | `firstDate` N+3 | 200, bốn lịch, không có số điện thoại |
 | Gửi đơn cả ngày | #1 | `mai@tocmay.vn` | `firstDate` N+20, `reason` "Đi du lịch" | 201, `status` `pending`, `affectedCount` 0 |
 | Gửi đơn vài giờ | #1 | `lan@tocmay.vn` | `firstDate` N+10, `from` `14:00`, `to` `16:00` | 201, `allDay` `false` |
@@ -426,20 +440,21 @@ Hùng có lịch bận 17:00–18:00 vào N+3, Mai hết ca 17:00, nên lịch 1
 | Đơn của tôi | #3 | `lan@tocmay.vn` | `slug = toc-may` | 200, đơn của Lan, mới gửi trước |
 | Rút đơn | #4 | `lan@tocmay.vn` | Đơn vài giờ N+10 vừa gửi ở ca "Gửi đơn vài giờ" | 200 `withdrawn` |
 | Đổi người "Bất kỳ ai" | #8 | `chinh@tocmay.vn` | `nghi-lan`, lịch 12:00, `swap`, Mai | 200, `consent` `not_needed` |
-| Hỏi ý khách chọn đích danh | #8 | `chinh@tocmay.vn` | `nghi-lan`, lịch 14:00, `swap`, Mai, `consent` `{by: email}` | 200, `consent` `asked`, `answerBy` sớm hơn của 24 giờ sau và 2 giờ trước giờ hẹn; thư trong Mailpit |
 | Thiếu hỏi ý | #8 | `chinh@tocmay.vn` | `nghi-lan`, lịch 14:00, `swap`, Mai, không `consent` | 400 `VALIDATION_FAILED` ở `consent` |
+| Hỏi ý khách chọn đích danh | #8 | `chinh@tocmay.vn` | `nghi-lan`, lịch 14:00, `swap`, Mai, `consent` `{by: email}` | 200, `consent` `asked`, `answerBy` sớm hơn của 24 giờ sau và 2 giờ trước giờ hẹn; thư trong Mailpit |
+| Xem đề nghị | #13 | không đăng nhập | `slug = toc-may`, link trong thư hỏi ý ở Mailpit | 200, `state` `open`, `proposal.staffName` Mai |
+| Link sai | #13 | không đăng nhập | cùng link, đổi một ký tự của chữ ký | 410 `REPLY_LINK_INVALID` |
+| Trả lời đồng ý | #14 | không đăng nhập | cùng link, `answer` `agree` | 200, `state` `answered`; chi tiết `nghi-lan` thì lịch 14:00 `agreed`, `answeredVia` `email` |
+| Trả lời lần hai | #14 | không đăng nhập | cùng link | 409 `REPLY_NOT_OPEN` `state` `answered` |
 | Khách không có email | #8 | `chinh@tocmay.vn` | `nghi-hung`, lịch 16:00, `swap` sang Mai, `consent` `{by: email}` | 409 `LEAVE_NO_CUSTOMER_EMAIL` |
 | Người thay không rảnh | #8 | `chinh@tocmay.vn` | `nghi-lan`, lịch 17:30, `swap`, Hùng | 409 `LEAVE_HANDLING_INVALID` `NOT_FREE` |
-| Dời giờ | #8 | `chinh@tocmay.vn` | `nghi-lan`, lịch 17:30, `move`, Hùng, 18:00, `consent` `{by: phone, note: "Khách đồng ý lúc 10:15"}` | 200, `consent` `agreed` |
+| Dời giờ | #8 | `chinh@tocmay.vn` | `nghi-lan`, lịch 17:30, `move`, Hùng, 18:00, `consent` `{by: email}` | 200, `consent` `asked`; dời giờ luôn hỏi ý, kể cả khách "Bất kỳ ai" |
+| Ghi nhận khách đồng ý | #9 | `chinh@tocmay.vn` | `nghi-lan`, lịch 17:30 (sau ca "Dời giờ"), `note` "Khách đồng ý lúc 10:15" | 200, `agreed`, `answeredVia` `phone` |
 | Hủy và báo khách | #8 | `chinh@tocmay.vn` | `nghi-hung`, lịch 14:30, `cancel` | 200, `consent` `not_needed` |
 | Hoàn tác | #10 | `chinh@tocmay.vn` | `nghi-hung`, lịch 14:30 | 204 |
-| Ghi nhận khách đồng ý | #9 | `chinh@tocmay.vn` | `nghi-lan`, lịch 14:00 (sau ca "Hỏi ý khách chọn đích danh"), `note` | 200, `agreed`, `answeredVia` `phone` |
-| Duyệt khi chưa đủ | #11 | `chinh@tocmay.vn` | `nghi-lan` khi còn lịch chưa xử lý | 409 `LEAVE_NOT_READY` kèm lịch chưa xử lý |
-| Duyệt | #11 | `chinh@tocmay.vn` | `nghi-lan` sau khi lịch 12:00, 13:00, 14:00, 17:30 đã có cách xử lý | 200, `swapped` 3, `moved` 1; `GET` Xếp ca ngày N+3 thì ô của Lan có `leave` `approved` |
-| Quản lý duyệt đơn của chính mình | #11 | `hung@tocmay.vn` | Đơn Hùng tự gửi | 409 `LEAVE_OWN_REQUEST` |
-| Từ chối | #12 | `chinh@tocmay.vn` | `nghi-hung`, `reason` "Cuối tuần đông khách" | 200 `rejected`; Hùng nhận thư kèm lý do |
+| Duyệt khi chưa đủ | #11 | `chinh@tocmay.vn` | `nghi-lan` khi lịch 13:00 chưa có cách xử lý | 409 `LEAVE_NOT_READY` kèm lịch 13:00 `UNHANDLED` |
+| Đổi người lịch 13:00 | #8 | `chinh@tocmay.vn` | `nghi-lan`, lịch 13:00, `swap`, Hùng | 200, `consent` `not_needed` |
+| Duyệt | #11 | `chinh@tocmay.vn` | `nghi-lan` sau khi lịch 12:00, 13:00, 14:00, 17:30 đã có cách xử lý | 200, `swapped` 3, `moved` 1; `GET` Xếp ca ngày N+3 thì ô của Lan có `leave` `approved`; thư "Lịch đã đổi" tới Chị Quyên và Chị Lam trong Mailpit |
+| Quản lý duyệt đơn của chính mình | #11 | `hung@tocmay.vn` | `nghi-hung`, đơn Hùng tự gửi | 409 `LEAVE_OWN_REQUEST` |
+| Từ chối | #12 | `chinh@tocmay.vn` | `nghi-hung`, `reason` "Cuối tuần đông khách" | 200 `rejected`, `affectedCount` 2; Hùng nhận thư kèm lý do |
 | Từ chối không lý do | #12 | `chinh@tocmay.vn` | `nghi-hung`, `reason` rỗng | 400 `VALIDATION_FAILED` ở `reason` |
-| Xem đề nghị | #13 | không đăng nhập | `slug = toc-may`, link trong thư hỏi ý ở Mailpit | 200, `state` `open`, `proposal.staffName` Mai |
-| Trả lời đồng ý | #14 | không đăng nhập | cùng link, `answer` `agree` | 200, `state` `answered`; chi tiết `nghi-lan` thì lịch 14:00 `agreed` |
-| Trả lời lần hai | #14 | không đăng nhập | cùng link | 409 `REPLY_NOT_OPEN` `state` `answered` |
-| Link sai | #13 | không đăng nhập | đổi một ký tự của chữ ký | 410 `REPLY_LINK_INVALID` |
