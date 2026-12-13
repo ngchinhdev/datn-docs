@@ -1,0 +1,176 @@
+# Kế hoạch: nghỉ phép (BR-11, BR-34, BR-99; MH-36, MH-39, MH-40, MH-64)
+
+Đặc tả chính thức:
+
+- Quy tắc BR-99.1 đến 99.41, tiêu chí AC-471 đến AC-547: `content/docs/features/leave.md`
+- API: `content/docs/api/leave.md`; phần đổi ở `content/docs/api/shifts.md` (#1, trường `leave` của ô)
+- Màn hình: `content/docs/screens/leave.md` (MH-36, MH-39, MH-40, MH-64; bản vẽ `design/screens/KtvXinNghi.dc.html`, `NghiPhepDanhSach.dc.html`, `NghiPhepXuLy.dc.html`)
+- Bảng, ràng buộc, vòng đời: `content/docs/architecture/erd.md` (`leave_requests`, `leave_handlings`, mục 10 và 11); giờ trống: `content/docs/architecture/availability-algorithm.md` mục 2.3
+- Quy tắc gốc: BR-11, BR-24, BR-31 đến BR-35, BR-57 trong `content/docs/features/business-rules.md`; nhật ký: `content/docs/features/audit-log.md`
+- Cách viết test, định nghĩa hoàn thành: `content/docs/architecture/testing.md`; cô lập giữa các cơ sở: `content/docs/architecture/tenant-isolation.md`
+
+Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạch thì làm theo trang đó, và báo lại.
+
+## Chia bước
+
+| Bước | Repo, nhánh | Nội dung | AC |
+| ---- | ----------- | -------- | -- |
+| L0 | `datn-docs`, `docs/leave-l0` | Đặc tả: trang tính năng, API, màn hình MH-36, MH-39, MH-40, MH-64; sửa ERD, thuật toán giờ trống, các trang liên quan; kế hoạch này | |
+| L1 | `datn-saas`, `feat/leave-requests-api`; `datn-docs`, `docs/leave-l1` | API đơn nghỉ: migration `leave_requests` (RLS, FORCE), gửi, rút, đọc; tính lịch bị ảnh hưởng; trừ và chặn khoảng nghỉ trong giờ trống (`subtractLeave`); trường `leave` của Xếp ca #1; gỡ và ngừng nhận khách rút đơn chờ; dữ liệu mẫu có lịch hẹn và đơn; bảng ca cô lập | AC-471 đến AC-491 |
+| L2 | `datn-saas`, `feat/leave-handling-api`; `datn-docs`, `docs/leave-l2` | API xử lý: migration `leave_handlings`, lưu cách xử lý, gợi ý người hoặc giờ, hỏi ý khách (email, link ký, trang trả lời, ghi nhận), duyệt và từ chối kèm kiểm lại, module thao tác đổi lịch, thư, nhật ký | AC-492 đến AC-530 |
+| L3 | `datn-saas`, `feat/leave-manager-web`; `datn-docs`, `docs/leave-l3` | Web: MH-39 và MH-40 theo bản vẽ, mục "Nghỉ phép" ở menu đếm số đơn chờ, ô "Nghỉ phép" của MH-38, Playwright với axe | AC-531 đến AC-539, AC-547 |
+| L4 | `datn-saas`, `feat/leave-staff-web`; `datn-docs`, `docs/leave-l4` | Web: MH-36 cho kỹ thuật viên và người có cột lịch, trang khách trả lời MH-64, Playwright với axe | AC-540 đến AC-546 |
+
+Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Mỗi bước mở hai PR (mỗi repo một PR), không tự merge. Bước thêm hay đổi API thì chạy `pnpm sync:openapi` ở `datn-docs`, thêm link "Tham chiếu" vào `api/leave.md` cho các endpoint của bước, commit cùng PR.
+
+## L0. Đặc tả
+
+### Việc
+
+- Viết `features/leave.md`, `api/leave.md`, `screens/leave.md`; sửa `erd.md`, `business-rules.md`, `booking.md`, `shifts.md` (và `screens/shifts.md`, `api/shifts.md`), `audit-log.md`, `availability-algorithm.md`, `staff.md` (và `api/staff.md`), `screens/index.md`, `mock/screens.ts`, `glossary.md`, các `meta.json` và `api/index.md`.
+- Kế hoạch này; mục tiến độ; mục nghỉ phép ở giai đoạn 3 của `roadmap.md`.
+
+### Xong khi
+
+- [ ] `pnpm build` và `prettier --check` xanh; link giữa các trang đúng quy ước `.md`.
+- [ ] Mọi BR-99.x có ít nhất một dòng AC; mọi quyết định của BA nằm trong đặc tả.
+- [ ] Chỗ đặc tả cũ mâu thuẫn với quyết định mới được ghi ở mục "Tự quyết" của PR.
+- [ ] PR có mục "Tự quyết", không tự merge.
+
+### Tự quyết (ghi vào PR)
+
+- Mã MH-64 cho trang khách trả lời, bước, mã lỗi, tên route công khai (`/reply/[token]`, `/v1/sites/{slug}/replies/{token}`).
+- Mọi chỗ đặc tả cũ mâu thuẫn hay thiếu so với quyết định.
+
+## L1. API đơn nghỉ
+
+### Việc
+
+- Migration mới (không sửa migration cũ): bảng `leave_requests` theo ERD mục 4 và 10: cột, `check` (khoảng, độ dài lý do, trạng thái, bước 15 phút của vài giờ, `reject_reason`, người quyết), exclusion constraint `leave_requests_no_overlap` (`where status in ('pending','approved')`), chỉ mục, khóa ngoại kèm `tenant_id` sang `resources`, trigger tài nguyên loại `is_staff`, RLS ENABLE và FORCE sinh từ `schema.ts` (BR-68.6).
+- `packages/shared`: schema Zod (strict) của #1 đến #7, kiểu phản hồi, mã lỗi `LEAVE_*` (`api/leave.md`), hàm thuần đổi (`firstDate`, `lastDate`, `from`, `to`, múi giờ) sang khoảng UTC và ngược lại, hàm `status` kể cả `expired` tính theo `Clock`, `lastAllowedDate` dùng lại `editableRange` của Xếp ca. Không import Nest hay Drizzle, không gọi `Date.now()`.
+- Module `apps/api/src/leave/` (controller, service, repository qua `ofTenant`): #1 đến #7 đúng thứ tự xử lý của `api/leave.md`. Quyền: #1 đến #4 cho mọi vai trò rồi kiểm cột lịch; #5 đến #7 `@Roles('owner', 'manager')`, quản lý lọc theo phạm vi ở repository (BR-95.3), không ở controller. #7 trả `request`, `canDecide`, `appointments` với `handling` và `suggestion` là `null` (L2 điền).
+- Hàm thuần ở `domain` (không import Nest hay Drizzle): lịch bị ảnh hưởng theo BR-99.17 từ các đặt chỗ và khoảng nghỉ (khoảng nửa mở); ghép `status`; thứ tự danh sách. Truy vấn lịch bị ảnh hưởng đọc `resource_bookings` của người đó trong khoảng, chỉ mục `resource_bookings (tenant_id, resource_id, starts_at)`.
+- Giờ trống: `AvailabilityData` thêm khoảng nghỉ của từng nhân viên trong ngày (đơn `pending` và `approved`), `subtractLeave(avail, leaveIntervals)` thay hàm rỗng ở `booking/domain/leave.ts` (xóa `TODO`), cập nhật `availability-input.spec.ts`. Xếp ca #1 trả `leave` ở mỗi ô; `uncoveredOpenHours` trừ đơn `approved`, không trừ `pending` (BR-99.14, BR-99.39).
+- Nhân sự #3 (ngừng nhận khách) và #4 (gỡ): đặt `withdrawn` cho đơn `pending` của tài nguyên trong cùng transaction (BR-99.16).
+- Dữ liệu mẫu (`scripts/seed.ts`, id cố định): lịch hẹn của Lan, Hùng và khách (có Chị Quyên có email, Chị My không email) và bốn đơn mẫu theo bảng đầu mục "Thử trong Scalar" của `api/leave.md`, ngày tính theo ngày chạy seed. Ví dụ Scalar `examples/leave.ts` cho các ca của #1 đến #7; test chạy từng ca với `Clock` giả cùng mốc với seed.
+- `test/support/isolation-world.ts`: thêm đơn của A và B (mọi cột chữ của B mang `MARK_B`); `test/support/isolation-routes.ts`: #1 đến #7 vào `ROUTES` (slug và id của B), không vào `EXEMPT`.
+- `export-module.ts` và `document.spec.ts` liệt kê tay controller và route: thêm bảy route. `pnpm sync:openapi` ở `datn-docs`, link "Tham chiếu" ở `api/leave.md` cho #1 đến #7.
+- Test AC-471 đến AC-491, tên test bắt đầu bằng mã BR, trên PostgreSQL thật (Testcontainers), không mock database. AC-476 (hai yêu cầu cùng lúc) là integration; AC-491 ghi thẳng SQL bằng `app_user`. Phần `approve`, `reject` của AC-488 là `todo` tới L2.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh; không đổi kỳ vọng của test cũ ngoài các test dựng đầu vào giờ trống (thêm khoảng nghỉ) và AC-403, AC-406 đến AC-409 (thêm bảng).
+- [ ] AC-471 đến AC-491 có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
+- [ ] Scalar chạy được các ca #1 đến #7 của `api/leave.md` theo thứ tự và cho đúng kết quả.
+- [ ] `GET /v1/sites/toc-may/availability` cho ngày của `nghi-lan` không còn giờ của Lan; đơn rút thì giờ mở lại.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+### Tự quyết (ghi vào PR)
+
+- Tên file và tên hàm của module, của hàm thuần; cách `AvailabilityData` mang khoảng nghỉ (đọc theo ngày hay theo khoảng).
+- Cách đếm lịch bị ảnh hưởng cho danh sách (một truy vấn gộp hay từng đơn).
+- Chỗ đặt và id của dữ liệu mẫu; chi tiết cách nhận danh sách phân trang (`page`, `total`).
+
+## L2. API xử lý đơn
+
+### Việc
+
+- Migration `leave_handlings` theo ERD mục 4 (cột, `check`, khóa ngoại kèm `tenant_id`, trigger nhân viên, RLS ENABLE và FORCE).
+- Hàm thuần: hạn trả lời `min(askedAt + 24h, startsAt − 2h)` và trạng thái quá hạn (BR-99.26); ký và kiểm link `{handlingId}.{HMAC}` (BR-99.27); trạng thái của một lịch (`unhandled`, `waiting`, `overdue`, `declined`, `done`); gợi ý đổi người theo BR-57 và dời giờ gần nhất (BR-99.21, BR-99.22) bằng `checkStart` của `scheduling-core` trên lịch sau các cách đã chọn; điều kiện duyệt (BR-99.29).
+- Module thao tác đổi lịch (BR-99.38): đổi người, dời giờ, hủy do cơ sở; chạy trong `tx` của người gọi; trả kết quả hoặc lỗi có kiểu `NOT_FREE`, `UNSKILLED`; không thư, không nhật ký; test riêng, không phụ thuộc đơn nghỉ.
+- Endpoint #7 (điền `handling`, `suggestion`), #8 đến #12 và #13, #14 đúng thứ tự của `api/leave.md`. #11 một transaction: khóa đơn, tính lại lịch, savepoint từng cách, lùi và xóa cách hỏng, commit rồi trả 409 `LEAVE_HANDLING_FAILED`; hợp lệ thì áp, ghi nhật ký và sự kiện outbox. #13, #14 dưới `/v1/sites/{slug}` qua `SiteGuard`, không `@SiteBooking()`, 60 yêu cầu mỗi phút theo IP.
+- Khóa HMAC riêng của link (biến môi trường mới, ít nhất 32 ký tự, bắt buộc ở production như `CUSTOMER_OTP_HMAC_KEY`); ghi vào `.env.example`, `env.ts` và README của `apps/api`.
+- Thư qua outbox và `MailQueue` (BR-99.36): sáu thư, sự kiện `leave.consent_requested`, `leave.approved`, `leave.rejected`, `leave.withdrawn`; mỗi thư tên việc theo sự kiện; thư hỏi ý là `secret`. #4 (rút) ghi `leave.withdrawn` kèm các lịch đã hỏi ý; Nhân sự #3, #4 cũng ghi sự kiện đó khi rút đơn (BR-99.16).
+- Nhật ký (BR-99.37): thêm `leave.approved`, `leave.rejected` vào `AUDIT_ACTIONS`, schema `data`, nhãn và `auditDetail`, `target.type = 'leave_request'`; ghi cùng transaction. Đổi `features/audit-log.md` (hai mã sang bảng "Mã ghi ngay", BR-63.1) và `api/audit-log.md` (`target.type`) ở `datn-docs`; AC-449, AC-458 theo hai mã mới.
+- Dữ liệu mẫu: không thêm; ví dụ Scalar `examples/leave.ts` cho các ca của #8 đến #14, test chạy theo thứ tự.
+- Bảng ca cô lập: #8 đến #14 (route công khai thử bằng slug của B và token của A). `export-module.ts`, `document.spec.ts`: thêm route. `pnpm sync:openapi`, link "Tham chiếu" cho #8 đến #14.
+- Test AC-492 đến AC-530; đồng thời (AC-508, AC-517) là integration; AC-515 làm hỏng cách xử lý bằng ghi trực tiếp một lịch mới bằng SQL, không bằng mock.
+
+### Xong khi
+
+- [ ] Như L1.
+- [ ] AC-492 đến AC-530 có test, gồm phần `approve`, `reject` của AC-488.
+- [ ] Scalar chạy được các ca của #8 đến #14 theo thứ tự; thư hỏi ý có trong Mailpit, link mở được #13 và trả lời được bằng #14.
+- [ ] Duyệt `nghi-lan` đủ bốn cách xử lý: lịch thật đổi như AC-514, giá và `reschedule_count` không đổi, một dòng nhật ký.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+### Tự quyết (ghi vào PR)
+
+- Tên module thao tác đổi lịch, tên hàm, cách trả lỗi có kiểu.
+- Tên biến môi trường của khóa HMAC; dạng mã hóa phần chữ ký của link (base64url).
+- Cách đọc lịch phát sinh sau khi lập kế hoạch lúc duyệt; thứ tự áp khi hai cách tranh một chỗ.
+- Cách chọn lại tài nguyên cùng loại (ghế, giường) khi đổi người hay dời giờ.
+
+## L3. Web: danh sách và xử lý
+
+### Việc
+
+- MH-39 ở `/app/[slug]/time-off` và MH-40 ở `/app/[slug]/time-off/[id]` theo `screens/leave.md` và bản vẽ `NghiPhepDanhSach.dc.html`, `NghiPhepXuLy.dc.html`, dùng Sapio (`tokens.css`, `components.css`), TanStack Query, schema Zod của `shared`. `AffectedList`, `DataTable`, `ConfirmDialog`, chip lọc chuyển từ mock sang `components/sapio` nếu chưa có. Bộ lọc của MH-39 ở `?status=&upcoming=&staff=`.
+- MH-40: sáu trạng thái của một lịch, thanh tiến độ, thanh duyệt, năm hộp thoại ("Hủy lịch", "Cách khác", "Hỏi ý khách", "Ghi nhận khách đồng ý", "Từ chối đơn"), mã lỗi 409 của #8 đến #12 theo bảng "Kết quả duyệt và lỗi". Chữ ở `apps/web/messages/*.json` (T-21).
+- Menu: mục "Nghỉ phép" ở nhóm Nhân sự cho chủ cơ sở và quản lý, số đơn chờ từ API #6 (làm mới sau khi duyệt, từ chối); lễ tân, kỹ thuật viên mở thẳng thì 403 trong khung.
+- MH-38: ô "Nghỉ phép", nhãn "Chờ duyệt", "Nghỉ {từ}–{đến}" đọc `leave` của Xếp ca #1 (AC-547).
+- Playwright với `@axe-core/playwright` (AC-539): có dữ liệu, rỗng, lỗi tải; 1440×900 và 390×844; sáng và tối. e2e trên cơ sở tạo mới bằng đăng ký, dữ liệu riêng, gồm duyệt đơn đủ bốn kiểu xử lý và từ chối. Test thành phần bằng Testing Library và MSW.
+- **So với bản vẽ:** `e2e/leave-shots.spec.ts` (danh sách, chi tiết đủ trạng thái, năm hộp thoại; 1440×900 và 390×844, sáng và tối; ảnh ở `apps/web/.shots/`, không commit). Mở từng ảnh, so với `NghiPhepDanhSach.dc.html`, `NghiPhepXuLy.dc.html`: bố cục, khoảng cách, màu chữ, chữ bị cắt, phần tử chồng nhau. Chỗ khác bản vẽ do đặc tả (bảng "Bản vẽ và đặc tả") không phải lỗi; chỗ khác ngoài bảng đó thì sửa hoặc ghi vào "Tự quyết".
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
+- [ ] AC-531 đến AC-539 và AC-547 có test.
+- [ ] Ảnh của `leave-shots` đã so với bản vẽ ở 390×844 và 1440×900.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+
+### Tự quyết (ghi vào PR)
+
+- Cách hộp "Cách khác" gom ba lựa chọn (tab, nhóm radio); cách tải lại danh sách sau lỗi 409.
+- Cách làm mới số đơn chờ ở menu.
+- Mọi chỗ khác bản vẽ ngoài bảng "Bản vẽ và đặc tả" của trang màn hình.
+
+## L4. Web: xin nghỉ và trang khách trả lời
+
+### Việc
+
+- MH-36 ở `/app/[slug]/my/time-off` theo `screens/leave.md` và `KtvXinNghi.dc.html`: dải ngày kèm "Ngày khác", cả ngày và vài giờ, lý do có bộ đếm, khối xem trước (API #2), "Gửi đơn", "Đơn của bạn" với "Rút đơn". Hàm đổi ngày giờ lấy từ `@datn/shared`. Mục "Xin nghỉ" ở menu cho thành viên có cột lịch (thanh tab dưới của kỹ thuật viên); thành viên không có cột lịch thấy 403.
+- MH-64 ở route group trang khách, `/(site)/[tenant]/reply/[token]` (`proxy.ts` rewrite từ tên miền con), gọi API #13, #14 qua `/api/*` cùng origin, `noindex`, bảy trạng thái của bảng "Trạng thái", không đăng nhập.
+- Playwright với axe (AC-546): MH-36 (form, lỗi, danh sách đơn) và MH-64 (mọi trạng thái) ở 1440×900 và 390×844, sáng và tối. e2e lấy link hỏi ý từ API test hoặc Mailpit, không từ log.
+- **So với bản vẽ:** `e2e/leave-staff-shots.spec.ts` chụp MH-36 ở 390×844, so với `KtvXinNghi.dc.html`; MH-64 không có bản vẽ nên chỉ kiểm bố cục, khoảng cách, chữ bị cắt.
+
+### Xong khi
+
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
+- [ ] AC-540 đến AC-546 có test.
+- [ ] Đi hết MH-36 và MH-64 ở 390×844 và 1440×900, hai theme, hai ngôn ngữ.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+### Tự quyết (ghi vào PR)
+
+- Hộp "Ngày khác": popover hay bảng trượt, cách kiểm khoảng quá 14 ngày ở web.
+- Cách MH-64 lấy thông tin chi nhánh khi link sai (không có `branch`).
+- Mọi chỗ khác bản vẽ ngoài bảng "Bản vẽ và đặc tả" của trang màn hình.
+
+## Prompt L1
+
+```text
+```
+
+## Prompt L2
+
+```text
+```
+
+## Prompt L3
+
+```text
+```
+
+## Prompt L4
+
+```text
+```
+
+## Việc ngoài kế hoạch, chờ quyết định
+
+- Sửa mock cho khớp đặc tả: nút "Không đồng ý" thay "Chọn lại giờ" ở thư hỏi ý (`mock/emails.ts`), dời giờ phải hỏi ý, bỏ hai kiểu `rescheduled` và `customer_cancelled`, một đơn nhiều ngày thay mỗi ngày một đơn (`mock/leave.ts`, `time-off`, `my/time-off`), trang MH-64.
+- Hủy một kỳ nghỉ đã duyệt (người gửi hoặc người duyệt): cần quy tắc trả lại giờ và hoàn các lịch đã đổi.
+- Danh sách "Cần xếp lại" (bớt ca BR-96.16, giờ mở cửa BR-93.15, tạm ngưng BR-93.26 và BR-37, bỏ kỹ năng BR-95.24): dùng lại MH-40 và module thao tác đổi lịch; làm cùng lịch lễ tân.
+- Hoàn cọc 100% khi hủy vì nghỉ phép (BR-24): làm ở giai đoạn 4, đọc `appointments.cancelled_by = 'tenant'`.
+- Kéo thả đổi người và đổi giờ ở màn Lịch (BR-32): dùng module của L2.

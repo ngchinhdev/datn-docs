@@ -83,7 +83,8 @@ Nhân viên là một **tài nguyên** có loại `is_staff` (thuật ngữ). M�
 | `staff_skills` | `tenant_id`, `staff_resource_id` FK, `service_id` FK | PK `(staff_resource_id, service_id)` (BR-03, BR-95.23). Ghi từ hai phía: hồ sơ thay các dòng của một nhân viên, dịch vụ thay các dòng của một dịch vụ (BR-95.25). Khóa dòng dịch vụ trước, dòng tài nguyên sau. Dòng của dịch vụ đã ngừng dùng và của nhân viên đã ngừng nhận khách giữ nguyên |
 | `shifts` | `tenant_id`, `resource_id` FK, `starts_at`, `ends_at` | Mỗi khung ca một dòng (BR-96.5). `check (starts_at < ends_at and ends_at - starts_at <= interval '24 hours')` và hai thời điểm tròn 5 phút (`extract(epoch from ...)::bigint % 300 = 0`). Exclusion constraint `shifts_no_overlap` ở [mục 10](#10-ràng-buộc-quan-trọng): một người không có hai khung chồng nhau. Khung nằm trong một ngày địa phương, tối đa 3 khung mỗi người mỗi ngày và hai khung không dính liền do ứng dụng giữ (BR-96.6). Chỉ mục `(tenant_id, resource_id, starts_at)`. Tài nguyên phải thuộc loại `is_staff` (trigger). `timestamptz` để đổi thẳng sang phút từ mốc Unix cho thuật toán (T-05). Không có `updated_at`: sửa một ô là xóa các dòng của ô rồi thêm dòng mới. Ngày chưa xếp ca và đã xếp ca nằm ở `rota_days` (BR-96.8) |
 | `rota_days` | `tenant_id`, `branch_id` FK, `date` | Ngày đã xếp ca của một chi nhánh (BR-96.8). PK `(branch_id, date)`; FK `(tenant_id, branch_id)` sang `branches`; `created_at`. Không có dòng là ngày chưa xếp ca: mọi nhân viên nhận khách của chi nhánh làm theo giờ mở cửa. Dòng thêm cùng transaction với việc lưu một ô ca, một lần cho mỗi ngày; không có dòng nào bị xóa hay sửa. RLS theo `app.tenant_id` (ENABLE và FORCE) |
-| `leave_requests` | `tenant_id`, `resource_id` FK, `starts_at`, `ends_at`, `reason`, `status`, `decided_by?`, `decided_at?` | BR-11. Chỉ đơn `approved` mới trừ khỏi thời gian khả dụng |
+| `leave_requests` | `tenant_id`, `resource_id` FK, `user_id` FK `users`, `starts_at`, `ends_at`, `all_day bool`, `reason`, `status`, `affected_count?`, `decided_by?` FK `users`, `decided_at?`, `reject_reason?`, `updated_at` | Đơn nghỉ của một nhân viên (BR-11, [Nghỉ phép](../features/leave.md)). `created_at` là lúc gửi. `resource_id` là cột lịch của người gửi, FK `(tenant_id, resource_id)` sang `resources` (trigger: loại nhân viên); `user_id` là tài khoản của người gửi (nhận thư, quyền rút đơn). `check (starts_at < ends_at and ends_at - starts_at <= interval '15 days')`, `check (char_length(reason) between 1 and 200)`, `check (status in ('pending', 'approved', 'rejected', 'withdrawn'))`, `check (all_day or (extract(epoch from starts_at)::bigint % 900 = 0 and extract(epoch from ends_at)::bigint % 900 = 0))` (vài giờ theo bước 15 phút), `check (reject_reason is null or (status = 'rejected' and char_length(reject_reason) between 1 and 200))`, `check (status <> 'rejected' or reject_reason is not null)`, `check (status in ('pending', 'withdrawn') or (decided_by is not null and decided_at is not null))`. Exclusion constraint `leave_requests_no_overlap` ở [mục 10](#10-ràng-buộc-quan-trọng): một người không có hai đơn `pending` hoặc `approved` chồng nhau (BR-99.9). Chỉ mục `(tenant_id, status, starts_at)` cho danh sách và số đơn chờ, `(tenant_id, user_id, created_at desc)` cho "đơn của tôi". `status = 'expired'` không lưu: tính lúc đọc từ `ends_at` (BR-99.12). `affected_count` ghi lúc duyệt hoặc từ chối (BR-99.18). Đơn `pending` và `approved` đều trừ khỏi giờ trống; chỉ `approved` trừ khỏi giờ của nhân viên ở Xếp ca và mẫu số lấp đầy (BR-99.13, BR-99.14). RLS theo `app.tenant_id` (ENABLE và FORCE) |
+| `leave_handlings` | `tenant_id`, `request_id` FK, `appointment_id` FK, `kind`, `staff_resource_id?` FK, `starts_at?`, `consent`, `asked_at?`, `answer_by?`, `answered_at?`, `answered_via?`, `note?`, `consent_by?` FK `users`, `updated_at` | Cách xử lý từng lịch bị ảnh hưởng (BR-99.20): kế hoạch của một đơn, lịch thật chưa đổi cho tới lúc duyệt. PK `(request_id, appointment_id)`; FK `(tenant_id, request_id)` sang `leave_requests`, `(tenant_id, appointment_id)` sang `appointments`, `(tenant_id, staff_resource_id)` sang `resources`. `kind` thuộc `swap`, `move`, `cancel`; `consent` thuộc `not_needed`, `asked`, `agreed`, `declined`; `answered_via` thuộc `email`, `phone`. `check`: `swap` có `staff_resource_id` và không có `starts_at`; `move` có cả hai; `cancel` không có cả hai; `consent = 'not_needed'` thì các cột hỏi ý rỗng; `consent <> 'not_needed'` thì `kind <> 'cancel'`; `asked` có `asked_at` và `answer_by` (sau `asked_at`); `agreed` và `declined` có `answered_at`; `agreed` qua `phone` có `note` 1 đến 200 ký tự và `consent_by`. Không có cột token: link trả lời là HMAC của `id` và `asked_at` (BR-99.27). Thay cách xử lý là xóa dòng cũ rồi thêm dòng mới; dòng của đơn từ chối hay rút bị xóa, của đơn đã duyệt giữ lại (BR-99.31, BR-99.34). Chỉ mục `(tenant_id, appointment_id)`. RLS theo `app.tenant_id` (ENABLE và FORCE) |
 
 ## 5. Dịch vụ
 
@@ -232,6 +233,19 @@ alter table shifts add constraint shifts_no_overlap
 
 Khoảng nửa mở `[)` cho phép hai khung dính liền ở tầng DB; ứng dụng gộp chúng trước khi ghi (BR-96.6).
 
+**Đơn nghỉ không chồng nhau (BR-99.9):**
+
+```sql
+alter table leave_requests add constraint leave_requests_no_overlap
+  exclude using gist (
+    tenant_id with =,
+    resource_id with =,
+    tstzrange(starts_at, ends_at, '[)') with &&
+  ) where (status in ('pending', 'approved'));
+```
+
+Đơn `rejected` và `withdrawn` không vào ràng buộc, nên khoảng đó gửi lại được. Ràng buộc cũng là chỉ mục GiST cho truy vấn giờ trống đọc các đơn của một người trong một ngày.
+
 **Khung giờ không chồng nhau (BR-93.12):**
 
 ```sql
@@ -274,7 +288,7 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 - `ledger_transactions`: tổng bút toán bằng 0, kiểm lúc commit.
 - `service_segments` (constraint trigger hoãn, chạy lúc commit, kiểm cả dãy đoạn của biến thể có dòng bị đổi; thêm một biến thể cũng được kiểm): Chuẩn bị chỉ ở vị trí đầu và đoạn liền sau là Làm; Chờ nằm giữa hai đoạn Làm; có ít nhất một đoạn Làm; phần khách thấy, từ đầu đoạn Làm đầu đến cuối đoạn Làm cuối, tối đa 480 phút (BR-94.23 đến 94.27). Biến thể đã xóa (`archived_at`) không bị kiểm. Mỗi luật có tên constraint riêng (`service_segments_prep_check`, `_wait_check`, `_work_check`, `_visible_check`) để ứng dụng chuyển thành `VALIDATION_FAILED`.
 - `segment_resource_types` (hoãn, lúc commit): mỗi đoạn có ít nhất một loại; đoạn Làm có loại nhân viên; đoạn Chờ không có loại nhân viên (BR-94.26; `segment_resource_types_min_check`, `_work_staff_check`, `_wait_staff_check`). `variant_cleanups` (hoãn): loại không phải nhân viên (BR-94.28; `variant_cleanups_staff_check`).
-- `staff_profiles`, `shifts`: tài nguyên phải thuộc loại `is_staff`. `memberships.staff_resource_id`: tài nguyên phải thuộc loại `is_staff` và cùng cơ sở (khóa ngoại kèm `tenant_id` lo phần cơ sở).
+- `staff_profiles`, `shifts`, `leave_requests`: tài nguyên phải thuộc loại `is_staff`. `leave_handlings.staff_resource_id` cũng phải là nhân viên (trigger). `memberships.staff_resource_id`: tài nguyên phải thuộc loại `is_staff` và cùng cơ sở (khóa ngoại kèm `tenant_id` lo phần cơ sở).
 - `appointment_items.staff_resource_id`: tài nguyên thuộc loại `is_staff` (`appointment_items_staff_type_check`) và người đó có dòng `staff_skills` cho dịch vụ của biến thể (`appointment_items_staff_skill_check`, BR-03). Kiểm ở ứng dụng, trigger chặn lần cuối; chạy khi thêm dòng và khi đổi `staff_resource_id` hay `variant_id`.
 
 **Chỉ mục chính:**
@@ -310,7 +324,9 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 
 **Gói của khách:** `active → used_up | expired | refunded`.
 
-**Nghỉ phép:** `pending → approved | rejected`. Chỉ duyệt được khi mọi lịch bị ảnh hưởng đã xử lý (BR-11).
+**Nghỉ phép:** `pending → approved | rejected | withdrawn`. Chỉ duyệt được khi mọi lịch bị ảnh hưởng đã xử lý (BR-11, BR-99.29). `expired` là đơn `pending` có `ends_at` đã qua, tính lúc đọc (BR-99.12).
+
+**Cách xử lý một lịch** (`leave_handlings.consent`): `not_needed`; hoặc `asked → agreed | declined`; ghi nhận qua điện thoại đi thẳng tới `agreed`. `declined` được tính là chưa xử lý (BR-99.27).
 
 **Kỳ hoa hồng:** `open → closed`.
 
@@ -327,7 +343,8 @@ Tiêu chí của giai đoạn 1: mọi BR có chỗ đứng trong ERD.
 | BR-03 | `staff_skills`; trigger trên `appointment_items` |
 | BR-04, BR-05, BR-50 đến BR-54 | `service_segments`, `segment_resource_types`, `variant_cleanups`; `resource_bookings.kind` |
 | BR-06 đến BR-10 | `booking_policies`; `appointments.status`, `reschedule_count`; `customers.requires_deposit` |
-| BR-11 | `leave_requests`; `appointment_items.staff_choice` |
+| BR-11, BR-34 | `leave_requests`, `leave_handlings`; `appointment_items.staff_choice`; chi tiết ở BR-99 |
+| BR-99 | `leave_requests` (exclusion constraint chống đơn chồng nhau, RLS), `leave_handlings`; `appointments.cancelled_by`, `cancel_reason`; đặt chỗ ở `resource_bookings` |
 | BR-12, BR-59 | `appointment_items.price_vnd`; thời gian nằm ở `resource_bookings` |
 | BR-13, BR-55 | `service_variants` |
 | BR-14, BR-15 | `staff_profiles` (`bookable_online`, hai lớp hồ sơ) |

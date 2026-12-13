@@ -76,7 +76,8 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 - [ ] Phân công "bất kỳ ai" theo quy tắc cấu hình
 - [ ] Chuỗi dịch vụ nối tiếp; đặt theo nhóm (nhiều người)
 - [ ] Lịch lễ tân realtime: xem theo nhân viên/tài nguyên, kéo thả có kiểm tra ràng buộc, khách vãng lai, check-in
-- [ ] Đổi/hủy theo chính sách; đánh dấu không đến; nghỉ phép kèm xử lý lịch bị ảnh hưởng
+- [ ] Đổi/hủy theo chính sách; đánh dấu không đến
+- [ ] Nghỉ phép kèm xử lý lịch bị ảnh hưởng: đơn nghỉ, chặn và trừ giờ trống, đổi người, dời giờ, hủy, hỏi ý khách, duyệt (BR-11, BR-34, BR-99; MH-36, MH-39, MH-40, MH-64; [kế hoạch](./leave.md), bước L0 đến L4)
 
 **Tiêu chí:** demo được cảnh 100 người bấm cùng một giờ; property test 10.000 kịch bản không lỗi, chạy với dịch vụ của Salon Tóc Mây và Spa Lá Sen.
 
