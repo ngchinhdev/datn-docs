@@ -1,0 +1,89 @@
+# Kế hoạch: ổn định test chập chờn (T1)
+
+Bước này không thêm tính năng. Nó tìm nguyên nhân của ba nhóm test hay trượt và sửa thời điểm thu hồi URL tải xuống.
+
+## Bối cảnh
+
+Ba nhóm test được ghi là chập chờn:
+
+1. **AC-271**, `apps/web/src/features/shifts/shifts-screen.test.tsx`: thỉnh thoảng trượt khi chạy cả bộ lúc máy tải nặng, chạy riêng thì qua (mục "Vướng" của shifts-web và site ở [tiến độ 12/2026](../progress/2026-12.md)).
+2. **MH-47**, `apps/web/e2e/staff.spec.ts`: kế hoạch [booking-page](./booking-page.md) ghi là "hay tự trượt"; không mục tiến độ nào ghi nó trượt thế nào.
+3. **`e2e/language.spec.ts` (English MH-63 and MH-06) và `e2e/login.spec.ts` (AC-23)**: trượt cùng một lần ở CI main, run 47472464089 ngày 05/12.
+
+## Chia PR
+
+| Bước | Repo, nhánh                                                      | Nội dung                                                                                       |
+| ---- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| T1   | `datn-saas`, `fix/flaky-tests` (tách từ `feat/audit-log-screen`) | Sửa test AC-271, xóa bộ đếm hạn mức đầu mỗi file spec e2e, hàm tải xuống dùng chung `saveBlob` |
+| T1   | `datn-docs`, `docs/flaky-tests` (tách từ `docs/audit-log-n3`)    | Trang này và mục tiến độ                                                                       |
+
+Hai nhánh chồng lên hai nhánh của N3 vì `saveFile` của MH-57 chưa vào `main`; khi hai PR của N3 merge, GitHub chuyển nền của PR này sang `main`.
+
+## Prompt T1
+
+```text
+Nhánh: fix/flaky-tests (datn-saas), docs/flaky-tests (datn-docs). Tách từ main mới nhất (đã có #38 và #63).
+
+Bối cảnh: trong ba test dưới đây, hai cái từng trượt mà chưa tìm ra nguyên nhân, còn một cái trượt mà chưa ai ghi lại.
+Mục tiêu là tìm nguyên nhân thật rồi sửa tận gốc. Không được chỉ tăng timeout hay thêm retry để test xanh.
+
+1. AC-271, apps/web/src/features/shifts/shifts-screen.test.tsx: thỉnh thoảng trượt khi chạy cả bộ lúc máy tải nặng,
+   chạy riêng thì qua. Chưa biết đó là ca AC-271 nào trong 5 ca.
+2. MH-47, apps/web/e2e/staff.spec.ts: được ghi là chập chờn nhưng ở các lần chạy gần đây chưa trượt lần nào. Đọc lại
+   các mục progress có nhắc tới nó để biết trước đây nó trượt thế nào.
+3. e2e/language.spec.ts:36 ("English MH-63 and MH-06") và e2e/login.spec.ts:36 (AC-23) trượt cùng một lần ở CI main,
+   run 47472464089 ngày 05/12. Lỗi là danh sách "Cơ sở của bạn" có 0 mục, trong khi tài khoản đó có hai cơ sở. Rất có thể
+   một spec khác đã sửa dữ liệu seed dùng chung và các spec chạy song song hoặc chạy sau đọc phải dữ liệu đó.
+
+Việc cần làm:
+- Tái hiện trước khi sửa.
+  (1) chạy riêng file nhiều lần, rồi chạy cả bộ web lúc máy tải nặng; ghi ca nào trượt và lỗi là gì.
+  (3) đọc log của run (gh run view 47472464089 --log-failed), lập danh sách các spec có ghi vào dữ liệu seed của tài khoản
+      dùng ở hai test đó, rồi chạy --repeat-each hoặc đổi thứ tự chạy để tái hiện.
+- Sửa nguyên nhân gốc: chờ đúng trạng thái thay vì chờ một khoảng thời gian; tách dữ liệu riêng cho spec nào có ghi vào
+  seed; dọn timer, query cache hoặc MSW handler còn sót giữa các test.
+- Nếu không tái hiện được: đừng đoán mò rồi sửa. Làm cho lần trượt sau dễ chẩn đoán và ghi rõ trong PR là chưa tái hiện.
+- Sửa nhỏ, cùng PR: ở saveFile (features/audit-log/api.ts) và download (features/site/book/booked-view.tsx),
+  URL.revokeObjectURL đang được gọi ngay sau link.click(), và có trình duyệt sẽ hủy lượt tải. Chuyển lệnh thu hồi vào
+  setTimeout(() => URL.revokeObjectURL(url), 0), gộp thành một hàm dùng chung đặt trong apps/web/src/lib/. Test nào đang
+  spy revokeObjectURL thì sửa cho khớp.
+
+Ràng buộc:
+- Không tăng timeout, không thêm retries để che lỗi. Nếu thật sự cần tăng timeout thì giải thích trong "Tự quyết".
+- Không đổi hành vi sản phẩm, trừ chỗ sửa revokeObjectURL.
+- Commit nhỏ, mỗi test chập chờn một commit.
+
+Docs: tạo sessions/plans/test-stability.md (bối cảnh, prompt, kết quả); thêm một mục vào sessions/progress/2026-12.md,
+với mỗi test ghi nguyên nhân tìm được (hoặc "chưa tái hiện") và cách sửa.
+
+Xong khi: pnpm lint && pnpm format:check && pnpm typecheck && pnpm test xanh; pnpm test:e2e xanh. Mô tả PR có số lần lặp
+đã chạy cho mỗi test sau khi sửa. Mở PR cho cả hai repo, không tự merge.
+```
+
+## Kết quả
+
+### AC-271: hai ca bấm link
+
+- **Ca trượt:** "a link to another page with a draft asks "Rời trang này?"" và "a link to this page for another branch asks about the draft too". Lỗi: không tìm thấy hộp thoại, và jsdom in `Not implemented: navigation to another Document`, tức là lượt bấm link không bị chặn.
+- **Tái hiện:** 8 tiến trình vitest chạy song song cho file này (máy 8 lõi): 1/8 trượt; một đợt 3 × 8 tiến trình: 1/24 trượt (ca còn lại trong hai ca trên).
+- **Nguyên nhân:** `useUnsavedGuard` gắn listener `click` ở `useEffect` sau khi `draft` khác `null`. "Chép tuần trước" đặt `draft` sau một `await`, nên effect thụ động chạy sau lần vẽ; `findByText(/Bản nháp chép từ tuần/)` trả về khi DOM đã đổi nhưng trước khi effect chạy, và test bấm link ngay. Đo bằng test tạm 40 vòng: chạy một mình 0/40 vòng thiếu listener; 8 tiến trình song song thì 5 trong 8 tiến trình có 1 đến 3 vòng thiếu. Các test khác của `useUnsavedGuard` đặt state bằng `fireEvent.change` (sự kiện rời rạc, React chạy effect ngay) nên không dính.
+- **Sửa:** hai ca gọi `copyIntoGuardedDraft`, chờ bản nháp hiện rồi `await act(async () => {})` để effect chạy xong. Sau khi sửa, cùng phép đo: 16 tiến trình × 40 vòng, 0 vòng thiếu listener.
+- **Sau khi sửa:** 56 lần chạy cả file `shifts-screen.test.tsx` dưới tải (7 đợt × 8 tiến trình song song): 0 lần trượt.
+
+### MH-47: hạn mức theo IP của API
+
+- **Chưa tái hiện được trên một lần chạy cả bộ:** không mục tiến độ nào ghi nó trượt thế nào, và `pnpm test:e2e` cả bộ xanh. Lần trượt tái hiện được là khi chạy `staff.spec.ts` liên tiếp: 1/6 lần trượt ở "MH-05: the links that no longer work", trang hiện "Thử quá nhiều lần. Thử lại sau 1 giây." (`POST /v1/invitations/lookup`, 20 lần mỗi 60 giây mỗi IP).
+- **Nguyên nhân:** mọi spec vào API từ một địa chỉ, nên dùng chung bộ đếm của `POST /v1/auth/login` (20), `/v1/invitations/lookup` (20) và `/v1/signup/account` (10) mỗi 60 giây. Đo một lần chạy cả bộ bằng log tạm ở `RateLimitGuard`: đỉnh trong một cửa sổ cố định là 16/20 ở đăng nhập, 16/20 ở lookup (18 lượt cả bộ) và 9/10 ở đăng ký tài khoản; không có lần 429 nào. Chỉ cần thêm một lần chạy lại (CI có `retries: 1`) hoặc máy nhanh hơn là chạm trần.
+- **Sửa:** `clearRateLimits()` ở `e2e/support.ts` xóa các khóa `throttle:*` trong Redis của stack e2e (`E2E_REDIS_URL`, do `scripts/e2e.ts` truyền); mỗi file spec (trừ `home.spec.ts`, không gọi route nào có hạn mức) gọi `test.beforeAll(clearRateLimits)` ở đầu file. Không đổi mã sản phẩm và không đổi hạn mức.
+- **Sau khi sửa:** `staff.spec.ts` (13 test, không kể nhóm sửa seed) chạy 8 lần liên tiếp, mỗi lần khoảng 50 giây: 8/8 xanh.
+
+### `language.spec.ts` và `login.spec.ts`: không chập chờn
+
+- **Log của run 47472464089** (một worker, nên không có spec nào chạy song song): `login` mong 2 mục nhưng nhận 3 ở cả hai lần thử; `language` không thấy "works at 2 businesses". Không phải "0 mục".
+- **Nguyên nhân:** commit `2e55649` (merge #15, seed của S1a) cho Linh làm lễ tân ở `la-sen`, nên Linh có ba cơ sở; hai test còn đòi hai. Lỗi ổn định, không phụ thuộc thứ tự hay tải. Commit `d8d654a` ngày 05/12 đã đổi hai test sang ba cơ sở.
+- **Rà dữ liệu seed:** không spec nào ghi vào thành viên của Linh. Spec duy nhất sửa dữ liệu seed dùng chung là nhóm "Salon Tóc Mây and Spa Lá Sen as the seed left them" của `staff.spec.ts` (mời lại `khoa.do@email.vn`, Nam từ chối và nhận lời mời, thêm rồi xóa một cấp); nhóm này không chạy lặp được trên cùng một cơ sở dữ liệu, và `staff-shots.spec.ts` chạy trước nó vì `-` đứng trước `.` khi xếp tên file.
+- **Lặp:** hai test chạy lặp 20 lần liền nhau sau khi có `clearRateLimits`: 40/40 xanh. Trước đó lặp 20 lần trượt ở lần thứ 11 vì chạm trần đăng nhập (20 lần mỗi phút).
+
+### `revokeObjectURL`
+
+`apps/web/src/lib/download.ts` có `saveBlob(blob, filename)`: tạo URL, bấm link, rồi `setTimeout(() => URL.revokeObjectURL(url), 0)`. `saveFile` của nhật ký và `download` của "Thêm vào lịch điện thoại" gọi hàm này. `lib/download.test.ts` kiểm bằng fake timer rằng URL chưa bị thu hồi lúc `click` trả về. `audit-log-screen.test.tsx` đợi `revokeObjectURL` bằng `waitFor`; `book-hold.test.tsx` đợi bằng `vi.waitFor`, vì file đó giả `setInterval` mà `waitFor` của Testing Library dùng để kiểm lại.
