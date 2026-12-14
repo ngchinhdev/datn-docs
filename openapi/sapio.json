@@ -53298,7 +53298,7 @@
             }
           },
           "409": {
-            "description": "LEAVE_NOT_PENDING, LEAVE_ENDED, LEAVE_OWN_REQUEST: đơn không duyệt được nữa; LEAVE_NOT_READY: còn lịch chưa xử lý xong, không áp gì (BR-99.29); LEAVE_HANDLING_FAILED: có cách xử lý không còn hợp lệ, không áp gì, các cách đó trở về chưa xử lý (BR-99.30)",
+            "description": "LEAVE_NOT_PENDING, LEAVE_ENDED, LEAVE_OWN_REQUEST: đơn không duyệt được nữa; LEAVE_NOT_READY: còn lịch chưa xử lý xong, không áp gì (BR-99.29); LEAVE_HANDLING_FAILED: có cách xử lý không còn hợp lệ, không áp gì, các cách đó trở về chưa xử lý (BR-99.30); LEAVE_APPROVE_RETRY: cơ sở dữ liệu hủy lần duyệt này để gỡ khóa chéo với một thao tác khác, không áp gì, gửi lại được (BR-99.30)",
             "content": {
               "application/json": {
                 "schema": {
@@ -53587,6 +53587,47 @@
                             "reason": "NOT_FREE"
                           }
                         ]
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "LEAVE_APPROVE_RETRY"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Có thao tác khác đang xử lý cùng lúc. Thử duyệt lại sau giây lát."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "LEAVE_APPROVE_RETRY",
+                        "detail": "Có thao tác khác đang xử lý cùng lúc. Thử duyệt lại sau giây lát.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
                       }
                     }
                   ]

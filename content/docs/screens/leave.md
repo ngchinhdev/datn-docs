@@ -149,10 +149,15 @@ Dưới 640px các nút xuống dòng dưới nội dung.
 | Tình huống | Hiển thị |
 |---|---|
 | Duyệt thành công (200) | Về danh sách; thông báo "Đã duyệt nghỉ của {Tên} {Thứ dd/mm}. {n} lịch đã được xử lý." |
-| 409 `LEAVE_NOT_READY` | Tải lại danh sách; mỗi lịch trong `appointments` hiện đúng trạng thái; `HOLDING`: "Có khách đang giữ chỗ lúc {HH:mm}. Thử lại sau vài phút." |
+| 409 `LEAVE_NOT_READY` | Tải lại đơn; thông báo "Còn {k} lịch chưa xử lý xong, chưa duyệt được."; dưới dòng cách xử lý của mỗi lịch trong `appointments` một dòng đỏ theo `reason`: `UNHANDLED` "Chưa có cách xử lý.", `AWAITING_CUSTOMER` "Đang chờ khách trả lời.", `DECLINED` "Khách không đồng ý. Chọn cách khác.", `HOLDING` "Có khách đang giữ chỗ lúc {HH:mm}. Thử lại sau vài phút."; dòng đó mất khi lịch có cách xử lý mới. Không điều hướng |
 | 409 `LEAVE_HANDLING_FAILED` | Thông báo "{k} lịch không còn xử lý được theo cách đã chọn. Chọn lại cách xử lý rồi duyệt." Các lịch đó về `unhandled`, dòng cách xử lý bắt đầu bằng chữ đậm "Cách xử lý trước không còn áp được:" kèm lý do (`NOT_FREE`: "người đó không còn trống"; `UNSKILLED`: "người đó không làm được dịch vụ"; `CHANGED`: "lịch đã đổi") |
-| 409 `LEAVE_HANDLING_INVALID` ở một lịch | Dải báo ở đầu hộp thoại: "Cách này không còn áp được. Chọn cách khác." |
-| 409 `LEAVE_NOT_PENDING`, `LEAVE_ENDED` | Tải lại đơn; khối "Đã duyệt", "Đã từ chối" hay "Đã hết hạn" thay danh sách |
+| 409 `LEAVE_HANDLING_INVALID` ở một lịch | Dải báo ở đầu hộp thoại (hoặc thông báo khi lưu từ nút của dòng), theo `reason`: `NOT_FREE` "Cách này không còn áp được vì người đó không còn trống. Chọn cách khác."; `UNSKILLED` "Cách này không còn áp được vì người đó không làm được dịch vụ. Chọn cách khác."; tải lại đơn |
+| 409 `LEAVE_APPROVE_RETRY` | Thông báo "Có thao tác khác đang xử lý cùng lúc. Thử duyệt lại sau giây lát."; không tải lại, các cách xử lý còn nguyên |
+| 409 `LEAVE_NOT_PENDING` | Tải lại đơn; khối "Đã duyệt", "Đã từ chối" hay "Đã hết hạn" thay danh sách, thông báo theo `leaveStatus`: "Đơn này đã được duyệt rồi.", "Đơn này đã bị từ chối rồi.", "Nhân viên đã rút đơn này.", "Đơn này đã hết hạn." |
+| 409 `LEAVE_ENDED` | Tải lại đơn; khối "Đã hết hạn"; thông báo "Khoảng nghỉ của đơn đã qua, nên đơn không còn duyệt hay từ chối được." |
+| 409 `LEAVE_OWN_REQUEST` | Tải lại đơn; thanh duyệt thành "Đơn của bạn. Chủ cơ sở duyệt."; thông báo "Bạn không xử lý được đơn của chính mình." |
+| 409 `LEAVE_CONSENT_NOT_ASKED` | Dải báo trong hộp "Ghi nhận khách đồng ý": "Lịch này chưa gửi hỏi ý khách. Đã tải lại trạng thái mới."; tải lại đơn |
+| 404 ở một lịch (lịch hay người thay không còn) | Dải báo trong hộp, hoặc thông báo: "Không tìm thấy lịch hoặc người này nữa. Đã tải lại danh sách."; tải lại đơn |
 | 409 `LEAVE_NO_CUSTOMER_EMAIL`, `LEAVE_ASK_TOO_LATE` | Dải báo trong hộp "Hỏi ý khách": "Khách chưa có email. Gọi khách rồi ghi nhận." / "Còn quá ít thời gian để gửi email. Gọi khách rồi ghi nhận." |
 | 404 | Trang "Không tìm thấy đơn này. Về danh sách nghỉ phép" |
 | Đang tải, 5xx, 429 | Như MH-39 |
