@@ -74,7 +74,7 @@ Một dòng nhật ký:
 
 - `at` là UTC (quy ước thời gian của [Quy ước API](./index.md#thời-gian-tiền-id)); giao diện đổi sang giờ chi nhánh.
 - `actor` là `null` khi do Hệ thống làm. `actor.name` và `actor.role` là giá trị chụp lúc làm (BR-63.4), không phải tên và vai trò hiện tại. `role` là `owner`, `manager`, `receptionist` hoặc `technician`.
-- `target.id` là `null` khi đối tượng không có id; `target.label` là nhãn chụp lúc làm (BR-63.5). `target.type` là `invitation`, `member` hoặc `service`.
+- `target.id` là `null` khi đối tượng không có id; `target.label` là nhãn chụp lúc làm (BR-63.5). `target.type` là `invitation`, `member`, `service` hoặc `leave_request`.
 - `data` theo schema của từng mã (BR-63.6); hình dạng hai mã đổi giá trị ở [Nội dung một dòng](../features/audit-log.md#nội-dung-một-dòng-br-633-đến-br-636).
 - `requestId` là `null` khi thao tác không đến từ request.
 - API không trả câu "Chi tiết" đã ghép; client dùng `auditActionLabel` và `auditDetail` của `packages/shared` (BR-63.17).
@@ -158,7 +158,7 @@ Giờ theo múi giờ của chi nhánh đầu tiên, dạng `dd/MM/yyyy HH:mm`; 
 
 ## Thử trong Scalar
 
-Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-may` và `la-sen` như ở [Nhân sự](./staff.md#thử-trong-scalar); mỗi cơ sở có 60 dòng nhật ký, gồm đủ sáu mã ghi ngay, mỗi mã mười dòng: tám dòng mới nhất nằm trong 6 ngày trước lúc chạy `db:seed`, các dòng còn lại trải tới 264 ngày trước (`apps/api/src/openapi/examples/sample-audit-log.ts`). Nhật ký chỉ thêm, nên chạy lại `db:seed` không thêm dòng và `--reset` không xóa dòng nào. Danh sách ca nằm ở `apps/api/src/openapi/examples/audit-log.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Nhóm này chỉ đọc nên chạy ca nào, theo thứ tự nào cũng không đổi dữ liệu, trừ ca "Lọc người" cần id lấy ở ca "Danh sách người". "Mười tháng trước" là `2026-01-24` với đồng hồ của test; chạy trên dữ liệu seed lúc khác thì đổi `from` cho đúng.
+Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-may` và `la-sen` như ở [Nhân sự](./staff.md#thử-trong-scalar); mỗi cơ sở có 60 dòng nhật ký, gồm đủ sáu mã của Nhân sự và Dịch vụ, mỗi mã mười dòng (hai mã nghỉ phép không có dòng mẫu): tám dòng mới nhất nằm trong 6 ngày trước lúc chạy `db:seed`, các dòng còn lại trải tới 264 ngày trước (`apps/api/src/openapi/examples/sample-audit-log.ts`). Nhật ký chỉ thêm, nên chạy lại `db:seed` không thêm dòng và `--reset` không xóa dòng nào. Danh sách ca nằm ở `apps/api/src/openapi/examples/audit-log.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Nhóm này chỉ đọc nên chạy ca nào, theo thứ tự nào cũng không đổi dữ liệu, trừ ca "Lọc người" cần id lấy ở ca "Danh sách người". "Mười tháng trước" là `2026-01-24` với đồng hồ của test; chạy trên dữ liệu seed lúc khác thì đổi `from` cho đúng.
 
 | Ca | Endpoint | Đăng nhập là | Đầu vào | Kết quả |
 |---|---|---|---|---|

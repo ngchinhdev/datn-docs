@@ -25,6 +25,12 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 | Thông báo cho người duyệt khi có đơn mới | Số đơn chờ ở menu (BR-99.40) là đủ | |
 | Số ngày phép năm, loại nghỉ (phép năm, ốm) | Ngoài phạm vi đồ án | |
 
+## Hạn chế
+
+| Hạn chế | Hệ quả |
+|---|---|
+| Đơn chờ duyệt đã hết hạn (BR-99.12) vẫn là `pending` trong DB, nên vẫn giữ chỗ trong exclusion constraint `leave_requests_no_overlap` (BR-99.9) | Xin lại đúng khung giờ đã qua trong hôm nay (đơn 09:00–12:00 chưa ai duyệt, xin lại 09:00–12:00 lúc 13:00) bị 409 `LEAVE_OVERLAP` kèm `leaveRequestId` của đơn hết hạn. Khung giờ không chồng thì gửi được; người gửi rút đơn hết hạn (#4) thì gửi lại được |
+
 ## Khái niệm
 
 | Tên | Trong code | Nghĩa |
@@ -39,7 +45,7 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 | Hỏi ý khách | `consent` | Đề nghị gửi khách khi đổi người cho khách chọn đích danh, và mọi lần dời giờ (BR-99.24). Trạng thái `not_needed`, `asked`, `agreed`, `declined` |
 | Hạn trả lời | `answerBy` | Mốc khách phải trả lời (BR-99.26) |
 | Link trả lời | `replyToken` | Link ký trong thư hỏi ý, dùng một lần, mở trang MH-64 (BR-99.27) |
-| Thao tác đổi lịch | (tên chốt ở bước L2) | Module đổi người, dời giờ, hủy do cơ sở (BR-99.38) |
+| Thao tác đổi lịch | `AppointmentChanges` (`apps/api/src/appointment-changes/`) | Module đổi người (`swap`), dời giờ (`move`), hủy do cơ sở (`cancel`); trả `NOT_FREE`, `UNSKILLED` hoặc `GONE` (lịch không còn có mục của người đó, hay không còn đổi được) (BR-99.38) |
 
 ## Quy tắc
 
@@ -266,11 +272,11 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 
 ### Cách xử lý và hỏi ý (L2)
 
-Dữ liệu: Lan nghỉ 10/11 cả ngày; bốn lịch như bản vẽ `NghiPhepXuLy`: 12:00 Chị Hằng "Cắt dài" (`any`, Ghế 2), 13:00 Anh Kha "Cắt ngắn" (`any`, Ghế 3), 14:00 Chị Quyên "Nhuộm ngắn" (`chosen` Lan, có email, cọc 100.000), 17:30 Chị Lam "Gội sấy" (`any`, Giường gội 1). Mai trống 12:00 đến 17:00; Hùng trống 13:00–13:45 và 18:00 trở đi, bận 17:00–18:00.
+Dữ liệu: Lan nghỉ 10/11 cả ngày; bốn lịch như bản vẽ `NghiPhepXuLy`: 12:00 Chị Hằng "Cắt dài" (`any`, Ghế 2), 13:00 Anh Kha "Cắt ngắn" (`any`, Ghế 3), 14:00 Chị Quyên "Nhuộm ngắn" (`chosen` Lan, có email, cọc 100.000), 17:30 Chị Lam "Gội sấy" (`any`, Giường gội 1). Mai (cấp 2) hết ca lúc 17:00; Hùng (cấp 2) làm 10:00–20:00 và có Anh Bảo 17:00–18:00.
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-492 | Chủ cơ sở xem đơn của Lan | `GET` chi tiết | Bốn lịch theo giờ, mỗi lịch có `customer.hasEmail`, các mục (`staffChoice`, `mine`), `resources`, `totalVnd`, `depositVnd`, `handling` rỗng, `status = unhandled`, `suggestion`: lịch 12:00 gợi ý Mai (`swap`, Ghế 2); lịch 13:00 gợi ý Hùng; lịch 14:00 gợi ý Mai; lịch 17:30 không có `swap`, có `nearest` gồm 18:00 với Hùng và lý do; mọi gợi ý bỏ qua người có nghỉ phép trùng giờ | BR-99.17, BR-99.21, BR-99.22 | L2 |
+| AC-492 | Chủ cơ sở xem đơn của Lan | `GET` chi tiết | Bốn lịch theo giờ, mỗi lịch có `customer.hasEmail`, các mục (`staffChoice`, `mine`), `resources`, `totalVnd`, `depositVnd`, `handling` rỗng, `status = unhandled`, `suggestion`: lịch 12:00, 13:00 và 14:00 gợi ý Mai (`swap`, cùng cấp với Hùng nhưng ít phút bận hơn; kèm Ghế 2, Ghế 3, và Ghế 2 với Giường gội 1); lịch 17:30 không có `swap`, `reason` là "Không ai trống lúc 17:30.", `moves` đầu tiên là 18:00 với Hùng; `candidates` không có Lan; `moves` là năm giờ gần giờ hẹn nhất, giờ sớm hơn đứng trước khi cách đều; mọi gợi ý bỏ qua người có nghỉ phép trùng giờ | BR-99.17, BR-99.21, BR-99.22 | L2 |
 | AC-493 | Lịch 12:00 của Chị Hằng (`any`) | `PUT` handling `swap` sang Mai không kèm `consent`; kèm `consent` | 200, `consent = not_needed`; `appointment_items.staff_resource_id` vẫn là Lan, `resource_bookings` chưa đổi; có `consent` thì 400 `INVALID_VALUE` ở `consent` | BR-99.20, BR-99.24 | L2 |
 | AC-494 | Lịch 14:00 của Chị Quyên (`chosen` Lan) | `PUT` `swap` sang Mai không kèm `consent`; kèm `{by:'email'}`; chọn lại kèm `{by:'phone', note:'…'}`; `note` rỗng; `note` 201 ký tự | 400 `REQUIRED` ở `consent`; 200 `consent = asked`, `askedAt` là `Clock`, `answerBy` là 08/11 09:40 nếu hỏi lúc 07/11 09:40; 200 `consent = agreed`, `answeredVia = phone`, người ghi nhận; 400 `REQUIRED`; 400 `TOO_LONG` | BR-99.24, BR-99.25, BR-99.26 | L2 |
 | AC-495 | Lịch 17:30 (`any`) | `PUT` `move` sang 18:00 Hùng không kèm `consent`; kèm `{by:'email'}`; `startsAt` ngày khác; `startsAt` ngoài giờ hợp lệ | 400 ở `consent`; 200 `asked`; 400 `INVALID_VALUE` ở `startsAt`; 409 `LEAVE_HANDLING_INVALID` với `reason = NOT_FREE`; dời giờ cần hỏi ý kể cả khách "Bất kỳ ai" | BR-99.22, BR-99.24 | L2 |
@@ -279,7 +285,7 @@ Dữ liệu: Lan nghỉ 10/11 cả ngày; bốn lịch như bản vẽ `NghiPhep
 | AC-498 | Lịch 12:00 đã chọn đổi sang Mai; Mai trống 12:30 trên lịch thật | `PUT` lịch 13:00 `move` sang 12:30 cho Mai kèm `{by:'email'}`; hoàn tác cách của lịch 12:00 rồi `PUT` lại như trên | Lần đầu 409 `LEAVE_HANDLING_INVALID` `NOT_FREE` (Mai đã nhận lịch 12:00 theo kế hoạch); lần sau 200 | BR-99.21 | L2 |
 | AC-499 | Lịch có cách `asked` (link cũ) | `PUT` chọn lại cách khác; `DELETE`; mở link cũ | Sau `PUT` chọn lại, và sau `DELETE`: link cũ 410 `REPLY_LINK_INVALID`; hỏi ý lại có `asked_at` mới và link mới; `DELETE` trả 204, lịch trở về chưa xử lý; `DELETE` lịch không có cách xử lý: 404 | BR-99.20, BR-99.28 | L2 |
 | AC-500 | Lịch lúc 10/11 14:00 | Hỏi lúc 07/11 09:40; lúc 10/11 09:00; lúc 10/11 12:30; lúc 10/11 12:00 đúng | `answerBy` = 08/11 09:40 (24 giờ sau); 10/11 12:00 (2 giờ trước giờ hẹn, sớm hơn 24 giờ sau); lần ba hạn 12:00 đã qua: 409 `LEAVE_ASK_TOO_LATE`; lần bốn hạn bằng lúc gửi: 409 `LEAVE_ASK_TOO_LATE` | BR-99.26 | L2 |
-| AC-501 | Lịch `asked` với `answerBy` 08/11 09:40 | `GET` chi tiết lúc 08/11 09:39; lúc 08/11 09:41; khách chưa trả lời | `consent = asked`, `overdue = false`; `overdue = true` (tính lúc đọc); lịch vẫn `confirmed` và còn người cũ; không job nào đổi trạng thái | BR-99.26 | L2 |
+| AC-501 | Lịch `asked` với `answerBy` 08/11 09:40 | `GET` chi tiết lúc 08/11 09:39; lúc 08/11 09:41; khách chưa trả lời | `status = waiting`; `status = overdue` (tính lúc đọc); lịch vẫn `confirmed` và còn người cũ; không job nào đổi trạng thái | BR-99.26 | L2 |
 | AC-502 | Khách của lịch không có email | `PUT` `swap` named kèm `{by:'email'}`; kèm `{by:'phone', note}` | 409 `LEAVE_NO_CUSTOMER_EMAIL`; 200 `agreed` | BR-99.25 | L2 |
 | AC-503 | Lịch `asked` | `POST .../consent` với `note`; thiếu `note`; lịch chưa `asked` (`not_needed`, `agreed`, `declined`) | 200 `agreed`, `answeredVia = phone`, `consentBy` là người gọi; 400 `REQUIRED`; 409 `LEAVE_CONSENT_NOT_ASKED`; ghi cả khi quá hạn | BR-99.25 | L2 |
 | AC-504 | Đơn đã `approved`, `rejected`, `withdrawn`, hoặc `expired` | `PUT`, `POST consent`, `DELETE` handling | 409 `LEAVE_NOT_PENDING` hoặc `LEAVE_ENDED`; không dòng ghi | BR-99.11, BR-99.12 | L2 |

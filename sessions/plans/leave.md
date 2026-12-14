@@ -88,11 +88,11 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Xong khi
 
-- [ ] Như L1.
-- [ ] AC-492 đến AC-530 có test, gồm phần `approve`, `reject` của AC-488.
-- [ ] Scalar chạy được các ca của #8 đến #14 theo thứ tự; thư hỏi ý có trong Mailpit, link mở được #13 và trả lời được bằng #14.
-- [ ] Duyệt `nghi-lan` đủ bốn cách xử lý: lịch thật đổi như AC-514, giá và `reschedule_count` không đổi, một dòng nhật ký.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Như L1.
+- [x] AC-492 đến AC-530 có test, gồm phần `approve`, `reject` của AC-488.
+- [x] Scalar chạy được các ca của #8 đến #14 theo thứ tự; thư hỏi ý có trong Mailpit, link mở được #13 và trả lời được bằng #14.
+- [x] Duyệt `nghi-lan` đủ bốn cách xử lý: lịch thật đổi như AC-514, giá và `reschedule_count` không đổi, một dòng nhật ký.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -184,6 +184,40 @@ Theo mục "Xong khi" của L1 trong kế hoạch. Mở hai PR kèm mục "Tự 
 ## Prompt L2
 
 ```text
+# Bước L2: API xử lý đơn nghỉ (AC-492 đến AC-530)
+
+Nhánh: `feat/leave-handling-api` (datn-saas), `docs/leave-l2` (datn-docs). Tách từ `main` sau khi #40 và #66 đã merge.
+
+Làm đúng mục **L2** của `sessions/plans/leave.md`. Căn cứ là `features/leave.md`, `api/leave.md` và ERD. Chỗ nào kế hoạch nói khác đặc tả thì làm theo đặc tả và báo lại trong PR.
+
+## Chú ý thêm
+- **Duyệt, #11 (BR-99.30):**
+  - Khóa đơn bằng `FOR UPDATE` trước. Sau đó khóa các tài nguyên liên quan theo thứ tự `id` để hai lần duyệt chạy cùng lúc không chờ chéo nhau.
+  - Tính lại danh sách lịch bị ảnh hưởng ngay trong transaction đó, kể cả lịch phát sinh sau khi người duyệt lập kế hoạch.
+  - Mỗi cách xử lý chạy trong một savepoint riêng. Nếu có cách hỏng: lùi về savepoint, xóa các cách hỏng, commit phần xóa đó, rồi trả 409 `LEAVE_HANDLING_FAILED`. Lúc này lịch thật không đổi gì.
+  - Viết test chứng minh phần lịch thật không đổi khi trả 409.
+- **Module đổi lịch (BR-99.38):**
+  - Không import gì từ `leave/`. Test riêng của module chỉ dùng lịch hẹn và tài nguyên, không cần đơn nghỉ.
+  - Giữ nguyên giá (BR-12).
+  - Đổi người hay dời giờ phải chuyển cả các đặt chỗ `prep`, `work` và tài nguyên đi kèm (ghế, giường) cho khớp.
+  - Exclusion constraint của `resource_bookings` là chốt chặn cuối cùng. Lỗi `23P01` đổi thành `NOT_FREE`.
+- **Link trả lời (BR-99.27):**
+  - So chữ ký bằng `timingSafeEqual`.
+  - Link sai, hết hạn hoặc đã trả lời thì #13 và #14 trả đúng các trạng thái `api/leave.md` ghi, không để lộ thông tin của cơ sở khác.
+  - Khóa HMAC thiếu hoặc ngắn ở production thì API không khởi động được.
+- **Thư:** mọi thư đi qua outbox trong cùng transaction với thay đổi. Không gửi thư trực tiếp từ service.
+- **Hạn chế:** ghi vào `features/leave.md` rằng đơn chờ duyệt đã hết hạn vẫn giữ chỗ trong exclusion constraint (BR-99.9), nên xin lại đúng khung giờ đã qua trong hôm nay sẽ bị 409.
+- **Sửa nhỏ:** comment ở `booking/domain/leave.ts` đang nhắc `liveLeave`, sửa thành `holdsAt`.
+- **Cô lập:** mọi truy vấn qua `ofTenant`. Bảng mới có RLS ENABLE và FORCE. Thêm #8 đến #14 vào bảng ca cô lập. Chạy bộ kiểm AC-427.
+
+## Docs (`docs/leave-l2`)
+- Dán prompt này vào mục "Prompt" của L2 trong `plans/leave.md` và tích "Xong khi".
+- Chạy `pnpm sync:openapi`. Thêm link "Tham chiếu" cho #8 đến #14.
+- Sửa `features/audit-log.md` và `api/audit-log.md` theo kế hoạch. Thêm mục "Hạn chế" ở `features/leave.md`.
+- Thêm một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+Theo mục "Xong khi" của L2 trong kế hoạch, cộng thêm: chạy `pnpm test:e2e` trên máy và ghi kết quả vào PR. Mở hai PR kèm mục "Tự quyết", không tự merge.
 ```
 
 ## Prompt L3
