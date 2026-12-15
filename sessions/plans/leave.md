@@ -19,7 +19,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | L1 | `datn-saas`, `feat/leave-requests-api`; `datn-docs`, `docs/leave-l1` | API đơn nghỉ: migration `leave_requests` (RLS, FORCE), gửi, rút, đọc; tính lịch bị ảnh hưởng; trừ và chặn khoảng nghỉ trong giờ trống (`subtractLeave`); trường `leave` của Xếp ca #1; gỡ và ngừng nhận khách rút đơn chờ; dữ liệu mẫu có lịch hẹn và đơn; bảng ca cô lập | AC-471 đến AC-491 |
 | L2 | `datn-saas`, `feat/leave-handling-api`; `datn-docs`, `docs/leave-l2` | API xử lý: migration `leave_handlings`, lưu cách xử lý, gợi ý người hoặc giờ, hỏi ý khách (email, link ký, trang trả lời, ghi nhận), duyệt và từ chối kèm kiểm lại, module thao tác đổi lịch, thư, nhật ký | AC-492 đến AC-530 |
 | L3 | `datn-saas`, `feat/leave-web-review`; `datn-docs`, `docs/leave-l3` | Web: MH-39 và MH-40 theo bản vẽ, mục "Nghỉ phép" ở menu đếm số đơn chờ, ô "Nghỉ phép" của MH-38, Playwright với axe | AC-531 đến AC-539, AC-547, AC-548 |
-| L4 | `datn-saas`, `feat/leave-staff-web`; `datn-docs`, `docs/leave-l4` | Web: MH-36 cho kỹ thuật viên và người có cột lịch, trang khách trả lời MH-64, Playwright với axe | AC-540 đến AC-546 |
+| L4 | `datn-saas`, `feat/leave-web-staff`; `datn-docs`, `docs/leave-l4` | Web: MH-36 cho kỹ thuật viên và người có cột lịch, trang khách trả lời MH-64, Playwright với axe; số điện thoại khách ở #7 (`customer.phone`) và nút "Gọi khách" của MH-40 | AC-540 đến AC-546, AC-549, AC-550 |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Mỗi bước mở hai PR (mỗi repo một PR), không tự merge. Bước thêm hay đổi API thì chạy `pnpm sync:openapi` ở `datn-docs`, thêm link "Tham chiếu" vào `api/leave.md` cho các endpoint của bước, commit cùng PR.
 
@@ -130,16 +130,17 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 ### Việc
 
 - MH-36 ở `/app/[slug]/my/time-off` theo `screens/leave.md` và `KtvXinNghi.dc.html`: dải ngày kèm "Ngày khác", cả ngày và vài giờ, lý do có bộ đếm, khối xem trước (API #2), "Gửi đơn", "Đơn của bạn" với "Rút đơn". Hàm đổi ngày giờ lấy từ `@datn/shared`. Mục "Xin nghỉ" ở menu cho thành viên có cột lịch (thanh tab dưới của kỹ thuật viên); thành viên không có cột lịch thấy 403.
-- MH-64 ở route group trang khách, `/(site)/[tenant]/reply/[token]` (`proxy.ts` rewrite từ tên miền con), gọi API #13, #14 qua `/api/*` cùng origin, `noindex`, bảy trạng thái của bảng "Trạng thái", không đăng nhập.
+- MH-64 ở `app/(site)/site/[tenant]/reply/[token]` (`proxy.ts` rewrite từ tên miền con), ngoài khung `(storefront)` của trang đặt lịch để cơ sở dùng thử hay hết gói vẫn trả lời được; gọi API #13, #14 qua `/api/*` cùng origin, `noindex` và `referrer` là `no-referrer` (thẻ meta và header), các trạng thái của bảng "Trạng thái", không đăng nhập.
+- Số điện thoại khách: #7 trả `customer.phone` (hồ sơ, rồi số khách ghi lúc đặt, hay `null`); MH-40 có liên kết `tel:` "Gọi khách" khi có số. Test API và test thành phần; `api/leave.md` #7.
 - Playwright với axe (AC-546): MH-36 (form, lỗi, danh sách đơn) và MH-64 (mọi trạng thái) ở 1440×900 và 390×844, sáng và tối. e2e lấy link hỏi ý từ API test hoặc Mailpit, không từ log.
 - **So với bản vẽ:** `e2e/leave-staff-shots.spec.ts` chụp MH-36 ở 390×844, so với `KtvXinNghi.dc.html`; MH-64 không có bản vẽ nên chỉ kiểm bố cục, khoảng cách, chữ bị cắt.
 
 ### Xong khi
 
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
-- [ ] AC-540 đến AC-546 có test.
-- [ ] Đi hết MH-36 và MH-64 ở 390×844 và 1440×900, hai theme, hai ngôn ngữ.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
+- [x] AC-540 đến AC-546 có test.
+- [x] Đi hết MH-36 và MH-64 ở 390×844 và 1440×900, hai theme, hai ngôn ngữ.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -258,6 +259,36 @@ Làm đủ mục "Xong khi" của L3 trong kế hoạch, trong đó có `pnpm te
 ## Prompt L4
 
 ```text
+# Bước L4: Web xin nghỉ và trang khách trả lời (MH-36, MH-64, AC-540 đến AC-546)
+
+Nhánh: `feat/leave-web-staff` (datn-saas), `docs/leave-l4` (datn-docs). Tách từ `main` sau khi #42 và #68 đã merge.
+
+Làm đúng mục **L4** của `sessions/plans/leave.md`. Căn cứ là `screens/leave.md`, `features/leave.md`, `api/leave.md` và bản vẽ `KtvXinNghi.dc.html`. Đọc `apps/web/AGENTS.md` trước khi sửa `apps/web`. Chỗ nào kế hoạch nói khác đặc tả thì làm theo đặc tả và báo lại trong PR.
+
+## Chú ý thêm
+- **Số điện thoại khách ở #7 (quyết định BA):**
+  - Thêm `customer.phone` (có thể `null`) vào mỗi lịch hẹn trong câu trả lời của #7. Chỉ chủ cơ sở và quản lý gọi được #7, nên không cần quyền mới.
+  - Ở MH-40, nút "Gọi khách" là link `tel:` và chỉ hiện khi có số.
+  - Viết test API (có số, không có số) và test thành phần của MH-40.
+  - Docs: cập nhật `api/leave.md` #7 và chạy `pnpm sync:openapi`. Xóa dòng "Gọi khách" ở mục "Hạn chế" của `features/leave.md`.
+- **MH-36:**
+  - Đổi ngày giờ bằng hàm của `@datn/shared`, không tự tính múi giờ ở web.
+  - Kiểm trước ở web theo đúng schema của API #1: cả ngày tối đa 14 ngày, vài giờ thì bước 15 phút, ngày đầu không quá 12 tuần tới. Lỗi 409 từ server, như `LEAVE_OVERLAP`, vẫn phải có câu riêng.
+  - Khối xem trước gọi API #2 có debounce và hủy request cũ bằng `signal`.
+- **MH-64 (trang khách):**
+  - Trang công khai, `noindex`, không cần đăng nhập. Gọi #13 và #14 qua `/api/*` cùng origin, theo cách các trang khách khác đang làm.
+  - Token chỉ nằm trong đường dẫn: không ghi vào log, không gửi sang analytics, không để lộ qua `Referer` (đặt `referrer` là `no-referrer`).
+  - Đủ bảy trạng thái của bảng "Trạng thái". Khi bấm "Đồng ý" mà nhận 409 (đã trả lời ở tab khác) thì tải lại và hiện trạng thái mới, không báo lỗi chung chung.
+- **e2e:** lấy link hỏi ý từ Mailpit hoặc API test, không lấy từ log. Chạy cả hai câu trả lời "Đồng ý" và "Không đồng ý", cộng một link sai.
+- **So với bản vẽ:** chạy `leave-staff-shots` ở 390×844 và 1440×900, cả sáng lẫn tối. Mở từng ảnh để so, sửa hết chỗ lệch trước khi báo xong.
+
+## Docs (`docs/leave-l4`)
+- Dán prompt này vào mục "Prompt" của L4 trong `plans/leave.md` và tích "Xong khi".
+- Cập nhật `api/leave.md` #7 và mục "Hạn chế" như trên. Chạy `pnpm build` trước khi mở PR.
+- Thêm một mục vào `sessions/progress/2026-12.md`. Nếu L4 là bước cuối thì ghi cả việc đóng tính năng nghỉ phép.
+
+## Xong khi
+Làm đủ mục "Xong khi" của L4 trong kế hoạch, trong đó có `pnpm test:e2e` chạy trên máy và ghi kết quả vào PR. Mở hai PR kèm mục "Tự quyết", không tự merge.
 ```
 
 ## Việc ngoài kế hoạch, chờ quyết định

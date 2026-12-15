@@ -171,7 +171,7 @@ Danh sách lịch là `ul` với tên cho trình đọc màn hình ("Lịch bị
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
 | 1 | Tiêu đề, dòng dưới | `h1`, chữ | "Xin nghỉ"; "{Tên hiển thị} · quản lý duyệt sau khi xử lý xong lịch của bạn" |
-| 2 | Ngày nghỉ | Nhóm `fieldset`, dải ngày (`sp-dates`), "Ngày khác" | Bảy ngày từ hôm nay; bấm một ngày rồi ngày thứ hai để chọn khoảng, ngày thứ ba bắt đầu lại. Ngày chi nhánh đóng cửa có nhãn "Đóng cửa" nhưng chọn được. "Ngày khác" mở hộp có hai ô ngày "Từ ngày", "Đến ngày", nút "Áp dụng"; ngày nhỏ nhất là hôm nay, lớn nhất hôm nay cộng 84 ngày; khoảng tối đa 14 ngày. Chữ hướng dẫn "Nghỉ nhiều ngày: chọn ngày đầu rồi ngày cuối." |
+| 2 | Ngày nghỉ | Nhóm `fieldset`, dải ngày (`sp-dates`), "Ngày khác" | Bảy ngày từ hôm nay; bấm một ngày rồi ngày thứ hai để chọn khoảng, ngày thứ ba bắt đầu lại. Dải không đánh dấu ngày chi nhánh đóng cửa, vì người xin nghỉ không đọc được giờ mở cửa; ngày đó vẫn chọn được (BR-99.8). "Ngày khác" mở hộp có hai ô ngày "Từ ngày", "Đến ngày", nút "Áp dụng"; ngày nhỏ nhất là hôm nay, lớn nhất hôm nay cộng 84 ngày; khoảng tối đa 14 ngày. Chữ hướng dẫn "Nghỉ nhiều ngày: chọn ngày đầu rồi ngày cuối." |
 | 3 | Thời gian nghỉ | Nút chọn một (`sp-segmented`) | "Cả ngày" (mặc định), "Vài giờ". "Vài giờ" chỉ nhận một ngày: đang chọn nhiều ngày thì giữ ngày đầu và hiện "Nghỉ vài giờ chỉ chọn một ngày." |
 | 4 | Từ, Đến | Hai ô chọn giờ | Chỉ khi "Vài giờ". Bước 15 phút, từ `00:00` đến `24:00`; mặc định `14:00` và `17:00` |
 | 5 | Lý do | `textarea` 2 dòng, bộ đếm `{n}/200` | Chữ phụ "Quản lý và chủ cơ sở thấy lý do; khách không thấy." |

@@ -49024,12 +49024,18 @@
                               },
                               "hasEmail": {
                                 "type": "boolean"
+                              },
+                              "phone": {
+                                "nullable": true,
+                                "example": "+84901000003",
+                                "type": "string"
                               }
                             },
                             "required": [
                               "id",
                               "name",
-                              "hasEmail"
+                              "hasEmail",
+                              "phone"
                             ],
                             "additionalProperties": false
                           },
@@ -49391,7 +49397,8 @@
                           "customer": {
                             "id": "01930000-0000-7000-8000-000000000801",
                             "name": "Chị Hằng",
-                            "hasEmail": true
+                            "hasEmail": true,
+                            "phone": "+84901000001"
                           },
                           "items": [
                             {
@@ -49477,7 +49484,8 @@
                           "customer": {
                             "id": "01930000-0000-7000-8000-000000000802",
                             "name": "Anh Kha",
-                            "hasEmail": true
+                            "hasEmail": true,
+                            "phone": "+84901000002"
                           },
                           "items": [
                             {
@@ -49563,7 +49571,8 @@
                           "customer": {
                             "id": "01930000-0000-7000-8000-000000000803",
                             "name": "Chị Quyên",
-                            "hasEmail": true
+                            "hasEmail": true,
+                            "phone": "+84901000003"
                           },
                           "items": [
                             {
@@ -49653,7 +49662,8 @@
                           "customer": {
                             "id": "01930000-0000-7000-8000-000000000804",
                             "name": "Chị Lam",
-                            "hasEmail": true
+                            "hasEmail": true,
+                            "phone": "+84901000004"
                           },
                           "items": [
                             {

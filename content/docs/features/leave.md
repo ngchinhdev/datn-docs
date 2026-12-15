@@ -31,7 +31,6 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 |---|---|
 | Đơn chờ duyệt đã hết hạn (BR-99.12) vẫn là `pending` trong DB, nên vẫn giữ chỗ trong exclusion constraint `leave_requests_no_overlap` (BR-99.9) | Xin lại đúng khung giờ đã qua trong hôm nay (đơn 09:00–12:00 chưa ai duyệt, xin lại 09:00–12:00 lúc 13:00) bị 409 `LEAVE_OVERLAP` kèm `leaveRequestId` của đơn hết hạn. Khung giờ không chồng thì gửi được; người gửi rút đơn hết hạn (#4) thì gửi lại được |
 | Duyệt (#11) khóa đơn rồi các tài nguyên của chi nhánh theo thứ tự `id` (BR-99.30), nhưng một thao tác khác (giữ chỗ, lưu ca) lấy các khóa theo thứ tự khác vẫn có thể khóa chéo với nó | Postgres hủy một trong hai (`40P01`). Nếu là lần duyệt thì 409 `LEAVE_APPROVE_RETRY`, không áp gì, và MH-40 nói "Thử duyệt lại sau giây lát"; duyệt lại thì được |
-| Chi tiết đơn (#7) không trả số điện thoại của khách | MH-40 không vẽ nút "Gọi khách" (nút ẩn khi không có số, [Nghỉ phép](../screens/leave.md#các-trạng-thái-của-một-lịch)); người duyệt gọi bằng số khách đã biết rồi ghi nhận |
 
 ## Khái niệm
 
@@ -88,7 +87,7 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 |---|---|
 | BR-99.17 | Lịch bị ảnh hưởng là lịch hẹn ở trạng thái `confirmed`, `awaiting_deposit` hoặc `checked_in`, có mục của người nghỉ mà một đặt chỗ `active` loại `prep` hoặc `work` của người đó chạm khoảng nghỉ (giao khác rỗng; khoảng nửa mở nên chạm đầu cuối không tính). Đoạn Chờ và Dọn dẹp, lịch đã hủy, `held`, `in_service`, `completed`, `no_show`, `expired` không tính. Lịch chung nhiều mục chỉ tính một lần |
 | BR-99.18 | Số lịch bị ảnh hưởng tính **lúc đọc** cho đơn chờ duyệt; lịch mới phát sinh (như giữ chỗ lập trước khi gửi đơn rồi xác nhận sau) và lịch khách tự hủy hay tự đổi vào hoặc ra khỏi danh sách ở lần đọc kế. Đơn đã duyệt hoặc từ chối giữ số chốt lúc quyết (`affected_count`); đơn đã rút không có số |
-| BR-99.19 | Giữ chỗ (`held`, còn hạn, BR-07) chạm khoảng nghỉ không phải lịch bị ảnh hưởng, nhưng chặn duyệt tới khi giữ chỗ được xác nhận (thành lịch bị ảnh hưởng chưa xử lý) hoặc hết hạn (BR-99.29). Xem trước ở MH-36 dùng cùng phép tính, không kèm số điện thoại của khách (BR-36) |
+| BR-99.19 | Giữ chỗ (`held`, còn hạn, BR-07) chạm khoảng nghỉ không phải lịch bị ảnh hưởng, nhưng chặn duyệt tới khi giữ chỗ được xác nhận (thành lịch bị ảnh hưởng chưa xử lý) hoặc hết hạn (BR-99.29). Xem trước ở MH-36 dùng cùng phép tính, không kèm số điện thoại của khách (BR-36). Chi tiết đơn (#7), chỉ chủ cơ sở và quản lý gọi được, trả kèm số điện thoại của khách để MH-40 có nút "Gọi khách" |
 
 ### Cách xử lý từng lịch (BR-99.20 đến BR-99.28)
 
@@ -350,6 +349,8 @@ Dữ liệu: Lan nghỉ 10/11 cả ngày; bốn lịch như bản vẽ `NghiPhep
 | AC-546 | MH-36 và MH-64; 390×844 và 1440×900; sáng và tối | Playwright với axe | Không vi phạm mức nghiêm trọng; hộp chọn ngày bẫy tiêu điểm và đóng bằng Esc | BR-99.27 | L4 |
 | AC-547 | Lan có đơn `pending` cả ngày 10/11, Mai có đơn `approved` 09:00–12:00 ngày 12/11 | Chủ cơ sở mở Xếp ca (MH-38) tuần có 10/11 và 12/11 | Ô của Lan ngày 10/11 là "Nghỉ phép" kèm nhãn "Chờ duyệt" và các khung ca còn hiện; ô của Mai ngày 12/11 hiện "Nghỉ 09:00–12:00" kèm khung ca; dòng "không ai trực" của 12/11 trừ giờ của Mai, của 10/11 không trừ giờ của Lan | BR-99.14, BR-99.39 | L3 |
 | AC-548 | Đơn của Lan đã xử lý đủ; một thao tác khác giữ các tài nguyên của chi nhánh rồi xin khóa đơn, trong khi `approve` giữ đơn và đang chờ các tài nguyên | `POST approve` | Postgres hủy lần duyệt (`40P01`): 409 `LEAVE_APPROVE_RETRY`; không dòng nào đổi, cách xử lý còn nguyên, đơn vẫn `pending`; thao tác kia xong thì duyệt lại: 200 | BR-99.30 | L3 |
+| AC-549 | Đơn của Lan; Chị Hằng không có số trong hồ sơ nhưng có số ghi lúc đặt, Anh Kha không có số ở đâu, hai khách còn lại có số trong hồ sơ | Chủ cơ sở `GET` chi tiết đơn (#7); Lan `GET` xem trước (#2) | #7: `customer.phone` là số ghi lúc đặt của Chị Hằng, `null` của Anh Kha, số trong hồ sơ của hai người kia; #2: `customer` chỉ có `name`, `hasEmail` | BR-99.19 | L4 |
+| AC-550 | Chi tiết đơn có lịch đã hỏi ý (chờ, quá hạn) và lịch của khách chưa có email; khách có số và khách không có số | Mở MH-40 | Lịch của khách có số có liên kết `tel:` "Gọi khách {Tên}" đứng trước "Ghi nhận khách đồng ý"; lịch của khách không có số không có liên kết | BR-99.19, BR-99.25 | L4 |
 
 ## Liên quan
 
