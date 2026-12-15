@@ -21,7 +21,7 @@ Mười hai endpoint đầu có `{slug}` trong đường dẫn (`/v1/tenants/{sl
 | 8 | `PUT /v1/tenants/{slug}/leave-requests/{id}/handlings/{appointmentId}` | owner, manager | 200 | `LEAVE_NOT_PENDING`, `LEAVE_ENDED`, `LEAVE_OWN_REQUEST`, `LEAVE_HANDLING_INVALID`, `LEAVE_NO_CUSTOMER_EMAIL`, `LEAVE_ASK_TOO_LATE` | BR-99.20 đến 99.26 |
 | 9 | `POST /v1/tenants/{slug}/leave-requests/{id}/handlings/{appointmentId}/consent` | owner, manager | 200 | `LEAVE_NOT_PENDING`, `LEAVE_ENDED`, `LEAVE_OWN_REQUEST`, `LEAVE_CONSENT_NOT_ASKED` | BR-99.25 |
 | 10 | `DELETE /v1/tenants/{slug}/leave-requests/{id}/handlings/{appointmentId}` | owner, manager | 204 | `LEAVE_NOT_PENDING`, `LEAVE_ENDED`, `LEAVE_OWN_REQUEST` | BR-99.28 |
-| 11 | `POST /v1/tenants/{slug}/leave-requests/{id}/approve` | owner, manager | 200 | `LEAVE_NOT_PENDING`, `LEAVE_ENDED`, `LEAVE_OWN_REQUEST`, `LEAVE_NOT_READY`, `LEAVE_HANDLING_FAILED` | BR-99.29 đến 99.33 |
+| 11 | `POST /v1/tenants/{slug}/leave-requests/{id}/approve` | owner, manager | 200 | `LEAVE_NOT_PENDING`, `LEAVE_ENDED`, `LEAVE_OWN_REQUEST`, `LEAVE_NOT_READY`, `LEAVE_HANDLING_FAILED`, `LEAVE_APPROVE_RETRY` | BR-99.29 đến 99.33 |
 | 12 | `POST /v1/tenants/{slug}/leave-requests/{id}/reject` | owner, manager | 200 | `LEAVE_NOT_PENDING`, `LEAVE_ENDED`, `LEAVE_OWN_REQUEST` | BR-99.34, 99.35 |
 | 13 | `GET /v1/sites/{slug}/replies/{token}` | Không đăng nhập | 200 | `REPLY_LINK_INVALID` | BR-99.27 |
 | 14 | `POST /v1/sites/{slug}/replies/{token}` | Không đăng nhập | 200 | `REPLY_LINK_INVALID`, `REPLY_NOT_OPEN` | BR-99.27 |
@@ -59,6 +59,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 | 409 | `LEAVE_CONSENT_NOT_ASKED` | | Ghi nhận khách đồng ý cho lịch không ở trạng thái đang hỏi (BR-99.25). `detail`: "Lịch này chưa gửi hỏi ý khách." |
 | 409 | `LEAVE_NOT_READY` | `appointments` | Duyệt khi còn lịch chưa xử lý (BR-99.29). Mỗi phần tử `{ appointmentId, reason }`, `reason` là `UNHANDLED`, `AWAITING_CUSTOMER`, `DECLINED`, `HOLDING`. `detail`: "Còn lịch chưa xử lý xong." |
 | 409 | `LEAVE_HANDLING_FAILED` | `appointments` | Lúc duyệt, cách xử lý không còn hợp lệ (BR-99.30). Mỗi phần tử `{ appointmentId, reason }`, `reason` là `UNSKILLED`, `NOT_FREE`, `CHANGED` (lịch đã đổi hoặc hủy). Các lịch đó đã trở về chưa xử lý. `detail`: "Có lịch không còn xử lý được theo cách đã chọn." |
+| 409 | `LEAVE_APPROVE_RETRY` | | Postgres hủy lần duyệt để gỡ khóa chéo với một thao tác khác (`40P01`, BR-99.30). Không áp gì, không xóa cách xử lý nào; gửi lại được. `detail`: "Có thao tác khác đang xử lý cùng lúc. Thử duyệt lại sau giây lát." |
 | 410 | `REPLY_LINK_INVALID` | | Link trả lời sai chữ ký, không có, đã bị thay hoặc hủy (BR-99.27). `detail`: "Link không còn dùng được." |
 | 409 | `REPLY_NOT_OPEN` | `state` | Trả lời khi đề nghị không còn mở: `answered`, `expired`, `closed` (BR-99.27). `detail`: "Đề nghị này không còn nhận trả lời." |
 
@@ -332,6 +333,7 @@ Không có thân. Các bước (BR-99.29 đến BR-99.32), sau các bước chun
 2. Tính lại lịch bị ảnh hưởng, kể cả giữ chỗ còn hạn (BR-99.19), và đọc kế hoạch. Có lịch chưa có cách xử lý, cách `asked` hay `declined`, hoặc giữ chỗ: hủy transaction, **409** `LEAVE_NOT_READY` kèm `appointments`.
 3. Khóa `resources` liên quan theo thứ tự `id` (`FOR NO KEY UPDATE`). Với từng cách xử lý, theo giờ của lịch rồi `id`, trong một savepoint: kiểm `checkStart` trên dữ liệu hiện tại và ghi (đổi người, dời giờ, hủy, BR-99.38). Vi phạm `resource_bookings_no_overlap` hay `checkStart` báo không được: ghi nhận lịch đó là hỏng với `reason` tương ứng, tiếp tục các lịch còn lại. Lịch trong kế hoạch mà không còn bị ảnh hưởng (khách đã hủy hoặc đổi) bị bỏ qua, không phải lỗi (BR-99.33).
 4. Có lịch hỏng: lùi mọi thay đổi của bước 3, xóa các dòng `leave_handlings` của những lịch hỏng, commit, trả **409** `LEAVE_HANDLING_FAILED` kèm `appointments`.
+   Postgres hủy transaction để gỡ khóa chéo (`40P01`) ở bất kỳ bước nào: không có gì được ghi, trả **409** `LEAVE_APPROVE_RETRY`.
 5. Không có lịch hỏng: đặt `approved`, `decided_by`, `decided_at`, `affected_count`; ghi `audit_logs` `leave.approved`; ghi sự kiện outbox `leave.approved` (thư, BR-99.36). Commit.
 
 Trả về 200:

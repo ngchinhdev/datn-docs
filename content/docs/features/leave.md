@@ -30,6 +30,8 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 | Hạn chế | Hệ quả |
 |---|---|
 | Đơn chờ duyệt đã hết hạn (BR-99.12) vẫn là `pending` trong DB, nên vẫn giữ chỗ trong exclusion constraint `leave_requests_no_overlap` (BR-99.9) | Xin lại đúng khung giờ đã qua trong hôm nay (đơn 09:00–12:00 chưa ai duyệt, xin lại 09:00–12:00 lúc 13:00) bị 409 `LEAVE_OVERLAP` kèm `leaveRequestId` của đơn hết hạn. Khung giờ không chồng thì gửi được; người gửi rút đơn hết hạn (#4) thì gửi lại được |
+| Duyệt (#11) khóa đơn rồi các tài nguyên của chi nhánh theo thứ tự `id` (BR-99.30), nhưng một thao tác khác (giữ chỗ, lưu ca) lấy các khóa theo thứ tự khác vẫn có thể khóa chéo với nó | Postgres hủy một trong hai (`40P01`). Nếu là lần duyệt thì 409 `LEAVE_APPROVE_RETRY`, không áp gì, và MH-40 nói "Thử duyệt lại sau giây lát"; duyệt lại thì được |
+| Chi tiết đơn (#7) không trả số điện thoại của khách | MH-40 không vẽ nút "Gọi khách" (nút ẩn khi không có số, [Nghỉ phép](../screens/leave.md#các-trạng-thái-của-một-lịch)); người duyệt gọi bằng số khách đã biết rồi ghi nhận |
 
 ## Khái niệm
 
@@ -107,7 +109,7 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 | Mã | Quy tắc |
 |---|---|
 | BR-99.29 | Chỉ duyệt được khi **mọi** lịch bị ảnh hưởng, tính lại lúc duyệt (kể cả lịch phát sinh sau khi người duyệt lập kế hoạch), có cách xử lý, và lịch cần hỏi ý đã `agreed`; không có giữ chỗ chạm khoảng nghỉ (BR-99.19). Thiếu: 409 `LEAVE_NOT_READY` kèm danh sách lịch và lý do `UNHANDLED`, `AWAITING_CUSTOMER`, `DECLINED`, `HOLDING`; không áp gì |
-| BR-99.30 | Duyệt chạy trong **một transaction** có khóa đơn (`FOR UPDATE`) và khóa các tài nguyên liên quan theo thứ tự `id`. Đơn không còn `pending`: 409 `LEAVE_NOT_PENDING`. Hệ thống kiểm lại từng cách xử lý theo thứ tự giờ của lịch, mỗi cách trong một savepoint, bằng `checkStart` và bằng việc ghi thử: exclusion constraint của `resource_bookings` (BR-01) báo trùng. Cách nào không còn hợp lệ (người đã bận, hết ca, mất kỹ năng, lịch đã đổi hay hủy) thì **không áp gì cả**: transaction bỏ mọi thay đổi, xóa cách xử lý của các lịch đó (trở về "chưa xử lý"), rồi commit và trả 409 `LEAVE_HANDLING_FAILED` kèm danh sách lịch và lý do `UNSKILLED`, `NOT_FREE`, `CHANGED` |
+| BR-99.30 | Duyệt chạy trong **một transaction** có khóa đơn (`FOR UPDATE`) và khóa các tài nguyên liên quan theo thứ tự `id`. Đơn không còn `pending`: 409 `LEAVE_NOT_PENDING`. Hệ thống kiểm lại từng cách xử lý theo thứ tự giờ của lịch, mỗi cách trong một savepoint, bằng `checkStart` và bằng việc ghi thử: exclusion constraint của `resource_bookings` (BR-01) báo trùng. Cách nào không còn hợp lệ (người đã bận, hết ca, mất kỹ năng, lịch đã đổi hay hủy) thì **không áp gì cả**: transaction bỏ mọi thay đổi, xóa cách xử lý của các lịch đó (trở về "chưa xử lý"), rồi commit và trả 409 `LEAVE_HANDLING_FAILED` kèm danh sách lịch và lý do `UNSKILLED`, `NOT_FREE`, `CHANGED`. Postgres hủy lần duyệt để gỡ khóa chéo với một thao tác khác (`40P01`) thì không áp gì và trả 409 `LEAVE_APPROVE_RETRY`; duyệt lại được |
 | BR-99.31 | Mọi cách hợp lệ thì áp cùng lúc trong transaction đó: đổi người (đổi `appointment_items.staff_resource_id`, thả các đặt chỗ cũ, ghi các đặt chỗ mới), dời giờ, hủy (BR-99.23); đơn thành `approved`, ghi `decided_by`, `decided_at`, `affected_count`. Cách xử lý của đơn đã duyệt giữ lại để xem, không sửa nữa |
 | BR-99.32 | Cùng transaction ghi nhật ký `leave.approved` (BR-99.37) và các sự kiện outbox để gửi thư (BR-99.36). Thư lỗi không làm duyệt lỗi; gửi lại theo BR-66 |
 | BR-99.33 | Lịch được xử lý khi duyệt không tạo thêm hỏi ý. Khách `agreed` mà trước lúc duyệt tự đổi hay hủy lịch (BR-08) thì lịch đó rời danh sách (BR-99.18) và cách xử lý của nó bị bỏ lúc duyệt |
@@ -347,6 +349,7 @@ Dữ liệu: Lan nghỉ 10/11 cả ngày; bốn lịch như bản vẽ `NghiPhep
 | AC-545 | Link hết hạn, đã trả lời, đã đóng, sai, API lỗi, 429, cơ sở bị khóa | Mở MH-64 | Đúng chữ ở [bảng trạng thái](../screens/leave.md#mh-64-khách-trả-lời-đề-nghị) kèm số điện thoại tiệm khi có; `noindex` | BR-99.26, BR-99.27 | L4 |
 | AC-546 | MH-36 và MH-64; 390×844 và 1440×900; sáng và tối | Playwright với axe | Không vi phạm mức nghiêm trọng; hộp chọn ngày bẫy tiêu điểm và đóng bằng Esc | BR-99.27 | L4 |
 | AC-547 | Lan có đơn `pending` cả ngày 10/11, Mai có đơn `approved` 09:00–12:00 ngày 12/11 | Chủ cơ sở mở Xếp ca (MH-38) tuần có 10/11 và 12/11 | Ô của Lan ngày 10/11 là "Nghỉ phép" kèm nhãn "Chờ duyệt" và các khung ca còn hiện; ô của Mai ngày 12/11 hiện "Nghỉ 09:00–12:00" kèm khung ca; dòng "không ai trực" của 12/11 trừ giờ của Mai, của 10/11 không trừ giờ của Lan | BR-99.14, BR-99.39 | L3 |
+| AC-548 | Đơn của Lan đã xử lý đủ; một thao tác khác giữ các tài nguyên của chi nhánh rồi xin khóa đơn, trong khi `approve` giữ đơn và đang chờ các tài nguyên | `POST approve` | Postgres hủy lần duyệt (`40P01`): 409 `LEAVE_APPROVE_RETRY`; không dòng nào đổi, cách xử lý còn nguyên, đơn vẫn `pending`; thao tác kia xong thì duyệt lại: 200 | BR-99.30 | L3 |
 
 ## Liên quan
 

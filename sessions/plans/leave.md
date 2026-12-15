@@ -2,7 +2,7 @@
 
 Đặc tả chính thức:
 
-- Quy tắc BR-99.1 đến 99.41, tiêu chí AC-471 đến AC-547: `content/docs/features/leave.md`
+- Quy tắc BR-99.1 đến 99.41, tiêu chí AC-471 đến AC-548: `content/docs/features/leave.md`
 - API: `content/docs/api/leave.md`; phần đổi ở `content/docs/api/shifts.md` (#1, trường `leave` của ô)
 - Màn hình: `content/docs/screens/leave.md` (MH-36, MH-39, MH-40, MH-64; bản vẽ `design/screens/KtvXinNghi.dc.html`, `NghiPhepDanhSach.dc.html`, `NghiPhepXuLy.dc.html`)
 - Bảng, ràng buộc, vòng đời: `content/docs/architecture/erd.md` (`leave_requests`, `leave_handlings`, mục 10 và 11); giờ trống: `content/docs/architecture/availability-algorithm.md` mục 2.3
@@ -18,7 +18,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | L0 | `datn-docs`, `docs/leave-l0` | Đặc tả: trang tính năng, API, màn hình MH-36, MH-39, MH-40, MH-64; sửa ERD, thuật toán giờ trống, các trang liên quan; kế hoạch này | |
 | L1 | `datn-saas`, `feat/leave-requests-api`; `datn-docs`, `docs/leave-l1` | API đơn nghỉ: migration `leave_requests` (RLS, FORCE), gửi, rút, đọc; tính lịch bị ảnh hưởng; trừ và chặn khoảng nghỉ trong giờ trống (`subtractLeave`); trường `leave` của Xếp ca #1; gỡ và ngừng nhận khách rút đơn chờ; dữ liệu mẫu có lịch hẹn và đơn; bảng ca cô lập | AC-471 đến AC-491 |
 | L2 | `datn-saas`, `feat/leave-handling-api`; `datn-docs`, `docs/leave-l2` | API xử lý: migration `leave_handlings`, lưu cách xử lý, gợi ý người hoặc giờ, hỏi ý khách (email, link ký, trang trả lời, ghi nhận), duyệt và từ chối kèm kiểm lại, module thao tác đổi lịch, thư, nhật ký | AC-492 đến AC-530 |
-| L3 | `datn-saas`, `feat/leave-manager-web`; `datn-docs`, `docs/leave-l3` | Web: MH-39 và MH-40 theo bản vẽ, mục "Nghỉ phép" ở menu đếm số đơn chờ, ô "Nghỉ phép" của MH-38, Playwright với axe | AC-531 đến AC-539, AC-547 |
+| L3 | `datn-saas`, `feat/leave-web-review`; `datn-docs`, `docs/leave-l3` | Web: MH-39 và MH-40 theo bản vẽ, mục "Nghỉ phép" ở menu đếm số đơn chờ, ô "Nghỉ phép" của MH-38, Playwright với axe | AC-531 đến AC-539, AC-547, AC-548 |
 | L4 | `datn-saas`, `feat/leave-staff-web`; `datn-docs`, `docs/leave-l4` | Web: MH-36 cho kỹ thuật viên và người có cột lịch, trang khách trả lời MH-64, Playwright với axe | AC-540 đến AC-546 |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Mỗi bước mở hai PR (mỗi repo một PR), không tự merge. Bước thêm hay đổi API thì chạy `pnpm sync:openapi` ở `datn-docs`, thêm link "Tham chiếu" vào `api/leave.md` cho các endpoint của bước, commit cùng PR.
@@ -114,10 +114,10 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Xong khi
 
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
-- [ ] AC-531 đến AC-539 và AC-547 có test.
-- [ ] Ảnh của `leave-shots` đã so với bản vẽ ở 390×844 và 1440×900.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
+- [x] AC-531 đến AC-539, AC-547 và AC-548 có test.
+- [x] Ảnh của `leave-shots` đã so với bản vẽ ở 390×844 và 1440×900.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
 
 ### Tự quyết (ghi vào PR)
 
@@ -223,6 +223,36 @@ Theo mục "Xong khi" của L2 trong kế hoạch, cộng thêm: chạy `pnpm te
 ## Prompt L3
 
 ```text
+# Bước L3: Web danh sách và xử lý đơn nghỉ (MH-39, MH-40, AC-531 đến AC-539, AC-547)
+
+Nhánh: `feat/leave-web-review` (datn-saas), `docs/leave-l3` (datn-docs). Tách từ `main` sau khi #41 và #67 đã merge.
+
+Làm đúng mục **L3** của `sessions/plans/leave.md`. Căn cứ là `screens/leave.md`, `features/leave.md`, `api/leave.md`, và bản vẽ `NghiPhepDanhSach.dc.html`, `NghiPhepXuLy.dc.html`. Đọc `apps/web/AGENTS.md` trước khi sửa `apps/web`. Chỗ nào kế hoạch nói khác đặc tả thì làm theo đặc tả và báo lại trong PR.
+
+## Chú ý thêm
+- **Dữ liệu:**
+  - Dùng schema và kiểu của `packages/shared` (`leave.ts`, `leave-handling.ts`), không tự khai lại kiểu ở web.
+  - Mọi chữ hiện ra đặt trong `messages/*.json`. Giờ hiển thị theo múi giờ của chi nhánh.
+- **Lỗi khi duyệt (#11):**
+  - `LEAVE_NOT_READY`: đánh dấu các lịch còn thiếu cách xử lý.
+  - `LEAVE_HANDLING_FAILED`: hiện lý do cho từng lịch hỏng. Server đã xóa cách xử lý của các lịch này, nên tải lại chi tiết để chúng hiện là "chưa xử lý".
+  - Mã nào cũng phải có chữ riêng, không gom vào một câu "Có lỗi".
+  - Kiểm bằng test MSW.
+- **Sau khi đổi dữ liệu:** duyệt, từ chối, lưu cách xử lý hay ghi nhận khách đồng ý xong thì làm mới chi tiết, danh sách và số đơn chờ ở menu (bằng `invalidateQueries`, không tải lại trang).
+- **Quyền:** lễ tân và kỹ thuật viên mở thẳng URL thì thấy 403 trong khung. Quản lý xem được đơn của chính mình nhưng không có thanh duyệt.
+- **e2e:** tạo cơ sở mới bằng đăng ký, có dữ liệu riêng và không dùng dữ liệu mẫu chung. Chạy đủ bốn kiểu xử lý (đổi người, dời giờ, hủy, hỏi ý khách qua link), sau đó duyệt một đơn và từ chối một đơn.
+- **So với bản vẽ:** chạy `leave-shots` ở 1440×900 và 390×844, cả sáng lẫn tối. Mở từng ảnh để so, sửa hết chỗ lệch trước khi báo xong.
+- **Sửa nhỏ ở API:**
+  - Trong `approve`, lỗi `40P01` (deadlock) đổi thành 409 với một mã có sẵn hoặc mã mới để người dùng "thử lại". Thêm test, hoặc giải thích trong PR vì sao không cần.
+  - Đồng thời ghi vào mục "Hạn chế" của `features/leave.md`.
+
+## Docs (`docs/leave-l3`)
+- Dán prompt này vào mục "Prompt" của L3 trong `plans/leave.md` và tích "Xong khi".
+- Đổi trạng thái MH-39 và MH-40 sang "đã làm" ở `screens/index.md`, nếu trang có cột trạng thái.
+- Thêm một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+Làm đủ mục "Xong khi" của L3 trong kế hoạch, trong đó có `pnpm test:e2e` chạy trên máy và ghi kết quả vào PR. Mở hai PR kèm mục "Tự quyết", không tự merge.
 ```
 
 ## Prompt L4
