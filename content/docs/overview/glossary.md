@@ -45,6 +45,15 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Giờ trống | `availableSlot` | Thời điểm bắt đầu mà mọi đoạn chiếm dụng của dịch vụ đều xếp được |
 | Giữ chỗ | `hold` | Các đoạn chiếm dụng tạm thời trong 10 phút khi khách đang hoàn tất đặt lịch |
 | Lịch hẹn | `appointment` | Một lần khách đến, có thể gồm nhiều dịch vụ |
+| Phiên bản lịch hẹn | `version` | Số nguyên của lịch hẹn, tăng mỗi lần ghi; thao tác ghi của lễ tân gửi số đã đọc, khác thì 409 `DESK_STALE` (BR-100.53) |
+| Kiểu xem lịch | `view` | `staff` (cột là nhân viên) hoặc `resources` (cột là ghế, giường, phòng); không trộn ([Lịch lễ tân](../features/front-desk.md), BR-100.6) |
+| Khoảng mờ | `unavailable` | Khoảng trong ngày mà một cột lịch không xếp được lịch mới: ngoài ca, ngoài giờ mở cửa, nghỉ phép, tạm ngưng (BR-100.9) |
+| Khoảng thả hợp lệ | `drop ranges` | Các khoảng giờ bắt đầu hợp lệ của mục đang kéo trên từng cột nhân viên, loại trừ chính lịch đó (BR-100.31) |
+| Khách lẻ | `contact_name = 'Khách lẻ'` | Lịch của khách vãng lai, không gắn hồ sơ khách, không số điện thoại (BR-30, BR-100.16) |
+| Đích danh | `staffChoice = 'chosen'` | Khách chọn đúng một người khi đặt; trái với "Bất kỳ ai" (`any`, BR-31) |
+| Câu hỏi đổi người | `appointment_question` | Đề nghị gửi khách khi mục đích danh đã đổi sang người khác; khách trả lời "Đồng ý" hoặc "Chọn lại giờ" bằng link ký, hoặc lễ tân ghi nhận qua điện thoại (BR-100.38) |
+| Dấu trên lịch | `marks` | "Chưa xác nhận đổi người" (`swap_unconfirmed`) và "Khách muốn đổi giờ" (`wants_other_time`), suy từ câu hỏi đổi người đang mở (BR-100.40) |
+| Sự kiện lịch đổi | `appointment.changed` | Sự kiện outbox rồi Socket.IO, chỉ mang id lịch, chi nhánh và ngày; phát sau commit (BR-100.58) |
 | Mục lịch hẹn | `appointmentItem` | Một dịch vụ cho một người trong lịch hẹn: người đặt, hoặc người đi cùng khi đặt nhóm (BR-19) |
 | Đặt chỗ tài nguyên | `resourceBooking` | Một đoạn chiếm dụng cụ thể trên một tài nguyên cụ thể; bảng có exclusion constraint |
 | Hóa đơn | `invoice` | Tạo khi lịch hoàn thành hoặc lễ tân bán lẻ |

@@ -295,6 +295,6 @@ Làm đủ mục "Xong khi" của L4 trong kế hoạch, trong đó có `pnpm te
 
 - Sửa mock cho khớp đặc tả: nút "Không đồng ý" thay "Chọn lại giờ" ở thư hỏi ý (`mock/emails.ts`), dời giờ phải hỏi ý, bỏ hai kiểu `rescheduled` và `customer_cancelled`, một đơn nhiều ngày thay mỗi ngày một đơn (`mock/leave.ts`, `time-off`, `my/time-off`), trang MH-64.
 - Hủy một kỳ nghỉ đã duyệt (người gửi hoặc người duyệt): cần quy tắc trả lại giờ và hoàn các lịch đã đổi.
-- Danh sách "Cần xếp lại" (bớt ca BR-96.16, giờ mở cửa BR-93.15, tạm ngưng BR-93.26 và BR-37, bỏ kỹ năng BR-95.24): dùng lại MH-40 và module thao tác đổi lịch; làm cùng lịch lễ tân.
+- Danh sách "Cần xếp lại" (bớt ca BR-96.16, giờ mở cửa BR-93.15, tạm ngưng BR-93.26 và BR-37, bỏ kỹ năng BR-95.24): dùng lại MH-40 và module thao tác đổi lịch; làm sau [lịch lễ tân](./front-desk.md).
 - Hoàn cọc 100% khi hủy vì nghỉ phép (BR-24): làm ở giai đoạn 4, đọc `appointments.cancelled_by = 'tenant'`.
-- Kéo thả đổi người và đổi giờ ở màn Lịch (BR-32): dùng module của L2.
+- Kéo thả đổi người và đổi giờ ở màn Lịch (BR-32): dùng module của L2; kế hoạch ở [lịch lễ tân](./front-desk.md).

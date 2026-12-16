@@ -75,7 +75,7 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 - [ ] Trang đặt lịch công khai: chọn chi nhánh, dịch vụ, nhân viên/"bất kỳ ai", giờ; OTP qua email ([kế hoạch](./booking-page.md))
 - [ ] Phân công "bất kỳ ai" theo quy tắc cấu hình
 - [ ] Chuỗi dịch vụ nối tiếp; đặt theo nhóm (nhiều người)
-- [ ] Lịch lễ tân realtime: xem theo nhân viên/tài nguyên, kéo thả có kiểm tra ràng buộc, khách vãng lai, check-in
+- [ ] Lịch lễ tân realtime: xem theo nhân viên/tài nguyên, kéo thả có kiểm tra ràng buộc, khách vãng lai, check-in (BR-30 đến BR-33, BR-100; MH-24, MH-26, MH-27, MH-28; [kế hoạch](./front-desk.md), bước F0 đến F4)
 - [ ] Đổi/hủy theo chính sách; đánh dấu không đến
 - [x] Nghỉ phép kèm xử lý lịch bị ảnh hưởng: đơn nghỉ, chặn và trừ giờ trống, đổi người, dời giờ, hủy, hỏi ý khách, duyệt (BR-11, BR-34, BR-99; MH-36, MH-39, MH-40, MH-64; [kế hoạch](./leave.md), bước L0 đến L4)
 

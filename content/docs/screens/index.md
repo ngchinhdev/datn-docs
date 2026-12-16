@@ -84,17 +84,17 @@ Route trong bảng là đường dẫn trên tên miền con của cơ sở (ví
 | MH-21 | Thông tin cá nhân | `/me/profile` | KH | 1 | Form | **Đã chọn.** Họ tên, số điện thoại, email; đồng ý nhận quảng cáo (BR-64) |
 | MH-22 | Khung chat đặt lịch | nổi trên MH-11, MH-12 | KH | 3 | Vẽ | **Đã chọn.** BT7, BR-92: hỏi giá, giờ; giữ chỗ rồi chuyển sang bước Thông tin liên hệ (OTP); "Gặp lễ tân"; hết lượt (BR-67); điện thoại toàn màn hình, máy tính khung góc phải |
 | MH-23 | Email gửi khách | | KH | 1 (OTP), 3 | Nhẹ | **Đã chọn.** Mã OTP, xác nhận lịch, nhắc 24h và 2h, đã đổi, đã hủy, đã hoàn tiền, hỏi ý đổi người hoặc dời giờ (BR-99.36) |
-| MH-64 | Khách trả lời đề nghị | `/reply/[token]` | KH | 1 | Nhẹ | **Đã chọn.** Link ký trong thư hỏi ý, không đăng nhập, dùng một lần: xem đề nghị đổi người hoặc dời giờ, "Đồng ý" hoặc "Không đồng ý" trước hạn trả lời; trạng thái hết hạn, đã trả lời, đã đóng, link sai (BR-33, BR-99.27). Mock chưa có. [Đặc tả](./leave.md) |
+| MH-64 | Khách trả lời đề nghị | `/reply/[token]` | KH | 1 | Nhẹ | **Đã chọn.** Link ký trong thư hỏi ý, không đăng nhập, dùng một lần: xem đề nghị đổi người hoặc dời giờ, "Đồng ý" hoặc "Không đồng ý" trước hạn trả lời; câu hỏi đổi người của lịch lễ tân có "Đồng ý" và "Chọn lại giờ" (BR-100.42); trạng thái hết hạn, đã trả lời, đã đóng, link sai (BR-33, BR-99.27). Mock chưa có. [Đặc tả](./leave.md) |
 
 ## D. Lễ tân và thu ngân: `/app/[tenant]`
 
 | Mã | Màn hình | Route | Vai trò | Đợt | Mức | Ghi chú |
 |---|---|---|---|---|---|---|
-| MH-24 | Lịch | `/app/[tenant]/calendar?view=staff\|resources&date=` | LT, QL, CCS | 1 | Vẽ | **Đang làm**. Hai kiểu xem, bảng chi tiết (D-12) |
+| MH-24 | Lịch | `/app/[tenant]/calendar?view=staff\|resources&date=&branch=` | LT, QL, CCS | 1 | Vẽ | **Đã chốt.** Hai kiểu xem không trộn (Nhân viên mặc định, Tài nguyên); khoảng mờ ngoài ca, ngoài giờ mở cửa, nghỉ phép; bảng chi tiết bên phải, ngăn trượt trên iPad, từng nhân viên bằng tab trên điện thoại; check-in có Hoàn tác, không đến, hủy; cập nhật realtime (D-12, BR-100). [Đặc tả](./front-desk.md) |
 | MH-25 | Hôm nay | `/app/[tenant]/today` | LT | 1 | Vẽ | **Đang làm**. Đang làm, chờ thanh toán, sắp đến |
-| MH-26 | Tạo lịch hẹn | ngăn trượt trên MH-24; `/app/[tenant]/appointments/new` trên điện thoại | LT | 1 | Vẽ | **Đã chọn.** Tìm hoặc tạo khách theo số điện thoại (BR-61), khách vãng lai, dịch vụ, thợ, giờ trống; bấm ô trống trên lịch thì điền sẵn giờ và cột |
-| MH-27 | Kéo thả đổi giờ, đổi người | trong MH-24 | LT | 1 | Vẽ | **Đã chọn.** Kiểm ràng buộc khi đang kéo (ô không hợp lệ tô `danger-soft`), thả xong có Hoàn tác (D-14); lịch "bất kỳ ai" và lịch chọn đích danh xử lý khác nhau |
-| MH-28 | Chi tiết lịch hẹn | `/app/[tenant]/appointments/[id]` | LT, KTV | 1 | Nhẹ | **Đã chọn.** Trang riêng cho điện thoại; nội dung như bảng chi tiết của MH-24 |
+| MH-26 | Tạo lịch hẹn | ngăn trượt trên MH-24; `/app/[tenant]/appointments/new?date=&time=&staff=` trên điện thoại | LT, QL, CCS | 1 | Vẽ | **Đã chốt.** Tìm khách theo số điện thoại chuẩn hóa (BR-61) hoặc tạo hồ sơ mới, khách lẻ; 1 đến 4 dịch vụ nối tiếp; "Bất kỳ ai" mặc định, tick "Khách yêu cầu đích danh"; giờ lệch lưới; xác nhận ngay, không giữ chỗ; bấm ô trống thì điền sẵn giờ và cột (BR-30, BR-100). [Đặc tả](./front-desk.md) |
+| MH-27 | Kéo thả đổi giờ, đổi người | trong MH-24 | LT, QL, CCS | 1 | Vẽ | **Đã chốt.** Chỉ máy tính và tablet. Khoảng thả hợp lệ đọc lúc bắt đầu kéo (ô không hợp lệ tô `danger-soft`); kéo dọc dời cả lịch, kéo ngang đổi người của mục; "Bất kỳ ai" đổi ngay có Hoàn tác 5 giây, đích danh thì hỏi lại và hỏi ý khách bằng thư; nút "Đổi giờ, đổi người" làm được việc tương đương không cần kéo (D-14, BR-32, BR-100). [Đặc tả](./front-desk.md) |
+| MH-28 | Chi tiết lịch hẹn | `/app/[tenant]/appointments/[id]` | LT, QL, CCS | 1 | Nhẹ | **Đã chốt.** Trang riêng cho điện thoại; nội dung như bảng chi tiết của MH-24. Kỹ thuật viên xem lịch của mình ở MH-35. [Đặc tả](./front-desk.md) |
 | MH-29 | Thu tiền | `/app/[tenant]/checkout/[appointmentId]` | LT | 2 | Vẽ | **Đã chọn.** Hóa đơn từ lịch hẹn, thêm bán lẻ, trừ cọc, trừ buổi gói, dùng ví, giảm tay (BR-22), nhiều phương thức, QR; bấm hai lần chỉ ghi một lần (BR-21) |
 | MH-30 | Bán gói, nạp ví | `/app/[tenant]/sales/new?type=package\|wallet` | LT | 2 | Form | **Đã chọn.** Chọn khách, gói hoặc số tiền nạp, tiền tặng kèm; qua MH-29 để thu |
 | MH-31 | Hóa đơn | `/app/[tenant]/invoices`, `/invoices/[id]` | LT, CCS | 2 | DS | **Đã chọn.** Cột: số, giờ, khách, tổng, phương thức, trạng thái; chi tiết có in và "Yêu cầu hoàn tiền" |

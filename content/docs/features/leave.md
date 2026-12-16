@@ -10,9 +10,9 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 | Đơn nghỉ: gửi, rút, xem; nghỉ cả ngày hoặc vài giờ (MH-36, MH-39) | Hủy một kỳ nghỉ đã duyệt: mục "Để sau" |
 | Chặn đặt lịch mới khi đơn chờ duyệt, trừ giờ làm khi đơn đã duyệt | Giờ trống: [Thuật toán tính giờ trống](../architecture/availability-algorithm.md). Ô "Nghỉ phép" trên lưới ca: [Xếp ca](./shifts.md) (MH-38) |
 | Lịch bị ảnh hưởng và ba cách xử lý: đổi người, dời giờ, hủy và báo khách (BR-34, MH-40) | Hoàn cọc khi cơ sở hủy (BR-24): Đặt cọc và hoàn tiền, giai đoạn 4 |
-| Hỏi ý khách: email có link, trang trả lời công khai, ghi nhận qua điện thoại (BR-33, MH-64) | Khách tự đổi hoặc hủy, "Chọn lại giờ" (BR-08, BR-32): đổi và hủy lịch |
+| Hỏi ý khách: email có link, trang trả lời công khai, ghi nhận qua điện thoại (BR-33, MH-64) | Khách tự đổi hoặc hủy (BR-08): đổi và hủy lịch. "Chọn lại giờ" (BR-32): [Lịch lễ tân](./front-desk.md) |
 | Duyệt, từ chối, thư cho khách và nhân viên, nhật ký `leave.approved`, `leave.rejected` | Danh sách "Cần xếp lại" khi bớt ca, đổi giờ mở cửa, tạm ngưng tài nguyên, bỏ kỹ năng: mục "Để sau" |
-| Module thao tác đổi người, dời giờ, hủy do cơ sở, dùng chung với màn Lịch | Kéo thả trên màn Lịch (MH-26, MH-27, BR-32): lịch lễ tân |
+| Module thao tác đổi người, dời giờ, hủy do cơ sở, dùng chung với màn Lịch | Kéo thả trên màn Lịch (MH-26, MH-27, BR-32): [Lịch lễ tân](./front-desk.md) |
 
 ## Để sau
 
@@ -20,7 +20,7 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 |---|---|---|
 | Hủy một kỳ nghỉ đã duyệt (người gửi hoặc người duyệt) | Phải trả lại giờ cho người đó và hoàn các lịch đã đổi, cần quy tắc riêng | |
 | Gửi đơn thay người khác | Mỗi đơn do chính người nghỉ gửi (BR-99.1) | |
-| Danh sách "Cần xếp lại": bớt ca (BR-96.16), giờ mở cửa mới (BR-93.15), tạm ngưng tài nguyên (BR-93.26, BR-37), bỏ kỹ năng (BR-95.24) | Mục này dùng lại MH-40 và module thao tác của BR-99.38; chỉ khác nguồn của danh sách lịch | Lịch lễ tân |
+| Danh sách "Cần xếp lại": bớt ca (BR-96.16), giờ mở cửa mới (BR-93.15), tạm ngưng tài nguyên (BR-93.26, BR-37), bỏ kỹ năng (BR-95.24) | Mục này dùng lại MH-40 và module thao tác của BR-99.38; chỉ khác nguồn của danh sách lịch | Sau [Lịch lễ tân](./front-desk.md) |
 | Hoàn cọc 100% khi hủy vì nghỉ phép (BR-24) | Chưa có tiền. Lịch bị hủy ghi `cancelled_by = 'tenant'` (BR-99.23), phần hoàn tiền đọc cột đó | Đặt cọc, giai đoạn 4 |
 | Thông báo cho người duyệt khi có đơn mới | Số đơn chờ ở menu (BR-99.40) là đủ | |
 | Số ngày phép năm, loại nghỉ (phép năm, ốm) | Ngoài phạm vi đồ án | |
@@ -101,7 +101,7 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 | BR-99.25 | Hai cách hỏi ý. **Gửi email hỏi ý** (`consent.by = 'email'`): thư có hai nút "Đồng ý", "Không đồng ý" mở MH-64. Khách chưa có email: 409 `LEAVE_NO_CUSTOMER_EMAIL`. **Ghi nhận khách đồng ý** (`consent.by = 'phone'`): dùng sau khi gọi điện, kèm ghi chú 1 đến 200 ký tự, ghi người ghi nhận; cách xử lý thành `agreed` ngay. Với cách đã gửi email, người duyệt cũng ghi nhận được bằng điện thoại khi khách chưa trả lời |
 | BR-99.26 | **Hạn trả lời** (BR-33) là sớm hơn của hai mốc: 24 giờ sau lúc gửi, và 2 giờ trước giờ hẹn hiện tại của lịch. Hạn không sau lúc gửi (còn dưới 2 giờ tới giờ hẹn): không gửi email được, 409 `LEAVE_ASK_TOO_LATE`. Quá hạn mà khách chưa trả lời: MH-40 hiện "Quá hạn, gọi khách"; trạng thái này tính lúc đọc từ `answer_by`, hệ thống không có job và không tự hủy lịch |
 | BR-99.27 | **Link trả lời** gắn một cách xử lý: `{handlingId}.{chữ ký}`, chữ ký là HMAC-SHA-256 (khóa riêng của máy chủ) trên `handlingId` và `asked_at`. Mở được MH-64 mà không cần đăng nhập; mỗi lần hỏi lại có `asked_at` mới nên link cũ hết hiệu lực. **Dùng một lần:** chỉ trả lời được khi cách xử lý đang `asked` và chưa quá hạn; "Đồng ý" thành `agreed` (`answered_via = 'email'`), "Không đồng ý" thành `declined`. Sau khi `declined`, lịch trở về chưa xử lý kèm chú thích; người duyệt chọn cách khác |
-| BR-99.28 | Đổi cách xử lý hoặc hoàn tác một lịch bỏ mọi hỏi ý của lịch đó (kể cả đã `agreed`) và vô hiệu link cũ. "Chọn lại giờ" của BR-32 không có trong tính năng này (xem "Phạm vi") |
+| BR-99.28 | Đổi cách xử lý hoặc hoàn tác một lịch bỏ mọi hỏi ý của lịch đó (kể cả đã `agreed`) và vô hiệu link cũ. "Chọn lại giờ" của BR-32 không có trong tính năng này; nó thuộc câu hỏi đổi người của [Lịch lễ tân](./front-desk.md) (BR-100.42) |
 
 ### Duyệt (BR-99.29 đến BR-99.33)
 
