@@ -135,9 +135,10 @@ Ba tầng: **lịch hẹn** (một lần khách đến), **mục** (một dịch
 
 | Bảng | Cột chính | Ràng buộc, ghi chú |
 |---|---|---|
-| `appointments` | `tenant_id`, `branch_id` FK, `customer_id?` FK, `status`, `channel` (`online`, `walk_in`, `phone`, `chatbot`), `mode` (`chain`, `group`, `staggered`), `contact_name?`, `contact_phone_e164?`, `starts_at`, `ends_at`, `hold_expires_at?`, `hold_token_hash?`, `deposit_vnd?`, `reschedule_count`, `checked_in_at?`, `completed_at?`, `cancelled_at?`, `cancel_reason?`, `cancelled_by` (`customer`, `tenant`)?, `note?` | `starts_at`, `ends_at` là phần khách thấy (BR-51). `customer_id` rỗng khi đang giữ chỗ, có giá trị từ lúc xác nhận (BR-98.22). `mode` ghi lúc giữ chỗ (BR-97.10), mặc định `chain`; xác nhận dựa vào đó để đòi tên người đi cùng (BR-98.19). `contact_name`, `contact_phone_e164` là bản chụp liên hệ khách khai lúc xác nhận, không đổi theo hồ sơ (BR-98.30); lịch hẹn của lễ tân có thể để rỗng. `hold_token_hash` là SHA-256 của token trong cookie giữ chỗ, U trên các dòng khác rỗng, rỗng lúc xác nhận ([T-23](../decisions/t23-customer-site-api.md)). Khóa ngoại của `customer_id` có khi bảng `customers` có. `check`: `starts_at < ends_at`; `status` thuộc danh sách ở [mục 11](#11-vòng-đời-trạng-thái); `channel`; `mode`; `cancelled_by`; `status <> 'held' or hold_expires_at is not null`; `deposit_vnd` và `reschedule_count` không âm |
+| `appointments` | `tenant_id`, `branch_id` FK, `customer_id?` FK, `status`, `channel` (`online`, `walk_in`, `phone`, `chatbot`), `mode` (`chain`, `group`, `staggered`), `contact_name?`, `contact_phone_e164?`, `starts_at`, `ends_at`, `hold_expires_at?`, `hold_token_hash?`, `deposit_vnd?`, `reschedule_count`, `checked_in_at?`, `completed_at?`, `cancelled_at?`, `cancel_reason?`, `cancelled_by` (`customer`, `tenant`)?, `note?`, `version`, `notified_starts_at?` | `starts_at`, `ends_at` là phần khách thấy (BR-51). `customer_id` rỗng khi đang giữ chỗ, có giá trị từ lúc xác nhận (BR-98.22). `mode` ghi lúc giữ chỗ (BR-97.10), mặc định `chain`; xác nhận dựa vào đó để đòi tên người đi cùng (BR-98.19). `contact_name`, `contact_phone_e164` là bản chụp liên hệ khách khai lúc xác nhận, không đổi theo hồ sơ (BR-98.30); lịch hẹn của lễ tân có thể để rỗng. `hold_token_hash` là SHA-256 của token trong cookie giữ chỗ, U trên các dòng khác rỗng, rỗng lúc xác nhận ([T-23](../decisions/t23-customer-site-api.md)). Khóa ngoại của `customer_id` có khi bảng `customers` có. `check`: `starts_at < ends_at`; `status` thuộc danh sách ở [mục 11](#11-vòng-đời-trạng-thái); `channel`; `mode`; `cancelled_by`; `status <> 'held' or hold_expires_at is not null`; `deposit_vnd` và `reschedule_count` không âm; `version >= 1`. `version integer not null default 1` tăng 1 trong mỗi transaction đổi lịch hẹn, mục, đặt chỗ hay câu hỏi của nó; thao tác ghi của lễ tân gửi `version` đã đọc, khác thì 409 `DESK_STALE` (BR-100.53, BR-100.54). `notified_starts_at` là giờ hẹn mà thư gần nhất tới khách đã nêu: ghi khi gửi thư đặt lịch, thư đổi giờ, thư hỏi ý đổi người và thư "Lịch đã đổi" của nghỉ phép; rỗng khi chưa có thư nào. Thư đổi giờ chỉ gửi khi `starts_at <> notified_starts_at` (BR-100.65, BR-100.66). Migration đặt `notified_starts_at = starts_at` cho lịch có sẵn |
 | `appointment_items` | `tenant_id`, `appointment_id` FK, `position`, `variant_id` FK, `guest_name?`, `staff_resource_id` FK, `staff_choice` (`any`, `chosen`), `price_vnd`, `starts_at`, `ends_at` | `guest_name` rỗng là người đặt; có tên là người đi cùng khi đặt nhóm (BR-19). `price_vnd` chốt lúc đặt (BR-12, BR-56). `staff_choice` để biết khách chọn đích danh hay không (BR-11, câu hỏi mở cũ về đổi người). `position` từ 1 đến 4, U `(appointment_id, position)`. `check`: `starts_at < ends_at`; `price_vnd` cùng luật giá như `service_variants`; `staff_choice` |
 | `resource_bookings` | `tenant_id`, `item_id` FK, `resource_id` FK, `kind` (`prep`, `work`, `wait`, `cleanup`), `starts_at`, `ends_at`, `status` (`hold`, `active`, `released`), `expires_at?` | Exclusion constraint chống trùng ([mục 10](#10-ràng-buộc-quan-trọng)). Thời gian thật của từng đoạn được lưu ở đây, nên sửa dịch vụ sau đó không làm đổi lịch đã đặt (BR-59). `check`: `starts_at < ends_at`; `kind`; `status`; `status <> 'hold' or expires_at is not null` |
+| `appointment_questions` | `id`, `tenant_id`, `appointment_id` FK, `item_id` FK, `kind`, `status`, `from_staff_resource_id` FK, `to_staff_resource_id` FK, `from_starts_at`, `asked_at`, `answer_by`, `answered_at?`, `answered_via?`, `note?`, `answered_by?` FK `users`, `closed_at?`, `updated_at` | Câu hỏi đổi người khi lễ tân đổi mục đích danh sang người khác ([Lịch lễ tân](../features/front-desk.md), BR-100.38). U `(tenant_id, id)`; `id` (UUIDv7) là thứ link trả lời gọi tên; FK `(tenant_id, appointment_id)` sang `appointments`, `(tenant_id, item_id)` sang `appointment_items`, `(tenant_id, from_staff_resource_id)` và `(tenant_id, to_staff_resource_id)` sang `resources` (trigger: loại nhân viên). `kind` chỉ có `swap`; `status` thuộc `asked`, `reschedule_requested`, `agreed`, `closed`; `answered_via` thuộc `email`, `phone`. `check`: `answer_by >= asked_at`; `asked` không có `answered_at`, `answered_via`, `closed_at`; `reschedule_requested` có `answered_at` và `answered_via = 'email'`; `agreed` có `answered_at` và `answered_via`; `agreed` qua `phone` có `note` 1 đến 200 ký tự và `answered_by`; `closed` có `closed_at`. Chỉ mục duy nhất một phần `appointment_questions_one_open` `(tenant_id, appointment_id)` với `status in ('asked', 'reschedule_requested')`: một lịch hẹn một câu hỏi mở. Không có cột token: link trả lời là HMAC của `id` và `asked_at` (BR-100.43). Dấu "Chưa xác nhận đổi người" và "Khách muốn đổi giờ" suy từ `status` của câu hỏi mở, không có cột riêng (BR-100.40). Câu hỏi không bị xóa: thay câu hỏi là đóng dòng cũ rồi thêm dòng mới. Bảng riêng vì khóa, vòng đời và `check` khác `leave_handlings`; hai bảng chỉ chung cơ chế link và route trả lời. RLS theo `app.tenant_id` (ENABLE và FORCE) |
 
 **Giữ chỗ không có bảng riêng.** Roadmap mục 8.1 có `holds`. Mô hình này thay nó bằng lịch hẹn trạng thái `held` cộng các `resource_bookings` trạng thái `hold` có `expires_at`, đúng như BT2 mô tả. Một bảng ít hơn, và lúc xác nhận chỉ đổi trạng thái, không chép dữ liệu.
 
@@ -150,6 +151,8 @@ erDiagram
   appointment_items }o--|| service_variants : "dịch vụ"
   appointment_items ||--|{ resource_bookings : "chiếm"
   resource_bookings }o--|| resources : "trên"
+  appointments ||--o{ appointment_questions : "hỏi ý khách"
+  appointment_items ||--o{ appointment_questions : "đổi người"
 ```
 
 ## 8. Tiền: hóa đơn, thanh toán, sổ cái, gói, hoa hồng
@@ -198,7 +201,7 @@ Hoa hồng là bút toán vào tài khoản `commission_payable` của từng nh
 
 | Bảng | Cột chính | Ràng buộc, ghi chú |
 |---|---|---|
-| `outbox_events` | `tenant_id`, `type`, `payload jsonb`, `available_at`, `processed_at?`, `attempts`, `last_error?` | Ghi cùng transaction với thay đổi nghiệp vụ; worker lấy bằng `FOR UPDATE SKIP LOCKED` (T-09) |
+| `outbox_events` | `tenant_id`, `type`, `payload jsonb`, `available_at`, `processed_at?`, `attempts`, `last_error?` | Ghi cùng transaction với thay đổi nghiệp vụ; worker lấy bằng `FOR UPDATE SKIP LOCKED` (T-09). Loại của lịch lễ tân: `appointment.changed` (phát realtime, mọi chỗ ghi lịch hẹn), `appointment.cancelled` (thư báo hủy và hoàn cọc ở giai đoạn 4), `desk.appointment_created`, `desk.swap_asked`, `desk.time_changed` (`available_at` sau 60 giây, thư đổi giờ) ([Lịch lễ tân](../features/front-desk.md)) |
 | `notifications` | `tenant_id`, `channel` (`email`), `to`, `template`, `payload`, `status`, `sent_at?`, `dedupe_key` | U `(tenant_id, dedupe_key)`: nhắc 24h và 2h không gửi hai lần |
 | `audit_logs` | `tenant_id`, `at timestamptz`, `actor_user_id?`, `actor_name?`, `actor_role?`, `action`, `target_type`, `target_id?`, `target_label`, `data jsonb`, `request_id?` | Nhật ký thao tác của một cơ sở (BR-63, [Nhật ký thao tác](../features/audit-log.md)). `at` là giờ theo `Clock`, thay cho `created_at`; không có `updated_at`. `actor_*` chụp tại lúc làm; ba cột cùng rỗng khi do Hệ thống làm (`check ((actor_user_id is null) = (actor_name is null) and (actor_user_id is null) = (actor_role is null))`). `data` là đối tượng (`check (jsonb_typeof(data) = 'object')`), hình dạng kiểm bằng Zod theo `action`. Không cột nào có khóa ngoại (`tenant_id`, `actor_user_id`, `target_id`): dòng giữ tên, vai trò và nhãn như lúc làm (BR-63.4, BR-63.5), và `app_user` không xóa được dòng nhật ký nên một khóa sẽ chặn việc xóa cơ sở hay tài khoản của dữ liệu mẫu. Chỉ mục `audit_logs_tenant_at_idx` `(tenant_id, at desc, id desc)` cho danh sách và con trỏ, `audit_logs_tenant_actor_at_idx` `(tenant_id, actor_user_id, at desc)` cho danh sách người, `audit_logs_tenant_action_at_idx` `(tenant_id, action, at desc)` cho bộ lọc thao tác. RLS như mọi bảng tenant (`FORCE`, policy `audit_logs_tenant_isolation`); `app_user` chỉ có `SELECT`, `INSERT`; trigger chặn `UPDATE`, và `DELETE` trừ script dọn (mục 10) |
 | `chat_sessions` | `tenant_id`, `customer_id?`, `appointment_id?`, `status`, `handed_off_at?` | BT7 |
@@ -246,6 +249,14 @@ alter table leave_requests add constraint leave_requests_no_overlap
 
 Đơn `rejected` và `withdrawn` không vào ràng buộc, nên khoảng đó gửi lại được. Ràng buộc cũng là chỉ mục GiST cho truy vấn giờ trống đọc các đơn của một người trong một ngày.
 
+**Một câu hỏi mở mỗi lịch hẹn (BR-100.38):**
+
+```sql
+create unique index appointment_questions_one_open
+  on appointment_questions (tenant_id, appointment_id)
+  where status in ('asked', 'reschedule_requested');
+```
+
 **Khung giờ không chồng nhau (BR-93.12):**
 
 ```sql
@@ -288,7 +299,7 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 - `ledger_transactions`: tổng bút toán bằng 0, kiểm lúc commit.
 - `service_segments` (constraint trigger hoãn, chạy lúc commit, kiểm cả dãy đoạn của biến thể có dòng bị đổi; thêm một biến thể cũng được kiểm): Chuẩn bị chỉ ở vị trí đầu và đoạn liền sau là Làm; Chờ nằm giữa hai đoạn Làm; có ít nhất một đoạn Làm; phần khách thấy, từ đầu đoạn Làm đầu đến cuối đoạn Làm cuối, tối đa 480 phút (BR-94.23 đến 94.27). Biến thể đã xóa (`archived_at`) không bị kiểm. Mỗi luật có tên constraint riêng (`service_segments_prep_check`, `_wait_check`, `_work_check`, `_visible_check`) để ứng dụng chuyển thành `VALIDATION_FAILED`.
 - `segment_resource_types` (hoãn, lúc commit): mỗi đoạn có ít nhất một loại; đoạn Làm có loại nhân viên; đoạn Chờ không có loại nhân viên (BR-94.26; `segment_resource_types_min_check`, `_work_staff_check`, `_wait_staff_check`). `variant_cleanups` (hoãn): loại không phải nhân viên (BR-94.28; `variant_cleanups_staff_check`).
-- `staff_profiles`, `shifts`, `leave_requests`: tài nguyên phải thuộc loại `is_staff`. `leave_handlings.staff_resource_id` cũng phải là nhân viên (trigger). `memberships.staff_resource_id`: tài nguyên phải thuộc loại `is_staff` và cùng cơ sở (khóa ngoại kèm `tenant_id` lo phần cơ sở).
+- `staff_profiles`, `shifts`, `leave_requests`: tài nguyên phải thuộc loại `is_staff`. `leave_handlings.staff_resource_id`, `appointment_questions.from_staff_resource_id` và `to_staff_resource_id` cũng phải là nhân viên (trigger). `memberships.staff_resource_id`: tài nguyên phải thuộc loại `is_staff` và cùng cơ sở (khóa ngoại kèm `tenant_id` lo phần cơ sở).
 - `appointment_items.staff_resource_id`: tài nguyên thuộc loại `is_staff` (`appointment_items_staff_type_check`) và người đó có dòng `staff_skills` cho dịch vụ của biến thể (`appointment_items_staff_skill_check`, BR-03). Kiểm ở ứng dụng, trigger chặn lần cuối; chạy khi thêm dòng và khi đổi `staff_resource_id` hay `variant_id`.
 
 **Chỉ mục chính:**
@@ -312,13 +323,14 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 | `held`, `awaiting_deposit` | `confirmed` | Xác thực OTP hoặc phiên khách (không cọc, BR-98.22) hoặc đã nhận cọc | `active`, `expires_at` rỗng |
 | `held`, `awaiting_deposit` | `expired` | Quá hạn giữ chỗ | `released` |
 | (mới) | `confirmed` | Lễ tân tạo tại quầy | `active` |
-| `confirmed` | `checked_in` | Lễ tân check-in | `active` |
+| `confirmed` | `checked_in` | Lễ tân check-in (BR-100.47) | `active` |
+| `checked_in` | `confirmed` | Lễ tân bỏ check-in, trong 5 giây "Hoàn tác" hoặc về sau, khi chưa `in_service` (BR-100.48) | `active` |
 | `checked_in` | `in_service` | Kỹ thuật viên bắt đầu (MH-35) | `active` |
 | `checked_in`, `in_service` | `completed` | Xong dịch vụ; sinh sự kiện outbox | `active` (lịch sử) |
-| `confirmed` | `no_show` | Quá M phút chưa check-in (BR-09) | `released` |
-| `held`, `awaiting_deposit`, `confirmed` | `cancelled` | Khách hoặc cơ sở hủy | `released` |
+| `confirmed` | `no_show` | Quá M phút chưa check-in (BR-09, job); hoặc lễ tân bấm "Không đến" từ giờ hẹn (BR-100.49) | `released` |
+| `held`, `awaiting_deposit`, `confirmed`, `checked_in` | `cancelled` | Khách hoặc cơ sở hủy; lễ tân hủy thì `cancelled_by = 'tenant'` (BR-100.50) | `released` |
 
-Đổi giờ không đổi trạng thái: các `resource_bookings` cũ thành `released`, dòng mới `active` được thêm trong cùng transaction, `reschedule_count` tăng (BR-08).
+Đổi giờ không đổi trạng thái: các `resource_bookings` cũ thành `released`, dòng mới `active` được thêm trong cùng transaction. Khách tự đổi thì `reschedule_count` tăng (BR-08); cơ sở dời giờ hay đổi người (nghỉ phép, lễ tân) thì không (BR-99.22, BR-100.30). Mọi chuyển trạng thái và mọi lần đổi giờ, người tăng `version`.
 
 **Thanh toán:** `initiated → pending → succeeded | failed | expired`. Hoàn tiền là bảng riêng: `requested → approved → done`, hoặc `requested → rejected`.
 
@@ -327,6 +339,8 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 **Nghỉ phép:** `pending → approved | rejected | withdrawn`. Chỉ duyệt được khi mọi lịch bị ảnh hưởng đã xử lý (BR-11, BR-99.29). `expired` là đơn `pending` có `ends_at` đã qua, tính lúc đọc (BR-99.12).
 
 **Cách xử lý một lịch** (`leave_handlings.consent`): `not_needed`; hoặc `asked → agreed | declined`; ghi nhận qua điện thoại đi thẳng tới `agreed`. `declined` được tính là chưa xử lý (BR-99.27).
+
+**Câu hỏi đổi người** (`appointment_questions.status`): `asked → agreed | reschedule_requested | closed`; `reschedule_requested → agreed | closed`; `agreed` và `closed` là cuối. Ghi nhận qua điện thoại đi thẳng từ `asked` hoặc `reschedule_requested` tới `agreed`. Câu hỏi mở thành `closed` khi lịch đổi tiếp, check-in, không đến hoặc hủy (BR-100.45). Dấu "Chưa xác nhận đổi người" là câu hỏi `asked` và dấu "Khách muốn đổi giờ" là `reschedule_requested` (BR-100.40).
 
 **Kỳ hoa hồng:** `open → closed`.
 
@@ -345,6 +359,7 @@ Tiêu chí của giai đoạn 1: mọi BR có chỗ đứng trong ERD.
 | BR-06 đến BR-10 | `booking_policies`; `appointments.status`, `reschedule_count`; `customers.requires_deposit` |
 | BR-11, BR-34 | `leave_requests`, `leave_handlings`; `appointment_items.staff_choice`; chi tiết ở BR-99 |
 | BR-99 | `leave_requests` (exclusion constraint chống đơn chồng nhau, RLS), `leave_handlings`; `appointments.cancelled_by`, `cancel_reason`; đặt chỗ ở `resource_bookings` |
+| BR-30 đến BR-33, BR-100 | `appointments` (`version`, `channel`, `checked_in_at`, `cancelled_by`), `appointment_items.staff_choice`, `resource_bookings`, `appointment_questions` (RLS, chỉ mục duy nhất một phần); sự kiện outbox `appointment.changed`, `appointment.cancelled` |
 | BR-12, BR-59 | `appointment_items.price_vnd`; thời gian nằm ở `resource_bookings` |
 | BR-13, BR-55 | `service_variants` |
 | BR-14, BR-15 | `staff_profiles` (`bookable_online`, hai lớp hồ sơ) |
@@ -383,5 +398,4 @@ Mỗi câu có đề xuất. Khi chốt thì chuyển thành BR.
    - *Đề xuất:* email đã xác thực thắng, vì đó là thứ vừa được chứng minh. Số điện thoại mới được lưu cho khách A nếu A chưa có số. Nếu A đã có số khác thì ghi chú cho lễ tân, không tự đổi.
 3. (đã chốt, BR-95.24: bỏ kỹ năng khi còn lịch sắp tới được; các lịch đó xử lý như nghỉ phép.)
 4. (đã bỏ, BR-43: mỗi mục lịch hẹn có một người làm; mọi đoạn Làm chiếm loại nhân viên, BR-94.26.)
-5. **Giữ chỗ khi lễ tân đặt tại quầy** (câu hỏi mở cũ).
-   - *Đề xuất:* không giữ chỗ. Lễ tân tạo thẳng lịch `confirmed`, exclusion constraint vẫn chặn trùng.
+5. (đã chốt, BR-30, BR-100.21: lễ tân tạo thẳng lịch `confirmed`, không giữ chỗ; exclusion constraint vẫn chặn trùng.)

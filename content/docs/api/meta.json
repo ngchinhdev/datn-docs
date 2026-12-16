@@ -9,6 +9,7 @@
     "staff",
     "shifts",
     "leave",
+    "front-desk",
     "audit-log",
     "booking",
     "reference"

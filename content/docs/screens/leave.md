@@ -1,6 +1,6 @@
 ---
 title: Nghỉ phép (MH-36, MH-39, MH-40, MH-64)
-description: Đặc tả bốn màn hình của nghỉ phép (kỹ thuật viên xin nghỉ, danh sách đơn, xử lý lịch bị ảnh hưởng, trang khách trả lời đề nghị), gồm trạng thái rỗng, lỗi, điện thoại và trợ năng.
+description: Đặc tả bốn màn hình của nghỉ phép (kỹ thuật viên xin nghỉ, danh sách đơn, xử lý lịch bị ảnh hưởng, trang khách trả lời đề nghị, dùng cả cho câu hỏi đổi người của lịch lễ tân), gồm trạng thái rỗng, lỗi, điện thoại và trợ năng.
 ---
 
 | | MH-36 Xin nghỉ | MH-39 Đơn nghỉ phép | MH-40 Xử lý lịch bị ảnh hưởng | MH-64 Khách trả lời đề nghị |
@@ -12,7 +12,7 @@ description: Đặc tả bốn màn hình của nghỉ phép (kỹ thuật viên
 | Mức | Form | DS | Vẽ | Nhẹ |
 | Trạng thái | **Đã chốt** | **Đã chốt** | **Đã chốt** | Đã chọn |
 
-Nghiệp vụ: [Nghỉ phép](../features/leave.md). API: [Nghỉ phép](../api/leave.md). Khung chung (thanh bên, breadcrumb, thanh tab dưới) và mẫu trang danh sách theo [Danh sách màn hình](./index.md) (MH-07, MH-08, MH-09). Trạng thái chung (đang tải, lỗi tải) theo [Chi nhánh và tài nguyên](./branch-settings.md#trạng-thái-chung).
+Nghiệp vụ: [Nghỉ phép](../features/leave.md) (MH-64 còn dùng cho [Lịch lễ tân](../features/front-desk.md)). API: [Nghỉ phép](../api/leave.md). Khung chung (thanh bên, breadcrumb, thanh tab dưới) và mẫu trang danh sách theo [Danh sách màn hình](./index.md) (MH-07, MH-08, MH-09). Trạng thái chung (đang tải, lỗi tải) theo [Chi nhánh và tài nguyên](./branch-settings.md#trạng-thái-chung).
 
 MH-39 và MH-40 nằm ở mục "Nghỉ phép" của nhóm Nhân sự trên thanh bên, chỉ cho chủ cơ sở và quản lý; mục có số đơn chờ duyệt trong phạm vi của người xem (BR-99.40, API #6). Lễ tân và kỹ thuật viên mở thẳng thì thấy trang 403 trong khung; tài khoản không thuộc cơ sở, kể cả người đã gỡ, thấy 404; quản lý mở đơn ngoài phạm vi thấy 404 (MH-10, BR-79, BR-99.2). Gói hết hạn chuyển về Gói Sapio, cơ sở bị khóa chuyển về trang khóa. MH-36 nằm ở mục "Xin nghỉ" của mọi thành viên có cột lịch (kỹ thuật viên: thanh tab dưới); thành viên không có cột lịch thấy 403 trong khung.
 
@@ -29,7 +29,7 @@ MH-39 và MH-40 nằm ở mục "Nghỉ phép" của nhóm Nhân sự trên than
 | MH-39: lọc | Trong bộ nhớ trang | `?status=&upcoming=&staff=`, API #5, 50 đơn mỗi trang |
 | MH-40: cách xử lý | Chỉ `swap`, `asked`, `agreed`, `move`, `cancel` cùng hai loại do khách tự làm (`rescheduled`, `customer_cancelled`) | Ba cách `swap`, `move`, `cancel` và bốn trạng thái hỏi ý (BR-99.20); lịch khách tự đổi hay hủy rời danh sách (BR-99.18) |
 | MH-40: dời giờ | Một nút "Dời sang {giờ}, {Tên}" lưu ngay | Hỏi ý khách trước, qua hộp "Hỏi ý khách" (BR-99.24) |
-| MH-40: thư hỏi ý | Hai nút "Đồng ý", "Chọn lại giờ" (mock `emails`) | Hai nút "Đồng ý", "Không đồng ý" tới MH-64 (BR-99.25); "Chọn lại giờ" ở tính năng đổi và hủy |
+| MH-40: thư hỏi ý | Hai nút "Đồng ý", "Chọn lại giờ" (mock `emails`) | Hai nút "Đồng ý", "Không đồng ý" tới MH-64 (BR-99.25); "Chọn lại giờ" chỉ ở thư của lịch lễ tân ([Lịch lễ tân](../features/front-desk.md), BR-100.41) |
 | Dữ liệu | Hôm nay là 07/11/2026, lưu trong bộ nhớ trang | API #1 đến #14, ngày của `Clock` theo giờ chi nhánh |
 | Chọn vai trò xem bằng `?role=` | Có | Không có: vai trò theo tài khoản |
 
@@ -215,6 +215,8 @@ Dải ngày là nhóm nút `aria-pressed` có tên "Ngày"; hộp "Ngày khác" 
 
 Trang của khách, dùng khung của trang cơ sở ([T-16](../decisions/t16-tenant-subdomains.md)): đầu trang có tên và màu của cơ sở, không có thanh bên, không đăng nhập. Trang có `noindex`. Một khung ở giữa, rộng tối đa 480.
 
+Trang có hai nguồn câu hỏi, đọc từ `source` của API #13: `leave` (đề nghị của nghỉ phép, các bảng dưới đây) và `desk` (lịch đã được lễ tân đổi người, mục "Câu hỏi của lịch lễ tân"). Khung, trạng thái, lỗi và trợ năng dùng chung.
+
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
 | 1 | Tiêu đề | `h1` | `swap`: "Lịch của bạn cần đổi người"; `move`: "Lịch của bạn cần dời giờ" |
@@ -250,6 +252,35 @@ Sau khi trả lời (khung đổi nội dung, giữ tiêu đề và mục 2):
 
 Nút "Đồng ý" và "Không đồng ý" khóa và có vòng xoay trong lúc gửi, nên bấm hai lần chỉ gửi một lần.
 
+### Câu hỏi của lịch lễ tân (`source = 'desk'`)
+
+Lịch đã đổi sang người mới; khách xác nhận hoặc xin chọn lại giờ ([Lịch lễ tân](../features/front-desk.md), BR-100.42).
+
+| # | Mục | Loại | Ghi chú |
+|---|---|---|---|
+| 1 | Tiêu đề | `h1` | "Lịch của bạn đã đổi người" |
+| 2 | Lịch hiện tại | Khối chữ | "{Thứ dd/mm} lúc {HH:mm} · {Dịch vụ} · {Người mới}" |
+| 3 | Thay đổi | Khối nổi (`sp-panel`) | "Trước đó: {Người cũ}, {HH:mm}. Nay: {Người mới}, {HH:mm}, giữ giá {tiền}." Giờ không đổi thì không nhắc giờ |
+| 4 | Hạn trả lời | Chữ | "Vui lòng trả lời trước {HH:mm}, {Thứ dd/mm}. Sau thời hạn này tiệm sẽ gọi cho bạn; lịch không tự hủy." |
+| 5 | Đồng ý | Nút chính | Gọi API #14 `agree` |
+| 6 | Chọn lại giờ | Nút phụ (`ghost`) | Gọi API #14 `reschedule` |
+| 7 | Liên hệ | Liên kết `tel:` | "Gọi {tên chi nhánh}: {số điện thoại}" |
+
+Sau khi trả lời (khung đổi nội dung, giữ tiêu đề và mục 2):
+
+| Trả lời | Chữ |
+|---|---|
+| Đồng ý | "Cảm ơn bạn. Tiệm đã ghi nhận bạn đồng ý." |
+| Chọn lại giờ | "Tiệm đã ghi nhận bạn muốn đổi giờ. Lịch giữ nguyên cho tới khi tiệm xếp lại với bạn. Hãy gọi {tên chi nhánh}: {số điện thoại}." kèm liên kết `tel:` |
+
+Trạng thái theo bảng "Trạng thái", với các chữ riêng của nguồn này:
+
+| `state` | Hiển thị |
+|---|---|
+| `answered` | "Bạn đã trả lời: Đồng ý." hoặc "Bạn đã trả lời: Chọn lại giờ." kèm số điện thoại chi nhánh khi chọn lại giờ; tiệm ghi nhận qua điện thoại: "Tiệm đã ghi nhận bạn đồng ý qua điện thoại." |
+| `expired` | "Đã quá hạn trả lời. Tiệm sẽ gọi cho bạn. Lịch giữ như đã đổi." kèm số điện thoại; không có nút trả lời |
+| `closed` | "Tiệm đã xử lý việc này. Cần giúp, hãy gọi {tên chi nhánh}: {số điện thoại}." |
+
 ### Điện thoại và trợ năng
 
 Thiết kế cho điện thoại: hai nút xếp dọc, cao 48, rộng hết khung. Kết quả sau khi bấm nằm trong vùng `role="status"` để trình đọc màn hình đọc ngay. Trang dùng tiêu điểm ở tiêu đề khi tải; chữ đạt tương phản 4,5 : 1 ở nền sáng và tối (AC-546).
@@ -257,4 +288,4 @@ Thiết kế cho điện thoại: hai nút xếp dọc, cao 48, rộng hết khu
 ## Liên quan
 
 - Nghiệp vụ: [Nghỉ phép](../features/leave.md); API: [Nghỉ phép](../api/leave.md)
-- Màn hình liên quan: [Xếp ca](./shifts.md) (MH-38, ô "Nghỉ phép"), [Nhật ký thao tác](./audit-log.md) (MH-57, `leave.approved`, `leave.rejected`)
+- Màn hình liên quan: [Xếp ca](./shifts.md) (MH-38, ô "Nghỉ phép"), [Nhật ký thao tác](./audit-log.md) (MH-57, `leave.approved`, `leave.rejected`), [Lịch lễ tân](./front-desk.md) (nguồn `desk` của MH-64)

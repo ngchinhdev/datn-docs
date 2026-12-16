@@ -362,10 +362,13 @@ Qua `SiteGuard` ([T-23](../decisions/t23-customer-site-api.md)): 404 `NOT_FOUND`
 1. Tách `{handlingId}.{chữ ký}`; tính lại HMAC trên `handlingId` và `asked_at` của dòng. Không có dòng, dòng chưa từng được hỏi (`asked_at` rỗng), hoặc sai chữ ký (kể cả link của lần hỏi cũ, vì `asked_at` đã đổi): **410** `REPLY_LINK_INVALID`, cùng thân cho mọi lý do. Cách xử lý của đơn từ chối hay rút đã bị xóa nên cũng vào trường hợp này (BR-99.27).
 2. Xác định `state`: `closed` khi đơn đã duyệt; không thì `open` (đang `asked`, chưa quá `answer_by`), `expired` (đang `asked`, quá hạn), `answered` (đã `agreed` hoặc `declined`).
 
+Cùng route phục vụ câu hỏi đổi người của lịch lễ tân (`source = 'desk'`): `{token}` có cùng dạng, được tìm ở `appointment_questions` khi không có ở `leave_handlings`, và chữ ký dùng tiền tố riêng. Phần khác biệt ở [Lịch lễ tân](./front-desk.md#phần-mở-rộng-của-trang-khách-trả-lời-13-14).
+
 Trả về 200:
 
 ```json
 {
+  "source": "leave",
   "state": "open",
   "kind": "swap",
   "answerBy": "2026-11-08T02:40:00.000Z",
@@ -385,7 +388,7 @@ Trả về 200:
 }
 ```
 
-`answer` là `agree` hoặc `decline` khi `state` là `answered`, `answeredVia` đi kèm (`email`, `phone`); `null` còn lại. Không có lý do nghỉ, số điện thoại hay tên của khách khác.
+`source` là `leave` hoặc `desk`; `previous` (giờ và người trước khi đổi) chỉ có khi `desk`, `null` khi `leave`. `answer` là `agree` hoặc `decline` khi `state` là `answered`, `answeredVia` đi kèm (`email`, `phone`); `null` còn lại. Không có lý do nghỉ, số điện thoại hay tên của khách khác.
 
 ## 14. Trả lời đề nghị (trang khách)
 
@@ -393,7 +396,7 @@ Tham chiếu: [Trả lời đề nghị](./reference/leave/leaveReplyAnswer.mdx)
 
 `POST /v1/sites/{slug}/replies/{token}`
 
-Thân `{ "answer": "agree" }` hoặc `{ "answer": "decline" }` (`answer`: `REQUIRED`, `INVALID_VALUE`). Kiểm `Origin` như mọi request ghi. Trong một transaction, sau các bước của #13:
+Thân `{ "answer": "agree" }` hoặc `{ "answer": "decline" }` (`answer`: `REQUIRED`, `INVALID_VALUE`; câu hỏi của lịch lễ tân nhận `agree` hoặc `reschedule`, xem [Lịch lễ tân](./front-desk.md#phần-mở-rộng-của-trang-khách-trả-lời-13-14)). Kiểm `Origin` như mọi request ghi. Trong một transaction, sau các bước của #13:
 
 1. Khóa dòng `leave_handlings`. `state` không phải `open`: **409** `REPLY_NOT_OPEN` kèm `state`.
 2. `agree`: `consent = agreed`; `decline`: `consent = declined`; `answered_at = Clock.now()`, `answered_via = 'email'`.

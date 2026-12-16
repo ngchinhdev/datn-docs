@@ -26,6 +26,7 @@ Trình duyệt chỉ gọi `/api/*` **cùng origin** với trang. Next.js chuy�
 | Quản trị nền tảng | Phiên, sau `POST /v1/platform/auth/login` | `__Host-sapio_admin`: như trên nhưng `SameSite=Strict` |
 | Khách của cơ sở | Phiên tạo khi xác nhận lịch bằng mã email (BR-16, [T-24](../decisions/t24-customer-otp-and-session.md)) | `__Host-sapio_customer`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, không có `Domain`, 30 ngày; chỉ trên tên miền con của cơ sở |
 | Khách chưa đăng nhập | Không cần phiên; route `/v1/sites/{slug}/...` qua `SiteGuard` ([T-23](../decisions/t23-customer-site-api.md)) | `__Host-sapio_hold` khi đang giữ chỗ |
+| Nhân sự, kênh realtime | Socket.IO cùng origin; bắt tay gửi cookie phiên nhân sự, kiểm `Origin` như request ghi ([Lịch lễ tân](./front-desk.md#realtime)) | `__Host-sapio_session` |
 
 - Token phiên là 32 byte ngẫu nhiên. Máy chủ chỉ lưu SHA-256 của token (T-08).
 - Request đổi dữ liệu (`POST`, `PUT`, `PATCH`, `DELETE`) được kiểm nguồn gốc theo thứ tự:
@@ -137,5 +138,6 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Thành viên, lời mời, cấp nhân viên, hồ sơ và kỹ năng | [Nhân sự](./staff.md) |
 | Lưới ca tuần của chi nhánh, lưu ca theo ô (nhân viên, ngày) | [Xếp ca](./shifts.md) |
 | Đơn nghỉ: gửi, rút, danh sách, cách xử lý từng lịch bị ảnh hưởng, duyệt, từ chối; trang khách trả lời đề nghị | [Nghỉ phép](./leave.md) |
+| Lịch lễ tân: đọc lịch theo ngày, chi tiết lịch hẹn, tìm khách, tạo lịch, khoảng thả hợp lệ, dời giờ và đổi người, ghi nhận khách đồng ý, check-in, không đến, hủy; kênh realtime Socket.IO | [Lịch lễ tân](./front-desk.md) |
 | Nhật ký thao tác: danh sách có lọc, danh sách người, xuất CSV | [Nhật ký thao tác](./audit-log.md) |
 | Trang khách: danh mục công khai, tìm giờ, giữ chỗ, gửi mã và xác nhận lịch, hồ sơ để điền sẵn | [Đặt lịch (trang khách)](./booking.md) |
