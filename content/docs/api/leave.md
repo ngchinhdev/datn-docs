@@ -102,7 +102,7 @@ Một lịch bị ảnh hưởng (phần tử của `appointments` ở #2 và #7
   "appointmentId": "0193…",
   "startsAt": "2026-11-10T07:00:00.000Z",
   "endsAt": "2026-11-10T08:30:00.000Z",
-  "customer": { "id": "0193…", "name": "Chị Quyên", "hasEmail": true },
+  "customer": { "id": "0193…", "name": "Chị Quyên", "hasEmail": true, "phone": "+84901000003" },
   "items": [
     {
       "itemId": "0193…",
@@ -121,7 +121,7 @@ Một lịch bị ảnh hưởng (phần tử của `appointments` ở #2 và #7
 }
 ```
 
-`mine` là `true` cho mục của người nghỉ. Ở #2 (xem trước) thân không có số điện thoại và không có `customer.id`; `depositVnd` chỉ ở #7.
+`mine` là `true` cho mục của người nghỉ. Ở #2 (xem trước) thân không có số điện thoại và không có `customer.id`; `customer.phone` và `depositVnd` chỉ ở #7.
 
 ## 1. Gửi đơn
 
@@ -245,6 +245,7 @@ Trả về 200 một đơn nghỉ kèm:
 ```
 
 - `canDecide` là `false` khi người gọi là quản lý và đơn do chính họ gửi (BR-99.3), hoặc đơn không còn chờ duyệt.
+- `customer.phone` là số điện thoại E.164 để người duyệt gọi khách (MH-40, "Gọi khách"): số trong hồ sơ khách, nếu không có thì số khách ghi lúc đặt (BR-98.30), `null` khi cả hai đều trống. Chỉ #7 trả số này, và #7 chỉ mở cho chủ cơ sở và quản lý trong phạm vi (BR-99.2); xem trước (#2) không bao giờ có (BR-36).
 - `appointments` của đơn `pending` được tính lúc đọc (BR-99.17); của đơn đã duyệt là các lịch trong `leave_handlings`, kèm cách đã áp; của đơn từ chối hoặc rút là rỗng.
 - `status` của một lịch: `unhandled` (chưa có cách xử lý), `waiting` (đã hỏi ý, chưa quá hạn), `overdue` (đã hỏi ý, quá hạn, BR-99.26), `declined` (khách không đồng ý), `done` (có cách xử lý đủ điều kiện duyệt).
 - `handling`:
@@ -430,7 +431,7 @@ Hùng có lịch bận 17:00–18:00 vào N+3, Mai hết ca 17:00, nên lịch 1
 | Quản lý trong phạm vi | #5 | `hung@tocmay.vn` | `slug = toc-may` | 200, cùng các đơn của Quận 3 |
 | Lễ tân xem | #5 | `linh.pham@email.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
 | Không thuộc cơ sở | #5 | `ha.le@lasen.vn` | `slug = toc-may` | 404 `NOT_FOUND` |
-| Chi tiết có gợi ý | #7 | `chinh@tocmay.vn` | `nghi-lan` | 200, bốn lịch `unhandled`; lịch 12:00, 13:00 và 14:00 gợi ý Mai (Mai và Hùng cùng cấp, Mai ít phút bận hơn), lịch 17:30 không có `swap`, có `moves` 18:00 với Hùng |
+| Chi tiết có gợi ý | #7 | `chinh@tocmay.vn` | `nghi-lan` | 200, bốn lịch `unhandled`; lịch 12:00, 13:00 và 14:00 gợi ý Mai (Mai và Hùng cùng cấp, Mai ít phút bận hơn), lịch 17:30 không có `swap`, có `moves` 18:00 với Hùng; mỗi lịch có `customer.phone` (`+84901000001` tới `+84901000004`) |
 | Xem trước | #2 | `lan@tocmay.vn` | `firstDate` N+3 | 200, bốn lịch, không có số điện thoại |
 | Gửi đơn cả ngày | #1 | `mai@tocmay.vn` | `firstDate` N+20, `reason` "Đi du lịch" | 201, `status` `pending`, `affectedCount` 0 |
 | Gửi đơn vài giờ | #1 | `lan@tocmay.vn` | `firstDate` N+10, `from` `14:00`, `to` `16:00` | 201, `allDay` `false` |
