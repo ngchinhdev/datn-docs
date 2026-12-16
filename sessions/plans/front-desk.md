@@ -2,7 +2,7 @@
 
 Đặc tả chính thức:
 
-- Quy tắc BR-100.1 đến 100.64, tiêu chí AC-551 đến AC-642: `content/docs/features/front-desk.md`
+- Quy tắc BR-100.1 đến 100.67, tiêu chí AC-551 đến AC-649: `content/docs/features/front-desk.md`
 - API: `content/docs/api/front-desk.md`; phần mở rộng #13, #14 ở `content/docs/api/leave.md`
 - Màn hình: `content/docs/screens/front-desk.md` (MH-24, MH-26, MH-27, MH-28; bản vẽ `design/screens/LeTanChiTiet.dc.html`, `LeTanTablet.dc.html`, `LeTanDienThoai.dc.html`, `LeTanTaiNguyen.dc.html`, `LichTaoMoi.dc.html`, `LichKeoTha.dc.html`, `LichDoiNguoi.dc.html`, `LichChiTietDienThoai.dc.html`); MH-64 ở `content/docs/screens/leave.md`
 - Bảng, ràng buộc, vòng đời: `content/docs/architecture/erd.md` (`appointments.version`, `appointment_questions`, mục 11); giờ trống: `content/docs/architecture/availability-algorithm.md` (`checkStart`, `checkChainStart`)
@@ -17,7 +17,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | ---- | ----------- | -------- | -- |
 | F0 | `datn-docs`, `docs/front-desk-f0` | Đặc tả: trang tính năng, API, màn hình MH-24, MH-26, MH-27, MH-28 và MH-64 cho câu hỏi đổi người; sửa ERD, quy tắc BR-30 đến BR-33, danh sách màn hình, thuật ngữ; kế hoạch này | |
 | F1 | `datn-saas`, `feat/front-desk-read-api`; `datn-docs`, `docs/front-desk-f1` | API đọc lịch: cột `appointments.version`; #1 đọc lịch theo ngày, #2 chi tiết; khoảng mờ; Socket.IO, sự kiện `appointment.changed` qua outbox ở mọi chỗ ghi lịch hẹn hiện có; dữ liệu mẫu có lịch hẹn của ngày | AC-551 đến AC-568, AC-615; phần đọc của AC-558, AC-618, AC-619 |
-| F2 | `datn-saas`, `feat/front-desk-write-api`; `datn-docs`, `docs/front-desk-f2` | API ghi: bảng `appointment_questions`; #3 tìm khách, #4 và #5 kiểm và tạo lịch, #6 khoảng thả hợp lệ, #7 dời giờ và đổi người kèm câu hỏi, #8 ghi nhận khách đồng ý, #9 đến #12 check-in, bỏ check-in, không đến, hủy; mở rộng #13 và #14 của nghỉ phép; thư; sự kiện realtime của mọi đường ghi | AC-569 đến AC-614, AC-616, AC-617, AC-620; phần ghi của AC-558, AC-618, AC-619 |
+| F2 | `datn-saas`, `feat/front-desk-write-api`; `datn-docs`, `docs/front-desk-f2` | API ghi: bảng `appointment_questions`; #3 tìm khách, #4 và #5 kiểm và tạo lịch, #6 khoảng thả hợp lệ, #7 dời giờ và đổi người kèm câu hỏi, #8 ghi nhận khách đồng ý, #9 đến #12 check-in, bỏ check-in, không đến, hủy; mở rộng #13 và #14 của nghỉ phép; cột `notified_starts_at`; bốn thư (đã đặt lịch, hỏi ý đổi người, đổi giờ, hủy); sự kiện realtime của mọi đường ghi | AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649; phần ghi của AC-558, AC-618, AC-619 |
 | F3 | `datn-saas`, `feat/front-desk-web-calendar`; `datn-docs`, `docs/front-desk-f3` | Web: MH-24 (hai kiểu xem, khoảng mờ, khối), bảng chi tiết và MH-28, check-in, không đến, hủy, realtime ở web, Playwright với axe | AC-621 đến AC-631; phần MH-24, MH-28 của AC-641 |
 | F4 | `datn-saas`, `feat/front-desk-web-create`; `datn-docs`, `docs/front-desk-f4` | Web: MH-26 tạo lịch, MH-27 kéo thả và nút "Đổi giờ, đổi người", hộp đổi người đích danh, ghi nhận khách đồng ý, MH-64 cho câu hỏi của lịch lễ tân, e2e có hai trình duyệt, Playwright với axe | AC-632 đến AC-640, AC-642; phần còn lại của AC-641 |
 
@@ -54,6 +54,7 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 - Hàm thuần ở `domain` (không import Nest hay Drizzle): dựng khối từ các đặt chỗ của mục cho cả hai kiểu xem (BR-100.7), khoảng mờ (BR-100.9) dùng lại `staffHours`, `openingWindowsOn` của `shared` và khoảng nghỉ của giờ trống (BR-99.13), thuộc tính `can` (BR-100.13), thứ tự cột và khối.
 - Realtime (`apps/api/src/realtime/` hay tên khác): cổng Socket.IO theo T-09; bắt tay xác thực bằng cookie phiên nhân sự và kiểm `Origin`; `subscribe` dùng lại các bước của `TenantGuard` (không viết lại luật); phòng `tenant:{tenantId}:branch:{branchId}`; ack; kiểm lại phiên và quyền mỗi 60 giây theo `Clock`; `OutboxRelay` phát `appointment.changed` sau commit.
 - Mọi chỗ ghi `appointments`, `appointment_items` hay `resource_bookings` hiện có (tạo, bỏ và dọn giữ chỗ, xác nhận, module thao tác đổi lịch của nghỉ phép) tăng `version` và ghi sự kiện outbox qua **một** hàm dùng chung. Thêm test quét mã nguồn theo kiểu AC-405: file ghi các bảng đó mà không gọi hàm thì đỏ.
+- Một test tích hợp chạy qua mọi đường ghi lịch hẹn hiện có (tạo giữ chỗ, bỏ giữ chỗ, xác nhận, job dọn giữ chỗ hết hạn, duyệt nghỉ phép, trả lời link) và kiểm mỗi đường: `version` tăng đúng 1 và có đúng một dòng outbox `appointment.changed`. F2 thêm các đường ghi của lễ tân vào cùng test đó.
 - Dữ liệu mẫu (`scripts/seed.ts`, id cố định): lịch mẫu của bảng ở "Thử trong Scalar" của `api/front-desk.md`, ngày tính theo ngày chạy seed; ví dụ Scalar `examples/front-desk.ts` cho #1 và #2; test chạy từng ca với `Clock` giả cùng mốc với seed.
 - `test/support/isolation-world.ts`: thêm lịch hẹn của A và B (tên khách của B mang `MARK_B`); `test/support/isolation-routes.ts`: #1, #2 vào `ROUTES`, không vào `EXEMPT`.
 - `export-module.ts` và `document.spec.ts` liệt kê tay controller và route: thêm hai route. `pnpm sync:openapi` ở `datn-docs`, link "Tham chiếu" ở `api/front-desk.md` cho #1, #2.
@@ -79,21 +80,22 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 ### Việc
 
 - Migration `appointment_questions` theo ERD mục 7 và 10 (cột, `check`, khóa ngoại kèm `tenant_id`, chỉ mục duy nhất một phần, trigger nhân viên, RLS ENABLE và FORCE sinh từ `schema.ts`, BR-68.6).
+- Migration cột `appointments.notified_starts_at` (rỗng được); lịch có sẵn đặt bằng `starts_at`. Chỗ gửi thư đặt lịch của trang khách (BR-98.24) và thư "Lịch đã đổi" của nghỉ phép (BR-99.36) đặt cột khi gửi thư báo giờ; test của hai tính năng đó chỉ thêm kiểm cột, không đổi kỳ vọng cũ.
 - `packages/shared`: schema Zod (strict) của #3 đến #12, kiểu `question`, mã lỗi `DESK_*`, hàm thuần hạn trả lời (dùng lại công thức của nghỉ phép, BR-100.39).
 - Module thao tác đổi lịch (BR-99.38): thêm cách đổi người theo `itemId` thay vì theo người, để kéo sang cột khác chỉ đổi mục được kéo (BR-100.28); hàm quét khoảng thả hợp lệ (BR-100.31); `AppointmentChanges` vẫn không import từ `leave/` và dùng hàm ghi sự kiện chung của F1.
 - Module `front-desk/`: #3 đến #12 đúng thứ tự của `api/front-desk.md`. Một transaction mỗi thao tác ghi: khóa lịch (`FOR UPDATE`), kiểm `version`, khóa tài nguyên theo `id`, ghi, tăng `version`, ghi `appointment.changed` và các sự kiện thư. `40P01` thành 409 `DESK_RETRY`.
 - Mở rộng #13 và #14 của nghỉ phép: tìm `{id}` ở `leave_handlings` rồi `appointment_questions`; `source`, `previous`, câu trả lời `reschedule`; chữ ký tiền tố `desk-reply|`; dùng lại cùng khóa. Hợp nhất phần dùng chung của `LeaveReplyService` mà không đổi hành vi nghỉ phép; test của nghỉ phép giữ nguyên.
 - Khóa HMAC: đề xuất đổi tên `LEAVE_REPLY_HMAC_KEY` thành `REPLY_LINK_HMAC_KEY`; `env.ts` đọc tên mới và rơi về tên cũ khi thiếu, giá trị khóa giữ nguyên nên link đã gửi còn hiệu lực; cập nhật `.env.example`, README của `apps/api`; bản sau bỏ tên cũ. Không đổi tên thì giữ `LEAVE_REPLY_HMAC_KEY` và ghi lý do.
-- Thư qua outbox và `MailQueue` (BR-100.64): `desk.appointment_created` dùng mẫu "Đã đặt lịch", `desk.swap_asked` là mẫu mới (`secret`); mỗi thư có tên việc riêng. Cập nhật `mock/emails.ts` ở `datn-docs` cho mẫu "Hỏi ý đổi người" (hai nút "Đồng ý" và "Chọn lại giờ").
-- Sự kiện `appointment.cancelled` cho giai đoạn 4 (BR-100.51).
+- Thư qua outbox và `MailQueue` (BR-100.64 đến BR-100.67): `desk.appointment_created` dùng mẫu "Đã đặt lịch"; `desk.swap_asked` (`secret`), `desk.time_changed` (`available_at` sau 60 giây, đọc lại lịch trong `withTenant()` lúc xử lý) và thư báo hủy là mẫu mới; mỗi thư có tên việc riêng (thư đổi giờ theo lịch hẹn và `version`). Thư hủy không đưa `cancel_reason`. Cập nhật `mock/emails.ts` ở `datn-docs`: mẫu "Hỏi ý đổi người" (hai nút "Đồng ý" và "Chọn lại giờ"), "Đã đổi giờ" và "Đã hủy".
+- Sự kiện `appointment.cancelled` cho thư báo hủy và cho giai đoạn 4 (BR-100.51, BR-100.67).
 - Dữ liệu mẫu: không thêm (sáu lịch mẫu đã có từ F1); ví dụ Scalar `examples/front-desk.ts` cho #3 đến #12 và #13, #14 của nguồn `desk`, test chạy theo thứ tự của bảng.
 - Bảng ca cô lập: #3 đến #12 (và route công khai thử bằng slug của B và token của A); `export-module.ts`, `document.spec.ts`: thêm route. `pnpm sync:openapi`, link "Tham chiếu" cho #3 đến #12.
-- Test AC-569 đến AC-614, AC-616, AC-617, AC-620; đồng thời (AC-578, AC-597, AC-603, AC-617) là integration; AC-617 ép khóa chéo bằng điểm dừng trong test, không bằng mock.
+- Test AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649; đồng thời (AC-578, AC-597, AC-603, AC-617) là integration; AC-617 ép khóa chéo bằng điểm dừng trong test, không bằng mock.
 
 ### Xong khi
 
 - [ ] Như F1.
-- [ ] AC-569 đến AC-614, AC-616, AC-617, AC-620 có test; test cũ của nghỉ phép (#13, #14, AC-499 đến AC-512) không đổi kỳ vọng.
+- [ ] AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649 có test; test cũ của nghỉ phép (#13, #14, AC-499 đến AC-512) không đổi kỳ vọng.
 - [ ] Scalar chạy được các ca #3 đến #12 và hai ca #13, #14 của nguồn `desk` theo thứ tự; thư hỏi ý có trong Mailpit, link mở được #13 và trả lời được bằng #14.
 - [ ] Hai lần kéo vào cùng một chỗ chạy ở hai yêu cầu cùng lúc: một 200, một 409 `DESK_NOT_FREE`.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
@@ -271,7 +273,6 @@ Repo `datn-docs`, nhánh `docs/front-desk-f0`, tách từ `main`. Bước này c
 
 ## Việc ngoài kế hoạch, chờ quyết định
 
-- Thư "đổi giờ" và "hủy" cho khách khi lễ tân dời giờ hay hủy lịch (BR-66): hiện lễ tân tự báo; làm cùng "Khách tự đổi hoặc hủy".
 - Dời lịch sang ngày khác và thêm dịch vụ vào lịch có sẵn.
 - Ghi nhật ký thao tác cho hủy lịch và không đến (BR-63).
 - Hoàn tác "Không đến" nhầm.

@@ -21,7 +21,6 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Hàng chờ "Hôm nay" (MH-25) | Màn riêng của lễ tân, đọc cùng dữ liệu lịch | |
 | Job tự đánh dấu "không đến" sau M phút (BR-09) và tính lại bắt buộc cọc (BR-10) | Cần job định kỳ và đặt cọc; lễ tân đánh dấu bằng tay (BR-100.49) | Đặt cọc, giai đoạn 4 |
 | Khách tự đổi hoặc hủy theo chính sách (BR-08), kể cả tự chọn lại giờ sau khi bấm "Chọn lại giờ" | Cần tài khoản khách (MH-17, MH-18). Trang trả lời chỉ hiện số điện thoại chi nhánh (BR-100.42) | Đổi và hủy lịch |
-| Thư "đổi giờ" và "hủy" cho khách khi cơ sở thao tác (BR-66) | Dùng chung mẫu thư với khách tự đổi và hủy; lễ tân báo khách | Đổi và hủy lịch |
 | "Bắt đầu" và "Xong" (MH-35), thu tiền (MH-29), hoàn cọc và hóa đơn thật | Cần tiền và sổ cái | Giai đoạn 4 |
 | Kỹ thuật viên mở chi tiết lịch của mình | Họ dùng MH-35; số điện thoại khách ẩn với họ (BR-36) | MH-35 |
 | Dời lịch sang ngày khác, thêm dịch vụ vào lịch có sẵn, đổi khách của lịch, sửa ghi chú | Chưa có nhu cầu ở bước này; hủy rồi tạo mới | |
@@ -33,7 +32,9 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 
 | Hạn chế | Hệ quả |
 |---|---|
-| Dời giờ, đổi người "Bất kỳ ai" và hủy lịch không gửi thư cho khách | Lễ tân tự báo khách. Khách đã chọn đích danh được hỏi ý bằng thư khi đổi sang người khác (BR-100.41) |
+| Thư đổi giờ gửi trễ 60 giây sau khi dời (BR-100.65) | Hoàn tác trong khoảng đó thì khách không nhận thư; khách có email nhận thư báo giờ mới chậm một phút |
+| Đổi người "Bất kỳ ai" mà giờ giữ nguyên, check-in, bỏ check-in và không đến không gửi thư | Khách "Bất kỳ ai" không chọn người nên không cần báo (BR-99.36) |
+| Thư hủy không nêu lý do hủy (BR-100.67) | Lý do là ghi chú nội bộ; lễ tân nói với khách khi gọi |
 | "Hoàn tác" sau khi dời trả lại giờ và người, không trả lại ghế hay giường cũ | Hệ thống giữ tài nguyên đang dùng nếu còn trống (BR-100.30), nên ghế có thể khác ghế trước lần dời |
 | Hủy lịch chỉ ghi sự kiện outbox `appointment.cancelled` kèm cờ hoàn cọc 100% (BR-24); không ghi sổ cái, `deposit_vnd` giữ nguyên | Hoàn cọc làm ở giai đoạn 4 đọc sự kiện hoặc `cancelled_by = 'tenant'` |
 | "Không đến" làm tay không hoàn tác được, chưa giữ cọc (BR-23) và chưa tính lại bắt buộc cọc (BR-10) | Đánh dấu nhầm thì tạo lịch mới |
@@ -55,6 +56,7 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Câu hỏi đổi người | `appointment_question` | Đề nghị gửi khách khi mục đích danh đã đổi sang người khác; trạng thái `asked`, `reschedule_requested`, `agreed`, `closed` (BR-100.38) |
 | Dấu trên lịch | `marks` | `swap_unconfirmed` "Chưa xác nhận đổi người" và `wants_other_time` "Khách muốn đổi giờ" (BR-100.40) |
 | Phiên bản lịch hẹn | `version` | Số nguyên của `appointments`, tăng mỗi lần ghi; thao tác ghi gửi lên số đã đọc (BR-100.53) |
+| Giờ đã báo khách | `notified_starts_at` | Giờ hẹn mà thư gần nhất tới khách đã nêu; thư đổi giờ chỉ gửi khi giờ hẹn khác nó (BR-100.65, BR-100.66) |
 | Khách lẻ | `contact_name = 'Khách lẻ'` | Lịch không gắn hồ sơ khách (BR-100.16) |
 | Sự kiện lịch đổi | `appointment.changed` | Sự kiện outbox, rồi socket, chỉ mang id và ngày (BR-100.58) |
 
@@ -128,7 +130,7 @@ Khoảng chồng nhau lấy theo thứ tự `leave`, `off_shift`, `closed`, `pau
 | BR-100.30 | Tài nguyên khác (ghế, giường): giữ tài nguyên đang dùng nếu còn trống ở giờ mới; không thì chọn tài nguyên khác cùng loại theo thứ tự (BR-32, BR-57); không còn: `DESK_NOT_FREE`. Giá và `staff_choice` giữ nguyên (BR-12); `reschedule_count` không tăng (BR-08 chỉ đếm khách tự đổi) |
 | BR-100.31 | **Khoảng thả hợp lệ:** lúc bắt đầu kéo, web đọc cho từng cột nhân viên các khoảng giờ bắt đầu hợp lệ của mục đang kéo, từng phút, cho cả lịch dời theo, đã loại trừ chính lịch này. Ô nằm ngoài khoảng tô `danger-soft`. Đây chỉ là gợi ý nhìn; lúc thả, máy chủ kiểm lại (BR-100.29) |
 | BR-100.32 | **Không hỏi khách** khi mọi mục bị đổi người có `staff_choice = 'any'`, hoặc chỉ đổi giờ. Lịch đổi ngay và có "Hoàn tác" 5 giây (D-14 mức 2) |
-| BR-100.33 | **Hoàn tác** là một lần dời ngược lại: cùng thao tác với người và giờ cũ (`previous` của kết quả) và `version` mới nhất, kiểm lại đầy đủ. Chỗ cũ đã có người lấy: 409 `DESK_NOT_FREE`, web báo bằng toast; lịch đã đổi tiếp: 409 `DESK_STALE` |
+| BR-100.33 | **Hoàn tác** là một lần dời ngược lại: cùng thao tác với người và giờ cũ (`previous` của kết quả) và `version` mới nhất, kiểm lại đầy đủ. Chỗ cũ đã có người lấy: 409 `DESK_NOT_FREE`, web báo bằng toast; lịch đã đổi tiếp: 409 `DESK_STALE`. Hoàn tác trong 60 giây thì thư đổi giờ không gửi (BR-100.65) |
 | BR-100.34 | **Hỏi lại khi đổi người đích danh:** mục `chosen` đổi sang người khác thì web hiện `ConfirmDialog` (D-14 mức 1, BR-32) nêu giờ cũ và mới, người cũ và mới, tài nguyên, giá giữ nguyên (BR-12). Thao tác mang `askCustomer = true`; thiếu: 400 `REQUIRED` ở `askCustomer`; có mà không cần: 400 `INVALID_VALUE` |
 | BR-100.35 | Đồng ý ở hộp thì lịch đổi ngay, mục giữ `staff_choice = 'chosen'`, lịch mang dấu "Chưa xác nhận đổi người" (BR-100.40). Không có "Hoàn tác" 5 giây, vì hộp hỏi lại đã là bước xác nhận; trả người cũ là một lần đổi nữa (BR-100.36) |
 | BR-100.36 | Đổi mục đang có câu hỏi mở về đúng người trước câu hỏi thì không hỏi lại: đóng câu hỏi (khách lấy lại người mình chọn). Mọi trường hợp đổi mục `chosen` sang người khác còn lại đều hỏi, và câu hỏi mới thay câu hỏi mở cũ (BR-100.38) |
@@ -156,7 +158,7 @@ Khoảng chồng nhau lấy theo thứ tự `leave`, `off_shift`, `closed`, `pau
 | BR-100.48 | **Bỏ check-in:** `checked_in → confirmed`, xóa `checked_in_at`, đặt chỗ vẫn `active`. Lịch đã `in_service` trở đi: 409 `DESK_BAD_STATUS` |
 | BR-100.49 | **Không đến:** `confirmed → no_show` bằng tay, chỉ khi `Clock.now()` không trước `starts_at` (409 `DESK_TOO_EARLY`). Hỏi lại bằng hộp xác nhận (D-14 mức 1). Các `resource_bookings` thành `released` |
 | BR-100.50 | **Hủy lịch:** lý do bắt buộc, 1 đến 200 ký tự, và hỏi lại (D-14 mức 1). Lịch `confirmed`, `awaiting_deposit` hoặc `checked_in` thành `cancelled`, `cancelled_by = 'tenant'`, `cancel_reason`, `cancelled_at = Clock.now()`, đặt chỗ `released` (BR-99.23) |
-| BR-100.51 | Hủy ghi sự kiện outbox `appointment.cancelled` kèm `depositVnd` và `refundPercent = 100` (BR-24) cho giai đoạn 4. Chưa ghi sổ cái, không đổi `deposit_vnd` |
+| BR-100.51 | Hủy ghi sự kiện outbox `appointment.cancelled` kèm `depositVnd` và `refundPercent = 100` (BR-24) cho giai đoạn 4 và cho thư báo hủy (BR-100.67). Chưa ghi sổ cái, không đổi `deposit_vnd` |
 | BR-100.52 | Bốn thao tác này đóng câu hỏi mở (BR-100.45) và chạy trong một transaction với việc tăng `version` và ghi sự kiện outbox. Trạng thái hiện tại không cho phép: 409 `DESK_BAD_STATUS` kèm `appointmentStatus` |
 
 ### Đồng thời và phiên bản (BR-100.53 đến BR-100.55)
@@ -180,18 +182,23 @@ Khoảng chồng nhau lấy theo thứ tự `leave`, `off_shift`, `closed`, `pau
 | BR-100.62 | Máy chủ kiểm lại phiên và quyền của mỗi socket mỗi 60 giây (theo `Clock`); phiên bị thu hồi, hết hạn, thành viên bị gỡ hay chi nhánh ra khỏi phạm vi thì ngắt kết nối |
 | BR-100.63 | Web nhận sự kiện có ngày đang xem thì làm mới (`invalidateQueries`) lịch và bảng chi tiết của ngày đó. Mất kết nối: dải báo trên lịch (BR-79), vẫn thao tác được vì máy chủ kiểm khi lưu; nối lại thì tải lại ngày đang xem |
 
-### Thư (BR-100.64)
+### Thư (BR-100.64 đến BR-100.67)
 
 | Mã | Quy tắc |
 |---|---|
-| BR-100.64 | Mọi thư đi qua outbox và `MailQueue` (T-09, BR-66), cùng transaction với thay đổi. Mỗi thư có tên việc riêng theo sự kiện, nên xử lý lại không gửi hai lần (như BR-99.36). Khách không có email thì bỏ qua thư (không phải lỗi) |
+| BR-100.64 | Mọi thư đi qua outbox và `MailQueue` (T-09, BR-66), ghi sự kiện cùng transaction với thay đổi. Mỗi thư có tên việc riêng theo sự kiện, nên xử lý lại không gửi hai lần (như BR-99.36). Khách lẻ và hồ sơ không có email thì bỏ qua thư, không phải lỗi |
+| BR-100.65 | **Thư đổi giờ:** lễ tân dời giờ (#7) làm `starts_at` của lịch đổi thì ghi sự kiện outbox `desk.time_changed` với `available_at` sau 60 giây. Lúc xử lý, đọc lại lịch trong `withTenant()`: chỉ gửi khi lịch `confirmed` hoặc `awaiting_deposit`, khách có email, `notified_starts_at` có giá trị và `starts_at <> notified_starts_at`; gửi xong đặt `notified_starts_at = starts_at`. Hoàn tác trong 60 giây nên không có thư; dời nhiều lần liền chỉ một thư với giờ cuối; tên việc theo lịch hẹn và `version` |
+| BR-100.66 | **Giờ đã báo khách** (`appointments.notified_starts_at`) ghi khi gửi thư đặt lịch (trang khách và quầy), thư đổi giờ, thư hỏi ý đổi người (nêu giờ mới) và thư "Lịch đã đổi" của nghỉ phép khi báo giờ mới (BR-99.36). Dời giờ do nghỉ phép không ghi `desk.time_changed`, vì đã có thư riêng; lịch có sẵn lấy `starts_at` ở migration |
+| BR-100.67 | **Thư hủy:** lễ tân hủy (#12) ghi sự kiện `appointment.cancelled` (BR-100.51), gửi ngay cho khách có email, một thư cho mỗi lịch. Thư dùng câu chung và số điện thoại chi nhánh, không có `cancel_reason` (ghi chú nội bộ); lịch có cọc thì nói cơ sở hoàn 100% cọc (BR-24), việc hoàn làm ở giai đoạn 4 |
 
 | Thư | Gửi khi | Tới | Nội dung |
 |---|---|---|---|
-| Đã đặt lịch (mẫu của BR-98.24) | Lễ tân tạo lịch | Khách có email trong hồ sơ | Giờ, từng mục kèm người làm, giá, tệp `.ics`; không có mã xác nhận. Khách lẻ và hồ sơ không email: không thư |
-| Hỏi ý đổi người | Đổi người đích danh (BR-100.35), khi hạn trả lời sau lúc hỏi | Khách có email | Tiêu đề `Lịch của bạn đã đổi sang {Người mới}: bạn có đồng ý?`. Nêu giờ, người cũ và mới, giá giữ nguyên, hạn trả lời, hai nút "Đồng ý" và "Chọn lại giờ" tới MH-64; nói rõ lịch đã đổi và không tự hủy khi quá hạn. Việc `secret` |
+| Đã đặt lịch (mẫu của BR-98.24) | Lễ tân tạo lịch | Khách có email trong hồ sơ | Giờ, từng mục kèm người làm, giá, tệp `.ics`; không có mã xác nhận |
+| Hỏi ý đổi người | Đổi người đích danh (BR-100.35), khi hạn trả lời sau lúc hỏi | Khách có email | Tiêu đề `Lịch của bạn đã đổi sang {Người mới}: bạn có đồng ý?`. Nêu giờ, người cũ và mới, giá giữ nguyên, hạn trả lời, hai nút "Đồng ý" và "Chọn lại giờ" tới MH-64; nói rõ lịch đã đổi và không tự hủy khi quá hạn. Việc `secret`. Có thư này thì không gửi thư đổi giờ cho cùng lần đổi |
+| Đã đổi giờ | 60 giây sau khi lễ tân dời giờ (BR-100.65) | Khách có email | Tiêu đề `Lịch của bạn đã đổi sang {HH:mm} ngày {dd/mm}`. Nêu giờ cũ (`notified_starts_at`) và giờ mới, người làm, giá giữ nguyên, số điện thoại chi nhánh để khách gọi nếu không tiện |
+| Đã hủy | Lễ tân hủy (BR-100.67) | Khách có email | Tiêu đề `Lịch {HH:mm} ngày {dd/mm} đã được hủy`. Nêu tiệm đã hủy lịch, mời đặt lại hoặc gọi chi nhánh; có cọc thì "Tiệm hoàn 100% tiền cọc ({tiền})". Không có lý do hủy |
 
-Đổi người "Bất kỳ ai", đổi giờ, check-in, không đến và hủy không gửi thư (mục "Hạn chế").
+Không gửi thư: đổi người "Bất kỳ ai" mà giờ giữ nguyên, check-in, bỏ check-in, không đến; khách lẻ và khách không có email.
 
 ## Luồng
 
@@ -322,7 +329,7 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 |---|---|---|---|---|---|
 | AC-583 | `lich-tuan` (Mai, Cắt ngắn, `any`); lịch ở Lan và Hùng | `GET` khoảng thả hợp lệ cho mục của `lich-tuan` | Mỗi cột nhân viên của chi nhánh có `ranges` (nửa mở, từng phút, UTC); với mọi phút `t` của ngày, `t` nằm trong `ranges` của cột `c` khi và chỉ khi dời mục đó về `c` lúc `t` thành công (so với phép thử từng phút trên module đổi lịch); giờ hiện tại của chính lịch nằm trong khoảng của cột Mai; test thuộc tính trên dữ liệu ngẫu nhiên | BR-100.31 | F2 |
 | AC-584 | Lan chưa có kỹ năng của mục; Hùng có đơn nghỉ `pending` 14:00–17:00; lịch có hai mục (Mai, Hùng) | `GET` khoảng thả hợp lệ | Cột người không có kỹ năng: `ranges` rỗng; cột Hùng không có giờ trong 14:00–17:00 (cũng loại giờ làm mục khác của lịch rơi vào đó khi dời cả lịch); lịch `checked_in`: 409 `DESK_BAD_STATUS`; `itemId` không thuộc lịch: 404 | BR-100.31, BR-100.26 | F2 |
-| AC-585 | Lịch hai mục (Cắt ngắn của Mai 15:00–15:45, Gội sấy của Mai ngay sau), mục `any` | `POST` đổi giờ mục 1 sang 15:30, cùng người | 200; cả hai mục dời 30 phút, khoảng cách giữ nguyên; giá, `staff_choice` y nguyên; `reschedule_count` 0; ghế giữ nếu còn trống, không thì ghế khác cùng loại; `version` tăng 1; `previous` là người và giờ cũ của mục 1; không câu hỏi, không thư | BR-100.28, BR-100.30, BR-100.32 | F2 |
+| AC-585 | Lịch hai mục (Cắt ngắn của Mai 15:00–15:45, Gội sấy của Mai ngay sau), mục `any` | `POST` đổi giờ mục 1 sang 15:30, cùng người | 200; cả hai mục dời 30 phút, khoảng cách giữ nguyên; giá, `staff_choice` y nguyên; `reschedule_count` 0; ghế giữ nếu còn trống, không thì ghế khác cùng loại; `version` tăng 1; `previous` là người và giờ cũ của mục 1; không câu hỏi; một sự kiện `desk.time_changed` trễ 60 giây (AC-643) | BR-100.28, BR-100.30, BR-100.32 | F2 |
 | AC-586 | Lịch hai mục (mục 1 của Mai, mục 2 của Hùng), cả hai `any` | `POST` đổi người mục 1 sang Lan, giữ giờ | 200; chỉ mục 1 đổi sang Lan, mục 2 vẫn Hùng; giờ không đổi; mục của Lan có tài nguyên đúng BR-32; nếu Mai làm hai mục liền nhau thì chỉ mục được kéo đổi người | BR-100.28 | F2 |
 | AC-587 | Lan bận lúc đó; giờ ngoài giờ mở cửa; ngày khác; người không có kỹ năng; Lan chưa vào ca | `POST` đổi | 409 `DESK_NOT_FREE` kèm `itemId`; `DESK_NOT_FREE`; 400 `INVALID_VALUE` ở `startsAt`; 409 `DESK_UNSKILLED`; `DESK_NOT_FREE`; không đổi gì, `version` giữ nguyên | BR-100.29 | F2 |
 | AC-588 | `lich-ngoc` (`chosen` Mai, có email) | `POST` đổi mục sang Lan không kèm `askCustomer`; kèm `askCustomer: true`; `lich-tuan` (`any`) kèm `askCustomer: true`; đổi giờ cùng người kèm `askCustomer` | 400 `REQUIRED` ở `askCustomer`; 200; 400 `INVALID_VALUE` ở `askCustomer`; 400 `INVALID_VALUE` | BR-100.34 | F2 |
@@ -359,9 +366,21 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 | AC-609 | `lich-ngoc` (`confirmed`, 11:00 hôm nay); `lich-phuc` (hôm qua); một lịch ngày 08/11 | `POST` check-in `lich-ngoc` lúc 08:00; lần hai; check-in `lich-phuc` và lịch 08/11 | Lần một: 200 `checked_in` dù còn ba giờ nữa tới giờ hẹn, `checked_in_at = Clock`, `version` tăng 1; lần hai: 409 `DESK_BAD_STATUS`; ngày khác hôm nay: 409 `DESK_NOT_TODAY` | BR-100.47 | F2 |
 | AC-610 | `lich-ha` đã `checked_in`; lịch `in_service`; lịch `confirmed` | `POST` bỏ check-in | `checked_in` → 200 `confirmed`, `checked_in_at` rỗng, đặt chỗ vẫn `active`; `in_service`: 409 `DESK_BAD_STATUS`; `confirmed`: 409 `DESK_BAD_STATUS` | BR-100.48 | F2 |
 | AC-611 | `lich-phuc` (hôm qua, chưa check-in); `lich-tuan` lúc 09:30 hôm nay; lịch `checked_in` | `POST` không đến `lich-phuc`; `lich-tuan` với `Clock` 08:00, 09:29, 09:30; lịch `checked_in` | `lich-phuc`: 200 `no_show`, đặt chỗ `released`; `lich-tuan` 08:00 và 09:29: 409 `DESK_TOO_EARLY` kèm `startsAt`; đúng 09:30: 200; `checked_in`: 409 `DESK_BAD_STATUS`; `customers.requires_deposit` không đổi | BR-100.49 | F2 |
-| AC-612 | `lich-van` (`confirmed`, có email); lịch `checked_in`; lịch `completed` | `POST` hủy không `reason`; `reason` 201 ký tự; `reason` hợp lệ | `REQUIRED`; `TOO_LONG`; 200 `cancelled`, `cancelled_by = tenant`, `cancel_reason`, `cancelled_at = Clock`, mọi đặt chỗ `released`, giờ mở lại cho `GET` lịch và tìm giờ; `checked_in` hủy được; `completed`: 409 `DESK_BAD_STATUS`; không thư cho khách | BR-100.50 | F2 |
+| AC-612 | `lich-van` (`confirmed`, có email); lịch `checked_in`; lịch `completed` | `POST` hủy không `reason`; `reason` 201 ký tự; `reason` hợp lệ | `REQUIRED`; `TOO_LONG`; 200 `cancelled`, `cancelled_by = tenant`, `cancel_reason`, `cancelled_at = Clock`, mọi đặt chỗ `released`, giờ mở lại cho `GET` lịch và tìm giờ; `checked_in` hủy được; `completed`: 409 `DESK_BAD_STATUS`; thư báo hủy theo AC-647 | BR-100.50 | F2 |
 | AC-613 | Lịch có `deposit_vnd` 100.000 bị hủy | Đọc outbox và dòng lịch | Một sự kiện `appointment.cancelled` kèm `depositVnd = 100000`, `refundPercent = 100`; `deposit_vnd` giữ nguyên; không bút toán, không `ledger_*` | BR-100.51 | F2 |
 | AC-614 | Linh, Hùng (quản lý Quận 3), chủ cơ sở, An (Quận 7), Lan, tài khoản ngoài cơ sở | Gọi từng endpoint ghi (#5, #7 đến #12) | Linh, Hùng và chủ cơ sở: làm được; An: 404 `NOT_FOUND`; Lan: 403 `FORBIDDEN`; ngoài cơ sở: 404; mọi endpoint ghi đều kiểm `Origin` và trả 402, 403 theo BR-100.2 | BR-100.1, BR-100.2 | F2 |
+
+### Thư đổi giờ và thư hủy (F2)
+
+| # | Cho | Khi | Thì | Quy tắc | Bước |
+|---|---|---|---|---|---|
+| AC-643 | `lich-van` (Chị Vân, có email, `notified_starts_at` = 13:00), `Clock` 08:00 | `POST` dời sang 12:15 cùng Lan; chạy `OutboxRelay` lúc 08:00:30; chạy lúc 08:01 | Ghi một dòng `desk.time_changed` có `available_at` 08:01 cùng transaction; lúc 08:00:30 chưa có thư; lúc 08:01 một thư tới `van@example.com` nêu giờ cũ 13:00, giờ mới 12:15, Lan, giá giữ nguyên, số điện thoại chi nhánh; `notified_starts_at` = 12:15 | BR-100.65 | F2 |
+| AC-644 | Như AC-643 | Dời sang 12:15 rồi hoàn tác về 13:00 trong 60 giây; dời sang 12:15 rồi 12:30 liền nhau; xử lý lại một sự kiện đã gửi | Hoàn tác: không có thư (giờ bằng `notified_starts_at`); dời hai lần: đúng một thư với giờ 12:30 và sự kiện còn lại bị bỏ qua; xử lý lại: không gửi hai lần; tên việc theo lịch hẹn và `version` | BR-100.65 | F2 |
+| AC-645 | Chị Vân; Chị My (không email); khách lẻ; lịch bị hủy hoặc `checked_in` trong 60 giây sau khi dời | Đổi người "Bất kỳ ai" giữ nguyên giờ; check-in; bỏ check-in; không đến; dời giờ của Chị My và khách lẻ; xử lý `desk.time_changed` của lịch đã đổi trạng thái | Không thư nào; đổi người giữ nguyên giờ không ghi `desk.time_changed`; Chị My, khách lẻ không thư và không lỗi; lịch đã hủy hay `checked_in` lúc xử lý bị bỏ qua | BR-100.64, BR-100.65 | F2 |
+| AC-646 | Lịch đặt trên trang khách (xác nhận), lịch tạo ở quầy, lịch dời ở AC-643, lịch có sẵn trước migration, lịch có nghỉ phép được duyệt dời giờ | Đọc `notified_starts_at` sau khi thư tương ứng gửi; duyệt nghỉ rồi lễ tân dời tiếp | Thư đặt lịch (cả hai kênh), thư đổi giờ và thư hỏi ý đổi người (BR-100.38) đặt cột bằng giờ hẹn đã nêu; lịch có sẵn lấy `starts_at`; thư "Lịch đã đổi" của nghỉ phép báo giờ mới thì đặt cột, và duyệt nghỉ không ghi `desk.time_changed`; lễ tân dời sau đó thì thư đổi giờ nêu giờ do nghỉ phép làm giờ cũ | BR-100.66 | F2 |
+| AC-647 | `lich-van` (có email) hủy với `reason` "Khách báo bận 7f3a"; lịch có `deposit_vnd` 100.000 | `POST` hủy; chạy `OutboxRelay` | Một thư tới `van@example.com` ngay, tiêu đề `Lịch 13:00 ngày 07/11 đã được hủy`, nêu tiệm hủy, mời đặt lại, số điện thoại chi nhánh; thân thư không chứa "7f3a" hay lý do; lịch có cọc thì thêm "Tiệm hoàn 100% tiền cọc (100.000 ₫)"; xử lý lại không gửi hai lần | BR-100.67 | F2 |
+| AC-648 | Chị My (không email) và khách lẻ; bộ gửi thư lỗi | `POST` hủy từng lịch | 200 `cancelled`; không thư, không lỗi; khi bộ gửi lỗi thì hủy vẫn 200 và thư thử lại tối đa 5 lần (BR-66) | BR-100.64, BR-100.67 | F2 |
+| AC-649 | `lich-ngoc` (`chosen` Mai, có email) | Kéo chéo sang Lan lúc 11:15 kèm `askCustomer`; chạy `OutboxRelay` sau 60 giây | Một thư hỏi ý (nêu giờ mới); không có thư "Đã đổi giờ"; `notified_starts_at` = 11:15 | BR-100.65, BR-100.66 | F2 |
 
 ### Phiên bản, đồng thời, cô lập (F1, F2)
 
@@ -385,7 +404,7 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 | AC-625 | Bảng chi tiết của `lich-ha`, `lich-ngoc`, lịch không email | Mở | Đúng nội dung của BR-100.12: giờ, các mục với người và tài nguyên, khách, số điện thoại, ghi chú, kênh đặt ("Trang đặt lịch", "Tại quầy", "Điện thoại"), nhãn "Chọn đích danh {Tên}" hay "Bất kỳ ai" ở từng mục, dấu chờ khách; nút theo `can` | BR-100.12, BR-100.13 | F3 |
 | AC-626 | `lich-ngoc` `confirmed` hôm nay | Bấm "Check-in" rồi "Hoàn tác" trong 5 giây; để hết 5 giây | Check-in chạy ngay, toast kèm "Hoàn tác"; hoàn tác gọi bỏ check-in; hết 5 giây nút biến mất và "Bỏ check-in" vẫn ở bảng chi tiết; `DESK_STALE` tải lại, báo "Lịch này vừa được thay đổi. Đã tải lại." | BR-100.47, BR-100.48 | F3 |
 | AC-627 | `lich-phuc` quá giờ; `lich-van` chưa tới giờ | Bấm "Không đến" | Chưa tới giờ: nút khóa kèm chữ "Chưa đến giờ hẹn."; quá giờ: `ConfirmDialog` "Đánh dấu {khách} không đến?", xác nhận mới ghi; `DESK_TOO_EARLY` có chữ riêng | BR-100.49 | F3 |
-| AC-628 | `lich-van` | "Hủy lịch" | Hộp có ô "Lý do hủy" bắt buộc (lỗi dưới ô khi bỏ trống, tối đa 200 ký tự), nêu hoàn cọc 100% khi lịch có cọc; xác nhận gọi #12, lịch biến khỏi lịch, toast; không thư | BR-100.50, BR-100.51 | F3 |
+| AC-628 | `lich-van` | "Hủy lịch" | Hộp có ô "Lý do hủy" bắt buộc (lỗi dưới ô khi bỏ trống, tối đa 200 ký tự), nêu hoàn cọc 100% khi lịch có cọc và câu "Khách có email sẽ nhận thư báo hủy"; xác nhận gọi #12, lịch biến khỏi lịch, toast | BR-100.50, BR-100.51, BR-100.67 | F3 |
 | AC-629 | Lễ tân, Lan (kỹ thuật viên), gói hết hạn, bị khóa, dùng thử | Mở MH-24 và MH-28 | Lễ tân, quản lý, chủ cơ sở thấy "Lịch" ở menu; Lan: 403 trong khung; hết gói về Gói Sapio; khóa về trang khóa; dùng thử: danh sách việc cần chuẩn bị thay lịch, "Tạo lịch hẹn" khóa | BR-100.1, BR-100.2 | F3 |
 | AC-630 | Một lễ tân sửa lịch ở tab khác; socket phát sự kiện; mất kết nối | Xem lịch | Sự kiện có ngày đang xem: lịch và bảng chi tiết tự làm mới; sự kiện ngày khác: không tải lại; mất kết nối: dải báo; nối lại: tải lại ngày; sự kiện đến hai lần: không lỗi | BR-100.63 | F3 |
 | AC-631 | Đang tải; ngày không có lịch; lỗi 5xx; 429; chi nhánh ngừng dùng | Mở MH-24 | Đúng chữ ở [Lịch lễ tân](../screens/front-desk.md#trạng-thái-của-mh-24) | BR-100.3 | F3 |

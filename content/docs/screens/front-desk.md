@@ -136,7 +136,7 @@ Hộp thoại:
 | Hộp | Nội dung | Nút |
 |---|---|---|
 | Không đến | "Đánh dấu {khách} không đến?" "Lịch {HH:mm} với {Người}. Không hoàn tác được." | "Đánh dấu không đến" (danger), "Đóng" |
-| Hủy lịch | "Hủy lịch {HH:mm} của {khách}?" "Cơ sở hủy nên hoàn cọc 100%: {tiền} (BR-24)." (có cọc) hoặc "Lịch này không có tiền cọc." Ô "Lý do hủy" bắt buộc, tối đa 200 ký tự, lỗi "Nhập lý do hủy." | "Hủy lịch" (danger), "Đóng" |
+| Hủy lịch | "Hủy lịch {HH:mm} của {khách}?" "Cơ sở hủy nên hoàn cọc 100%: {tiền} (BR-24)." (có cọc) hoặc "Lịch này không có tiền cọc." Ô "Lý do hủy" bắt buộc, tối đa 200 ký tự, lỗi "Nhập lý do hủy.", chữ phụ "Chỉ nhân viên thấy lý do." Khách có email: "Khách sẽ nhận email báo hủy." | "Hủy lịch" (danger), "Đóng" |
 | Ghi nhận khách đồng ý | "Ghi nhận {khách} đồng ý?" Ô "Ghi chú" bắt buộc, tối đa 200 ký tự, gợi ý "Ví dụ: khách đồng ý qua điện thoại lúc 10:15", lỗi "Nhập ghi chú để ghi lại cuộc gọi." | "Ghi nhận", "Đóng" |
 
 ### Trạng thái của MH-24
@@ -224,7 +224,7 @@ Kéo dọc dời cả lịch, các mục giữ khoảng cách; kéo sang cột k
 
 | Tình huống | Hiển thị |
 |---|---|
-| Mục "Bất kỳ ai", hoặc chỉ đổi giờ | Gọi #7 ngay. Thành công: toast "Đã dời {Khách} sang {HH:mm}, {Tên}." kèm "Hoàn tác" 5 giây |
+| Mục "Bất kỳ ai", hoặc chỉ đổi giờ | Gọi #7 ngay. Thành công: toast "Đã dời {Khách} sang {HH:mm}, {Tên}." kèm "Hoàn tác" 5 giây; khi `mail = time_notice` thêm " Khách sẽ nhận email báo giờ mới sau 1 phút." |
 | Hoàn tác | Gọi #7 với `previous`. Thành công: toast "Đã hoàn tác." Lỗi: toast "Không hoàn tác được: chỗ cũ đã có người." (`DESK_NOT_FREE`) hoặc "Lịch này vừa được thay đổi. Đã tải lại." (`DESK_STALE`) |
 | Mục `chosen` đổi sang người khác | Hộp "Đổi người đích danh" (bên dưới); đồng ý thì gọi #7 kèm `askCustomer` |
 | Đổi người đích danh thành công, `mail = queued` | Toast "Đã đổi {Khách} sang {Tên}. Đã gửi email báo khách. Lịch mang dấu "Chưa xác nhận đổi người"." Không có "Hoàn tác" |

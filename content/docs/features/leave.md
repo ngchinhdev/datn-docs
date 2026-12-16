@@ -129,7 +129,7 @@ description: Nhân viên gửi đơn nghỉ; đơn chờ duyệt chặn đặt l
 | Thư | Gửi khi | Tới | Nội dung |
 |---|---|---|---|
 | Hỏi ý đổi người, hỏi ý dời giờ | Lưu cách xử lý với `consent.by = 'email'` | Khách | Tiêu đề `{Người nghỉ} nghỉ {dd/mm}: bạn có đồng ý đổi sang {Người mới}?` hoặc `…dời lịch sang {HH:mm}?`. Nêu đề nghị, giữ giá, hạn trả lời, hai nút "Đồng ý" và "Không đồng ý" tới MH-64; nói rõ lịch không tự hủy khi quá hạn |
-| Lịch đã đổi | Duyệt, với lịch đổi người cho khách chọn đích danh hoặc dời giờ | Khách | Người hoặc giờ mới, giá giữ nguyên. Lịch đổi người của khách "Bất kỳ ai" không gửi thư vì khách không chọn ai |
+| Lịch đã đổi | Duyệt, với lịch đổi người cho khách chọn đích danh hoặc dời giờ | Khách | Người hoặc giờ mới, giá giữ nguyên. Lịch đổi người của khách "Bất kỳ ai" không gửi thư vì khách không chọn ai. Thư báo giờ mới thì khi gửi đặt `notified_starts_at` bằng giờ mới, để thư đổi giờ của [Lịch lễ tân](./front-desk.md) (BR-100.66) so với đúng giờ khách đã biết; dời giờ do nghỉ phép không ghi thư đổi giờ đó |
 | Lịch đã hủy | Duyệt, với lịch bị hủy | Khách | Cơ sở hủy vì người làm nghỉ, mời đặt lại; giai đoạn 4 thêm câu hoàn cọc đủ |
 | Lịch giữ nguyên | Từ chối hoặc rút đơn | Khách đã được hỏi ý | Đề nghị đã hủy bỏ, lịch giữ như cũ |
 | Đơn đã duyệt | Duyệt | Nhân viên | Khoảng nghỉ đã duyệt |

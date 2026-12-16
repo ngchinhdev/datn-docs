@@ -46,6 +46,7 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Giữ chỗ | `hold` | Các đoạn chiếm dụng tạm thời trong 10 phút khi khách đang hoàn tất đặt lịch |
 | Lịch hẹn | `appointment` | Một lần khách đến, có thể gồm nhiều dịch vụ |
 | Phiên bản lịch hẹn | `version` | Số nguyên của lịch hẹn, tăng mỗi lần ghi; thao tác ghi của lễ tân gửi số đã đọc, khác thì 409 `DESK_STALE` (BR-100.53) |
+| Giờ đã báo khách | `notified_starts_at` | Giờ hẹn mà thư gần nhất tới khách đã nêu; thư đổi giờ chỉ gửi khi giờ hẹn khác nó (BR-100.65, BR-100.66) |
 | Kiểu xem lịch | `view` | `staff` (cột là nhân viên) hoặc `resources` (cột là ghế, giường, phòng); không trộn ([Lịch lễ tân](../features/front-desk.md), BR-100.6) |
 | Khoảng mờ | `unavailable` | Khoảng trong ngày mà một cột lịch không xếp được lịch mới: ngoài ca, ngoài giờ mở cửa, nghỉ phép, tạm ngưng (BR-100.9) |
 | Khoảng thả hợp lệ | `drop ranges` | Các khoảng giờ bắt đầu hợp lệ của mục đang kéo trên từng cột nhân viên, loại trừ chính lịch đó (BR-100.31) |

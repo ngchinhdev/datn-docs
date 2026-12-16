@@ -292,7 +292,7 @@ Xử lý, sau các bước chung:
 2. `startsAt` trước hôm nay theo giờ chi nhánh: **409** `DESK_DATE_PAST` kèm `date`.
 3. `customer.id`, `items[].variantId`, `items[].staffId` phải thuộc cơ sở (nhân viên thuộc chi nhánh của lịch, biến thể đang dùng); không thì **404** `NOT_FOUND`.
 4. Trong một transaction: hồ sơ mới trùng số hoặc email: **409** `DESK_CUSTOMER_EXISTS`; kiểm `checkChainStart` kênh `desk` trên dữ liệu của ngày (BR-100.20), không xếp được **409** `DESK_NOT_FREE` hoặc `DESK_UNSKILLED` kèm `position`; ghi `appointments`, `appointment_items`, `resource_bookings` `active` (BR-100.21); vi phạm `resource_bookings_no_overlap` là **409** `DESK_NOT_FREE`, mọi thay đổi (kể cả hồ sơ mới) bị bỏ.
-5. Ghi sự kiện outbox `appointment.changed` và, khi hồ sơ có email, `desk.appointment_created` (thư "Đã đặt lịch", BR-100.64).
+5. Ghi sự kiện outbox `appointment.changed` và, khi hồ sơ có email, `desk.appointment_created` (thư "Đã đặt lịch", BR-100.64), gửi xong thì đặt `notified_starts_at` (BR-100.66).
 
 Trả về 201 `{ "appointment": { … }, "mail": "queued" }`; `mail` là `queued` khi có thư, `none` khi khách lẻ hoặc hồ sơ không email.
 
@@ -344,7 +344,9 @@ Xử lý, sau các bước chung:
 3. Lập kế hoạch bằng module đổi lịch (`planMove`, BR-99.38) theo từng mục: người mới có kỹ năng và nhận khách (BR-03), `checkStart` kênh `desk` trên ngày đã bỏ đặt chỗ của chính lịch (BR-100.29), tài nguyên khác giữ hoặc đổi cùng loại (BR-100.30). Không áp được: **409** `DESK_NOT_FREE` hoặc `DESK_UNSKILLED` kèm `itemId`; vi phạm `resource_bookings_no_overlap` khi ghi cũng là `DESK_NOT_FREE`.
 4. Ghi: các mục đổi người và giờ, đặt chỗ cũ `released` và mới `active`; giá, `staff_choice`, `reschedule_count` giữ nguyên.
 5. Có `askCustomer` (BR-100.35): đóng câu hỏi mở (nếu có), thêm `appointment_questions` `asked` với `answer_by` theo BR-100.39; khách có email và hạn sau lúc hỏi thì ghi sự kiện outbox `desk.swap_asked` (thư hỏi ý, BR-100.41). Đổi về đúng người trước câu hỏi mở (BR-100.36) thì chỉ đóng câu hỏi, không tạo câu mới.
-6. Câu hỏi mở còn lại mà lịch đổi tiếp (không phải trường hợp trên) thì đóng (BR-100.45). Tăng `version`, ghi `appointment.changed`.
+6. Câu hỏi mở còn lại mà lịch đổi tiếp (không phải trường hợp trên) thì đóng (BR-100.45).
+7. Giờ hẹn của lịch (`starts_at`) đổi mà không có thư hỏi ý ở bước 5: ghi sự kiện outbox `desk.time_changed` có `available_at` sau 60 giây (thư đổi giờ, BR-100.65); lúc xử lý đọc lại lịch và chỉ gửi khi còn `confirmed` hoặc `awaiting_deposit`, khách có email và `starts_at` khác `notified_starts_at`. Có thư hỏi ý thì thư đó đặt `notified_starts_at` và không có thư đổi giờ (BR-100.66).
+8. Tăng `version`, ghi `appointment.changed`.
 
 Trả về 200:
 
@@ -359,7 +361,7 @@ Trả về 200:
 
 - `previous` là người và giờ của mục `itemId` trước lần đổi. "Hoàn tác" (BR-100.33) gọi lại endpoint này với `previous`, `version` của `appointment` trả về và không có `askCustomer`.
 - `question` là câu hỏi vừa tạo, hoặc `null`.
-- `mail` là `none` (không có câu hỏi), `queued` (thư hỏi ý đã xếp hàng), `no_email` (khách không có email, lễ tân gọi điện) hoặc `too_late` (hạn trả lời không sau lúc hỏi, không gửi thư).
+- `mail` là `none` (không thư nào), `queued` (thư hỏi ý đã xếp hàng), `time_notice` (thư đổi giờ xếp hàng, gửi sau 60 giây, BR-100.65), `no_email` (có câu hỏi nhưng khách không có email, lễ tân gọi điện) hoặc `too_late` (hạn trả lời không sau lúc hỏi, không gửi thư). Đổi người "Bất kỳ ai" mà giờ giữ nguyên và khách lẻ hay khách không email khi chỉ đổi giờ là `none`.
 
 ## 8. Ghi nhận khách đồng ý
 
@@ -395,7 +397,7 @@ Thân `{ "version": 3 }`. Lịch phải `confirmed`; `Clock.now()` trước `sta
 
 `POST /v1/tenants/{slug}/appointments/{id}/cancel`
 
-Thân `{ "version": 3, "reason": "Khách báo bận" }`, `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`). Lịch phải `confirmed`, `awaiting_deposit` hoặc `checked_in`. Trong một transaction, qua module đổi lịch (BR-99.38, BR-99.23): `cancelled`, `cancelled_by = 'tenant'`, `cancel_reason`, `cancelled_at = Clock.now()`, đặt chỗ `released`; đóng câu hỏi mở; ghi sự kiện outbox `appointment.cancelled` kèm `depositVnd` và `refundPercent = 100` (BR-100.51); tăng `version`, ghi `appointment.changed`. Trả về 200 `{ "appointment": { … } }`.
+Thân `{ "version": 3, "reason": "Khách báo bận" }`, `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`). Lịch phải `confirmed`, `awaiting_deposit` hoặc `checked_in`. Trong một transaction, qua module đổi lịch (BR-99.38, BR-99.23): `cancelled`, `cancelled_by = 'tenant'`, `cancel_reason`, `cancelled_at = Clock.now()`, đặt chỗ `released`; đóng câu hỏi mở; ghi sự kiện outbox `appointment.cancelled` kèm `depositVnd` và `refundPercent = 100` (BR-100.51), từ đó gửi ngay thư báo hủy cho khách có email, không kèm `cancel_reason` (BR-100.67); tăng `version`, ghi `appointment.changed`. Trả về 200 `{ "appointment": { … }, "mail": "queued" }`; `mail` là `queued` khi có thư, `none` khi khách lẻ hoặc không email.
 
 ## Realtime
 
@@ -479,9 +481,9 @@ Chị Quyên (`+84901000003`, `quyen@example.com`) là khách có sẵn của ng
 | Tạo, trùng số | #5 | `linh.pham@email.vn` | `customer` mới, `phone` `0901000003` | 409 `DESK_CUSTOMER_EXISTS` kèm `customerId` của Chị Quyên, `field` `phone` |
 | Tạo, không xếp được | #5 | `linh.pham@email.vn` | Cắt ngắn, Lan, N 13:15 | 409 `DESK_NOT_FREE` kèm `position` 1 |
 | Khoảng thả | #6 | `linh.pham@email.vn` | `lich-van`, `itemId` của mục | 200; cột Lan có khoảng từ 12:00, cột Hùng từ 10:00, cột Mai chỉ từ 12:00 (sau `lich-ngoc`); giờ 13:00 hiện tại nằm trong khoảng của cột Lan |
-| Dời giờ "Bất kỳ ai" | #7 | `linh.pham@email.vn` | `lich-van`, `staffId` Lan, `startsAt` N 12:15 | 200; `mail` `none`; `previous` N 13:00 |
+| Dời giờ "Bất kỳ ai" | #7 | `linh.pham@email.vn` | `lich-van`, `staffId` Lan, `startsAt` N 12:15 | 200; `mail` `time_notice`; `previous` N 13:00; sau 60 giây thư "Đã đổi giờ" tới `van@example.com` trong Mailpit (nếu ca "Hoàn tác" chạy trong 60 giây thì không có thư) |
 | Hoàn tác | #7 | `linh.pham@email.vn` | `lich-van`, `staffId` Lan, `startsAt` N 13:00, `version` của kết quả trước | 200; về 13:00 |
-| Đổi người "Bất kỳ ai" | #7 | `linh.pham@email.vn` | `lich-van`, `staffId` Hùng, `startsAt` N 13:00 | 200; không câu hỏi |
+| Đổi người "Bất kỳ ai" | #7 | `linh.pham@email.vn` | `lich-van`, `staffId` Hùng, `startsAt` N 13:00 | 200; không câu hỏi; `mail` `none` (giờ giữ nguyên, khách "Bất kỳ ai") |
 | Đổi người đích danh thiếu hỏi | #7 | `linh.pham@email.vn` | `lich-ngoc`, `staffId` Hùng, `startsAt` N 11:00, không `askCustomer` | 400 `VALIDATION_FAILED` ở `askCustomer` |
 | Đổi người đích danh | #7 | `linh.pham@email.vn` | như trên, `askCustomer` `true` | 200; `question` `asked`, `mail` `queued`, `marks` `swap_unconfirmed`; thư hỏi ý tới `ngoc@example.com` |
 | Xem câu hỏi | #13 | không đăng nhập | `slug = toc-may`, link trong thư | 200; `source` `desk`, `state` `open`, `current.staffName` Hùng, `previous.staffName` Mai |
@@ -495,7 +497,7 @@ Chị Quyên (`+84901000003`, `quyen@example.com`) là khách có sẵn của ng
 | Bỏ check-in | #10 | `linh.pham@email.vn` | `lich-ha` | 200, `confirmed` |
 | Không đến, hôm qua | #11 | `linh.pham@email.vn` | `lich-phuc` | 200, `no_show` |
 | Không đến, chưa tới giờ | #11 | `linh.pham@email.vn` | `lich-thu` khi giờ máy trước N 14:00 | 409 `DESK_TOO_EARLY` kèm `startsAt` (sau 14:00 thì 200) |
-| Hủy | #12 | `linh.pham@email.vn` | `lich-van`, `reason` "Khách báo bận" | 200, `cancelled`; `lich-van` biến khỏi #1 |
+| Hủy | #12 | `linh.pham@email.vn` | `lich-van`, `reason` "Khách báo bận" | 200, `cancelled`, `mail` `queued`; `lich-van` biến khỏi #1; thư "Đã hủy" tới `van@example.com` ngay, không nêu lý do |
 | Hủy không lý do | #12 | `linh.pham@email.vn` | `reason` rỗng | 400 `VALIDATION_FAILED` ở `reason` |
 | Quản lý trong phạm vi | #1 | `hung@tocmay.vn` | `slug = toc-may` | 200, cùng lịch |
 | Kỹ thuật viên | #1 | `lan@tocmay.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
