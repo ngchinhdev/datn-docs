@@ -82,7 +82,7 @@ Một lịch hẹn (`appointment`, trả ở #2, #5, #7 đến #12):
       "itemId": "0196…",
       "position": 1,
       "serviceName": "Cắt tóc",
-      "variantName": "Cắt dài",
+      "variantName": "Tóc dài",
       "staffId": "0194…",
       "staffName": "Mai",
       "staffChoice": "chosen",
@@ -159,9 +159,11 @@ Một khối của lịch (`block`, phần tử của `columns[].blocks` ở #1)
 }
 ```
 
-`startsAt`, `endsAt` là phần khách thấy của mục. `customerName` rỗng với lịch `held` chưa xác nhận. `holdExpiresAt` chỉ có khi `status = 'held'`. `parts` là các đoạn của mục trên cột này, có `kind` là `prep`, `work`, `wait` hoặc `cleanup`: ở kiểu Nhân viên là đoạn Chuẩn bị và Làm của người đó cùng đoạn Chờ nằm giữa (người rảnh); ở kiểu Tài nguyên là các đặt chỗ của mục trên tài nguyên đó. Khối không có số điện thoại.
+`startsAt`, `endsAt` là phần khách thấy của mục. `shortName` là nhãn ngắn của biến thể trên lịch (BR-94.18). `customerName` rỗng với lịch `held` chưa xác nhận. `holdExpiresAt` chỉ có khi `status = 'held'`. `parts` là các đoạn của mục trên cột này, có `kind` là `prep`, `work`, `wait` hoặc `cleanup`: ở kiểu Nhân viên là đoạn Chuẩn bị và Làm của người đó cùng đoạn Chờ nằm giữa (người rảnh); ở kiểu Tài nguyên là các đặt chỗ của mục trên tài nguyên đó. Khối không có số điện thoại.
 
 ## 1. Đọc lịch
+
+Tham chiếu: [Đọc lịch theo ngày](./reference/front-desk/frontDeskCalendar.mdx)
 
 `GET /v1/tenants/{slug}/calendar?branchId=&date=&view=`
 
@@ -191,7 +193,7 @@ Trả về 200:
   "today": "2026-11-07",
   "now": "2026-11-07T01:00:00.000Z",
   "view": "staff",
-  "open": [{ "opens": "09:00", "closes": "20:00" }],
+  "open": [{ "opens": "08:00", "closes": "20:00" }],
   "columns": [
     {
       "id": "0194…",
@@ -215,9 +217,11 @@ Trả về 200:
 
 ## 2. Chi tiết lịch hẹn
 
+Tham chiếu: [Chi tiết lịch hẹn](./reference/front-desk/frontDeskDetail.mdx)
+
 `GET /v1/tenants/{slug}/appointments/{id}`
 
-Không có tham số. Trả về 200 `{ "appointment": { … } }` như ở "Hình dạng dùng chung". Dùng cho bảng chi tiết của MH-24 và trang MH-28; sau mỗi thao tác ghi web đọc lại hoặc dùng `appointment` trong kết quả.
+Không có tham số. Trả về 200 `{ "appointment": { … } }` như ở "Hình dạng dùng chung". Dùng cho bảng chi tiết của MH-24 và trang MH-28; sau mỗi thao tác ghi web đọc lại hoặc dùng `appointment` trong kết quả. Lịch `expired` (giữ chỗ đã hết hạn) không phải một lượt khách: 404 `NOT_FOUND`. Mục của lịch đã hủy hay không đến vẫn có `segments`, lấy từ các đặt chỗ lúc đặt cuối cùng.
 
 ## 3. Tìm khách
 
@@ -401,7 +405,7 @@ Thân `{ "version": 3, "reason": "Khách báo bận" }`, `reason` 1 đến 200 k
 
 ## Realtime
 
-Socket.IO chạy cùng API (T-09). Trình duyệt kết nối cùng origin tới `/api/socket.io` (T-20), không gửi `slug` hay tên phòng; namespace là `/calendar`.
+Socket.IO chạy cùng API (T-09). Trình duyệt kết nối cùng origin tới `/api/socket.io` (T-20), không gửi `slug` hay tên phòng; namespace là `/calendar`. Hai phía đặt `addTrailingSlash: false`: đường dẫn không có dấu `/` cuối, vì Next trả 308 cho `/api/socket.io/`. Rewrite của Next chuyển được WebSocket, long-polling và nâng cấp từ polling lên WebSocket, kèm `Cookie`, `Origin` và `Sec-Fetch-Site`; `Host` đổi thành của API (`X-Forwarded-Host` giữ host của trang), nên kiểm `Origin` dựa vào `Sec-Fetch-Site` như request ghi.
 
 **Kết nối** (BR-100.56): bắt tay gửi cookie `__Host-sapio_session`; máy chủ kiểm phiên cửa `staff` còn hiệu lực, email đã xác thực, và `Origin` như request ghi. Không qua: kết nối bị từ chối với `connect_error` mang `data.code` là `UNAUTHENTICATED`, `EMAIL_NOT_VERIFIED` hoặc `ORIGIN_NOT_ALLOWED`.
 
@@ -455,7 +459,7 @@ Câu hiển thị ở MH-64 theo `source`, `state` và `code`: [Nghỉ phép](..
 
 ## Thử trong Scalar
 
-Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu của `toc-may` như ở [Nhân sự](./staff.md#thử-trong-scalar), [Xếp ca](./shifts.md#thử-trong-scalar) và [Nghỉ phép](./leave.md#thử-trong-scalar); lịch hẹn mẫu tính theo ngày chạy seed (gọi là N) như ca mẫu: chạy seed ngày 07/11/2026 thì N là Thứ Bảy 07/11. Ca của Mai 08:45–17:00, Lan 12:00–20:00, Hùng 10:00–20:00, giờ mở cửa 09:00–20:00.
+Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu của `toc-may` như ở [Nhân sự](./staff.md#thử-trong-scalar), [Xếp ca](./shifts.md#thử-trong-scalar) và [Nghỉ phép](./leave.md#thử-trong-scalar); lịch hẹn mẫu tính theo ngày chạy seed (gọi là N) như ca mẫu: chạy seed ngày 07/11/2026 thì N là Thứ Bảy 07/11. Ca của Mai 08:45–17:00, Lan 12:00–20:00, Hùng 10:00–20:00, giờ mở cửa 09:00–20:00 các ngày thường và 08:00–20:00 Thứ Bảy.
 
 | Lịch mẫu | Giờ | Khách | Dịch vụ | Người, chọn | Tài nguyên | Trạng thái, email |
 |---|---|---|---|---|---|---|

@@ -62,11 +62,11 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Xong khi
 
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh; không đổi kỳ vọng của test cũ ngoài các test dựng dữ liệu cần thêm `version` và AC-403, AC-406 đến AC-409 (thêm cột và bảng).
-- [ ] AC-551 đến AC-568, AC-615 có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
-- [ ] Scalar chạy được các ca #1 và #2 của `api/front-desk.md`.
-- [ ] Mở hai tab kết nối Socket.IO tới API đang chạy và gọi một đường ghi có sẵn (giữ chỗ): tab của cùng chi nhánh nhận đúng một sự kiện.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`, `pnpm test:integration` xanh; không đổi kỳ vọng của test cũ ngoài các test dựng dữ liệu cần thêm `version` và AC-403, AC-406 đến AC-409 (thêm cột và bảng).
+- [x] AC-551 đến AC-568, AC-615 có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
+- [x] Scalar chạy được các ca #1 và #2 của `api/front-desk.md`.
+- [x] Mở hai tab kết nối Socket.IO tới API đang chạy và gọi một đường ghi có sẵn (giữ chỗ): tab của cùng chi nhánh nhận đúng một sự kiện.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -269,6 +269,44 @@ Repo `datn-docs`, nhánh `docs/front-desk-f0`, tách từ `main`. Bước này c
 - Cách lưu câu hỏi đổi người; có đổi tên khóa HMAC hay không.
 - Hình dạng dữ liệu "khoảng thả hợp lệ" (theo cột, theo khoảng phút).
 - Mọi chỗ đặc tả cũ thiếu hoặc mâu thuẫn.
+```
+
+## Prompt F1
+
+```text
+# Bước F1: API đọc lịch và realtime (AC-551 đến AC-568, AC-615)
+
+Nhánh: `feat/front-desk-read-api` (datn-saas), `docs/front-desk-f1` (datn-docs). Tách từ `main` sau khi #70 đã merge.
+
+Làm đúng mục **F1** của `sessions/plans/front-desk.md`. Căn cứ là `features/front-desk.md`, `api/front-desk.md` (#1, #2, Realtime) và `erd.md`. Chỗ nào kế hoạch nói khác đặc tả thì làm theo đặc tả và báo lại trong PR.
+
+## Chú ý thêm
+- **Đường đi của WebSocket (quy tắc 10):**
+  - Việc đầu tiên: thử nghiệm nhỏ xem `rewrites` của Next 16 (`/api/*`, T-20) có chuyển được kết nối nâng cấp WebSocket của Socket.IO không, ở cả `next dev` và `next start`.
+  - Nếu không được: **dừng, đừng tự chọn.** Viết vào PR các cách có thể (chỉ dùng long-polling qua rewrite; cổng hay subdomain riêng cho socket, kèm cookie và CORS; hay cách khác), ưu nhược điểm của từng cách và cách bạn đề xuất. Chờ tôi đồng ý rồi mới ghi vào T-09.
+  - Nếu được: ghi cách kiểm vào PR.
+- **Thư viện:**
+  - `socket.io` (và `@nestjs/platform-socket.io`, `@nestjs/websockets` nếu dùng) ghim bản chính xác, đưa vào `catalog` nếu web cũng dùng `socket.io-client`.
+  - Không thêm adapter Redis ở bước này. Nếu cần, ghi vào "Tự quyết" kèm lý do.
+- **Hàm dùng chung tăng `version` và ghi outbox:**
+  - Chạy trong `tx` của người gọi, nhận danh sách lịch hẹn kèm ngày bị ảnh hưởng.
+  - Ngày phải là ngày theo giờ chi nhánh, tính bằng hàm của `@datn/shared`. Dời giờ thì gồm cả ngày cũ lẫn ngày mới.
+  - Module `appointment-changes` gọi hàm này. Duyệt nghỉ phép đi qua module đó, nên không phải gọi lặp lại ở `leave/`.
+- **Socket:**
+  - Bắt tay đọc cookie phiên, kiểm `Origin` giống request ghi.
+  - `subscribe` gọi đúng logic của `TenantGuard`, không chép lại.
+  - Test có ít nhất ba socket thật: cùng chi nhánh; khác chi nhánh với quản lý một chi nhánh; cơ sở B.
+  - Kiểm lại mỗi 60 giây chạy theo `Clock` giả trong test, không `sleep`.
+- **#1 trên chi nhánh đông:** ghi vào PR thời gian `GET` lịch một ngày với khoảng 10 cột và 60 lịch của dữ liệu mẫu, kèm số truy vấn. Không dựng N+1 theo cột.
+
+## Docs (`docs/front-desk-f1`)
+- Dán prompt này vào mục "Prompt" của F1 trong `plans/front-desk.md` và tích "Xong khi".
+- `pnpm sync:openapi`, thêm link "Tham chiếu" cho #1, #2 ở `api/front-desk.md`. Chạy `pnpm build`.
+- Sửa T-09 nếu cách đi của WebSocket đã được tôi đồng ý.
+- Thêm một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+Làm đủ mục "Xong khi" của F1 trong kế hoạch. Mở hai PR kèm mục "Tự quyết", không tự merge.
 ```
 
 ## Việc ngoài kế hoạch, chờ quyết định

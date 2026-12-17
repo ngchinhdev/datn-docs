@@ -41,6 +41,7 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Lịch tạo ở quầy không có tiền cọc (BR-100.22) | Cọc ở giai đoạn 4 |
 | Kéo thả chỉ ở kiểu xem Nhân viên và chỉ trong cùng ngày | Kiểu Tài nguyên chỉ xem và mở chi tiết; sang ngày khác thì hủy rồi tạo mới |
 | Sự kiện realtime có thể tới hai lần khi xử lý outbox chạy lại sau lỗi (BR-100.59) | Web làm mới lịch, nên không có tác dụng phụ |
+| Chạy nhiều bản API thì socket ở bản khác không nhận sự kiện (chưa có adapter Redis) | Web vẫn đúng sau khi tải lại, vì máy chủ kiểm khi lưu. Cách sửa sau này: `@socket.io/redis-adapter` |
 | Dùng thử (BR-81) không tạo được lịch (BR-100.2) | MH-24 hiện danh sách việc cần chuẩn bị thay cho lịch |
 
 ## Khái niệm
@@ -274,7 +275,7 @@ sequenceDiagram
 
 Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy tắc (`it('BR-100.9: ...')`). Cột "Bước" là bước làm ra dòng đó ([kế hoạch](../../../sessions/plans/front-desk.md)): F1 là API đọc lịch và realtime, F2 là API ghi, F3 là web MH-24 và MH-28, F4 là web MH-26 và MH-27. Số thứ tự tiếp từ AC-551. Đồng hồ giả dùng `Clock`.
 
-**Dữ liệu:** `toc-may` và `la-sen` như ở [Nhân sự](./staff.md#tiêu-chí-chấp-nhận) và [Xếp ca](./shifts.md), `Clock` là Thứ Bảy 07/11/2026 08:00 giờ Việt Nam, chi nhánh Quận 3 mở cửa 09:00–20:00. Mai (Thợ chính, cấp 2) ca 08:45–17:00; Lan (Thợ, cấp 1) ca 12:00–20:00; Hùng (quản lý, Thợ chính, cấp 2) ca 10:00–20:00. Linh là lễ tân phạm vi Quận 3, An là quản lý phạm vi Quận 7, Lan là kỹ thuật viên. Lịch hẹn mẫu của hôm nay (`lich-ha`, `lich-tuan`, `lich-ngoc`, `lich-van`, `lich-thu`) và của hôm qua (`lich-phuc`) ở [Thử trong Scalar](../api/front-desk.md#thử-trong-scalar). Tài nguyên: Ghế 1, 2, 3 (Ghế cắt), Giường gội 1.
+**Dữ liệu:** `toc-may` và `la-sen` như ở [Nhân sự](./staff.md#tiêu-chí-chấp-nhận) và [Xếp ca](./shifts.md), `Clock` là Thứ Bảy 07/11/2026 08:00 giờ Việt Nam, chi nhánh Quận 3 mở cửa 08:00–20:00 (Thứ Bảy; các ngày thường 09:00–20:00). Mai (Thợ chính, cấp 2) ca 08:45–17:00; Lan (Thợ, cấp 1) ca 12:00–20:00; Hùng (quản lý, Thợ chính, cấp 2) ca 10:00–20:00. Linh là lễ tân phạm vi Quận 3, An là quản lý phạm vi Quận 7, Lan là kỹ thuật viên. Lịch hẹn mẫu của hôm nay (`lich-ha`, `lich-tuan`, `lich-ngoc`, `lich-van`, `lich-thu`) và của hôm qua (`lich-phuc`) ở [Thử trong Scalar](../api/front-desk.md#thử-trong-scalar). Tài nguyên: Ghế 1, 2, 3 (Ghế cắt), Giường gội 1.
 
 ### Đọc lịch và chi tiết (F1)
 
