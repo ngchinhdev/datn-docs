@@ -60717,6 +60717,2812 @@
         ]
       }
     },
+    "/v1/tenants/{slug}/calendar": {
+      "get": {
+        "operationId": "frontDeskCalendar",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+            },
+            "description": "Chi nhánh. Không có thì chi nhánh đang dùng đầu tiên trong phạm vi của người gọi, theo ngày tạo (BR-100.3)"
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-25"
+            },
+            "description": "Ngày xem, `YYYY-MM-DD` theo giờ chi nhánh. Không có thì hôm nay"
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "resources"
+              ]
+            },
+            "description": "`staff` (mặc định, mỗi cột một nhân viên) hoặc `resources` (mỗi cột một tài nguyên) (BR-100.6)"
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Các cột của kiểu xem, mỗi cột có khối (`blocks`) và khoảng mờ (`unavailable`) (BR-100.7 đến BR-100.11). Không có số điện thoại nào. Cơ sở dùng thử có đủ cột và không có khối (BR-100.2)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "branch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "Tóc Mây Quận 3"
+                        },
+                        "timeZone": {
+                          "type": "string",
+                          "example": "Asia/Ho_Chi_Minh"
+                        },
+                        "stepMinutes": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "example": 15
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "timeZone",
+                        "stepMinutes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "branches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Tóc Mây Quận 3"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "date": {
+                      "type": "string",
+                      "example": "2026-12-25"
+                    },
+                    "today": {
+                      "type": "string",
+                      "example": "2026-12-25"
+                    },
+                    "now": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-07T01:00:00.000Z"
+                    },
+                    "view": {
+                      "type": "string",
+                      "enum": [
+                        "staff",
+                        "resources"
+                      ]
+                    },
+                    "open": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "opens": {
+                            "type": "string",
+                            "example": "09:00"
+                          },
+                          "closes": {
+                            "type": "string",
+                            "example": "20:00"
+                          }
+                        },
+                        "required": [
+                          "opens",
+                          "closes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Mai"
+                          },
+                          "title": {
+                            "type": "string",
+                            "example": "Thợ chính"
+                          },
+                          "appointmentCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "unavailable": {
+                            "type": "array",
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "from": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-06T17:00:00.000Z"
+                                    },
+                                    "to": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-07T05:00:00.000Z"
+                                    },
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "off_shift"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "from",
+                                    "to",
+                                    "reason"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "from": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-06T17:00:00.000Z"
+                                    },
+                                    "to": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-07T05:00:00.000Z"
+                                    },
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "closed"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "from",
+                                    "to",
+                                    "reason"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "from": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-06T17:00:00.000Z"
+                                    },
+                                    "to": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-07T05:00:00.000Z"
+                                    },
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "paused"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "from",
+                                    "to",
+                                    "reason"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "from": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-06T17:00:00.000Z"
+                                    },
+                                    "to": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-07T05:00:00.000Z"
+                                    },
+                                    "reason": {
+                                      "type": "string",
+                                      "enum": [
+                                        "leave"
+                                      ]
+                                    },
+                                    "leaveStatus": {
+                                      "type": "string",
+                                      "enum": [
+                                        "pending",
+                                        "approved"
+                                      ]
+                                    },
+                                    "leaveRequestId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                      "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                    }
+                                  },
+                                  "required": [
+                                    "from",
+                                    "to",
+                                    "reason",
+                                    "leaveStatus",
+                                    "leaveRequestId"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            }
+                          },
+                          "blocks": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "appointmentId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                },
+                                "itemId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "example": 3
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "held",
+                                    "awaiting_deposit",
+                                    "confirmed",
+                                    "checked_in",
+                                    "in_service",
+                                    "completed",
+                                    "no_show"
+                                  ]
+                                },
+                                "startsAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                  "example": "2026-11-07T04:00:00.000Z"
+                                },
+                                "endsAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                  "example": "2026-11-07T05:00:00.000Z"
+                                },
+                                "customerName": {
+                                  "type": "string",
+                                  "example": "Chị Ngọc"
+                                },
+                                "serviceName": {
+                                  "type": "string",
+                                  "example": "Cắt tóc"
+                                },
+                                "shortName": {
+                                  "type": "string",
+                                  "example": "Cắt dài"
+                                },
+                                "staffId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                },
+                                "staffName": {
+                                  "type": "string",
+                                  "example": "Mai"
+                                },
+                                "staffChoice": {
+                                  "type": "string",
+                                  "enum": [
+                                    "any",
+                                    "chosen"
+                                  ]
+                                },
+                                "resourceNames": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "example": [
+                                    "Ghế 1"
+                                  ]
+                                },
+                                "channel": {
+                                  "type": "string",
+                                  "enum": [
+                                    "online",
+                                    "walk_in",
+                                    "phone",
+                                    "chatbot"
+                                  ]
+                                },
+                                "holdExpiresAt": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                  "example": "2026-11-07T01:10:00.000Z"
+                                },
+                                "marks": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "swap_unconfirmed",
+                                      "wants_other_time"
+                                    ]
+                                  }
+                                },
+                                "parts": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "prep",
+                                          "work",
+                                          "wait",
+                                          "cleanup"
+                                        ]
+                                      },
+                                      "startsAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                        "example": "2026-11-07T02:00:00.000Z"
+                                      },
+                                      "endsAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                        "example": "2026-11-07T02:30:00.000Z"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "startsAt",
+                                      "endsAt"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "appointmentId",
+                                "itemId",
+                                "version",
+                                "status",
+                                "startsAt",
+                                "endsAt",
+                                "customerName",
+                                "serviceName",
+                                "shortName",
+                                "staffId",
+                                "staffName",
+                                "staffChoice",
+                                "resourceNames",
+                                "channel",
+                                "holdExpiresAt",
+                                "marks",
+                                "parts"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "title",
+                          "appointmentCount",
+                          "unavailable",
+                          "blocks"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "branch",
+                    "branches",
+                    "date",
+                    "today",
+                    "now",
+                    "view",
+                    "open",
+                    "columns"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "lich-kieu-nhan-vien": {
+                    "summary": "Lịch kiểu Nhân viên",
+                    "value": {
+                      "branch": {
+                        "id": "01930000-0000-7000-8000-000000000101",
+                        "name": "Tóc Mây Quận 3",
+                        "timeZone": "Asia/Ho_Chi_Minh",
+                        "stepMinutes": 15
+                      },
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        }
+                      ],
+                      "date": "2026-11-07",
+                      "today": "2026-11-07",
+                      "now": "2026-11-07T01:00:00.000Z",
+                      "view": "staff",
+                      "open": [
+                        {
+                          "opens": "08:00",
+                          "closes": "20:00"
+                        }
+                      ],
+                      "columns": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "name": "Mai",
+                          "title": "Thợ chính",
+                          "appointmentCount": 3,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T01:45:00.000Z",
+                              "reason": "off_shift"
+                            },
+                            {
+                              "from": "2026-11-07T10:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "off_shift"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000841",
+                              "itemId": "01930000-0000-7000-8000-000000000851",
+                              "version": 1,
+                              "status": "checked_in",
+                              "startsAt": "2026-11-07T02:00:00.000Z",
+                              "endsAt": "2026-11-07T03:45:00.000Z",
+                              "customerName": "Chị Hà",
+                              "serviceName": "Nhuộm tóc",
+                              "shortName": "Nhuộm ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 1",
+                                "Giường gội 1"
+                              ],
+                              "channel": "walk_in",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "prep",
+                                  "startsAt": "2026-11-07T01:45:00.000Z",
+                                  "endsAt": "2026-11-07T02:00:00.000Z"
+                                },
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T02:00:00.000Z",
+                                  "endsAt": "2026-11-07T02:30:00.000Z"
+                                },
+                                {
+                                  "kind": "wait",
+                                  "startsAt": "2026-11-07T02:30:00.000Z",
+                                  "endsAt": "2026-11-07T03:15:00.000Z"
+                                },
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T03:15:00.000Z",
+                                  "endsAt": "2026-11-07T03:45:00.000Z"
+                                }
+                              ]
+                            },
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000842",
+                              "itemId": "01930000-0000-7000-8000-000000000852",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T02:30:00.000Z",
+                              "endsAt": "2026-11-07T03:15:00.000Z",
+                              "customerName": "Anh Tuấn",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 2"
+                              ],
+                              "channel": "phone",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T02:30:00.000Z",
+                                  "endsAt": "2026-11-07T03:15:00.000Z"
+                                }
+                              ]
+                            },
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000843",
+                              "itemId": "01930000-0000-7000-8000-000000000853",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T04:00:00.000Z",
+                              "endsAt": "2026-11-07T05:00:00.000Z",
+                              "customerName": "Chị Ngọc",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt dài",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "chosen",
+                              "resourceNames": [
+                                "Ghế 1"
+                              ],
+                              "channel": "online",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T04:00:00.000Z",
+                                  "endsAt": "2026-11-07T05:00:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "name": "Lan",
+                          "title": "Thợ",
+                          "appointmentCount": 1,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T05:00:00.000Z",
+                              "reason": "off_shift"
+                            },
+                            {
+                              "from": "2026-11-07T13:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "off_shift"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000844",
+                              "itemId": "01930000-0000-7000-8000-000000000854",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T06:00:00.000Z",
+                              "endsAt": "2026-11-07T06:45:00.000Z",
+                              "customerName": "Chị Vân",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000122",
+                              "staffName": "Lan",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 2"
+                              ],
+                              "channel": "online",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T06:00:00.000Z",
+                                  "endsAt": "2026-11-07T06:45:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "name": "Hùng",
+                          "title": "Thợ chính",
+                          "appointmentCount": 1,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T03:00:00.000Z",
+                              "reason": "off_shift"
+                            },
+                            {
+                              "from": "2026-11-07T13:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "off_shift"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000845",
+                              "itemId": "01930000-0000-7000-8000-000000000855",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T07:00:00.000Z",
+                              "endsAt": "2026-11-07T08:00:00.000Z",
+                              "customerName": "Chị Thư",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt dài",
+                              "staffId": "01930000-0000-7000-8000-000000000123",
+                              "staffName": "Hùng",
+                              "staffChoice": "chosen",
+                              "resourceNames": [
+                                "Ghế 3"
+                              ],
+                              "channel": "phone",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T07:00:00.000Z",
+                                  "endsAt": "2026-11-07T08:00:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "lich-kieu-tai-nguyen": {
+                    "summary": "Lịch kiểu Tài nguyên",
+                    "value": {
+                      "branch": {
+                        "id": "01930000-0000-7000-8000-000000000101",
+                        "name": "Tóc Mây Quận 3",
+                        "timeZone": "Asia/Ho_Chi_Minh",
+                        "stepMinutes": 15
+                      },
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        }
+                      ],
+                      "date": "2026-11-07",
+                      "today": "2026-11-07",
+                      "now": "2026-11-07T01:00:00.000Z",
+                      "view": "resources",
+                      "open": [
+                        {
+                          "opens": "08:00",
+                          "closes": "20:00"
+                        }
+                      ],
+                      "columns": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000131",
+                          "name": "Ghế 1",
+                          "title": "Ghế cắt",
+                          "appointmentCount": 2,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T01:00:00.000Z",
+                              "reason": "closed"
+                            },
+                            {
+                              "from": "2026-11-07T13:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "closed"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000841",
+                              "itemId": "01930000-0000-7000-8000-000000000851",
+                              "version": 1,
+                              "status": "checked_in",
+                              "startsAt": "2026-11-07T02:00:00.000Z",
+                              "endsAt": "2026-11-07T03:45:00.000Z",
+                              "customerName": "Chị Hà",
+                              "serviceName": "Nhuộm tóc",
+                              "shortName": "Nhuộm ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 1",
+                                "Giường gội 1"
+                              ],
+                              "channel": "walk_in",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T02:00:00.000Z",
+                                  "endsAt": "2026-11-07T02:30:00.000Z"
+                                },
+                                {
+                                  "kind": "wait",
+                                  "startsAt": "2026-11-07T02:30:00.000Z",
+                                  "endsAt": "2026-11-07T03:15:00.000Z"
+                                },
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T03:30:00.000Z",
+                                  "endsAt": "2026-11-07T03:45:00.000Z"
+                                },
+                                {
+                                  "kind": "cleanup",
+                                  "startsAt": "2026-11-07T03:45:00.000Z",
+                                  "endsAt": "2026-11-07T03:55:00.000Z"
+                                }
+                              ]
+                            },
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000843",
+                              "itemId": "01930000-0000-7000-8000-000000000853",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T04:00:00.000Z",
+                              "endsAt": "2026-11-07T05:00:00.000Z",
+                              "customerName": "Chị Ngọc",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt dài",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "chosen",
+                              "resourceNames": [
+                                "Ghế 1"
+                              ],
+                              "channel": "online",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T04:00:00.000Z",
+                                  "endsAt": "2026-11-07T05:00:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000132",
+                          "name": "Ghế 2",
+                          "title": "Ghế cắt",
+                          "appointmentCount": 2,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T01:00:00.000Z",
+                              "reason": "closed"
+                            },
+                            {
+                              "from": "2026-11-07T13:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "closed"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000842",
+                              "itemId": "01930000-0000-7000-8000-000000000852",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T02:30:00.000Z",
+                              "endsAt": "2026-11-07T03:15:00.000Z",
+                              "customerName": "Anh Tuấn",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 2"
+                              ],
+                              "channel": "phone",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T02:30:00.000Z",
+                                  "endsAt": "2026-11-07T03:15:00.000Z"
+                                }
+                              ]
+                            },
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000844",
+                              "itemId": "01930000-0000-7000-8000-000000000854",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T06:00:00.000Z",
+                              "endsAt": "2026-11-07T06:45:00.000Z",
+                              "customerName": "Chị Vân",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000122",
+                              "staffName": "Lan",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 2"
+                              ],
+                              "channel": "online",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T06:00:00.000Z",
+                                  "endsAt": "2026-11-07T06:45:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000133",
+                          "name": "Ghế 3",
+                          "title": "Ghế cắt",
+                          "appointmentCount": 1,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T01:00:00.000Z",
+                              "reason": "closed"
+                            },
+                            {
+                              "from": "2026-11-07T13:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "closed"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000845",
+                              "itemId": "01930000-0000-7000-8000-000000000855",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T07:00:00.000Z",
+                              "endsAt": "2026-11-07T08:00:00.000Z",
+                              "customerName": "Chị Thư",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt dài",
+                              "staffId": "01930000-0000-7000-8000-000000000123",
+                              "staffName": "Hùng",
+                              "staffChoice": "chosen",
+                              "resourceNames": [
+                                "Ghế 3"
+                              ],
+                              "channel": "phone",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T07:00:00.000Z",
+                                  "endsAt": "2026-11-07T08:00:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000141",
+                          "name": "Giường gội 1",
+                          "title": "Giường gội",
+                          "appointmentCount": 1,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T01:00:00.000Z",
+                              "reason": "closed"
+                            },
+                            {
+                              "from": "2026-11-07T13:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "closed"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000841",
+                              "itemId": "01930000-0000-7000-8000-000000000851",
+                              "version": 1,
+                              "status": "checked_in",
+                              "startsAt": "2026-11-07T02:00:00.000Z",
+                              "endsAt": "2026-11-07T03:45:00.000Z",
+                              "customerName": "Chị Hà",
+                              "serviceName": "Nhuộm tóc",
+                              "shortName": "Nhuộm ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 1",
+                                "Giường gội 1"
+                              ],
+                              "channel": "walk_in",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T03:15:00.000Z",
+                                  "endsAt": "2026-11-07T03:30:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "quan-ly-trong-pham-vi": {
+                    "summary": "Quản lý trong phạm vi",
+                    "value": {
+                      "branch": {
+                        "id": "01930000-0000-7000-8000-000000000101",
+                        "name": "Tóc Mây Quận 3",
+                        "timeZone": "Asia/Ho_Chi_Minh",
+                        "stepMinutes": 15
+                      },
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        }
+                      ],
+                      "date": "2026-11-07",
+                      "today": "2026-11-07",
+                      "now": "2026-11-07T01:00:00.000Z",
+                      "view": "staff",
+                      "open": [
+                        {
+                          "opens": "08:00",
+                          "closes": "20:00"
+                        }
+                      ],
+                      "columns": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "name": "Mai",
+                          "title": "Thợ chính",
+                          "appointmentCount": 3,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T01:45:00.000Z",
+                              "reason": "off_shift"
+                            },
+                            {
+                              "from": "2026-11-07T10:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "off_shift"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000841",
+                              "itemId": "01930000-0000-7000-8000-000000000851",
+                              "version": 1,
+                              "status": "checked_in",
+                              "startsAt": "2026-11-07T02:00:00.000Z",
+                              "endsAt": "2026-11-07T03:45:00.000Z",
+                              "customerName": "Chị Hà",
+                              "serviceName": "Nhuộm tóc",
+                              "shortName": "Nhuộm ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 1",
+                                "Giường gội 1"
+                              ],
+                              "channel": "walk_in",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "prep",
+                                  "startsAt": "2026-11-07T01:45:00.000Z",
+                                  "endsAt": "2026-11-07T02:00:00.000Z"
+                                },
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T02:00:00.000Z",
+                                  "endsAt": "2026-11-07T02:30:00.000Z"
+                                },
+                                {
+                                  "kind": "wait",
+                                  "startsAt": "2026-11-07T02:30:00.000Z",
+                                  "endsAt": "2026-11-07T03:15:00.000Z"
+                                },
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T03:15:00.000Z",
+                                  "endsAt": "2026-11-07T03:45:00.000Z"
+                                }
+                              ]
+                            },
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000842",
+                              "itemId": "01930000-0000-7000-8000-000000000852",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T02:30:00.000Z",
+                              "endsAt": "2026-11-07T03:15:00.000Z",
+                              "customerName": "Anh Tuấn",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 2"
+                              ],
+                              "channel": "phone",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T02:30:00.000Z",
+                                  "endsAt": "2026-11-07T03:15:00.000Z"
+                                }
+                              ]
+                            },
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000843",
+                              "itemId": "01930000-0000-7000-8000-000000000853",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T04:00:00.000Z",
+                              "endsAt": "2026-11-07T05:00:00.000Z",
+                              "customerName": "Chị Ngọc",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt dài",
+                              "staffId": "01930000-0000-7000-8000-000000000121",
+                              "staffName": "Mai",
+                              "staffChoice": "chosen",
+                              "resourceNames": [
+                                "Ghế 1"
+                              ],
+                              "channel": "online",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T04:00:00.000Z",
+                                  "endsAt": "2026-11-07T05:00:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "name": "Lan",
+                          "title": "Thợ",
+                          "appointmentCount": 1,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T05:00:00.000Z",
+                              "reason": "off_shift"
+                            },
+                            {
+                              "from": "2026-11-07T13:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "off_shift"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000844",
+                              "itemId": "01930000-0000-7000-8000-000000000854",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T06:00:00.000Z",
+                              "endsAt": "2026-11-07T06:45:00.000Z",
+                              "customerName": "Chị Vân",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt ngắn",
+                              "staffId": "01930000-0000-7000-8000-000000000122",
+                              "staffName": "Lan",
+                              "staffChoice": "any",
+                              "resourceNames": [
+                                "Ghế 2"
+                              ],
+                              "channel": "online",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T06:00:00.000Z",
+                                  "endsAt": "2026-11-07T06:45:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "name": "Hùng",
+                          "title": "Thợ chính",
+                          "appointmentCount": 1,
+                          "unavailable": [
+                            {
+                              "from": "2026-11-06T17:00:00.000Z",
+                              "to": "2026-11-07T03:00:00.000Z",
+                              "reason": "off_shift"
+                            },
+                            {
+                              "from": "2026-11-07T13:00:00.000Z",
+                              "to": "2026-11-07T17:00:00.000Z",
+                              "reason": "off_shift"
+                            }
+                          ],
+                          "blocks": [
+                            {
+                              "appointmentId": "01930000-0000-7000-8000-000000000845",
+                              "itemId": "01930000-0000-7000-8000-000000000855",
+                              "version": 1,
+                              "status": "confirmed",
+                              "startsAt": "2026-11-07T07:00:00.000Z",
+                              "endsAt": "2026-11-07T08:00:00.000Z",
+                              "customerName": "Chị Thư",
+                              "serviceName": "Cắt tóc",
+                              "shortName": "Cắt dài",
+                              "staffId": "01930000-0000-7000-8000-000000000123",
+                              "staffName": "Hùng",
+                              "staffChoice": "chosen",
+                              "resourceNames": [
+                                "Ghế 3"
+                              ],
+                              "channel": "phone",
+                              "holdExpiresAt": null,
+                              "marks": [],
+                              "parts": [
+                                {
+                                  "kind": "work",
+                                  "startsAt": "2026-11-07T07:00:00.000Z",
+                                  "endsAt": "2026-11-07T08:00:00.000Z"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: `branchId`, `date` hoặc `view` sai, hoặc có tham số lạ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: kỹ thuật viên không được gọi, họ xem lịch của mình ở MH-35; chủ cơ sở, quản lý và lễ tân được gọi (BR-100.1); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "BRANCH_ARCHIVED: chi nhánh đã ngừng dùng, kể cả khi chỉ xem (BR-100.3)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        409
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "BRANCH_ARCHIVED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Chi nhánh đã ngừng dùng."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 409,
+                    "code": "BRANCH_ARCHIVED",
+                    "detail": "Chi nhánh đã ngừng dùng.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Đọc lịch theo ngày",
+        "tags": [
+          "front-desk"
+        ]
+      }
+    },
+    "/v1/tenants/{slug}/appointments/{id}": {
+      "get": {
+        "operationId": "frontDeskDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id của lịch hẹn, lấy từ khối của lịch (`appointmentId`)",
+            "examples": {
+              "chi-tiet": {
+                "summary": "Chi tiết",
+                "value": "01930000-0000-7000-8000-000000000843"
+              }
+            },
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lịch hẹn kèm số điện thoại khách, các mục và đoạn, dấu chờ khách trả lời và `can` (BR-100.12, BR-100.13)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appointment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "example": 3
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "held",
+                            "awaiting_deposit",
+                            "confirmed",
+                            "checked_in",
+                            "in_service",
+                            "completed",
+                            "no_show",
+                            "cancelled",
+                            "expired"
+                          ]
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "online",
+                            "walk_in",
+                            "phone",
+                            "chatbot"
+                          ]
+                        },
+                        "branch": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "name": {
+                              "type": "string",
+                              "example": "Tóc Mây Quận 3"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "timeZone": {
+                          "type": "string",
+                          "example": "Asia/Ho_Chi_Minh"
+                        },
+                        "date": {
+                          "type": "string",
+                          "example": "2026-12-25"
+                        },
+                        "startsAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "example": "2026-11-07T04:00:00.000Z"
+                        },
+                        "endsAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "example": "2026-11-07T05:00:00.000Z"
+                        },
+                        "customer": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "nullable": true,
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "name": {
+                              "type": "string",
+                              "example": "Chị Ngọc"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "example": "+84901000013",
+                              "type": "string"
+                            },
+                            "hasEmail": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "phone",
+                            "hasEmail"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "note": {
+                          "nullable": true,
+                          "example": "Da đầu nhạy cảm",
+                          "type": "string"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "itemId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "position": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 4
+                              },
+                              "serviceName": {
+                                "type": "string",
+                                "example": "Cắt tóc"
+                              },
+                              "variantName": {
+                                "type": "string",
+                                "example": "Cắt dài"
+                              },
+                              "staffId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "staffName": {
+                                "type": "string",
+                                "example": "Mai"
+                              },
+                              "staffChoice": {
+                                "type": "string",
+                                "enum": [
+                                  "any",
+                                  "chosen"
+                                ]
+                              },
+                              "priceVnd": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "example": 200000
+                              },
+                              "startsAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                "example": "2026-11-07T04:00:00.000Z"
+                              },
+                              "endsAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                "example": "2026-11-07T05:00:00.000Z"
+                              },
+                              "segments": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "prep",
+                                        "work",
+                                        "wait",
+                                        "cleanup"
+                                      ]
+                                    },
+                                    "startsAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-07T04:00:00.000Z"
+                                    },
+                                    "endsAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-07T05:00:00.000Z"
+                                    },
+                                    "staffName": {
+                                      "type": "string",
+                                      "example": "Mai"
+                                    },
+                                    "resourceNames": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "example": [
+                                        "Ghế 1"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "startsAt",
+                                    "endsAt",
+                                    "staffName",
+                                    "resourceNames"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "itemId",
+                              "position",
+                              "serviceName",
+                              "variantName",
+                              "staffId",
+                              "staffName",
+                              "staffChoice",
+                              "priceVnd",
+                              "startsAt",
+                              "endsAt",
+                              "segments"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "totalVnd": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "example": 200000
+                        },
+                        "depositVnd": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "checkedInAt": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "example": "2026-11-07T01:56:00.000Z"
+                        },
+                        "hold": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "expiresAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T01:10:00.000Z"
+                            }
+                          },
+                          "required": [
+                            "expiresAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "cancel": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T01:20:00.000Z"
+                            },
+                            "by": {
+                              "type": "string",
+                              "enum": [
+                                "tenant",
+                                "customer"
+                              ]
+                            },
+                            "reason": {
+                              "nullable": true,
+                              "example": "Khách báo bận",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "by",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "question": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "itemId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "asked",
+                                "reschedule_requested"
+                              ]
+                            },
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "waiting",
+                                "overdue",
+                                "reschedule_requested"
+                              ]
+                            },
+                            "fromStaff": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "example": "Mai"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "toStaff": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "example": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "example": "Mai"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "fromStartsAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T04:00:00.000Z"
+                            },
+                            "askedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T01:05:00.000Z"
+                            },
+                            "answerBy": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T02:15:00.000Z"
+                            },
+                            "viaEmail": {
+                              "type": "boolean"
+                            },
+                            "answeredAt": {
+                              "nullable": true,
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T01:30:00.000Z"
+                            },
+                            "answeredVia": {
+                              "nullable": true,
+                              "type": "string",
+                              "enum": [
+                                "email",
+                                "phone"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "itemId",
+                            "status",
+                            "state",
+                            "fromStaff",
+                            "toStaff",
+                            "fromStartsAt",
+                            "askedAt",
+                            "answerBy",
+                            "viaEmail",
+                            "answeredAt",
+                            "answeredVia"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "marks": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "swap_unconfirmed",
+                              "wants_other_time"
+                            ]
+                          }
+                        },
+                        "can": {
+                          "type": "object",
+                          "properties": {
+                            "move": {
+                              "type": "boolean"
+                            },
+                            "checkIn": {
+                              "type": "boolean"
+                            },
+                            "undoCheckIn": {
+                              "type": "boolean"
+                            },
+                            "noShow": {
+                              "type": "boolean"
+                            },
+                            "cancel": {
+                              "type": "boolean"
+                            },
+                            "recordConsent": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "move",
+                            "checkIn",
+                            "undoCheckIn",
+                            "noShow",
+                            "cancel",
+                            "recordConsent"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version",
+                        "status",
+                        "channel",
+                        "branch",
+                        "timeZone",
+                        "date",
+                        "startsAt",
+                        "endsAt",
+                        "customer",
+                        "note",
+                        "items",
+                        "totalVnd",
+                        "depositVnd",
+                        "checkedInAt",
+                        "hold",
+                        "cancel",
+                        "question",
+                        "marks",
+                        "can"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "appointment"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "chi-tiet": {
+                    "summary": "Chi tiết",
+                    "value": {
+                      "appointment": {
+                        "id": "01930000-0000-7000-8000-000000000843",
+                        "version": 1,
+                        "status": "confirmed",
+                        "channel": "online",
+                        "branch": {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        },
+                        "timeZone": "Asia/Ho_Chi_Minh",
+                        "date": "2026-11-07",
+                        "startsAt": "2026-11-07T04:00:00.000Z",
+                        "endsAt": "2026-11-07T05:00:00.000Z",
+                        "customer": {
+                          "id": "01930000-0000-7000-8000-000000000833",
+                          "name": "Chị Ngọc",
+                          "phone": "+84901000013",
+                          "hasEmail": true
+                        },
+                        "note": "Da đầu nhạy cảm",
+                        "items": [
+                          {
+                            "itemId": "01930000-0000-7000-8000-000000000853",
+                            "position": 1,
+                            "serviceName": "Cắt tóc",
+                            "variantName": "Tóc dài",
+                            "staffId": "01930000-0000-7000-8000-000000000121",
+                            "staffName": "Mai",
+                            "staffChoice": "chosen",
+                            "priceVnd": 200000,
+                            "startsAt": "2026-11-07T04:00:00.000Z",
+                            "endsAt": "2026-11-07T05:00:00.000Z",
+                            "segments": [
+                              {
+                                "kind": "work",
+                                "startsAt": "2026-11-07T04:00:00.000Z",
+                                "endsAt": "2026-11-07T05:00:00.000Z",
+                                "staffName": "Mai",
+                                "resourceNames": [
+                                  "Ghế 1"
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "totalVnd": 200000,
+                        "depositVnd": null,
+                        "checkedInAt": null,
+                        "hold": null,
+                        "cancel": null,
+                        "question": null,
+                        "marks": [],
+                        "can": {
+                          "move": true,
+                          "checkIn": true,
+                          "undoCheckIn": false,
+                          "noShow": false,
+                          "cancel": true,
+                          "recordConsent": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: kỹ thuật viên không được gọi, họ xem lịch của mình ở MH-35; chủ cơ sở, quản lý và lễ tân được gọi (BR-100.1); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Chi tiết lịch hẹn",
+        "tags": [
+          "front-desk"
+        ]
+      }
+    },
     "/v1/sites/{slug}/replies/{token}": {
       "get": {
         "operationId": "leaveReplyView",
@@ -61953,6 +64759,11 @@
       "name": "leave",
       "description": "Nghỉ phép",
       "x-displayName": "Nghỉ phép"
+    },
+    {
+      "name": "front-desk",
+      "description": "Lịch lễ tân",
+      "x-displayName": "Lịch lễ tân"
     },
     {
       "name": "booking",
