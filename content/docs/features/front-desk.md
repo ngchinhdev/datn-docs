@@ -41,6 +41,7 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Lịch tạo ở quầy không có tiền cọc (BR-100.22) | Cọc ở giai đoạn 4 |
 | Kéo thả chỉ ở kiểu xem Nhân viên và chỉ trong cùng ngày | Kiểu Tài nguyên chỉ xem và mở chi tiết; sang ngày khác thì hủy rồi tạo mới |
 | Sự kiện realtime có thể tới hai lần khi xử lý outbox chạy lại sau lỗi (BR-100.59) | Web làm mới lịch, nên không có tác dụng phụ |
+| Chạy nhiều bản API thì socket ở bản khác không nhận sự kiện (chưa có adapter Redis) | Web vẫn đúng sau khi tải lại, vì máy chủ kiểm khi lưu. Cách sửa sau này: `@socket.io/redis-adapter` |
 | Dùng thử (BR-81) không tạo được lịch (BR-100.2) | MH-24 hiện danh sách việc cần chuẩn bị thay cho lịch |
 
 ## Khái niệm

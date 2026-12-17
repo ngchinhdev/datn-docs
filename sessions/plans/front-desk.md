@@ -66,7 +66,7 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 - [x] AC-551 đến AC-568, AC-615 có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
 - [x] Scalar chạy được các ca #1 và #2 của `api/front-desk.md`.
 - [x] Mở hai tab kết nối Socket.IO tới API đang chạy và gọi một đường ghi có sẵn (giữ chỗ): tab của cùng chi nhánh nhận đúng một sự kiện.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
