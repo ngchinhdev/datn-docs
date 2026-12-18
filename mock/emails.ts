@@ -323,6 +323,77 @@ export function buildEmails(
     ],
   });
 
+  // What the front desk sends (BR-100.64 to BR-100.67): the salon changed the appointment, and says so.
+  const phone = fixture.branches.find((br) => br.id === target.branchId)?.phone;
+  const callLine = phone
+    ? `Nếu giờ mới không tiện, hãy gọi ${phone}.`
+    : 'Nếu giờ mới không tiện, hãy gọi tiệm.';
+  const before = addMinutes(target.startAt, -30);
+  emails.push({
+    id: 'desk-asked',
+    label: 'Hỏi ý đổi người, do lễ tân (BR-100.41)',
+    from,
+    subject: `Lịch của bạn đã đổi sang ${nameOf(proposed)}: bạn có đồng ý?`,
+    appointmentId: target.id,
+    greeting: hello,
+    lead: `${shop} đã đổi người làm cho lịch hẹn của bạn từ ${nameOf(absent)} sang ${nameOf(proposed)}.`,
+    rows: [
+      ['Lịch trước', `${hhmm(target.startAt)}, ${dayText(target.startAt)} · ${nameOf(absent)}`],
+      ['Lịch bây giờ', `${hhmm(target.startAt)}, ${dayText(target.startAt)} · ${nameOf(proposed)}`],
+      ['Dịch vụ', t.services],
+      ['Giá', `${formatVnd(t.price)} (giữ nguyên)`],
+      ['Trả lời trước', `${hhmm(by)}, ${dayText(by)}`],
+    ],
+    actions: [
+      { label: 'Đồng ý', to: 'reply' },
+      { label: 'Chọn lại giờ', to: 'answer' },
+    ],
+    notes: [
+      'Lịch đã đổi như trên và không tự hủy khi quá hạn. Nếu bạn không đồng ý, bấm "Chọn lại giờ" hoặc gọi tiệm.',
+    ],
+  });
+
+  emails.push({
+    id: 'desk-moved',
+    label: 'Đã đổi giờ, do lễ tân (BR-100.65)',
+    from,
+    subject: `Lịch của bạn đã đổi sang ${hhmm(target.startAt)} ngày ${dayMonth(target.startAt)}`,
+    appointmentId: target.id,
+    greeting: hello,
+    lead: `${shop} đã đổi giờ lịch hẹn của bạn.`,
+    rows: [
+      ['Giờ cũ', `${hhmm(before)}, ${dayText(before)}`],
+      ['Giờ mới', `${hhmm(target.startAt)}, ${dayText(target.startAt)}`],
+      ['Dịch vụ', t.services],
+      ['Người làm', nameOf(proposed)],
+      ['Giá', `${formatVnd(t.price)} (giữ nguyên)`],
+    ],
+    actions: [],
+    notes: [callLine],
+  });
+
+  emails.push({
+    id: 'desk-cancelled',
+    label: 'Đã hủy, do lễ tân (BR-100.67)',
+    from,
+    subject: `Lịch ${hhmm(target.startAt)} ngày ${dayMonth(target.startAt)} đã được hủy`,
+    appointmentId: target.id,
+    greeting: hello,
+    lead: `${shop} đã hủy lịch ${hhmm(target.startAt)}, ${dayText(target.startAt)} của bạn. Mời bạn đặt lịch khác${phone ? `, hoặc gọi ${phone} để được hỗ trợ` : ''}.`,
+    rows: [
+      ['Dịch vụ', t.services],
+      ['Người làm', nameOf(absent)],
+      ...((target.depositVnd ?? 0n) > 0n
+        ? ([['Tiền cọc', `Tiệm hoàn 100% tiền cọc (${formatVnd(target.depositVnd ?? 0n)})`]] as [
+            string,
+            string,
+          ][])
+        : []),
+    ],
+    actions: [{ label: 'Đặt lịch khác', to: 'rebook' }],
+    notes: [],
+  });
+
   const on = fixture.config?.notifications;
   return options.all || !on
     ? emails

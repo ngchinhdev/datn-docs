@@ -1206,11 +1206,35 @@ report(
   const emails = buildEmails(fixture, '2026-11-07T03:20:00Z');
   const byId = (id: string) => emails.find((e) => e.id === id);
   report(
-    ['code', 'booked', 'remind24', 'remind2', 'moved', 'cancelled', 'refunded', 'asked'].every(
-      (id) => byId(id) !== undefined,
-    ),
-    'Email: đủ tám mẫu (mã, đã đặt, nhắc 24 giờ, nhắc 2 giờ, đã đổi, đã hủy, đã hoàn cọc, hỏi ý)',
+    [
+      'code',
+      'booked',
+      'remind24',
+      'remind2',
+      'moved',
+      'cancelled',
+      'refunded',
+      'asked',
+      'desk-asked',
+      'desk-moved',
+      'desk-cancelled',
+    ].every((id) => byId(id) !== undefined),
+    'Email: đủ mười một mẫu (mã, đã đặt, nhắc 24 giờ, nhắc 2 giờ, đã đổi, đã hủy, đã hoàn cọc, hỏi ý, và ba mẫu của lễ tân)',
     emails.map((e) => e.id).join(' '),
+  );
+  const deskAsked = byId('desk-asked')!;
+  report(
+    deskAsked.actions.map((action) => action.label).join('|') === 'Đồng ý|Chọn lại giờ' &&
+      deskAsked.subject.startsWith('Lịch của bạn đã đổi sang ') &&
+      (deskAsked.notes[0]?.includes('không tự hủy') ?? false),
+    'Email hỏi ý của lễ tân: hai nút "Đồng ý", "Chọn lại giờ" và câu "không tự hủy khi quá hạn" (BR-100.41)',
+    deskAsked.subject,
+  );
+  report(
+    [byId('desk-moved'), byId('desk-cancelled')].every(
+      (email) => email !== undefined && !email.rows.some(([key]) => /lý do/i.test(key)),
+    ),
+    'Email đã đổi giờ và đã hủy của lễ tân: không có dòng lý do hủy (BR-100.67)',
   );
   const booked = byId('booked')!;
   report(

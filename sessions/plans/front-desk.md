@@ -94,11 +94,11 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Xong khi
 
-- [ ] Như F1.
-- [ ] AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649 có test; test cũ của nghỉ phép (#13, #14, AC-499 đến AC-512) không đổi kỳ vọng.
-- [ ] Scalar chạy được các ca #3 đến #12 và hai ca #13, #14 của nguồn `desk` theo thứ tự; thư hỏi ý có trong Mailpit, link mở được #13 và trả lời được bằng #14.
-- [ ] Hai lần kéo vào cùng một chỗ chạy ở hai yêu cầu cùng lúc: một 200, một 409 `DESK_NOT_FREE`.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Như F1.
+- [x] AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649 có test; test cũ của nghỉ phép (#13, #14, AC-499 đến AC-512) không đổi kỳ vọng.
+- [x] Scalar chạy được các ca #3 đến #12 và hai ca #13, #14 của nguồn `desk` theo thứ tự; thư hỏi ý có trong Mailpit, link mở được #13 và trả lời được bằng #14.
+- [x] Hai lần kéo vào cùng một chỗ chạy ở hai yêu cầu cùng lúc: một 200, một 409 `DESK_NOT_FREE`.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -307,6 +307,54 @@ Làm đúng mục **F1** của `sessions/plans/front-desk.md`. Căn cứ là `fe
 
 ## Xong khi
 Làm đủ mục "Xong khi" của F1 trong kế hoạch. Mở hai PR kèm mục "Tự quyết", không tự merge.
+```
+
+## Prompt F2
+
+```text
+# Bước F2: API ghi của lịch lễ tân (AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649)
+
+Nhánh: `feat/front-desk-write-api` (datn-saas), `docs/front-desk-f2` (datn-docs). Tách từ `main` sau khi #44 và #71 đã merge.
+
+Làm đúng mục **F2** của `sessions/plans/front-desk.md`. Căn cứ là `features/front-desk.md`, `api/front-desk.md` (#3 đến #12, phần mở rộng #13 và #14), `api/leave.md` và `erd.md`. Chỗ nào kế hoạch nói khác đặc tả thì làm theo đặc tả và báo lại trong PR.
+
+## Chú ý thêm
+- **Realtime cho mọi đường ghi mới:**
+  - Mọi thao tác ghi từ #5 đến #12, cùng việc khách trả lời câu hỏi đổi người ở #14, đều gọi `recordAppointmentChanged` trong transaction và nudge sau commit, giống cách giữ chỗ đang làm.
+  - Thêm các đường này vào test chạy qua từng đường ghi (`version` tăng đúng 1, đúng một sự kiện) và vào `front-desk-nudge.int-spec.ts` (socket nhận sự kiện trong 2 giây).
+- **Module `appointment-changes`:**
+  - Thêm cách gọi theo `itemId`: chỉ đổi người của mục đó, còn giờ thì dời cả lịch (BR-100.28).
+  - Không đổi hành vi đang dùng cho nghỉ phép. Test cũ của nghỉ phép giữ nguyên kỳ vọng.
+  - Module vẫn không gửi thư, không ghi nhật ký, không import gì từ `leave/` hay `front-desk/`.
+- **Khóa và phiên bản (BR-100.55):**
+  - Thứ tự khóa: dòng lịch hẹn (`FOR UPDATE`), kiểm `version`, rồi tài nguyên theo `id`.
+  - `40P01` trả 409 `DESK_RETRY`: dùng lại `isDeadlock` của `database/deadlock.ts`.
+  - AC-617 tạo khóa chéo thật bằng điểm dừng trong test, không bằng mock.
+- **Câu hỏi đổi người và link:**
+  - Đổi tên khóa thành `REPLY_LINK_HMAC_KEY` và vẫn đọc tên cũ `LEAVE_REPLY_HMAC_KEY` khi thiếu tên mới. Production thiếu cả hai thì không khởi động.
+  - Có test: link nghỉ phép đã gửi trước khi đổi tên vẫn kiểm đúng.
+  - Chữ ký của câu hỏi lễ tân có tiền tố riêng (`desk-reply|`), để link của loại này không dùng được cho loại kia. Có test cho điều này.
+  - #13 và #14 phân biệt loại câu hỏi theo `source`. Test cũ AC-499 đến AC-512 không đổi kỳ vọng.
+- **Thư (BR-100.64 đến BR-100.67):**
+  - Thư đổi giờ dùng `available_at` trễ 60 giây và đọc lại lịch lúc gửi. Test chạy bằng `Clock` giả, không `sleep`.
+  - Thư hủy không chứa `cancel_reason`. AC-647 kiểm bằng chuỗi đánh dấu.
+  - Thư hỏi ý là việc `secret`.
+  - Migration `notified_starts_at`: lịch có sẵn lấy bằng `starts_at`. Đặt cột ở thư đặt lịch và thư của nghỉ phép theo BR-100.66; test của hai tính năng đó chỉ thêm kiểm cột.
+  - Cập nhật `mock/emails.ts` ở `datn-docs` với ba mẫu mới.
+- **Tìm khách (#3):**
+  - Tìm theo số điện thoại đã chuẩn hóa, hoặc theo tên không phân biệt hoa thường. Dùng chỉ mục, không quét cả bảng. Ghi `EXPLAIN` vào PR.
+  - Kết quả không trả email hay ghi chú nội bộ khi không cần.
+- **Không gọi `Date.now()`:** "hôm nay" và "đã qua giờ hẹn" đều theo `Clock` và giờ chi nhánh, dùng hàm của `@datn/shared`.
+- **Cô lập:** #3 đến #12 vào `isolation-routes.ts`. Bảng `appointment_questions` vào `isolation-world.ts`, với cột chữ của B mang `MARK_B`.
+
+## Docs (`docs/front-desk-f2`)
+- Dán prompt này vào mục "Prompt" của F2 trong `plans/front-desk.md` và tích "Xong khi".
+- `pnpm sync:openapi`, thêm link "Tham chiếu" cho #3 đến #12 ở `api/front-desk.md`. Chạy `pnpm build`.
+- Cập nhật `mock/emails.ts`. Nếu khóa HMAC đổi tên thì sửa tên biến môi trường ở mọi trang có nhắc tới.
+- Thêm một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+Làm đủ mục "Xong khi" của F2 trong kế hoạch. Ghi vào PR: thời gian #7 của lịch hai mục, số truy vấn của #6 (khoảng thả hợp lệ) với 10 cột. Mở hai PR kèm mục "Tự quyết", không tự merge.
 ```
 
 ## Việc ngoài kế hoạch, chờ quyết định
