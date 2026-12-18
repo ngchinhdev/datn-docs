@@ -225,6 +225,8 @@ Không có tham số. Trả về 200 `{ "appointment": { … } }` như ở "Hìn
 
 ## 3. Tìm khách
 
+Tham chiếu: [Tìm khách](./reference/front-desk/frontDeskSearchCustomers.mdx)
+
 `GET /v1/tenants/{slug}/customers/search?q=`
 
 | Tham số | Ghi chú |
@@ -240,6 +242,8 @@ Trả về 200 `{ "items": [ … ] }`, tối đa 10 khách của cơ sở, theo 
 Không có khách khớp thì `items` rỗng. Số điện thoại chỉ so với `phone_e164` của cơ sở của người gọi (BR-60).
 
 ## 4. Kiểm trước khi tạo
+
+Tham chiếu: [Kiểm trước khi tạo lịch](./reference/front-desk/frontDeskCheck.mdx)
 
 `POST /v1/tenants/{slug}/appointments/check`
 
@@ -262,6 +266,8 @@ Trả về 200:
 hoặc `{ "ok": false, "reason": "NOT_FREE", "position": 1 }` với `reason` là `NOT_FREE`, `UNSKILLED`, `DATE_PAST`.
 
 ## 5. Tạo lịch
+
+Tham chiếu: [Tạo lịch tại quầy](./reference/front-desk/frontDeskCreate.mdx)
 
 `POST /v1/tenants/{slug}/appointments`
 
@@ -302,6 +308,8 @@ Trả về 201 `{ "appointment": { … }, "mail": "queued" }`; `mail` là `queue
 
 ## 6. Khoảng thả hợp lệ
 
+Tham chiếu: [Khoảng thả hợp lệ](./reference/front-desk/frontDeskDropRanges.mdx)
+
 `GET /v1/tenants/{slug}/appointments/{id}/drop-ranges?itemId=`
 
 `itemId` là mục đang kéo (`REQUIRED`, `INVALID_VALUE`; không thuộc lịch: 404). Lịch phải đổi được (BR-100.26), không thì **409** `DESK_BAD_STATUS`.
@@ -326,6 +334,8 @@ Với từng cột nhân viên của chi nhánh trong ngày của lịch, đọc
 - Kết quả chỉ để web tô ô. Lúc thả, #7 kiểm lại bằng cùng phép tính; `version` cho web biết bản nào đã dùng để tính.
 
 ## 7. Dời giờ, đổi người
+
+Tham chiếu: [Dời giờ, đổi người](./reference/front-desk/frontDeskMove.mdx)
 
 `POST /v1/tenants/{slug}/appointments/{id}/move`
 
@@ -369,6 +379,8 @@ Trả về 200:
 
 ## 8. Ghi nhận khách đồng ý
 
+Tham chiếu: [Ghi nhận khách đồng ý](./reference/front-desk/frontDeskRecordConsent.mdx)
+
 `POST /v1/tenants/{slug}/appointments/{id}/consent`
 
 Thân `{ "version": 3, "note": "Khách đồng ý qua điện thoại lúc 10:15" }`, `note` 1 đến 200 ký tự (`REQUIRED`, `TOO_LONG`). Sau các bước chung (bước 5 kiểm `version` và trạng thái trước):
@@ -381,11 +393,15 @@ Trả về 200 `{ "appointment": { … } }`.
 
 ## 9. Check-in
 
+Tham chiếu: [Check-in](./reference/front-desk/frontDeskCheckIn.mdx)
+
 `POST /v1/tenants/{slug}/appointments/{id}/check-in`
 
 Thân `{ "version": 3 }`. Sau các bước chung: lịch phải `confirmed` (đã kiểm ở bước chung 5 với `DESK_BAD_STATUS`); `date` của lịch không phải hôm nay theo giờ chi nhánh: **409** `DESK_NOT_TODAY`. Đặt `checked_in`, `checked_in_at = Clock.now()`, đóng câu hỏi mở (BR-100.52), tăng `version`, ghi `appointment.changed`. Trả về 200 `{ "appointment": { … } }`.
 
 ## 10. Bỏ check-in
+
+Tham chiếu: [Bỏ check-in](./reference/front-desk/frontDeskUndoCheckIn.mdx)
 
 `POST /v1/tenants/{slug}/appointments/{id}/check-in/undo`
 
@@ -393,11 +409,15 @@ Thân `{ "version": 3 }`. Lịch phải `checked_in`. Đặt `confirmed`, xóa `
 
 ## 11. Không đến
 
+Tham chiếu: [Không đến](./reference/front-desk/frontDeskNoShow.mdx)
+
 `POST /v1/tenants/{slug}/appointments/{id}/no-show`
 
 Thân `{ "version": 3 }`. Lịch phải `confirmed`; `Clock.now()` trước `starts_at` của lịch: **409** `DESK_TOO_EARLY` kèm `startsAt`. Đặt `no_show`, các `resource_bookings` thành `released`, đóng câu hỏi mở, tăng `version`, ghi `appointment.changed`. Trả về 200 `{ "appointment": { … } }`.
 
 ## 12. Hủy lịch
+
+Tham chiếu: [Hủy lịch](./reference/front-desk/frontDeskCancel.mdx)
 
 `POST /v1/tenants/{slug}/appointments/{id}/cancel`
 
@@ -477,6 +497,9 @@ Chị Quyên (`+84901000003`, `quyen@example.com`) là khách có sẵn của ng
 | Lịch kiểu Nhân viên | #1 | `linh.pham@email.vn` | `slug = toc-may`, `date` N | 200; ba cột Mai, Lan, Hùng; Mai 3 khối, Lan 1, Hùng 1; `lich-ha` có đoạn Chờ; Lan có `off_shift` 00:00–12:00 |
 | Lịch kiểu Tài nguyên | #1 | `linh.pham@email.vn` | `view` `resources` | 200; cột Ghế 1, Ghế 2, Ghế 3, Giường gội 1; Ghế 1 bận liền 09:00–10:15 của `lich-ha` |
 | Chi tiết | #2 | `linh.pham@email.vn` | `lich-ngoc` | 200; `staffChoice` `chosen`, `phone` `+84901000013`, `can.checkIn` `true`, `marks` rỗng |
+| Quản lý trong phạm vi | #1 | `hung@tocmay.vn` | `slug = toc-may` | 200, cùng lịch |
+| Kỹ thuật viên | #1 | `lan@tocmay.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
+| Không thuộc cơ sở | #1 | `ha.le@lasen.vn` | `slug = toc-may` | 404 `NOT_FOUND` |
 | Tìm khách | #3 | `linh.pham@email.vn` | `q` `0901000003` | 200; Chị Quyên |
 | Kiểm trước, được | #4 | `linh.pham@email.vn` | Cắt ngắn, Lan, N 14:05 | 200, `ok` `true`, giờ xong 14:50 |
 | Kiểm trước, không được | #4 | `linh.pham@email.vn` | Cắt ngắn, Lan, N 13:15 | 200, `ok` `false`, `reason` `NOT_FREE`, `position` 1 |
@@ -484,7 +507,7 @@ Chị Quyên (`+84901000003`, `quyen@example.com`) là khách có sẵn của ng
 | Tạo cho khách lẻ | #5 | `linh.pham@email.vn` | `customer` `{kind: walk_in}`, Cắt ngắn, Hùng, N 16:00 | 201; `contact_name` "Khách lẻ", `mail` `none` |
 | Tạo, trùng số | #5 | `linh.pham@email.vn` | `customer` mới, `phone` `0901000003` | 409 `DESK_CUSTOMER_EXISTS` kèm `customerId` của Chị Quyên, `field` `phone` |
 | Tạo, không xếp được | #5 | `linh.pham@email.vn` | Cắt ngắn, Lan, N 13:15 | 409 `DESK_NOT_FREE` kèm `position` 1 |
-| Khoảng thả | #6 | `linh.pham@email.vn` | `lich-van`, `itemId` của mục | 200; cột Lan có khoảng từ 12:00, cột Hùng từ 10:00, cột Mai chỉ từ 12:00 (sau `lich-ngoc`); giờ 13:00 hiện tại nằm trong khoảng của cột Lan |
+| Khoảng thả | #6 | `linh.pham@email.vn` | `lich-van`, `itemId` của mục | 200; cột Mai chỉ từ 12:00 (sau `lich-ngoc`); cột Lan 12:00–13:20 và từ 14:50 (lịch 14:05 vừa tạo nằm giữa); cột Hùng 10:00–13:15, 15:00–15:15 và từ 16:45 (lịch 14:00 và lịch 16:00 vừa tạo); giờ 13:00 hiện tại nằm trong khoảng của cột Lan |
 | Dời giờ "Bất kỳ ai" | #7 | `linh.pham@email.vn` | `lich-van`, `staffId` Lan, `startsAt` N 12:15 | 200; `mail` `time_notice`; `previous` N 13:00; sau 60 giây thư "Đã đổi giờ" tới `van@example.com` trong Mailpit (nếu ca "Hoàn tác" chạy trong 60 giây thì không có thư) |
 | Hoàn tác | #7 | `linh.pham@email.vn` | `lich-van`, `staffId` Lan, `startsAt` N 13:00, `version` của kết quả trước | 200; về 13:00 |
 | Đổi người "Bất kỳ ai" | #7 | `linh.pham@email.vn` | `lich-van`, `staffId` Hùng, `startsAt` N 13:00 | 200; không câu hỏi; `mail` `none` (giờ giữ nguyên, khách "Bất kỳ ai") |
@@ -502,7 +525,4 @@ Chị Quyên (`+84901000003`, `quyen@example.com`) là khách có sẵn của ng
 | Không đến, hôm qua | #11 | `linh.pham@email.vn` | `lich-phuc` | 200, `no_show` |
 | Không đến, chưa tới giờ | #11 | `linh.pham@email.vn` | `lich-thu` khi giờ máy trước N 14:00 | 409 `DESK_TOO_EARLY` kèm `startsAt` (sau 14:00 thì 200) |
 | Hủy | #12 | `linh.pham@email.vn` | `lich-van`, `reason` "Khách báo bận" | 200, `cancelled`, `mail` `queued`; `lich-van` biến khỏi #1; thư "Đã hủy" tới `van@example.com` ngay, không nêu lý do |
-| Hủy không lý do | #12 | `linh.pham@email.vn` | `reason` rỗng | 400 `VALIDATION_FAILED` ở `reason` |
-| Quản lý trong phạm vi | #1 | `hung@tocmay.vn` | `slug = toc-may` | 200, cùng lịch |
-| Kỹ thuật viên | #1 | `lan@tocmay.vn` | `slug = toc-may` | 403 `FORBIDDEN` |
-| Không thuộc cơ sở | #1 | `ha.le@lasen.vn` | `slug = toc-may` | 404 `NOT_FOUND` |
+| Hủy không lý do | #12 | `linh.pham@email.vn` | `lich-tuan`, `reason` rỗng | 400 `VALIDATION_FAILED` ở `reason` |

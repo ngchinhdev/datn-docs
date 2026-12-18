@@ -306,7 +306,7 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 - `resource_bookings (tenant_id, resource_id, starts_at)`: tính giờ trống.
 - `appointments (tenant_id, branch_id, starts_at)`: lịch lễ tân.
 - `appointments (hold_expires_at) where status = 'held'`: job dọn giữ chỗ hết hạn (BR-97.17).
-- `customers (tenant_id, phone_e164)`, `(tenant_id, lower(name) text_pattern_ops)`: tìm khách.
+- `customers (tenant_id, phone_e164)`: tìm khách theo số điện thoại; `(tenant_id, lower(name))`: tìm khách theo tên, quét theo thứ tự tên trong một cơ sở và dừng ở khách thứ mười khớp (phép `LIKE` không vào điều kiện chỉ mục khi bảng có RLS).
 - `otp_requests (tenant_id, email, created_at desc)`: mã mới nhất, mốc 60 giây, đếm 5 mã mỗi giờ (BR-98.13, BR-98.14).
 - `outbox_events (available_at) where processed_at is null`.
 
