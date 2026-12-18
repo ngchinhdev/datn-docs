@@ -43,7 +43,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Bảng chi tiết: nút | "Hoàn thành và thu tiền", "Thêm dịch vụ"; dòng "Hoa hồng Mai" | Không có ba mục này | Thu tiền thuộc MH-29, thêm dịch vụ và hoa hồng ở "Để sau" |
 | Bảng chi tiết: khách | "khách lần thứ 6", "thợ quen Mai" | Tên, số điện thoại, nhãn "Khách lẻ" khi không có hồ sơ | Chưa có thống kê lịch sử khách ở bước này |
 | Bảng chi tiết: tiền | "Đã cọc", "Còn phải thu" | Tổng tiền; "Đã cọc {tiền}" chỉ khi lịch có cọc | Thu tiền ở giai đoạn 4 |
-| Điện thoại: bố cục | Nút "Danh sách \| Lịch", thẻ "Tiếp theo của Mai" kèm "Check-in" | Chỉ lưới một nhân viên và tab nhân viên | Thẻ "Tiếp theo" thuộc "Hôm nay" (MH-25) |
+| Điện thoại: bố cục | Nút "Danh sách \| Lịch", thẻ "Tiếp theo của Mai" kèm "Check-in" | Lưới một nhân viên, tab nhân viên và thẻ "Tiếp theo của {Tên}" (khách chưa đến gần nhất của người đang xem, hôm nay, kiểu Nhân viên); thẻ là một nút mở MH-28, không có "Check-in" và không có nút "Danh sách \| Lịch" | "Check-in" làm ở MH-28; danh sách đầy đủ thuộc "Hôm nay" (MH-25) |
 | Kiểu Tài nguyên | Dòng "Lúc 10:20 còn trống: Ghế 2, Giường gội 1" | Không có dòng này; chip lọc theo loại tài nguyên có | Dòng đó cần giờ chọn; không có trong phạm vi |
 | Tạo lịch: dịch vụ | Một dịch vụ | 1 đến 4 dịch vụ làm nối tiếp (BR-18, BR-100.17) | Chuỗi dịch vụ |
 | Tạo lịch: dòng "Cọc: Không cần" | Có | Không có dòng cọc | Lịch ở quầy không đặt cọc (BR-100.22) |
@@ -58,7 +58,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | 1 | Tiêu đề, dòng dưới | `h1`, chữ | "Lịch"; "{Thứ dd/mm/yyyy} · {Chi nhánh}" |
 | 2 | Chọn ngày | Nút "Hôm nay", mũi tên trước và sau, ô ngày | Lưu `?date=`; mặc định hôm nay theo giờ chi nhánh |
 | 3 | Kiểu xem | `sp-segmented` "Nhân viên" và "Tài nguyên" | Lưu `?view=`; mặc định "Nhân viên"; đổi kiểu giữ ngày (BR-100.6) |
-| 4 | Chi nhánh | Bộ chọn chi nhánh của khung ứng dụng | Chỉ khi có từ hai chi nhánh trong phạm vi; lưu `?branch=` |
+| 4 | Chi nhánh | Bộ chọn ở đầu trang | Chỉ khi có từ hai chi nhánh trong phạm vi (mọi vai thấy, vì #1 trả `branches`); lưu `?branch=` |
 | 5 | Tạo lịch hẹn | Nút chính | Mở MH-26 với giờ làm tròn lên ô kế tiếp (hôm nay) hoặc giờ mở cửa (ngày khác) |
 | 6 | Chip loại tài nguyên | Chip bật tắt | Chỉ ở kiểu Tài nguyên: "Tất cả" và mỗi loại ("Ghế cắt", "Giường gội"); chỉ lọc cột, không gọi API |
 | 7 | Lưới | Lịch nhiều cột | Mỗi cột có tên, chức danh hoặc loại tài nguyên, "{n} lịch"; hàng theo ô 15 phút (`stepMinutes`) |
@@ -157,7 +157,7 @@ Hộp thoại:
 
 ### Điện thoại và iPad
 
-- **Điện thoại** (dưới 640px): lưới một cột của nhân viên đang chọn (kiểu Tài nguyên: của một tài nguyên); tab "{Tên} · {n}" đổi cột, cuộn ngang được bằng bàn phím; thanh tab dưới của khung ứng dụng. Bấm một khối mở MH-28; bấm ô trống mở trang `/app/[tenant]/appointments/new?date=&time=&staff=` (MH-26). Không có kéo thả.
+- **Điện thoại** (dưới 640px): lưới một cột của nhân viên đang chọn (kiểu Tài nguyên: của một tài nguyên); tab "{Tên} · {n}" đổi cột, cuộn ngang được bằng bàn phím; thanh tab dưới của khung ứng dụng. Bấm một khối mở MH-28; bấm ô trống mở trang `/app/[tenant]/appointments/new?date=&time=&staff=` (MH-26). Không có kéo thả. Trên lưới, hôm nay ở kiểu Nhân viên có thẻ "Tiếp theo của {Tên}": giờ, khách và dịch vụ của khách chưa đến gần nhất; bấm thẻ mở MH-28.
 - **iPad** (640px đến 1279px): lưới nhiều cột; bảng chi tiết là ngăn trượt đè lên lịch, đóng bằng nút hoặc Esc; kéo thả bằng nhấn giữ.
 - **Máy tính** (từ 1280px): bảng chi tiết cố định bên phải; kéo thả bằng chuột.
 
