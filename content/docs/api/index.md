@@ -76,6 +76,7 @@ Mã theo trường:
 | `TOO_SHORT` | Ngắn hơn mức tối thiểu (trừ trường hợp `REQUIRED`) |
 | `TOO_LONG` | Dài hơn mức tối đa |
 | `TOO_COMMON` | Mật khẩu nằm trong danh sách mật khẩu phổ biến (BR-73.3) |
+| `OUT_OF_RANGE` | Số ngoài khoảng cho phép của trường (BR-101.44); số trong khoảng nhưng sai bội số là `INVALID_VALUE` |
 | `INVALID_VALUE` | Mọi lỗi còn lại: sai kiểu, sai dạng, ngoài danh sách cho phép |
 
 Câu `detail` của từng `code` và câu `message` của từng mã theo trường (kể cả câu riêng của trường `email`, `password`) nằm ở `packages/shared/src/errors.ts`. API và web dùng chung file đó.

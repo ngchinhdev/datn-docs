@@ -63,9 +63,9 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 ### Xong khi
 
 - [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:integration && pnpm test:e2e` **cả bộ** xanh trên máy, và ghi số ca qua, hỏng, bỏ qua vào PR. Không đổi kỳ vọng của test cũ ngoài các test dựng lịch hẹn cần thêm hai cột mới.
-- [ ] AC của bước có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
+- [x] AC của bước có test; thêm route mà không có ca cô lập làm AC-417 đỏ.
 - [ ] Scalar chạy được các ca của #1 đến #3, #9, #10 theo bảng; thư mã có trong Mailpit với email có hồ sơ và không có với email chưa có hồ sơ.
-- [ ] Chạy job hai lần liền cho một lịch quá giờ hẹn M phút: một lần chuyển, `version` tăng 1.
+- [x] Chạy job hai lần liền cho một lịch quá giờ hẹn M phút: một lần chuyển, `version` tăng 1.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
