@@ -7,7 +7,7 @@ Nghiệp vụ ở [Lịch lễ tân](../features/front-desk.md). Quy ước chun
 
 ## Danh sách
 
-Mười hai endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`), đi qua guard theo cơ sở và vai trò, `@Roles('owner', 'manager', 'receptionist')`. Trang khách trả lời dùng lại #13 và #14 của [Nghỉ phép](./leave.md#13-xem-đề-nghị-trang-khách), có phần mở rộng ở cuối trang này. Kênh realtime ở mục "Realtime".
+Mười ba endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`), đi qua guard theo cơ sở và vai trò, `@Roles('owner', 'manager', 'receptionist')`. Trang khách trả lời dùng lại #13 và #14 của [Nghỉ phép](./leave.md#13-xem-đề-nghị-trang-khách), có phần mở rộng ở cuối trang này; vì vậy số tiếp theo của trang này là #15. Kênh realtime ở mục "Realtime".
 
 | # | Endpoint | Thành công | Lỗi nghiệp vụ | Quy tắc |
 |---|---|---|---|---|
@@ -23,16 +23,17 @@ Mười hai endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...
 | 10 | `POST /v1/tenants/{slug}/appointments/{id}/check-in/undo` | 200 | `DESK_STALE`, `DESK_BAD_STATUS` | BR-100.48 |
 | 11 | `POST /v1/tenants/{slug}/appointments/{id}/no-show` | 200 | `DESK_STALE`, `DESK_BAD_STATUS`, `DESK_TOO_EARLY` | BR-100.49 |
 | 12 | `POST /v1/tenants/{slug}/appointments/{id}/cancel` | 200 | `DESK_STALE`, `DESK_BAD_STATUS` | BR-100.50, 100.51 |
+| 15 | `GET /v1/tenants/{slug}/appointments/catalog` | 200 | `BRANCH_ARCHIVED` | BR-100.68 |
 
-#4 và #6 không ghi gì; chúng tính vào hạn mức đọc.
+#4, #6 và #15 không ghi gì; chúng tính vào hạn mức đọc.
 
 ## Thứ tự chung
 
-Với #1 đến #12:
+Với #1 đến #12 và #15:
 
 1. Guard theo cơ sở và vai trò ([Quy ước API](./index.md#quyền-theo-cơ-sở-và-vai-trò)): 401 `UNAUTHENTICATED`, 403 `EMAIL_NOT_VERIFIED`, 404 `NOT_FOUND`, 403 `FORBIDDEN` (kỹ thuật viên), 403 `TENANT_LOCKED`, 402 `SUBSCRIPTION_EXPIRED` (BR-100.1, BR-100.2).
 2. Tham số hoặc body sai schema: 400 `VALIDATION_FAILED`. Schema không nhận trường lạ: trường thừa báo `INVALID_VALUE` ở chính trường đó.
-3. Chi nhánh (#1, #4, #5): ngoài cơ sở hoặc ngoài phạm vi của người gọi 404 `NOT_FOUND`; đã ngừng dùng 409 `BRANCH_ARCHIVED`. Lịch hẹn (#2, #6 đến #12): tìm theo `tenant_id` (RLS, T-07) và chi nhánh trong phạm vi; không có hay ngoài phạm vi: 404 `NOT_FOUND` (BR-100.4).
+3. Chi nhánh (#1, #4, #5, #15): ngoài cơ sở hoặc ngoài phạm vi của người gọi 404 `NOT_FOUND`; đã ngừng dùng 409 `BRANCH_ARCHIVED`. Lịch hẹn (#2, #6 đến #12): tìm theo `tenant_id` (RLS, T-07) và chi nhánh trong phạm vi; không có hay ngoài phạm vi: 404 `NOT_FOUND` (BR-100.4).
 4. #4 và #5 khi cơ sở đang dùng thử: 403 `BOOKING_NOT_OPEN` (BR-81).
 5. Thao tác ghi (#7 đến #12), trong một transaction qua `withTenant()`: khóa dòng lịch hẹn (`FOR UPDATE`), kiểm `version` (409 `DESK_STALE`), kiểm trạng thái (409 `DESK_BAD_STATUS`), rồi các bước riêng của endpoint. Vi phạm ràng buộc của DB trả đúng mã nghiệp vụ, không trả 500; `40P01` trả 409 `DESK_RETRY` (BR-100.55).
 6. Ghi xong trong cùng transaction: tăng `version`, ghi sự kiện outbox `appointment.changed` (BR-100.53, BR-100.59).
@@ -422,6 +423,42 @@ Tham chiếu: [Hủy lịch](./reference/front-desk/frontDeskCancel.mdx)
 `POST /v1/tenants/{slug}/appointments/{id}/cancel`
 
 Thân `{ "version": 3, "reason": "Khách báo bận" }`, `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`). Lịch phải `confirmed`, `awaiting_deposit` hoặc `checked_in`. Trong một transaction, qua module đổi lịch (BR-99.38, BR-99.23): `cancelled`, `cancelled_by = 'tenant'`, `cancel_reason`, `cancelled_at = Clock.now()`, đặt chỗ `released`; đóng câu hỏi mở; ghi sự kiện outbox `appointment.cancelled` kèm `depositVnd` và `refundPercent = 100` (BR-100.51), từ đó gửi ngay thư báo hủy cho khách có email, không kèm `cancel_reason` (BR-100.67); tăng `version`, ghi `appointment.changed`. Trả về 200 `{ "appointment": { … }, "mail": "queued" }`; `mail` là `queued` khi có thư, `none` khi khách lẻ hoặc không email.
+
+## 15. Dịch vụ và người để tạo lịch
+
+Tham chiếu: [Dịch vụ và người để tạo lịch](./reference/front-desk/frontDeskCatalog.mdx)
+
+`GET /v1/tenants/{slug}/appointments/catalog?branchId=`
+
+`branchId` là bắt buộc (`REQUIRED`, `INVALID_VALUE`), một chi nhánh đang dùng trong phạm vi của người gọi; không có tham số nào khác. Route này không ghi gì, nên cơ sở đang dùng thử vẫn đọc được. Hộp "Tạo lịch hẹn" (MH-26) đọc nó một lần khi mở, để có danh sách dịch vụ, biến thể và người mà `GET /services` của chủ cơ sở và danh mục công khai không đưa cho lễ tân.
+
+Trả về 200:
+
+```json
+{
+  "branchId": "0193…",
+  "staff": [
+    { "id": "0194…", "name": "Mai", "title": "Thợ chính" },
+    { "id": "0199…", "name": "Lan", "title": "Thợ" }
+  ],
+  "services": [
+    {
+      "id": "0192…",
+      "name": "Cắt tóc",
+      "variants": [
+        { "id": "0192…", "name": "Tóc ngắn", "minutes": 45 },
+        { "id": "0193…", "name": "Tóc dài", "minutes": 60 }
+      ],
+      "staffIds": ["0194…", "0199…"]
+    }
+  ]
+}
+```
+
+- `staff` là người của chi nhánh có cột trên lịch (loại tài nguyên là nhân viên, đang dùng), theo thứ tự của các cột (BR-96.4); không lọc theo "Nhận đặt online".
+- `services` là dịch vụ đang dùng, theo thứ tự nhóm rồi đến dịch vụ chưa có nhóm (BR-94.11), không lọc theo "Nhận đặt online" (BR-100.68). Mỗi dịch vụ có các biến thể đang dùng mà có phần khách thấy (BR-94.27), kèm `minutes` của phần đó; dịch vụ không còn biến thể nào thì bỏ.
+- `staffIds` là các `id` của `staff` có kỹ năng làm dịch vụ (BR-03).
+- Không có giá: giá chốt lúc tạo, và #4 trả giá của từng mục (BR-100.19).
 
 ## Realtime
 

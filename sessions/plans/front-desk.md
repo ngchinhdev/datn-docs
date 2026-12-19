@@ -19,7 +19,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 | F1   | `datn-saas`, `feat/front-desk-read-api`; `datn-docs`, `docs/front-desk-f1`     | API đọc lịch: cột `appointments.version`; #1 đọc lịch theo ngày, #2 chi tiết; khoảng mờ; Socket.IO, sự kiện `appointment.changed` qua outbox ở mọi chỗ ghi lịch hẹn hiện có; dữ liệu mẫu có lịch hẹn của ngày                                                                                                                                                               | AC-551 đến AC-568, AC-615; phần đọc của AC-558, AC-618, AC-619                                    |
 | F2   | `datn-saas`, `feat/front-desk-write-api`; `datn-docs`, `docs/front-desk-f2`    | API ghi: bảng `appointment_questions`; #3 tìm khách, #4 và #5 kiểm và tạo lịch, #6 khoảng thả hợp lệ, #7 dời giờ và đổi người kèm câu hỏi, #8 ghi nhận khách đồng ý, #9 đến #12 check-in, bỏ check-in, không đến, hủy; mở rộng #13 và #14 của nghỉ phép; cột `notified_starts_at`; bốn thư (đã đặt lịch, hỏi ý đổi người, đổi giờ, hủy); sự kiện realtime của mọi đường ghi | AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649; phần ghi của AC-558, AC-618, AC-619 |
 | F3   | `datn-saas`, `feat/front-desk-web-calendar`; `datn-docs`, `docs/front-desk-f3` | Web: MH-24 (hai kiểu xem, khoảng mờ, khối), bảng chi tiết và MH-28, check-in, không đến, hủy, realtime ở web, Playwright với axe                                                                                                                                                                                                                                            | AC-621 đến AC-631; phần MH-24, MH-28 của AC-641                                                   |
-| F4   | `datn-saas`, `feat/front-desk-web-create`; `datn-docs`, `docs/front-desk-f4`   | Web: MH-26 tạo lịch, MH-27 kéo thả và nút "Đổi giờ, đổi người", hộp đổi người đích danh, ghi nhận khách đồng ý, MH-64 cho câu hỏi của lịch lễ tân, e2e có hai trình duyệt, Playwright với axe                                                                                                                                                                               | AC-632 đến AC-640, AC-642; phần còn lại của AC-641                                                |
+| F4   | `datn-saas`, `feat/front-desk-web-create`; `datn-docs`, `docs/front-desk-f4`   | API #15 đọc dịch vụ, biến thể và người cho hộp tạo lịch (BR-100.68); web: MH-26 tạo lịch, MH-27 kéo thả và nút "Đổi giờ, đổi người", hộp đổi người đích danh, ghi nhận khách đồng ý, MH-64 cho câu hỏi của lịch lễ tân, e2e có hai trình duyệt, Playwright với axe                                                                                                          | AC-632 đến AC-640, AC-642; AC-650, AC-651; phần còn lại của AC-641                                |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Mỗi bước mở hai PR (mỗi repo một PR), không tự merge. Bước thêm hay đổi API thì chạy `pnpm sync:openapi` ở `datn-docs`, thêm link "Tham chiếu" vào `api/front-desk.md` cho các endpoint của bước, commit cùng PR.
 
@@ -122,10 +122,10 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Xong khi
 
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
-- [ ] AC-621 đến AC-631 và phần MH-24, MH-28 của AC-641 có test.
-- [ ] Ảnh của `front-desk-shots` đã so với bản vẽ ở ba khổ.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
+- [x] AC-621 đến AC-631 và phần MH-24, MH-28 của AC-641 có test.
+- [x] Ảnh của `front-desk-shots` đã so với bản vẽ ở ba khổ.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
 
 ### Tự quyết (ghi vào PR)
 
@@ -138,7 +138,8 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Việc
 
-- MH-26: ngăn trượt trên MH-24 và trang `/app/[slug]/appointments/new?date=&time=&staff=` theo `screens/front-desk.md` và `LichTaoMoi`: tìm khách (#3), khách mới, khách lẻ, 1 đến 4 dịch vụ, tick đích danh, giờ lệch lưới, kênh, kiểm trước (#4, debounce, hủy request cũ bằng `signal`), tạo (#5), mọi mã lỗi có chữ riêng. Bấm ô trống điền sẵn giờ và cột.
+- API #15 `GET /appointments/catalog?branchId=`: dịch vụ đang dùng kèm biến thể và người có kỹ năng, không lọc theo "Nhận đặt online" (BR-100.68); hộp tạo lịch cần danh sách này mà `GET /services` chỉ cho chủ cơ sở và danh mục công khai chỉ có dịch vụ nhận đặt online.
+- MH-26: ngăn trượt trên MH-24 và trang `/app/[slug]/appointments/new?date=&time=&staff=&branch=` theo `screens/front-desk.md` và `LichTaoMoi`: tìm khách (#3), khách mới, khách lẻ, 1 đến 4 dịch vụ (đọc từ #15), tick đích danh, giờ lệch lưới, kênh, kiểm trước (#4, debounce, hủy request cũ bằng `signal`), tạo (#5), mọi mã lỗi có chữ riêng. Bấm ô trống điền sẵn giờ và cột.
 - MH-27: kéo thả (chuột, ngón tay nhấn giữ), gọi #6 lúc bắt đầu kéo, ô không hợp lệ `danger-soft`, thả gọi #7, toast "Hoàn tác" 5 giây, hộp "Đổi người đích danh", Esc hủy, vùng `role="status"`; nút và hộp "Đổi giờ, đổi người" làm được đủ việc không cần kéo; hộp "Ghi nhận khách đồng ý".
 - MH-64 ở `app/(site)/site/[tenant]/reply/[token]`: nguồn `desk` (đổi người, "Đồng ý", "Chọn lại giờ", số điện thoại chi nhánh, các trạng thái) theo `screens/leave.md`; token không vào log, `noindex`, `referrer` như L4.
 - Playwright với axe (AC-641 phần còn lại): MH-26, MH-27 (hộp thoại), MH-64 nguồn `desk` ở các khổ và theme. e2e: tạo lịch, kéo thả đích danh, lấy link từ Mailpit, "Chọn lại giờ", ghi nhận, check-in, không đến, hủy; hai trình duyệt kéo hai khối vào cùng một chỗ (AC-642). Test thành phần bằng Testing Library và MSW.
@@ -146,10 +147,10 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 
 ### Xong khi
 
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
-- [ ] AC-632 đến AC-640, AC-642 và phần còn lại của AC-641 có test.
-- [ ] Đi hết MH-26, MH-27 và MH-64 ở 390×844, 1024×768 và 1440×900, hai theme, hai ngôn ngữ.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` xanh.
+- [x] AC-632 đến AC-640, AC-642 và phần còn lại của AC-641 có test.
+- [x] Đi hết MH-26, MH-27 và MH-64 ở 390×844, 1024×768 và 1440×900, hai theme, hai ngôn ngữ.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -402,6 +403,68 @@ Làm đúng mục **F3** của `sessions/plans/front-desk.md`. Căn cứ là `sc
 
 ## Xong khi
 Làm đủ mục "Xong khi" của F3 trong kế hoạch, trong đó có `pnpm test:e2e` chạy trên máy và ghi kết quả vào PR. Mở hai PR kèm mục "Tự quyết", không tự merge.
+```
+
+## Prompt F4
+
+```text
+# Bước F4: Tạo lịch, kéo thả, trả lời của khách (MH-26, MH-27, MH-64 nguồn `desk`), kèm phần còn treo của F3
+
+Nhánh: `feat/front-desk-web-create` (datn-saas), `docs/front-desk-f4` (datn-docs). Tách từ `main` hiện tại.
+
+## Phần A: sửa F3 trước (commit riêng, đầu tiên)
+`main` đang đỏ e2e: 4 test chờ `data-testid="user-name"` và `user-role` ở `/calendar`, mà hai `testid` này chỉ có trong `WorkspacePlaceholder`, nay đã bị lịch thay thế. Các test hỏng:
+- `login.spec.ts`: AC-01, AC-23, "a visitor sent from /app/... returns there".
+- `password-reset.spec.ts`: AC-15 và AC-20.
+
+Cách sửa:
+- Kiểm tên và vai trò ở chỗ khung workspace luôn hiện, như menu tài khoản hay chân sidebar. Đặt `testid` ở đó, không đặt trong lịch.
+- Không xóa điều test kiểm. AC-01 vẫn phải thấy đúng tên, AC-23 vẫn phải thấy đúng vai trò.
+- Grep cả `apps/web/e2e` để không còn test nào chờ nội dung của placeholder ở `/calendar`.
+- `login.spec.ts:36` chờ vai trò "Kỹ thuật viên" ở trang nào? Kiểm lại cho khớp với việc kỹ thuật viên không vào được lịch.
+- Đẩy nhánh sớm để CI chạy e2e cả bộ, xanh rồi mới làm tiếp phần B.
+
+Phần còn treo của F3:
+- Chạy `e2e/front-desk-shots.spec.ts`, mở từng ảnh so với `LeTanChiTiet`, `LeTanTablet`, `LeTanDienThoai`, `LeTanTaiNguyen`, `LichChiTietDienThoai`. Sửa hết chỗ lệch, ghi vào PR. Tích "Xong khi" của F3 trong kế hoạch.
+- Thêm một ca e2e mất kết nối (BR-100.63): chặn kết nối socket (`page.route` cho `/api/socket.io/**`, hoặc ngắt kết nối từ phía server test), dải báo hiện ra, mở lại thì dải mất và lịch được tải lại.
+- Ghi chú thích ở `e2e-desk-world.ts`: vì sao ghi thẳng `subscriptions` (chưa route nào bật gói, BR-81).
+
+## Phần B: F4
+Làm đúng mục **F4** của `sessions/plans/front-desk.md`. Căn cứ là `screens/front-desk.md` (MH-26, MH-27), `screens/leave.md` (MH-64), `api/front-desk.md` (#3 đến #8, #13, #14) và các bản vẽ `LichTaoMoi`, `LichKeoTha`, `LichDoiNguoi`. Đọc `apps/web/AGENTS.md` trước khi sửa `apps/web`.
+
+### Chú ý thêm
+- **Thư viện kéo (quy tắc 10):** trước khi viết, xem hook kéo của mock ở `datn-docs` và `dnd-kit`. Nếu muốn thêm `dnd-kit` hay bất kỳ thư viện nào, **dừng và đề xuất trong PR** (lý do, kích thước, bàn phím, cảm ứng), chờ tôi đồng ý rồi mới cài. Tự viết bằng Pointer Events thì không cần hỏi.
+- **Kéo thả:**
+  - #6 gọi một lần lúc bắt đầu kéo, không gọi lại mỗi lần chuột di chuyển.
+  - Tính ô đích bằng phút trong ngày và cột, khớp với cách #6 trả khoảng.
+  - Khi đang kéo, socket báo lịch đổi thì không hủy cú kéo. Thả rồi mới tải lại; nếu #7 trả 409 thì có câu riêng.
+  - Esc hủy kéo, khối về chỗ cũ. Có `role="status"` báo giờ và cột đang trỏ.
+- **Hoàn tác** là một lần #7 ngược lại với `version` mới. Lỗi thì toast có câu riêng, không im lặng.
+- **MH-26:**
+  - Tìm khách (#3) có debounce và hủy request cũ bằng `signal`.
+  - Kiểm trước (#4) cũng vậy.
+  - Số điện thoại chuẩn hóa bằng hàm của `@datn/shared`.
+  - Ở cơ sở dùng thử, nút tạo vẫn khóa như F3.
+- **MH-64 nguồn `desk`:**
+  - Token chỉ nằm trong đường dẫn, không vào khóa query, log hay analytics.
+  - `noindex`, `referrer` là `no-referrer`.
+  - 409 thì tải lại và hiện trạng thái mới.
+  - Test cũ của nguồn `leave` không đổi kỳ vọng.
+- **e2e:**
+  - Link lấy từ Mailpit.
+  - Hai trình duyệt kéo hai khối vào cùng một chỗ (AC-642): một người được, người kia nhận 409 với câu riêng, và cả hai màn cuối cùng giống nhau.
+  - Lịch hẹn tạo qua #5, không ghi SQL.
+- **Quy tắc máy:** không tạo file ngoài workspace (kể cả `/tmp`). Cần file tạm thì dùng thư mục đã có trong `.gitignore` của repo.
+
+## Docs (`docs/front-desk-f4`)
+- Dán prompt này vào mục "Prompt" của F4 trong `plans/front-desk.md`, tích "Xong khi" của F3 (khi phần A xong) và F4.
+- Cập nhật `screens/index.md` cho MH-26, MH-27 nếu đặc tả quy định.
+- Nếu F4 là bước cuối thì ghi việc đóng tính năng lịch lễ tân vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:e2e` **cả bộ** xanh trên máy, và ghi số ca qua, hỏng, bỏ qua vào PR. Không chỉ chạy file của bước này.
+- [ ] Làm đủ mục "Xong khi" của F4 trong kế hoạch.
+- [ ] Mở hai PR kèm mục "Tự quyết", không tự merge.
 ```
 
 ## Việc ngoài kế hoạch, chờ quyết định
