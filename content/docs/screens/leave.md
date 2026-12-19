@@ -260,7 +260,7 @@ Lịch đã đổi sang người mới; khách xác nhận hoặc xin chọn l�
 |---|---|---|---|
 | 1 | Tiêu đề | `h1` | "Lịch của bạn đã đổi người" |
 | 2 | Lịch hiện tại | Khối chữ | "{Thứ dd/mm} lúc {HH:mm} · {Dịch vụ} · {Người mới}" |
-| 3 | Thay đổi | Khối nổi (`sp-panel`) | "Trước đó: {Người cũ}, {HH:mm}. Nay: {Người mới}, {HH:mm}, giữ giá {tiền}." Giờ không đổi thì không nhắc giờ |
+| 3 | Thay đổi | Khối nổi (`sp-panel`) | "Trước đó: {Người cũ}, {HH:mm}. Nay: {Người mới}, {HH:mm}, giữ nguyên giá." Giờ không đổi thì không nhắc giờ: "Trước đó: {Người cũ}. Nay: {Người mới}, giữ nguyên giá." Không nêu số tiền: #13 của nguồn này không trả giá |
 | 4 | Hạn trả lời | Chữ | "Vui lòng trả lời trước {HH:mm}, {Thứ dd/mm}. Sau thời hạn này tiệm sẽ gọi cho bạn; lịch không tự hủy." |
 | 5 | Đồng ý | Nút chính | Gọi API #14 `agree` |
 | 6 | Chọn lại giờ | Nút phụ (`ghost`) | Gọi API #14 `reschedule` |

@@ -5,7 +5,7 @@ description: Đặc tả bốn màn hình của lịch lễ tân (lịch theo nh
 
 | | MH-24 Lịch | MH-26 Tạo lịch hẹn | MH-27 Kéo thả đổi giờ, đổi người | MH-28 Chi tiết lịch hẹn |
 |---|---|---|---|---|
-| Route | `/app/[tenant]/calendar?view=staff\|resources&date=&branch=` | Ngăn trượt trên MH-24; điện thoại: `/app/[tenant]/appointments/new?date=&time=&staff=` | Trong MH-24 | `/app/[tenant]/appointments/[id]` |
+| Route | `/app/[tenant]/calendar?view=staff\|resources&date=&branch=` | Ngăn trượt trên MH-24; điện thoại: `/app/[tenant]/appointments/new?date=&time=&staff=&branch=` | Trong MH-24 | `/app/[tenant]/appointments/[id]` |
 | Người dùng | Lễ tân, quản lý, chủ cơ sở | Lễ tân, quản lý, chủ cơ sở | Lễ tân, quản lý, chủ cơ sở (máy tính, tablet) | Lễ tân, quản lý, chủ cơ sở |
 | Mock | `/mock/app/toc-may/calendar` | `/mock/app/toc-may/calendar?create=1` | `/mock/app/toc-may/calendar` | `/mock/app/toc-may/appointments/[id]` |
 | Bản vẽ | `design/screens/LeTanChiTiet.dc.html`, `LeTanTablet.dc.html`, `LeTanDienThoai.dc.html`, `LeTanTaiNguyen.dc.html` | `LichTaoMoi.dc.html` | `LichKeoTha.dc.html`, `LichDoiNguoi.dc.html` | `LichChiTietDienThoai.dc.html`; nội dung như bảng chi tiết của `LeTanChiTiet` |
@@ -31,6 +31,7 @@ Mục "Lịch" nằm ở thanh bên của lễ tân, quản lý và chủ cơ s�
 | Không đến | Bấm được sau M phút kể từ giờ hẹn (BR-09) | Bấm được từ giờ hẹn (BR-100.49) |
 | Check-in | Sửa trạng thái trong bộ nhớ | Gọi API #9; "Hoàn tác" gọi #10 |
 | Tạo lịch | Một dịch vụ, không chọn kênh, không có email | 1 đến 4 dịch vụ, kênh "Tại quầy" hoặc "Điện thoại", email tùy chọn cho hồ sơ mới (BR-100.14 đến BR-100.22) |
+| Dịch vụ và người của hộp tạo lịch | Dữ liệu giả | API #15: mọi dịch vụ đang dùng, kể cả dịch vụ không nhận đặt online (BR-100.68) |
 | Realtime | Không có | Làm mới theo sự kiện, dải báo khi mất kết nối (BR-100.63) |
 | Dùng thử | Danh sách việc cần chuẩn bị thay lịch | Như mock (BR-100.2) |
 
@@ -50,6 +51,8 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Tạo lịch: kênh, email | Không có | Hai nút "Tại quầy", "Điện thoại"; ô email cho hồ sơ mới | BR-100.14, BR-100.22 |
 | Đổi người: dòng "Ghế" | "Ghế 1, giữ nguyên vì còn trống" | "Tài nguyên: giữ nguyên nếu còn trống, không thì hệ thống chọn tài nguyên khác cùng loại" | Máy chủ chọn tài nguyên lúc ghi; không báo trước (BR-100.30) |
 | Đổi người: email | Một khối chữ về email | Khối chữ, khi khách không có email thì thay bằng câu gọi điện | BR-100.41 |
+| Tạo lịch: khách tìm thấy | "lần thứ 6 · thợ quen Mai" | Số điện thoại và "có email" | Chưa có thống kê lịch sử khách ở bước này |
+| Kéo thả: nhãn đi theo con trỏ | Giờ cả lịch, người, ghế và một dòng nhỏ về khách "Bất kỳ ai" | "{HH:mm} · {Tên}", thêm "Không thả được" khi ô không hợp lệ | Ghế do máy chủ chọn lúc ghi (BR-100.30); mục "đích danh" có hộp hỏi riêng |
 
 ## MH-24 Lịch
 
@@ -157,7 +160,7 @@ Hộp thoại:
 
 ### Điện thoại và iPad
 
-- **Điện thoại** (dưới 640px): lưới một cột của nhân viên đang chọn (kiểu Tài nguyên: của một tài nguyên); tab "{Tên} · {n}" đổi cột, cuộn ngang được bằng bàn phím; thanh tab dưới của khung ứng dụng. Bấm một khối mở MH-28; bấm ô trống mở trang `/app/[tenant]/appointments/new?date=&time=&staff=` (MH-26). Không có kéo thả. Trên lưới, hôm nay ở kiểu Nhân viên có thẻ "Tiếp theo của {Tên}": giờ, khách và dịch vụ của khách chưa đến gần nhất; bấm thẻ mở MH-28.
+- **Điện thoại** (dưới 640px): lưới một cột của nhân viên đang chọn (kiểu Tài nguyên: của một tài nguyên); tab "{Tên} · {n}" đổi cột, cuộn ngang được bằng bàn phím; thanh tab dưới của khung ứng dụng. Bấm một khối mở MH-28; bấm ô trống mở trang `/app/[tenant]/appointments/new?date=&time=&staff=&branch=` (MH-26). Không có kéo thả. Trên lưới, hôm nay ở kiểu Nhân viên có thẻ "Tiếp theo của {Tên}": giờ, khách và dịch vụ của khách chưa đến gần nhất; bấm thẻ mở MH-28.
 - **iPad** (640px đến 1279px): lưới nhiều cột; bảng chi tiết là ngăn trượt đè lên lịch, đóng bằng nút hoặc Esc; kéo thả bằng nhấn giữ.
 - **Máy tính** (từ 1280px): bảng chi tiết cố định bên phải; kéo thả bằng chuột.
 
@@ -170,14 +173,14 @@ Ngăn trượt rộng 480 (trên điện thoại là trang riêng một cột). 
 | 1 | Khách | Ô tìm kiếm và danh sách chọn một | "Tìm theo số điện thoại hoặc tên. Số được chuẩn hóa trước khi tìm (BR-61)." Mỗi kết quả: tên, số điện thoại, "có email" khi có. Gọi API #3 sau 250 ms |
 | 2 | Khách mới | Biểu mẫu | Hiện khi bấm "Khách mới với số {số}": "Tên" (bắt buộc), "Số điện thoại" (điền sẵn), "Email" (không bắt buộc) |
 | 3 | Khách vãng lai | Nút chọn | "Khách vãng lai. Không cần số điện thoại, ghi là "Khách lẻ"." |
-| 4 | Dịch vụ | Nhóm các mục, 1 đến 4 | Mỗi mục: "Dịch vụ", "Biến thể" ("Tóc ngắn · 45 phút"), "Thợ" ("Bất kỳ ai", rồi nhân viên có kỹ năng; điền sẵn từ cột bấm), ô tick "Khách yêu cầu đích danh {Tên}" (chỉ khi chọn người) kèm chữ "Đổi người sau này sẽ phải hỏi ý khách (BR-31). Giá theo cấp của {Tên}."; "Gỡ" khi có từ hai mục |
+| 4 | Dịch vụ | Nhóm các mục, 1 đến 4 | Mỗi mục: "Dịch vụ", "Biến thể" ("Tóc ngắn · 45 phút"), "Thợ" ("Bất kỳ ai", rồi nhân viên có kỹ năng; điền sẵn từ cột bấm), ô tick "Khách yêu cầu đích danh {Tên}" (chỉ khi chọn người) kèm chữ "Đổi người sau này sẽ phải hỏi ý khách (BR-31). Giá theo cấp của {Tên}."; khi có từ hai mục: "Gỡ" và hai nút "Đưa dịch vụ {n} lên", "Đưa dịch vụ {n} xuống" (thứ tự là thứ tự làm). Danh sách dịch vụ, biến thể và người lấy từ API #15, đọc một lần khi mở hộp |
 | 5 | Thêm dịch vụ | Nút phụ | "Thêm dịch vụ" (khóa ở mục thứ 4); chữ "Làm lần lượt theo thứ tự trên." |
 | 6 | Giờ bắt đầu | Ngày, ô giờ | Ngày "{Thứ dd/mm}" của lịch đang xem; ô giờ nhận `14:05`, `1405`, `14h05`; chữ "Gõ được giờ lẻ như 14:05 (BR-58)." |
 | 7 | Kênh | `sp-segmented` | "Tại quầy" (mặc định), "Điện thoại" |
-| 8 | Kết quả kiểm | `role="status"` | Gọi API #4 sau 300 ms, hủy request cũ bằng `signal`. Được: "Trống: {Người}, {Ghế}. Xong lúc {HH:mm}." Không được: theo bảng "Lý do không xếp được" |
+| 8 | Kết quả kiểm | `role="status"` | Gọi API #4 sau 300 ms, hủy request cũ bằng `signal`. Được: "Trống: {Người}, {Ghế}. Xong lúc {HH:mm}." (nhiều mục: người và ghế của từng mục, ngăn bằng dấu chấm phẩy). Không được: theo bảng "Lý do không xếp được". Trong lúc chờ kết quả: "Đang kiểm tra…" |
 | 9 | Tiền | Danh sách | Mỗi mục "{Dịch vụ} · {Biến thể}  {giá}", "Tổng  {tiền}"; "Trạng thái: Đã xác nhận ngay" |
 | 10 | Ghi chú nội bộ | `textarea` | Không bắt buộc, bộ đếm `{n}/500`; chữ phụ "Chỉ nhân viên thấy; khách không thấy." |
-| 11 | Hủy, Tạo lịch hẹn | Nút | "Hủy" đóng ngăn (hỏi khi đã nhập dở); "Tạo lịch hẹn" gọi API #5 |
+| 11 | Hủy, Tạo lịch hẹn | Nút | "Hủy" đóng ngăn; khi đã nhập dở thì hỏi trước: hộp "Bỏ lịch đang nhập?" với "Bỏ" và "Tiếp tục nhập". "Tạo lịch hẹn" gọi API #5 |
 
 Lý do không xếp được (kết quả #4):
 
@@ -204,7 +207,7 @@ Kiểm trên máy và lỗi (sau lần bấm "Tạo lịch hẹn" đầu tiên, 
 | API 400 | | Về đúng ô theo `errors[].field` |
 | API 5xx, 429 | | Dải báo như MH-24 |
 
-Tạo xong: ngăn đóng, khối mới có tiêu điểm trên lưới, toast "Đã tạo lịch {HH:mm} cho {khách}." thêm " Đã gửi email xác nhận." khi `mail` là `queued`. Đang gửi thì nút "Tạo lịch hẹn" khóa và có vòng xoay, nên bấm hai lần chỉ gửi một lần.
+Tạo xong: ngăn đóng, khối mới có tiêu điểm trên lưới, toast "Đã tạo lịch {HH:mm} cho {khách}." thêm " Đã gửi email xác nhận." khi `mail` là `queued`. Trên điện thoại (trang riêng) thì mở MH-28 của lịch vừa tạo. Đang gửi thì nút "Tạo lịch hẹn" khóa và có vòng xoay, nên bấm hai lần chỉ gửi một lần.
 
 ## MH-27 Kéo thả đổi giờ, đổi người
 
@@ -253,7 +256,7 @@ Cách làm tương đương không cần kéo (WCAG 2.5.7), mở từ bảng chi
 |---|---|---|
 | 1 | Mục | Chọn một mục khi lịch có nhiều mục: "{Dịch vụ} · {Người}" |
 | 2 | Người | Danh sách nhân viên của chi nhánh; người không có giờ nào trong ngày (từ API #6) ghi "Không trống ngày này" và không chọn được |
-| 3 | Giờ bắt đầu | Ô giờ như MH-26, gõ được giờ lẻ; chữ gợi ý "Trống: {HH:mm}–{HH:mm}, …" theo khoảng hợp lệ của người đã chọn |
+| 3 | Giờ bắt đầu | Ô giờ như MH-26, gõ được giờ lẻ; chữ gợi ý "Trống: {HH:mm}–{HH:mm}, …" theo khoảng hợp lệ của người đã chọn, từ giờ bắt đầu đầu tiên đến giờ bắt đầu cuối cùng của khoảng (phút trước `to` của #6). Chữ gợi ý ở lại khi ô báo lỗi |
 | 4 | Nút | "Đổi" gọi #7 (có hộp đích danh khi cần, cùng "Hoàn tác" như kéo), "Đóng" |
 
 Giờ ngoài khoảng hợp lệ: lỗi dưới ô "Giờ này không trống. Chọn trong các giờ gợi ý."

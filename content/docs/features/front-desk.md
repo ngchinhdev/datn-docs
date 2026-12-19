@@ -103,7 +103,7 @@ Khoảng chồng nhau lấy theo thứ tự `leave`, `off_shift`, `closed`, `pau
 | BR-100.12 | Chi tiết có: giờ, các mục (dịch vụ, biến thể, người, tài nguyên, giá, các đoạn), khách và số điện thoại, ghi chú nội bộ, kênh đặt, dấu đích danh của từng mục, dấu chờ khách trả lời, tiền cọc khi có. Số điện thoại hiện cho cả ba vai được xem (BR-36 chỉ ẩn với kỹ thuật viên); ghi chú nội bộ không có đường nào tới khách (BR-62) |
 | BR-100.13 | Chi tiết trả `can`: từng thao tác (đổi, check-in, bỏ check-in, không đến, hủy, ghi nhận khách đồng ý) làm được hay không theo trạng thái, giờ và ngày, để web bật hoặc khóa nút. Thao tác làm sai vẫn bị chặn theo luật của chính nó |
 
-### Tạo lịch (BR-100.14 đến BR-100.25)
+### Tạo lịch (BR-100.14 đến BR-100.25, BR-100.68)
 
 | Mã | Quy tắc |
 |---|---|
@@ -118,7 +118,8 @@ Khoảng chồng nhau lấy theo thứ tự `leave`, `off_shift`, `closed`, `pau
 | BR-100.22 | Kênh "Tại quầy" (`walk_in`, mặc định) hoặc "Điện thoại" (`phone`). Không đặt cọc ở quầy: `deposit_vnd` rỗng (BR-29 thuộc giai đoạn 4) |
 | BR-100.23 | Ghi chú nội bộ tùy chọn, tối đa 500 ký tự; không bao giờ hiện cho khách (BR-62) |
 | BR-100.24 | Trước khi lưu, hộp tạo lịch gọi một thao tác đọc có cùng phép kiểm của BR-100.20; nó trả người, tài nguyên, giờ xong, tổng tiền hoặc lý do không xếp được, và không ghi gì |
-| BR-100.25 | Bấm ô trống điền sẵn giờ (đầu ô) và người của cột, không tick đích danh. Ở kiểu Tài nguyên chỉ điền giờ, vì tài nguyên do hệ thống chọn (BR-57). Trên điện thoại, MH-26 là trang `/app/[slug]/appointments/new?date=&time=&staff=` |
+| BR-100.25 | Bấm ô trống điền sẵn giờ (đầu ô) và người của cột, không tick đích danh. Ở kiểu Tài nguyên chỉ điền giờ, vì tài nguyên do hệ thống chọn (BR-57). Trên điện thoại, MH-26 là trang `/app/[slug]/appointments/new?date=&time=&staff=&branch=` |
+| BR-100.68 | **Danh sách để tạo lịch:** hộp tạo lịch đọc một lần các dịch vụ đang dùng của cơ sở, mỗi dịch vụ kèm biến thể đang dùng có phần khách thấy (BR-94.27) và những người có kỹ năng, cùng nhân viên của chi nhánh theo thứ tự cột lịch. Không lọc theo "Nhận đặt online", vì lễ tân đặt được cả dịch vụ và người không mở đặt online (BR-100.17). Chủ cơ sở, quản lý và lễ tân đọc được cho chi nhánh trong phạm vi vào (BR-95.5); kỹ thuật viên 403 (BR-100.1) |
 
 ### Đổi giờ, đổi người (BR-100.26 đến BR-100.37)
 
@@ -382,6 +383,8 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 | AC-647 | `lich-van` (có email) hủy với `reason` "Khách báo bận 7f3a"; lịch có `deposit_vnd` 100.000 | `POST` hủy; chạy `OutboxRelay` | Một thư tới `van@example.com` ngay, tiêu đề `Lịch 13:00 ngày 07/11 đã được hủy`, nêu tiệm hủy, mời đặt lại, số điện thoại chi nhánh; thân thư không chứa "7f3a" hay lý do; lịch có cọc thì thêm "Tiệm hoàn 100% tiền cọc (100.000 ₫)"; xử lý lại không gửi hai lần | BR-100.67 | F2 |
 | AC-648 | Chị My (không email) và khách lẻ; bộ gửi thư lỗi | `POST` hủy từng lịch | 200 `cancelled`; không thư, không lỗi; khi bộ gửi lỗi thì hủy vẫn 200 và thư thử lại tối đa 5 lần (BR-66) | BR-100.64, BR-100.67 | F2 |
 | AC-649 | `lich-ngoc` (`chosen` Mai, có email) | Kéo chéo sang Lan lúc 11:15 kèm `askCustomer`; chạy `OutboxRelay` sau 60 giây | Một thư hỏi ý (nêu giờ mới); không có thư "Đã đổi giờ"; `notified_starts_at` = 11:15 | BR-100.65, BR-100.66 | F2 |
+| AC-650 | Salon Tóc Mây, Quận 3 | `GET` danh sách để tạo lịch của Quận 3 (lễ tân); sau khi bỏ "Nhận đặt online" của Cắt tóc, ngừng một dịch vụ, xóa một biến thể và gỡ một cột | `staff` là Mai, Lan, Hùng theo thứ tự cột; `services` theo thứ tự nhóm, mỗi dịch vụ có biến thể kèm `minutes` của phần khách thấy và `staffIds` đúng kỹ năng; Cắt tóc vẫn có dù không nhận đặt online; dịch vụ đã ngừng, biến thể đã xóa, người đã gỡ cột và người của chi nhánh khác không có | BR-100.68 | F4 |
+| AC-651 | Chủ cơ sở, quản lý Quận 3, lễ tân Quận 3, Lan (kỹ thuật viên), tài khoản ngoài cơ sở, chi nhánh ngoài phạm vi, chi nhánh đã ngừng dùng, thiếu `branchId` | `GET` danh sách để tạo lịch | Chủ cơ sở, quản lý, lễ tân: 200; Lan: 403 `FORBIDDEN`; ngoài cơ sở: 404; chi nhánh ngoài phạm vi: 404; đã ngừng dùng: 409 `BRANCH_ARCHIVED`; thiếu `branchId`: 400 `VALIDATION_FAILED` ở `branchId` | BR-100.1, BR-100.3, BR-100.68 | F4 |
 
 ### Phiên bản, đồng thời, cô lập (F1, F2)
 
@@ -391,7 +394,7 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 | AC-616 | `version` cũ ở từng endpoint ghi (#7 đến #12) | `POST` | Mỗi endpoint: 409 `DESK_STALE` kèm `currentVersion`, không ghi gì, không outbox; `version` đúng thì làm được; thiếu `version`: 400 `REQUIRED` | BR-100.54 | F2 |
 | AC-617 | Kéo hai lịch có khóa chéo (hai thao tác khóa tài nguyên theo thứ tự ngược nhau, ép bằng điểm dừng trong test) | Hai `POST move` cùng lúc | Postgres hủy một giao dịch (`40P01`): 409 `DESK_RETRY`, không ghi gì; thao tác kia xong thì làm lại: 200 | BR-100.55 | F2 |
 | AC-618 | Cơ sở A và B có lịch hẹn và câu hỏi (tên khách, ghi chú và `note` của B mang `MARK_B`) | Catalog (AC-400, AC-409); `GET` lịch, chi tiết, khoảng thả của A; cùng lời gọi bằng B; `id` của B bằng phiên của A cho mọi endpoint; ghi dòng cho A với `tenant_id` của B | `appointment_questions` có `ENABLE` và `FORCE` RLS, policy theo BR-68.6, có dòng của cả A và B; thân của A không có `MARK_B`; id của B trả 404 như id không có; ghi sai cơ sở bị `42501`; tạo lịch bằng `customer.id` hay `staffId` của B: 404 | BR-100.4, BR-68.6 | F1, F2 |
-| AC-619 | Các route #1 đến #12 | Bảng ca cô lập (AC-417) | Mọi route nằm trong `ROUTES` (slug và id của B), không nằm trong `EXEMPT`; thêm route mà thiếu ca làm AC-417 đỏ; bộ kiểm điều kiện AC-427 chạy cho các truy vấn mới; schema Zod không có `tenantId` (AC-418) | BR-68.11 | F1, F2 |
+| AC-619 | Các route #1 đến #12 và #15 | Bảng ca cô lập (AC-417) | Mọi route nằm trong `ROUTES` (slug và id của B), không nằm trong `EXEMPT`; thêm route mà thiếu ca làm AC-417 đỏ; bộ kiểm điều kiện AC-427 chạy cho các truy vấn mới; schema Zod không có `tenantId` (AC-418) | BR-68.11 | F1, F2 |
 | AC-620 | Các đường ghi mới ở F2 (tạo, đổi, ghi nhận, check-in, bỏ check-in, không đến, hủy, trả lời link) | Chạy từng đường với hai socket đã subscribe | Mỗi đường: một sự kiện `appointment.changed` sau commit, đúng `dates`; lỗi 409 không phát; socket của cơ sở khác không nhận | BR-100.59, BR-100.60, BR-100.61 | F2 |
 
 ### Màn hình (F3, F4)
@@ -409,7 +412,7 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 | AC-629 | Lễ tân, Lan (kỹ thuật viên), gói hết hạn, bị khóa, dùng thử | Mở MH-24 và MH-28 | Lễ tân, quản lý, chủ cơ sở thấy "Lịch" ở menu; Lan: 403 trong khung; hết gói về Gói Sapio; khóa về trang khóa; dùng thử: danh sách việc cần chuẩn bị thay lịch, "Tạo lịch hẹn" khóa | BR-100.1, BR-100.2 | F3 |
 | AC-630 | Một lễ tân sửa lịch ở tab khác; socket phát sự kiện; mất kết nối | Xem lịch | Sự kiện có ngày đang xem: lịch và bảng chi tiết tự làm mới; sự kiện ngày khác: không tải lại; mất kết nối: dải báo; nối lại: tải lại ngày; sự kiện đến hai lần: không lỗi | BR-100.63 | F3 |
 | AC-631 | Đang tải; ngày không có lịch; lỗi 5xx; 429; chi nhánh ngừng dùng | Mở MH-24 | Đúng chữ ở [Lịch lễ tân](../screens/front-desk.md#trạng-thái-của-mh-24) | BR-100.3 | F3 |
-| AC-632 | Lễ tân bấm ô trống Lan 14:00 | Mở "Tạo lịch hẹn" | Ngăn trượt điền sẵn giờ 14:00 và Lan, "Khách yêu cầu đích danh" chưa tick; ở kiểu Tài nguyên chỉ điền giờ; điện thoại mở `/app/toc-may/appointments/new?date=&time=&staff=` | BR-100.25 | F4 |
+| AC-632 | Lễ tân bấm ô trống Lan 14:00 | Mở "Tạo lịch hẹn" | Ngăn trượt điền sẵn giờ 14:00 và Lan, "Khách yêu cầu đích danh" chưa tick; ở kiểu Tài nguyên chỉ điền giờ; điện thoại mở `/app/toc-may/appointments/new?date=&time=&staff=&branch=` | BR-100.25 | F4 |
 | AC-633 | Hộp tạo lịch | Gõ số khách `0901000003`; gõ số mới; bấm "Khách vãng lai" | Tìm theo số đã chuẩn hóa ra Chị Quyên; số mới hiện biểu mẫu tên, số, email; khách vãng lai hiện "Khách lẻ", không đòi số; trùng số hay email: dải báo "Đã có khách với số này" kèm nút chọn hồ sơ đó | BR-100.14, BR-100.15, BR-100.16 | F4 |
 | AC-634 | Hộp tạo lịch | Thêm đến 4 dịch vụ, đổi thứ tự, gỡ; tick "Khách yêu cầu đích danh"; gõ giờ 14:05 | Nút "Thêm dịch vụ" khóa ở 4; thứ tự theo lúc làm; tick chỉ có khi chọn người cụ thể; giờ lệch lưới nhận; mỗi lần đổi, gọi kiểm trước (debounce, hủy request cũ) và hiện "Trống: {Người}, {Ghế}. Xong lúc {HH:mm}." hoặc lý do bằng chữ theo `reason` | BR-100.17, BR-100.18, BR-100.24 | F4 |
 | AC-635 | Hộp tạo lịch | Bấm "Tạo lịch hẹn" rồi thử các lỗi `DESK_NOT_FREE`, `DESK_UNSKILLED`, `DESK_DATE_PAST`, `DESK_CUSTOMER_EXISTS`, `BOOKING_NOT_OPEN` | Thành công: hộp đóng, khối mới nằm đúng cột và giờ, toast ("Đã gửi email xác nhận" khi `mail = queued`); mỗi mã lỗi có chữ riêng theo bảng; đang gửi thì nút khóa, bấm hai lần chỉ gửi một | BR-100.20, BR-100.21 | F4 |
