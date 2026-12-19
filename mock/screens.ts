@@ -428,7 +428,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Nhẹ',
     routes: ['/[tenant]/login'],
-    note: 'Email → mã 6 số (BR-16); phiên gắn với cơ sở',
+    note: 'Email → mã 6 số (BR-16); dùng lại mã và phiên của luồng đặt lịch; phiên gắn với cơ sở; email chưa có hồ sơ nhận cùng câu trả lời (BR-101.2)',
   },
   {
     code: 'MH-17',
@@ -438,7 +438,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Nhẹ',
     routes: ['/[tenant]/me'],
-    note: 'Sắp tới, đã qua; đặt lại lịch cũ',
+    note: 'Hai nhóm Sắp tới và Đã qua, chỉ lịch của khách đang đăng nhập; đặt lại lịch cũ với cùng dịch vụ',
   },
   {
     code: 'MH-18',
@@ -448,7 +448,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Vẽ',
     routes: ['/[tenant]/me/appointments/[id]'],
-    note: 'Đổi giờ (BR-08: trước X giờ, tối đa N lần), hủy kèm mức hoàn cọc (BR-23); hết hạn tự đổi thì hiện số điện thoại cơ sở',
+    note: 'Đổi giờ cả lịch (BR-08: trước X giờ, tối đa N lần), hủy cả lịch kèm hộp hỏi lại, câu về cọc theo chính sách; hết hạn tự đổi hay đủ N lần thì ẩn nút và hiện số điện thoại cơ sở; chế độ đổi giờ cho "Chọn lại giờ" từ MH-64 (BR-101)',
   },
   {
     code: 'MH-20',
@@ -758,7 +758,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Form',
     routes: ['/app/[tenant]/settings/policies'],
-    note: 'Tham số X, Y, N, M, K của BR-06 đến BR-10; mức hoàn cọc (BR-23); mỗi trường có câu giải thích bằng ví dụ',
+    note: 'Đặt trước ít nhất, đặt xa nhất (BR-06), hạn tự đổi X, số lần N (BR-08), không đến sau M (BR-09), kèm câu ví dụ; bắt buộc cọc và mức hoàn cọc ở giai đoạn 4 (BR-10, BR-23)',
   },
   {
     code: 'MH-50',
@@ -897,6 +897,9 @@ const APPROVED = new Set([
   'MH-02',
   'MH-05',
   'MH-06',
+  'MH-16',
+  'MH-17',
+  'MH-18',
   'MH-24',
   'MH-26',
   'MH-27',
@@ -912,6 +915,7 @@ const APPROVED = new Set([
   'MH-46',
   'MH-47',
   'MH-48',
+  'MH-49',
   'MH-57',
 ]);
 

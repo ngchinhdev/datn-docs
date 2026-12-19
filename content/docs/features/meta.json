@@ -12,6 +12,7 @@
     "audit-log",
     "booking",
     "booking-confirm",
+    "customer-changes",
     "business-rules"
   ]
 }

@@ -263,22 +263,24 @@ Lịch đã đổi sang người mới; khách xác nhận hoặc xin chọn l�
 | 3 | Thay đổi | Khối nổi (`sp-panel`) | "Trước đó: {Người cũ}, {HH:mm}. Nay: {Người mới}, {HH:mm}, giữ nguyên giá." Giờ không đổi thì không nhắc giờ: "Trước đó: {Người cũ}. Nay: {Người mới}, giữ nguyên giá." Không nêu số tiền: #13 của nguồn này không trả giá |
 | 4 | Hạn trả lời | Chữ | "Vui lòng trả lời trước {HH:mm}, {Thứ dd/mm}. Sau thời hạn này tiệm sẽ gọi cho bạn; lịch không tự hủy." |
 | 5 | Đồng ý | Nút chính | Gọi API #14 `agree` |
-| 6 | Chọn lại giờ | Nút phụ (`ghost`) | Gọi API #14 `reschedule` |
+| 6 | Chọn lại giờ | Nút phụ (`ghost`) | Gọi API #14 `reschedule` (lịch mang dấu "Khách muốn đổi giờ", BR-100.42), rồi hiện mục 8 |
 | 7 | Liên hệ | Liên kết `tel:` | "Gọi {tên chi nhánh}: {số điện thoại}" |
+| 8 | Chọn giờ mới | Nút chính, liên kết | Hiện sau khi chọn lại giờ, và khi mở lại link đã trả lời "Chọn lại giờ", với điều kiện `canReschedule` của #13 là `true`. Tới `/me/appointments/{appointmentId}?reschedule=1` (MH-18); chưa đăng nhập thì qua MH-16 rồi quay lại ([Khách tự đổi, hủy và không đến](../features/customer-changes.md#chọn-lại-giờ-sau-câu-hỏi-đổi-người-br-10137-đến-br-10142), BR-101.37, BR-101.38) |
 
 Sau khi trả lời (khung đổi nội dung, giữ tiêu đề và mục 2):
 
 | Trả lời | Chữ |
 |---|---|
 | Đồng ý | "Cảm ơn bạn. Tiệm đã ghi nhận bạn đồng ý." |
-| Chọn lại giờ | "Tiệm đã ghi nhận bạn muốn đổi giờ. Lịch giữ nguyên cho tới khi tiệm xếp lại với bạn. Hãy gọi {tên chi nhánh}: {số điện thoại}." kèm liên kết `tel:` |
+| Chọn lại giờ, `canReschedule` là `true` | "Tiệm đã ghi nhận bạn muốn đổi giờ. Lịch giữ nguyên cho tới khi bạn chọn giờ mới." kèm nút "Chọn giờ mới", dưới là "Hoặc gọi {tên chi nhánh}: {số điện thoại}." với liên kết `tel:`; dưới nút có dòng "Dùng email nhận thư này để đăng nhập. Lần đổi này không tính vào số lần đổi và xếp lại với {Người cũ}, người bạn đã chọn." |
+| Chọn lại giờ, `canReschedule` là `false` | "Tiệm đã ghi nhận bạn muốn đổi giờ. Lịch giữ nguyên cho tới khi tiệm xếp lại với bạn. Hãy gọi {tên chi nhánh}: {số điện thoại}." kèm liên kết `tel:` |
 
 Trạng thái theo bảng "Trạng thái", với các chữ riêng của nguồn này:
 
 | `state` | Hiển thị |
 |---|---|
-| `answered` | "Bạn đã trả lời: Đồng ý." hoặc "Bạn đã trả lời: Chọn lại giờ." kèm số điện thoại chi nhánh khi chọn lại giờ; tiệm ghi nhận qua điện thoại: "Tiệm đã ghi nhận bạn đồng ý qua điện thoại." |
-| `expired` | "Đã quá hạn trả lời. Tiệm sẽ gọi cho bạn. Lịch giữ như đã đổi." kèm số điện thoại; không có nút trả lời |
+| `answered` | "Bạn đã trả lời: Đồng ý." hoặc "Bạn đã trả lời: Chọn lại giờ." kèm số điện thoại chi nhánh khi chọn lại giờ (và nút "Chọn giờ mới" khi `canReschedule` là `true`); tiệm ghi nhận qua điện thoại: "Tiệm đã ghi nhận bạn đồng ý qua điện thoại."; khách đã tự chọn giờ mới (`answer = 'rescheduled'`): "Bạn đã chọn lại giờ. Lịch mới: {Thứ dd/mm} lúc {HH:mm}." |
+| `expired` | "Đã quá hạn trả lời. Tiệm sẽ gọi cho bạn. Lịch giữ như đã đổi." kèm số điện thoại; không có nút trả lời và không có "Chọn giờ mới" (đổi giờ theo luật thường ở MH-18, BR-101.41) |
 | `closed` | "Tiệm đã xử lý việc này. Cần giúp, hãy gọi {tên chi nhánh}: {số điện thoại}." |
 
 ### Điện thoại và trợ năng

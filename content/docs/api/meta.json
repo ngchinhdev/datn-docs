@@ -12,6 +12,7 @@
     "front-desk",
     "audit-log",
     "booking",
+    "customer-changes",
     "reference"
   ]
 }

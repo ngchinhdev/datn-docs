@@ -24,7 +24,7 @@ Trình duyệt chỉ gọi `/api/*` **cùng origin** với trang. Next.js chuy�
 |---|---|---|
 | Nhân sự | Phiên, sau `POST /v1/auth/login` hoặc `POST /v1/signup/account` | `__Host-sapio_session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, không có `Domain` |
 | Quản trị nền tảng | Phiên, sau `POST /v1/platform/auth/login` | `__Host-sapio_admin`: như trên nhưng `SameSite=Strict` |
-| Khách của cơ sở | Phiên tạo khi xác nhận lịch bằng mã email (BR-16, [T-24](../decisions/t24-customer-otp-and-session.md)) | `__Host-sapio_customer`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, không có `Domain`, 30 ngày; chỉ trên tên miền con của cơ sở |
+| Khách của cơ sở | Phiên tạo khi xác nhận lịch hoặc đăng nhập bằng mã email (BR-16, BR-101.4, [T-24](../decisions/t24-customer-otp-and-session.md)) | `__Host-sapio_customer`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, không có `Domain`, 30 ngày; chỉ trên tên miền con của cơ sở |
 | Khách chưa đăng nhập | Không cần phiên; route `/v1/sites/{slug}/...` qua `SiteGuard` ([T-23](../decisions/t23-customer-site-api.md)) | `__Host-sapio_hold` khi đang giữ chỗ |
 | Nhân sự, kênh realtime | Socket.IO cùng origin; bắt tay gửi cookie phiên nhân sự, kiểm `Origin` như request ghi ([Lịch lễ tân](./front-desk.md#realtime)) | `__Host-sapio_session` |
 
@@ -141,3 +141,4 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Lịch lễ tân: đọc lịch theo ngày, chi tiết lịch hẹn, tìm khách, tạo lịch, khoảng thả hợp lệ, dời giờ và đổi người, ghi nhận khách đồng ý, check-in, không đến, hủy; kênh realtime Socket.IO | [Lịch lễ tân](./front-desk.md) |
 | Nhật ký thao tác: danh sách có lọc, danh sách người, xuất CSV | [Nhật ký thao tác](./audit-log.md) |
 | Trang khách: danh mục công khai, tìm giờ, giữ chỗ, gửi mã và xác nhận lịch, hồ sơ để điền sẵn | [Đặt lịch (trang khách)](./booking.md) |
+| Khách tự đổi, hủy và không đến: đăng nhập và đăng xuất khách, lịch của tôi, giờ trống để đổi, đổi giờ, hủy, đọc và sửa chính sách đặt lịch (hạn X, số lần N, số phút M), job đánh dấu không đến | [Khách tự đổi, hủy và không đến](./customer-changes.md) |
