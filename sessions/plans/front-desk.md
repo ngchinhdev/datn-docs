@@ -13,13 +13,13 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 
 ## Chia bước
 
-| Bước | Repo, nhánh | Nội dung | AC |
-| ---- | ----------- | -------- | -- |
-| F0 | `datn-docs`, `docs/front-desk-f0` | Đặc tả: trang tính năng, API, màn hình MH-24, MH-26, MH-27, MH-28 và MH-64 cho câu hỏi đổi người; sửa ERD, quy tắc BR-30 đến BR-33, danh sách màn hình, thuật ngữ; kế hoạch này | |
-| F1 | `datn-saas`, `feat/front-desk-read-api`; `datn-docs`, `docs/front-desk-f1` | API đọc lịch: cột `appointments.version`; #1 đọc lịch theo ngày, #2 chi tiết; khoảng mờ; Socket.IO, sự kiện `appointment.changed` qua outbox ở mọi chỗ ghi lịch hẹn hiện có; dữ liệu mẫu có lịch hẹn của ngày | AC-551 đến AC-568, AC-615; phần đọc của AC-558, AC-618, AC-619 |
-| F2 | `datn-saas`, `feat/front-desk-write-api`; `datn-docs`, `docs/front-desk-f2` | API ghi: bảng `appointment_questions`; #3 tìm khách, #4 và #5 kiểm và tạo lịch, #6 khoảng thả hợp lệ, #7 dời giờ và đổi người kèm câu hỏi, #8 ghi nhận khách đồng ý, #9 đến #12 check-in, bỏ check-in, không đến, hủy; mở rộng #13 và #14 của nghỉ phép; cột `notified_starts_at`; bốn thư (đã đặt lịch, hỏi ý đổi người, đổi giờ, hủy); sự kiện realtime của mọi đường ghi | AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649; phần ghi của AC-558, AC-618, AC-619 |
-| F3 | `datn-saas`, `feat/front-desk-web-calendar`; `datn-docs`, `docs/front-desk-f3` | Web: MH-24 (hai kiểu xem, khoảng mờ, khối), bảng chi tiết và MH-28, check-in, không đến, hủy, realtime ở web, Playwright với axe | AC-621 đến AC-631; phần MH-24, MH-28 của AC-641 |
-| F4 | `datn-saas`, `feat/front-desk-web-create`; `datn-docs`, `docs/front-desk-f4` | Web: MH-26 tạo lịch, MH-27 kéo thả và nút "Đổi giờ, đổi người", hộp đổi người đích danh, ghi nhận khách đồng ý, MH-64 cho câu hỏi của lịch lễ tân, e2e có hai trình duyệt, Playwright với axe | AC-632 đến AC-640, AC-642; phần còn lại của AC-641 |
+| Bước | Repo, nhánh                                                                    | Nội dung                                                                                                                                                                                                                                                                                                                                                                    | AC                                                                                                |
+| ---- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| F0   | `datn-docs`, `docs/front-desk-f0`                                              | Đặc tả: trang tính năng, API, màn hình MH-24, MH-26, MH-27, MH-28 và MH-64 cho câu hỏi đổi người; sửa ERD, quy tắc BR-30 đến BR-33, danh sách màn hình, thuật ngữ; kế hoạch này                                                                                                                                                                                             |                                                                                                   |
+| F1   | `datn-saas`, `feat/front-desk-read-api`; `datn-docs`, `docs/front-desk-f1`     | API đọc lịch: cột `appointments.version`; #1 đọc lịch theo ngày, #2 chi tiết; khoảng mờ; Socket.IO, sự kiện `appointment.changed` qua outbox ở mọi chỗ ghi lịch hẹn hiện có; dữ liệu mẫu có lịch hẹn của ngày                                                                                                                                                               | AC-551 đến AC-568, AC-615; phần đọc của AC-558, AC-618, AC-619                                    |
+| F2   | `datn-saas`, `feat/front-desk-write-api`; `datn-docs`, `docs/front-desk-f2`    | API ghi: bảng `appointment_questions`; #3 tìm khách, #4 và #5 kiểm và tạo lịch, #6 khoảng thả hợp lệ, #7 dời giờ và đổi người kèm câu hỏi, #8 ghi nhận khách đồng ý, #9 đến #12 check-in, bỏ check-in, không đến, hủy; mở rộng #13 và #14 của nghỉ phép; cột `notified_starts_at`; bốn thư (đã đặt lịch, hỏi ý đổi người, đổi giờ, hủy); sự kiện realtime của mọi đường ghi | AC-569 đến AC-614, AC-616, AC-617, AC-620, AC-643 đến AC-649; phần ghi của AC-558, AC-618, AC-619 |
+| F3   | `datn-saas`, `feat/front-desk-web-calendar`; `datn-docs`, `docs/front-desk-f3` | Web: MH-24 (hai kiểu xem, khoảng mờ, khối), bảng chi tiết và MH-28, check-in, không đến, hủy, realtime ở web, Playwright với axe                                                                                                                                                                                                                                            | AC-621 đến AC-631; phần MH-24, MH-28 của AC-641                                                   |
+| F4   | `datn-saas`, `feat/front-desk-web-create`; `datn-docs`, `docs/front-desk-f4`   | Web: MH-26 tạo lịch, MH-27 kéo thả và nút "Đổi giờ, đổi người", hộp đổi người đích danh, ghi nhận khách đồng ý, MH-64 cho câu hỏi của lịch lễ tân, e2e có hai trình duyệt, Playwright với axe                                                                                                                                                                               | AC-632 đến AC-640, AC-642; phần còn lại của AC-641                                                |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Mỗi bước mở hai PR (mỗi repo một PR), không tự merge. Bước thêm hay đổi API thì chạy `pnpm sync:openapi` ở `datn-docs`, thêm link "Tham chiếu" vào `api/front-desk.md` cho các endpoint của bước, commit cùng PR.
 
@@ -357,11 +357,58 @@ Làm đúng mục **F2** của `sessions/plans/front-desk.md`. Căn cứ là `fe
 Làm đủ mục "Xong khi" của F2 trong kế hoạch. Ghi vào PR: thời gian #7 của lịch hai mục, số truy vấn của #6 (khoảng thả hợp lệ) với 10 cột. Mở hai PR kèm mục "Tự quyết", không tự merge.
 ```
 
+## Prompt F3
+
+```text
+# Bước F3: Web lịch và chi tiết (MH-24, MH-28; AC-621 đến AC-631)
+
+Nhánh: `feat/front-desk-web-calendar` (datn-saas), `docs/front-desk-f3` (datn-docs). Tách từ `main` sau khi #45 và #72 đã merge.
+
+Làm đúng mục **F3** của `sessions/plans/front-desk.md`. Căn cứ là `screens/front-desk.md`, `features/front-desk.md`, `api/front-desk.md` (#1, #2, #9 đến #12, Realtime) và các bản vẽ `LeTanChiTiet`, `LeTanTablet`, `LeTanDienThoai`, `LeTanTaiNguyen`, `LichChiTietDienThoai`. Đọc `apps/web/AGENTS.md` trước khi sửa `apps/web`. Chỗ nào kế hoạch nói khác đặc tả thì làm theo đặc tả và báo lại trong PR.
+
+## Chú ý thêm
+- **Lưới lịch:**
+  - Vị trí và chiều cao khối tính từ phút trong ngày theo giờ chi nhánh, bằng hàm của `@datn/shared` hoặc `lib/zone-time.ts`. Không dùng `new Date()` để lấy "bây giờ": đường "bây giờ" lấy `now` của #1 (BR-100.11).
+  - `style` tính vị trí (top, height) là chỗ duy nhất được dùng inline. Màu chỉ lấy từ token và class Sapio.
+  - Đoạn Chờ: kiểu Nhân viên vẽ vạch chéo, kiểu Tài nguyên vẽ liền khối (BR-100.7). Khoảng mờ có nhãn theo `reason`.
+  - Lưới dài theo chiều dọc: cuộn tới giờ hiện tại khi mở hôm nay. Cột đầu (giờ) và hàng tên cột dính khi cuộn.
+- **Truy cập không cần chuột:**
+  - Khối là phần tử bấm được, có tên đọc được (giờ, khách, dịch vụ, trạng thái).
+  - Lưới đi được bằng Tab và mũi tên theo đặc tả.
+  - Bảng chi tiết mở ra thì tiêu điểm vào bảng, đóng bằng Esc thì trả tiêu điểm về khối.
+- **Thao tác (#9 đến #12):**
+  - Check-in chạy ngay, có toast "Hoàn tác" 5 giây gọi #10.
+  - "Không đến" và "Hủy lịch" dùng `ConfirmDialog`. Hủy có ô lý do và câu về thư báo hủy (AC-628).
+  - Bật hay khóa nút theo `can` của #2, không tự suy từ trạng thái.
+  - Mọi thao tác gửi `version`. 409 `DESK_STALE` thì tải lại chi tiết và lịch, kèm câu riêng. Mỗi mã `DESK_*` có câu riêng trong `messages/*.json`.
+- **Realtime:**
+  - Một kết nối Socket.IO cho cả trang, `path: '/api/socket.io'`, `addTrailingSlash: false`. `subscribe` theo chi nhánh đang xem, `unsubscribe` khi đổi chi nhánh.
+  - Có sự kiện với ngày đang xem thì `invalidateQueries` lịch và chi tiết đang mở.
+  - Mất kết nối thì hiện dải báo (BR-100.63). Nối lại thì tải lại ngày đang xem.
+  - `socket.io-client` lấy từ `catalog`.
+- **Điện thoại (390×844):** xem từng nhân viên, đổi bằng tab, có thẻ "tiếp theo". Bấm khối mở MH-28 `/app/[slug]/appointments/[id]`, không mở ngăn trượt.
+- **iPad ngang (1024×768):** bảng chi tiết là ngăn trượt đè lên lịch (D-12).
+- **Quyền:** kỹ thuật viên mở thẳng `/calendar` hay MH-28 thì thấy 403 trong khung. Menu chỉ hiện "Lịch" cho lễ tân, quản lý, chủ cơ sở.
+- **e2e:**
+  - Cơ sở tạo mới bằng đăng ký, dữ liệu riêng như e2e của nghỉ phép. Nếu cần lịch hẹn thì tạo qua API #5 của lễ tân, không ghi SQL, vì F2 đã có.
+  - Có một ca **hai trình duyệt**: lễ tân A check-in thì màn của lễ tân B đổi trạng thái mà không cần tải lại.
+  - Có axe ở 1440×900, 1024×768 và 390×844, cả sáng lẫn tối.
+- **So với bản vẽ:** `e2e/front-desk-shots.spec.ts` chụp hai kiểu xem, bảng chi tiết đủ trạng thái, ba hộp thoại, MH-28 và dải mất kết nối ở ba khổ, cả sáng lẫn tối. Mở từng ảnh so với bản vẽ, sửa hết chỗ lệch. Chỗ khác do đặc tả thì xem bảng "Bản vẽ và đặc tả".
+
+## Docs (`docs/front-desk-f3`)
+- Dán prompt này vào mục "Prompt" của F3 trong `plans/front-desk.md` và tích "Xong khi".
+- Đổi trạng thái MH-24 và MH-28 ở `screens/index.md` nếu đặc tả quy định vậy.
+- Thêm một mục vào `sessions/progress/2026-12.md`.
+
+## Xong khi
+Làm đủ mục "Xong khi" của F3 trong kế hoạch, trong đó có `pnpm test:e2e` chạy trên máy và ghi kết quả vào PR. Mở hai PR kèm mục "Tự quyết", không tự merge.
+```
+
 ## Việc ngoài kế hoạch, chờ quyết định
 
 - Dời lịch sang ngày khác và thêm dịch vụ vào lịch có sẵn.
 - Ghi nhật ký thao tác cho hủy lịch và không đến (BR-63).
 - Hoàn tác "Không đến" nhầm.
-- Hàng chờ "Hôm nay" (MH-25) và thẻ "Tiếp theo của {Tên}" trên điện thoại.
+- Hàng chờ "Hôm nay" (MH-25).
 - Danh sách "Cần xếp lại" dùng lại MH-40 và module đổi lịch (xem [nghỉ phép](./leave.md)).
 - Kỹ thuật viên xem chi tiết lịch của mình ở MH-35 (số điện thoại khách ẩn, BR-36).
