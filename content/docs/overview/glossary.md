@@ -60,7 +60,7 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Số lần tự đổi (N) | `max_reschedules`, `reschedule_count` | Số lần khách được tự đổi giờ một lịch, và số lần đã đổi (BR-08, BR-101.17) |
 | Không đến sau (M) | `no_show_after_minutes` | Số phút sau giờ hẹn mà lịch chưa check-in thì job chuyển sang "không đến" (BR-09, BR-101.50) |
 | Điều khoản chốt | `appointments.change_cutoff_minutes`, `appointments.max_reschedules` | X và N đã chốt lên lịch lúc xác nhận; sửa chính sách sau đó không đổi (BR-38, BR-101.15) |
-| Lần đổi miễn hạn | `exempt` | Lần khách đổi giờ khi lịch có câu hỏi đổi người còn hạn trả lời: không áp X, không tính N (BR-101.39) |
+| Lần đổi miễn hạn | `exempt` | Lần khách đổi giờ khi lịch có câu hỏi đổi người còn hạn trả lời: không áp X, không tính N, xếp lại với người khách đã chọn ban đầu (BR-101.39) |
 | Đã chọn lại giờ | `appointment_questions.status = 'rescheduled'` | Câu hỏi đổi người đóng vì khách tự chọn giờ mới ở MH-18 (BR-101.40) |
 | Job không đến | `no-show-sweep` | Job mỗi phút đánh dấu "không đến" lịch `confirmed` quá giờ hẹn M phút (BR-101.49) |
 | Mục lịch hẹn | `appointmentItem` | Một dịch vụ cho một người trong lịch hẹn: người đặt, hoặc người đi cùng khi đặt nhóm (BR-19) |

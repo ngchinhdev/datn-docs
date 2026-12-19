@@ -12,7 +12,7 @@ Tám endpoint đầu của khách nằm dưới `/v1/sites/{slug}` và đi qua `
 | # | Endpoint | Thành công | Lỗi nghiệp vụ | `@SiteBooking()` | Quy tắc |
 |---|---|---|---|---|---|
 | 1 | `POST /v1/sites/{slug}/login/otp` | 202 | `OTP_RESEND_TOO_SOON` | Không | BR-101.2, 101.3, 101.8 |
-| 2 | `POST /v1/sites/{slug}/login` | 200 | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `LOGIN_NO_PROFILE` | Không | BR-101.4, 101.5 |
+| 2 | `POST /v1/sites/{slug}/login` | 200 | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED` | Không | BR-101.4, 101.5 |
 | 3 | `POST /v1/sites/{slug}/logout` | 204 | | Không | BR-101.6 |
 | 4 | `GET /v1/sites/{slug}/me/appointments` | 200 | | Không | BR-101.9 đến 101.12 |
 | 5 | `GET /v1/sites/{slug}/me/appointments/{id}` | 200 | | Không | BR-101.9, 101.13, 101.14 |
@@ -55,7 +55,6 @@ Thêm giới hạn theo email của #1 (60 giây giữa hai mã, 5 mã mỗi gi�
 
 | Status | `code` | Trường thêm | Khi nào |
 |---|---|---|---|
-| 409 | `LOGIN_NO_PROFILE` | | Mã đúng nhưng email chưa có hồ sơ ở cơ sở (BR-101.4). `detail`: "Email này chưa có lịch hẹn ở cơ sở." |
 | 409 | `CHANGE_STALE` | `currentVersion` | `version` gửi lên khác `version` hiện tại của lịch (BR-101.30). `detail`: "Lịch này vừa được thay đổi. Đã tải lại." |
 | 409 | `CHANGE_BAD_STATUS` | `appointmentStatus` | Lịch không ở `confirmed` hay `awaiting_deposit` (BR-101.18). `detail`: "Lịch đang ở trạng thái khác, không làm được thao tác này." |
 | 409 | `CHANGE_GROUP` | | Đổi giờ lịch đặt nhóm (BR-101.19). `detail`: "Lịch đặt nhóm chỉ đổi giờ qua tiệm." |
@@ -64,7 +63,7 @@ Thêm giới hạn theo email của #1 (60 giây giữa hai mã, 5 mã mỗi gi�
 | 409 | `CHANGE_OUT_OF_WINDOW` | | Giờ mới sớm hơn hay xa hơn khoảng đặt được theo BR-06 (BR-101.25). `detail`: "Giờ này ngoài khoảng đặt được." |
 | 409 | `CHANGE_NOT_FREE` | | Giờ mới không còn trống, lệch lưới, ngoài giờ mở cửa hay ca, hoặc exclusion constraint báo trùng (BR-101.25). `detail`: "Giờ này không còn trống." |
 | 409 | `CHANGE_RETRY` | | Postgres hủy giao dịch để gỡ khóa chéo (`40P01`, BR-101.24). Không ghi gì; gửi lại được. `detail`: "Có thao tác khác đang xử lý cùng lúc. Thử lại sau giây lát." |
-| 400 | `OTP_INVALID` | `attemptsLeft` | Mã sai (BR-98.12); mã của [Đặt lịch](./booking.md#mã-lỗi-của-nhóm-này) |
+| 400 | `OTP_INVALID` | `attemptsLeft` | Mã sai (BR-98.12); mã của luồng khác (mã đặt lịch ở #2, mã đăng nhập ở #9 của Đặt lịch); mã đúng nhưng hồ sơ không còn (BR-101.4); mã của [Đặt lịch](./booking.md#mã-lỗi-của-nhóm-này) |
 | 410 | `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED` | | Như Đặt lịch (BR-98.21) |
 | 429 | `OTP_RESEND_TOO_SOON` | `Retry-After` | Gửi lại chưa đủ 60 giây (BR-98.13) |
 | 403 | `BOOKING_NOT_OPEN` | | Đổi giờ khi cơ sở đang dùng thử (BR-81), mã của Đặt lịch |
@@ -173,8 +172,8 @@ Trả về 202 cùng thân cho mọi email: `{ "expiresAt": "…", "resendAfter"
 ```
 
 1. Schema: `email`, `code` (`REQUIRED`, 6 chữ số: `INVALID_VALUE`).
-2. Kiểm mã như BR-98.21 trong transaction riêng, commit trước các bước sau để lần sai được đếm: không có mã, hết hạn, đã dùng, đã bị thay: 410 `OTP_EXPIRED`; sai: 400 `OTP_INVALID` kèm `attemptsLeft`, hoặc 410 `OTP_ATTEMPTS_EXCEEDED` khi đủ 5 lần.
-3. Mã đúng, trong một transaction: tìm hồ sơ theo email; không có: **409** `LOGIN_NO_PROFILE`, mã chưa dùng. Có: dùng mã (`consumed_at`), ghi `email_verified_at` khi rỗng, tạo `customer_sessions` (30 ngày), thu hồi phiên đang có trong cookie.
+2. Kiểm mã như BR-98.21 trong transaction riêng, commit trước các bước sau để lần sai được đếm. Mã mới nhất của email phải là mã đăng nhập (`appointment_id` rỗng); là mã của luồng đặt lịch thì tính như sai. Không có mã, hết hạn, đã dùng, đã bị thay: 410 `OTP_EXPIRED`; sai: 400 `OTP_INVALID` kèm `attemptsLeft`, hoặc 410 `OTP_ATTEMPTS_EXCEEDED` khi đủ 5 lần.
+3. Mã đúng, trong một transaction: tìm hồ sơ theo email; không có (hồ sơ bị xóa từ lúc gửi mã): **400** `OTP_INVALID` như mã sai, mã chưa dùng. Có: dùng mã (`consumed_at`), ghi `email_verified_at` khi rỗng, tạo `customer_sessions` (30 ngày), thu hồi phiên đang có trong cookie.
 4. Đặt cookie `__Host-sapio_customer` (BR-98.33).
 
 Trả về 200 `{ "profile": { "name": "Nguyễn Thị Quyên", "phone": "+84901000003", "email": "quyen@example.com", "marketingConsent": false, "dataConsentAt": "…" } }`, cùng dạng với `GET /v1/sites/{slug}/me` ([Đặt lịch #10](./booking.md#10-hồ-sơ-để-điền-sẵn)).
@@ -214,7 +213,7 @@ Sau các bước chung (`@SiteBooking()`):
 
 1. Lịch phải đổi giờ được về trạng thái và kiểu: không phải `confirmed` hay `awaiting_deposit`: **409** `CHANGE_BAD_STATUS`; `mode` là `group` hay `staggered`: **409** `CHANGE_GROUP`. Hạn X và số lần N không kiểm ở đây: danh sách chỉ để chọn, #7 kiểm lại.
 2. Ngày ngoài khoảng đặt được theo BR-06: 200 với `slots` rỗng.
-3. Dựng đầu vào cho lõi như [Đặt lịch #1](./booking.md#1-tìm-giờ) (BR-97.4 đến 97.6) cho các mục của lịch (`<variantId>` với mục `any`, `<variantId>:<staffId>` với mục `chosen`, theo thứ tự), bỏ đặt chỗ `active` và `hold` của chính lịch này, rồi gọi `findChainSlots` kênh `online`. Bỏ giờ bắt đầu hiện tại của lịch.
+3. Dựng đầu vào cho lõi như [Đặt lịch #1](./booking.md#1-tìm-giờ) (BR-97.4 đến 97.6) cho các mục của lịch (`<variantId>` với mục `any`, `<variantId>:<staffId>` với mục `chosen`, theo thứ tự), bỏ đặt chỗ `active` và `hold` của chính lịch này, rồi gọi `findChainSlots` kênh `online`. Bỏ giờ bắt đầu hiện tại của lịch. Khi lịch có câu hỏi đổi người mở còn hạn (`exempt`), mục `item_id` của câu hỏi dùng `<variantId>:<fromStaffId>`, người khách đã chọn ban đầu (BR-101.39), thay cho người hiện tại; người đó không còn kỹ năng, không còn nhận khách hay không rảnh giờ nào: `slots` rỗng.
 
 Trả về 200:
 
@@ -251,11 +250,11 @@ Sau các bước chung (`@SiteBooking()`):
 1. Schema: `version` (`REQUIRED`), `startsAt` (`REQUIRED`, `INVALID_VALUE`).
 2. Khóa lịch, kiểm `version` (**409** `CHANGE_STALE`) và trạng thái (**409** `CHANGE_BAD_STATUS`).
 3. `mode` là `group` hay `staggered`: **409** `CHANGE_GROUP`.
-4. Tìm câu hỏi đổi người mở của lịch (`asked` hay `reschedule_requested`, chưa quá `answer_by`): có thì lần đổi **miễn hạn** (bỏ bước 5 và 6, không tăng `reschedule_count`).
+4. Tìm câu hỏi đổi người mở của lịch (`asked` hay `reschedule_requested`, chưa quá `answer_by`): có thì lần đổi **miễn hạn** (bỏ bước 5 và 6, không tăng `reschedule_count`) và mục `item_id` của câu hỏi được xếp lại với `from_staff_resource_id` của câu hỏi, vẫn `chosen` (BR-101.39). Không có câu hỏi mở còn hạn thì giữ người hiện tại của mục (BR-101.41).
 5. `Clock.now()` sau `starts_at` trừ `change_cutoff_minutes` của lịch: **409** `CHANGE_TOO_LATE` kèm `deadline`.
 6. `reschedule_count >= max_reschedules`: **409** `CHANGE_LIMIT_REACHED` kèm `max`.
 7. `startsAt` bằng giờ hiện tại: **400** `INVALID_VALUE` ở `startsAt`. Ngoài khoảng đặt được theo BR-06: **409** `CHANGE_OUT_OF_WINDOW`.
-8. Kiểm lại bằng `checkChainStart` kênh `online` trên ngày của `startsAt`, đã bỏ đặt chỗ của chính lịch; mục `any` được xếp lại người theo BR-57. Không xếp được hay lệch lưới: **409** `CHANGE_NOT_FREE`.
+8. Kiểm lại bằng `checkChainStart` kênh `online` trên ngày của `startsAt`, đã bỏ đặt chỗ của chính lịch; mục `any` được xếp lại người theo BR-57; lần miễn hạn thì mục của câu hỏi chỉ xếp cho người ban đầu. Không xếp được (kể cả người ban đầu không còn kỹ năng hay không rảnh) hay lệch lưới: **409** `CHANGE_NOT_FREE`.
 9. Ghi qua module `AppointmentChanges` (BR-101.24): các mục và đặt chỗ mới, đặt chỗ cũ `released`, `starts_at`, `ends_at`, `reschedule_count + 1` (trừ lần miễn hạn), đóng câu hỏi mở thành `rescheduled` (`answered_via = 'web'`) khi miễn hạn hay `closed` khi không (BR-101.40, BR-101.41). Vi phạm `resource_bookings_no_overlap` là **409** `CHANGE_NOT_FREE`, mọi thay đổi bị bỏ.
 10. Tăng `version`, ghi `appointment.changed` mang ngày cũ và ngày mới, ghi sự kiện outbox `customer.time_changed` (thư "Đã đổi giờ" gửi ngay, BR-101.27).
 
@@ -400,7 +399,7 @@ Mọi tài khoản nhân sự mẫu có mật khẩu `123456`. Dữ liệu của
 | Chuỗi | #7 | khách Quyên | `lich-q7`, `startsAt` N+6 14:00 | 200; Cắt ngắn 14:00, Gội sấy nối tiếp, cùng Mai |
 | Hủy | #8 | khách Quyên | `lich-q6`, `reason` "Bận việc đột xuất" | 200 `cancelled`; thư "Bạn đã hủy lịch" ngay; `lich-q6` ở nhóm `past` |
 | Hủy, quá hạn | #8 | khách Quyên | `lich-q3` | 409 `CHANGE_TOO_LATE` |
-| Câu hỏi đổi người rồi "Chọn lại giờ" | #7 (lễ tân), #13, #14, #7 (khách) | `linh.pham@email.vn`, không đăng nhập, khách Quyên | lễ tân đổi `lich-q7` sang Lan kèm `askCustomer` (#7 của [Lịch lễ tân](./front-desk.md#7-dời-giờ-đổi-người)); #13 link trong thư; #14 `reschedule`; rồi #7 của khách | #13 có `canReschedule` `true` và `appointmentId`; #14 200, lịch có `marks` `wants_other_time`; đổi giờ của khách 200 không tính vào N, câu hỏi `rescheduled` |
+| Câu hỏi đổi người rồi "Chọn lại giờ" | #7 (lễ tân), #13, #14, #7 (khách) | `linh.pham@email.vn`, không đăng nhập, khách Quyên | lễ tân đổi `lich-q7` sang Lan kèm `askCustomer` (#7 của [Lịch lễ tân](./front-desk.md#7-dời-giờ-đổi-người)); #13 link trong thư; #14 `reschedule`; rồi #7 của khách | #13 có `canReschedule` `true` và `appointmentId`; #14 200, lịch có `marks` `wants_other_time`; đổi giờ của khách 200 không tính vào N, mục 1 về Mai và không còn đặt chỗ của Lan, câu hỏi `rescheduled` |
 | Đăng xuất | #3 | khách Quyên | | 204; #4 trả 401 |
 | Đọc chính sách | #9 | `chinh@tocmay.vn` | `slug = toc-may` | 200; `changeCutoffMinutes` 1440, `maxReschedules` 2, `noShowAfterMinutes` 15 |
 | Sửa chính sách | #10 | `chinh@tocmay.vn` | `changeCutoffMinutes` 720, `maxReschedules` 3, `noShowAfterMinutes` 30 | 200; dòng `policy.updated` ở nhật ký |

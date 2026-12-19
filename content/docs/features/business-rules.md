@@ -21,7 +21,7 @@ description: Bảng quy tắc nghiệp vụ BR-xx của phạm vi đồ án. Tà
 | BR-05 | Đoạn "chờ" giải phóng nhân viên nhưng vẫn chiếm phòng/ghế/giường theo cấu hình dịch vụ |
 | BR-06 | Không cho đặt sớm hơn X giờ và xa hơn Y ngày so với hiện tại (cấu hình) |
 | BR-07 | Giữ chỗ tồn tại tối đa 10 phút; hết hạn thì tự trả lại |
-| BR-08 | Khách tự đổi/hủy phải trước tối thiểu X giờ; tự đổi tối đa N lần mỗi lịch. Khách chỉ đổi giờ hoặc hủy **cả lịch**; bỏ một dịch vụ trong chuỗi hay một người trong nhóm thì qua tiệm. Quá hạn tự đổi thì trang hiện số điện thoại cơ sở. "Chọn lại giờ" khi trả lời đề nghị đổi người (BR-32, BR-33) không tính vào N lần. X và N chốt lên lịch lúc xác nhận (BR-38). Chi tiết BR-101.15 đến 101.42 ở [Khách tự đổi, hủy và không đến](./customer-changes.md#quyền-tự-đổi-và-hủy-br-10115-đến-br-10121) |
+| BR-08 | Khách tự đổi/hủy phải trước tối thiểu X giờ; tự đổi tối đa N lần mỗi lịch. Khách chỉ đổi giờ hoặc hủy **cả lịch**; bỏ một dịch vụ trong chuỗi hay một người trong nhóm thì qua tiệm. Quá hạn tự đổi thì trang hiện số điện thoại cơ sở. "Chọn lại giờ" khi trả lời đề nghị đổi người (BR-32, BR-33) không tính vào N lần, không áp X, và xếp lại với người khách đã chọn ban đầu. X và N chốt lên lịch lúc xác nhận (BR-38). Chi tiết BR-101.15 đến 101.42 ở [Khách tự đổi, hủy và không đến](./customer-changes.md#quyền-tự-đổi-và-hủy-br-10115-đến-br-10121) |
 | BR-09 | Quá giờ hẹn M phút mà chưa check-in thì job chạy mỗi phút đánh dấu "không đến" (lịch `confirmed`); M là tham số của cơ sở, mặc định 15. Chi tiết BR-101.49 đến 101.55 ở [Khách tự đổi, hủy và không đến](./customer-changes.md#job-tự-đánh-dấu-không-đến-br-10149-đến-br-10155) |
 | BR-10 | Không đến K lần trong 6 tháng thì lần sau bắt buộc đặt cọc |
 | BR-11 | Duyệt nghỉ phép phải xử lý xong mọi lịch bị ảnh hưởng; khách chọn đích danh phải được hỏi ý trước khi đổi người. Cách xử lý từng lịch: BR-34. Đơn đang chờ duyệt đã chặn đặt lịch mới với người đó trong khoảng xin nghỉ (trang khách và lễ tân); đơn bị từ chối thì mở lại. Chi tiết BR-99.1 đến 99.41 ở [Nghỉ phép](./leave.md#quy-tắc) |
@@ -181,7 +181,7 @@ Quyết định ở [D-15](../decisions/d15-trial-and-two-plans.md). Thanh toán
 | Một khách đặt cho mình và một người bạn cùng lúc | Đặt nhóm, mỗi người một mục; người đi cùng chỉ cần tên | BR-19 |
 | Hai người cùng giờ mà chỉ còn một phòng xông rảnh | Không hiện giờ đó cho "cùng giờ"; gợi ý giờ lệch nhau không quá 60 phút (VD15 của BT1) | BR-19 |
 | Khách chọn Lan cho cả Cắt rồi Nhuộm | Nhuộm bắt đầu sau khi cắt xong thêm 15 phút pha thuốc; khách thấy khoảng chờ này (VD11 của BT1) | BR-18 |
-| Khách bấm "Chọn lại giờ" trong email hỏi ý, lịch đã đổi 2 lần | Vẫn chọn lại được, không tính vào số lần đổi, đăng nhập bằng email của lịch (BR-101.37 đến 101.40) | BR-08, BR-33, BR-101.39 |
+| Khách bấm "Chọn lại giờ" trong email hỏi ý, lịch đã đổi 2 lần | Vẫn chọn lại được, không tính vào số lần đổi, đăng nhập bằng email của lịch; giờ trống tính với người khách đã chọn ban đầu (Mai), không phải người lễ tân đổi sang (BR-101.37 đến 101.40) | BR-08, BR-33, BR-101.39 |
 | Khách đổi giờ lần thứ 3 khi cơ sở cho đổi tối đa 2 lần | 409 `CHANGE_LIMIT_REACHED`; trang ẩn nút "Đổi giờ" và hiện số điện thoại chi nhánh; vẫn hủy được | BR-08, BR-101.17 |
 | Cơ sở sửa hạn tự đổi từ 24 giờ xuống 12 giờ khi khách đã có lịch | Lịch đã đặt giữ hạn 24 giờ; lịch đặt sau áp 12 giờ | BR-38, BR-101.15 |
 | Khách đổi giờ cùng lúc lễ tân kéo lịch đó | Một bên thành công, bên kia 409 và tải lại; không có hai đặt chỗ trùng | BR-101.59 |

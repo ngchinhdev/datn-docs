@@ -272,7 +272,7 @@ Sau khi trả lời (khung đổi nội dung, giữ tiêu đề và mục 2):
 | Trả lời | Chữ |
 |---|---|
 | Đồng ý | "Cảm ơn bạn. Tiệm đã ghi nhận bạn đồng ý." |
-| Chọn lại giờ, `canReschedule` là `true` | "Tiệm đã ghi nhận bạn muốn đổi giờ. Lịch giữ nguyên cho tới khi bạn chọn giờ mới." kèm nút "Chọn giờ mới", dưới là "Hoặc gọi {tên chi nhánh}: {số điện thoại}." với liên kết `tel:`; dưới nút có dòng "Dùng email nhận thư này để đăng nhập. Lần đổi này không tính vào số lần đổi." |
+| Chọn lại giờ, `canReschedule` là `true` | "Tiệm đã ghi nhận bạn muốn đổi giờ. Lịch giữ nguyên cho tới khi bạn chọn giờ mới." kèm nút "Chọn giờ mới", dưới là "Hoặc gọi {tên chi nhánh}: {số điện thoại}." với liên kết `tel:`; dưới nút có dòng "Dùng email nhận thư này để đăng nhập. Lần đổi này không tính vào số lần đổi và xếp lại với {Người cũ}, người bạn đã chọn." |
 | Chọn lại giờ, `canReschedule` là `false` | "Tiệm đã ghi nhận bạn muốn đổi giờ. Lịch giữ nguyên cho tới khi tiệm xếp lại với bạn. Hãy gọi {tên chi nhánh}: {số điện thoại}." kèm liên kết `tel:` |
 
 Trạng thái theo bảng "Trạng thái", với các chữ riêng của nguồn này:

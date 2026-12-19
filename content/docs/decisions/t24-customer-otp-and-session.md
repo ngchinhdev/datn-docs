@@ -11,7 +11,7 @@ Chốt ngày 06/12/2026 khi viết đặc tả [Xác nhận lịch](../features/
   - DB chỉ lưu HMAC-SHA-256 với khóa của máy chủ trên `tenant_id`, email và mã (`otp_requests.code_hash`).
   - Mã hết hạn sau `otp_ttl_minutes` (10); sai `otp_max_attempts` (5) lần thì bị hủy; gửi lại sau 60 giây; tối đa 5 mã mỗi giờ cho một email ở một cơ sở; thêm giới hạn theo IP (BR-98.11 đến BR-98.15).
 - **Vì sao HMAC chứ không SHA-256:** 6 chữ số chỉ có một triệu giá trị, nên bản băm không muối dò ngược được ngay. Cùng cách với mã đăng ký (BR-74.1); khóa nằm ở máy chủ, không nằm trong DB.
-- **Mã gắn với (cơ sở, email), không gắn với giữ chỗ:** `appointment_id` chỉ ghi giữ chỗ lúc xin mã. Giữ chỗ hết hạn lúc khách đang nhập mã thì "Giữ lại giờ này" tạo giữ chỗ mới và mã cũ còn dùng được, khách không phải chờ 60 giây để xin lại.
+- **Mã gắn với (cơ sở, email), không gắn với giữ chỗ:** `appointment_id` chỉ ghi giữ chỗ lúc xin mã. Giữ chỗ hết hạn lúc khách đang nhập mã thì "Giữ lại giờ này" tạo giữ chỗ mới và mã cũ còn dùng được, khách không phải chờ 60 giây để xin lại. Mã chỉ dùng cho luồng đã xin nó: `appointment_id` có giá trị là mã đặt lịch, rỗng là mã đăng nhập, và mỗi luồng coi mã của luồng kia là mã sai ([BR-98.21](../features/booking-confirm.md#xác-nhận-lịch-br-9817-đến-br-9825), [BR-101.4](../features/customer-changes.md#đăng-nhập-khách-br-1011-đến-br-1018)).
 - **Không cộng thêm thời gian giữ chỗ** khi gửi mã, như BR-29.
 - **Không lộ email nào đã có hồ sơ:** #8 trả cùng thân và cùng status cho mọi email.
 

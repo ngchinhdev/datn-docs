@@ -92,7 +92,6 @@ Lỗi hiện dưới ô liên quan, trong `role="alert"`; lỗi chung hiện th�
 | 400 `OTP_INVALID` | Dưới ô mã | "Mã chưa đúng. Còn {attemptsLeft} lần thử." |
 | 410 `OTP_EXPIRED` | Dưới ô mã | "Mã đã hết hạn hoặc đã được thay bằng mã mới. Bấm Gửi lại mã." |
 | 410 `OTP_ATTEMPTS_EXCEEDED` | Dưới ô mã | "Bạn đã nhập sai quá số lần. Bấm Gửi lại mã." |
-| 409 `LOGIN_NO_PROFILE` | Khung thay bước mã | "Email này chưa có lịch hẹn ở {tên cơ sở}." kèm nút "Đặt lịch" |
 | 429 `RATE_LIMITED` khi đăng nhập | Dải báo | "Thao tác quá nhanh, thử lại sau giây lát." |
 | 403 `TENANT_LOCKED` | Trang tạm ngưng | MH-10 |
 | 404 slug sai | Trang "Không tìm thấy cơ sở" | MH-10 |
@@ -135,7 +134,7 @@ Thẻ là một liên kết, tên đọc được gồm giờ, trạng thái, d�
 | 1 | Quay lại | Liên kết | "Lịch hẹn" tới `/me` |
 | 2 | Tiêu đề | `h1` | "{HH:mm}–{HH:mm}, {Thứ dd/mm}" kèm chip trạng thái như MH-17 |
 | 3 | Chi nhánh | Chữ | "{tên chi nhánh} · {địa chỉ}" |
-| 4 | Dải câu hỏi | Dải báo | Khi `question` là `waiting` hay `requested`: "Tiệm đã đổi sang {Người mới} cho lịch này." kèm "Bạn trả lời bằng nút trong email tiệm đã gửi, hoặc chọn lại giờ ngay ở đây. Lần chọn lại này không tính vào số lần đổi." và nút "Chọn lại giờ"; `overdue`: "Đã quá hạn trả lời. Tiệm sẽ gọi cho bạn." |
+| 4 | Dải câu hỏi | Dải báo | Khi `question` là `waiting` hay `requested`: "Tiệm đã đổi sang {Người mới} cho lịch này." kèm "Bạn trả lời bằng nút trong email tiệm đã gửi, hoặc chọn lại giờ ngay ở đây: lịch sẽ xếp lại với {Người cũ}, người bạn đã chọn. Lần chọn lại này không tính vào số lần đổi." và nút "Chọn lại giờ"; `overdue`: "Đã quá hạn trả lời. Tiệm sẽ gọi cho bạn." |
 | 5 | Bảng thông tin | Danh sách `dt`/`dd` | "Dịch vụ" (mỗi mục một dòng "Cắt tóc · Tóc ngắn", đặt nhóm thêm tên người đi cùng), "Thợ" ("Lan, xếp tự động" hay "Mai, bạn chọn", theo từng mục), "Giá" (tổng), "Đã cọc" khi có |
 | 6 | Đổi giờ | Nút phụ | "Đổi giờ · còn {n} lần" khi `can.reschedule` (khi `exempt`: "Chọn lại giờ"); mở chế độ đổi giờ |
 | 7 | Hủy lịch | Nút chữ | Khi `can.cancel`; mở hộp hủy |
@@ -161,11 +160,13 @@ Mở bằng nút "Đổi giờ" hay `?reschedule=1`. Là một khối thay phầ
 |---|---|---|
 | 1 | Tiêu đề `h2` | "Chọn giờ mới" |
 | 2 | Giờ hiện tại | "Giờ hiện tại: {HH:mm}, {Thứ dd/mm}" |
-| 3 | Ghi chú miễn hạn | Khi `exempt`: "Lần đổi này không tính vào số lần đổi." |
+| 3 | Ghi chú miễn hạn | Khi `exempt`: "Lần đổi này không tính vào số lần đổi và xếp lại với {Người cũ}, người bạn đã chọn." |
 | 4 | Dải ngày | Dải 7 ngày từ hôm nay (đến `maxDaysAhead`) kèm "Tuần trước", "Tuần sau", như bước Thợ và giờ của MH-12; ngày đóng cửa và ngoài khoảng đặt được làm mờ, không chọn được |
 | 5 | Giờ | Lưới theo ba buổi (sáng, chiều, tối) kèm số giờ, từ #6 của ngày đã chọn; giờ theo giờ chi nhánh, ghi "Giờ theo giờ Việt Nam" |
 | 6 | "Xác nhận đổi" | Nút chính, khóa khi chưa chọn giờ; gọi #7; lúc gửi khóa và có vòng xoay |
 | 7 | "Giữ giờ cũ" | Nút phụ, đóng chế độ |
+
+Khi `exempt` mà người ban đầu không còn giờ trống nào trong thời gian đặt được (mọi ngày của dải và các tuần sau đều rỗng, hay người đó không còn nhận khách): lưới giờ không hiện, thay bằng "{Người cũ} không còn giờ trống trong thời gian đặt được. Bạn gọi {tên chi nhánh}: {số điện thoại}." kèm nút gọi (`tel:`); ghi chú miễn hạn vẫn hiện (BR-101.39).
 
 Ngày không còn giờ: "Hết giờ trống ngày này." kèm "Ngày gần nhất còn trống: {Thứ dd/mm}." (đọc #6 các ngày kế tiếp trong 7 ngày). Thành công: về chi tiết với giờ mới, toast "Đã đổi giờ. Bạn nhận thư xác nhận qua email." và "còn {n} lần".
 
