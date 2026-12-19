@@ -10,7 +10,7 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Lịch theo nhân viên và theo tài nguyên, khoảng mờ, bảng chi tiết (MH-24, MH-28) | Hàng chờ "Hôm nay" (MH-25): mục "Để sau" |
 | Tạo lịch tại quầy hoặc qua điện thoại: tìm hoặc tạo khách, khách lẻ, chuỗi 1 đến 4 dịch vụ, giờ lệch lưới (MH-26) | Đặt nhóm, đặt cọc, đặt online: [Tìm giờ và giữ chỗ](./booking.md), [Xác nhận lịch](./booking-confirm.md) |
 | Kéo thả và nút "Đổi giờ, đổi người": dời giờ, đổi người, hỏi ý khách chọn đích danh (MH-27, BR-32, BR-33) | Đổi người và dời giờ do nghỉ phép: [Nghỉ phép](./leave.md); cả hai dùng chung module thao tác đổi lịch (BR-99.38) |
-| Trang khách trả lời câu hỏi đổi người bằng link ký (MH-64) | Khách tự chọn lại giờ, khách tự đổi hoặc hủy theo chính sách (BR-08): mục "Để sau" |
+| Trang khách trả lời câu hỏi đổi người bằng link ký (MH-64) | Khách tự chọn lại giờ, khách tự đổi hoặc hủy theo chính sách (BR-08): [Khách tự đổi, hủy và không đến](./customer-changes.md) |
 | Check-in và hoàn tác, đánh dấu không đến bằng tay, hủy lịch do cơ sở | "Bắt đầu", "Xong" (MH-35), thu tiền (MH-29), hoàn cọc (BR-24): giai đoạn 4 |
 | Realtime: Socket.IO theo cơ sở và chi nhánh, sự kiện phát sau commit qua outbox | Hạ tầng hàng đợi và outbox: [T-09](../decisions/t09-queue-outbox-realtime.md) |
 
@@ -19,8 +19,7 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
 | Hàng chờ "Hôm nay" (MH-25) | Màn riêng của lễ tân, đọc cùng dữ liệu lịch | |
-| Job tự đánh dấu "không đến" sau M phút (BR-09) và tính lại bắt buộc cọc (BR-10) | Cần job định kỳ và đặt cọc; lễ tân đánh dấu bằng tay (BR-100.49) | Đặt cọc, giai đoạn 4 |
-| Khách tự đổi hoặc hủy theo chính sách (BR-08), kể cả tự chọn lại giờ sau khi bấm "Chọn lại giờ" | Cần tài khoản khách (MH-17, MH-18). Trang trả lời chỉ hiện số điện thoại chi nhánh (BR-100.42) | Đổi và hủy lịch |
+| Tính lại bắt buộc cọc sau K lần không đến (BR-10) | Cần đặt cọc. Job tự đánh dấu "không đến" ở [Khách tự đổi, hủy và không đến](./customer-changes.md#job-tự-đánh-dấu-không-đến-br-10149-đến-br-10155) | Đặt cọc, giai đoạn 4 |
 | "Bắt đầu" và "Xong" (MH-35), thu tiền (MH-29), hoàn cọc và hóa đơn thật | Cần tiền và sổ cái | Giai đoạn 4 |
 | Kỹ thuật viên mở chi tiết lịch của mình | Họ dùng MH-35; số điện thoại khách ẩn với họ (BR-36) | MH-35 |
 | Dời lịch sang ngày khác, thêm dịch vụ vào lịch có sẵn, đổi khách của lịch, sửa ghi chú | Chưa có nhu cầu ở bước này; hủy rồi tạo mới | |
@@ -54,7 +53,7 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Khoảng mờ | `unavailable` | Khoảng trong ngày mà cột không xếp được lịch mới: ngoài ca, ngoài giờ mở cửa, nghỉ phép, tạm ngưng (BR-100.9) |
 | Khoảng thả hợp lệ | `drop ranges` | Với một mục đang kéo, các khoảng giờ bắt đầu hợp lệ trên từng cột nhân viên, đã loại trừ chính lịch đó (BR-100.31) |
 | Đích danh | `staffChoice = 'chosen'` | Khách chọn đúng người này; `any` là "Bất kỳ ai" (BR-31) |
-| Câu hỏi đổi người | `appointment_question` | Đề nghị gửi khách khi mục đích danh đã đổi sang người khác; trạng thái `asked`, `reschedule_requested`, `agreed`, `closed` (BR-100.38) |
+| Câu hỏi đổi người | `appointment_question` | Đề nghị gửi khách khi mục đích danh đã đổi sang người khác; trạng thái `asked`, `reschedule_requested`, `agreed`, `rescheduled`, `closed` (BR-100.38, BR-101.40) |
 | Dấu trên lịch | `marks` | `swap_unconfirmed` "Chưa xác nhận đổi người" và `wants_other_time` "Khách muốn đổi giờ" (BR-100.40) |
 | Phiên bản lịch hẹn | `version` | Số nguyên của `appointments`, tăng mỗi lần ghi; thao tác ghi gửi lên số đã đọc (BR-100.53) |
 | Giờ đã báo khách | `notified_starts_at` | Giờ hẹn mà thư gần nhất tới khách đã nêu; thư đổi giờ chỉ gửi khi giờ hẹn khác nó (BR-100.65, BR-100.66) |
@@ -146,10 +145,10 @@ Khoảng chồng nhau lấy theo thứ tự `leave`, `off_shift`, `closed`, `pau
 | BR-100.39 | **Hạn trả lời** (BR-33, cùng công thức BR-99.26): sớm hơn của 24 giờ sau lúc hỏi và 2 giờ trước giờ hẹn mới của lịch. Hạn không sau lúc hỏi: lịch vẫn đổi, câu hỏi có `answer_by = asked_at`, không gửi thư, MH-24 hiện "Quá hạn, gọi khách". Quá hạn không tự hủy hay hoàn lại lịch (BR-33) |
 | BR-100.40 | **Dấu trên lịch:** `swap_unconfirmed` "Chưa xác nhận đổi người" khi câu hỏi `asked` (kể cả quá hạn); `wants_other_time` "Khách muốn đổi giờ" khi `reschedule_requested`. Câu hỏi `agreed` hay `closed` không có dấu. Dấu hiện ở khối, bảng chi tiết và MH-28 |
 | BR-100.41 | **Khách có email:** thư hỏi ý mang link ký, hai nút "Đồng ý" và "Chọn lại giờ", nêu lịch đã đổi sang ai và lúc nào, giá giữ nguyên, hạn trả lời. **Không có email** (hồ sơ không email, khách lẻ): không có thư; lễ tân gọi điện rồi bấm "Ghi nhận khách đồng ý" (BR-100.44) |
-| BR-100.42 | **"Đồng ý"** ở MH-64: câu hỏi `agreed`, `answered_via = 'email'`, dấu mất, lịch không đổi. **"Chọn lại giờ":** câu hỏi `reschedule_requested`, lịch không đổi và mang dấu "Khách muốn đổi giờ", trang hiện số điện thoại của chi nhánh để khách gọi. Khách tự chọn giờ khác sẽ làm cùng tài khoản khách (mục "Để sau"); "Chọn lại giờ" không tính vào số lần đổi của BR-08 |
+| BR-100.42 | **"Đồng ý"** ở MH-64: câu hỏi `agreed`, `answered_via = 'email'`, dấu mất, lịch không đổi. **"Chọn lại giờ":** câu hỏi `reschedule_requested`, lịch không đổi và mang dấu "Khách muốn đổi giờ", trang hiện số điện thoại của chi nhánh để khách gọi. Khách tự chọn giờ khác ở MH-18 sau khi đăng nhập (BR-101.37 đến BR-101.40); "Chọn lại giờ" không tính vào số lần đổi của BR-08 |
 | BR-100.43 | Link trả lời dùng cơ chế của BR-99.27: `{questionId}.{chữ ký}`, HMAC-SHA-256 trên `questionId` và `asked_at` với tiền tố riêng và cùng khóa máy chủ; hỏi lại đổi `asked_at` nên link cũ chết. Trả lời một lần, trong khóa dòng: chỉ khi `asked` và chưa quá hạn; lần hai, quá hạn hay câu hỏi đã đóng: 409 `REPLY_NOT_OPEN` |
 | BR-100.44 | **Ghi nhận khách đồng ý** (lễ tân): với câu hỏi `asked` (kể cả quá hạn) hoặc `reschedule_requested`, kèm ghi chú 1 đến 200 ký tự và người ghi nhận; câu hỏi thành `agreed`, `answered_via = 'phone'`. Không có câu hỏi mở: 409 `DESK_QUESTION_NOT_OPEN` |
-| BR-100.45 | Câu hỏi mở thành `closed` khi lịch đổi giờ hay đổi người tiếp, check-in, không đến hoặc hủy. Câu hỏi đã đóng giữ lại để xem; link của nó cho `state = closed` |
+| BR-100.45 | Câu hỏi mở thành `closed` khi lịch đổi giờ hay đổi người tiếp, check-in, không đến (bằng tay hay do job, BR-101.51) hoặc hủy (cả khách hủy, BR-101.31). Ngoại lệ: khách tự chọn giờ mới khi câu hỏi còn hạn thì câu hỏi thành `rescheduled` (BR-101.40). Câu hỏi đã đóng giữ lại để xem; link của nó cho `state = closed` |
 | BR-100.46 | Khách trả lời bằng link và lễ tân ghi nhận đều đổi dấu trên lịch, nên tăng `version` (BR-100.53) và phát sự kiện realtime (BR-100.60) |
 
 ### Check-in, không đến, hủy (BR-100.47 đến BR-100.52)

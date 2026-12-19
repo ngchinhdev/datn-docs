@@ -302,7 +302,7 @@ Xử lý, sau các bước chung:
 1. Schema: `items` (`REQUIRED`, `INVALID_VALUE`, ngoài 1 đến 4 mục), `items.n.named`, `customer` (`REQUIRED`, `INVALID_VALUE`; `customer.phone` sai dạng; `customer.name` `REQUIRED`), `note` (`TOO_LONG`), `channel`, `startsAt`.
 2. `startsAt` trước hôm nay theo giờ chi nhánh: **409** `DESK_DATE_PAST` kèm `date`.
 3. `customer.id`, `items[].variantId`, `items[].staffId` phải thuộc cơ sở (nhân viên thuộc chi nhánh của lịch, biến thể đang dùng); không thì **404** `NOT_FOUND`.
-4. Trong một transaction: hồ sơ mới trùng số hoặc email: **409** `DESK_CUSTOMER_EXISTS`; kiểm `checkChainStart` kênh `desk` trên dữ liệu của ngày (BR-100.20), không xếp được **409** `DESK_NOT_FREE` hoặc `DESK_UNSKILLED` kèm `position`; ghi `appointments`, `appointment_items`, `resource_bookings` `active` (BR-100.21); vi phạm `resource_bookings_no_overlap` là **409** `DESK_NOT_FREE`, mọi thay đổi (kể cả hồ sơ mới) bị bỏ.
+4. Trong một transaction: hồ sơ mới trùng số hoặc email: **409** `DESK_CUSTOMER_EXISTS`; kiểm `checkChainStart` kênh `desk` trên dữ liệu của ngày (BR-100.20), không xếp được **409** `DESK_NOT_FREE` hoặc `DESK_UNSKILLED` kèm `position`; ghi `appointments` (kèm chốt `change_cutoff_minutes` và `max_reschedules` theo chính sách hiện hành, BR-101.15), `appointment_items`, `resource_bookings` `active` (BR-100.21); vi phạm `resource_bookings_no_overlap` là **409** `DESK_NOT_FREE`, mọi thay đổi (kể cả hồ sơ mới) bị bỏ.
 5. Ghi sự kiện outbox `appointment.changed` và, khi hồ sơ có email, `desk.appointment_created` (thư "Đã đặt lịch", BR-100.64), gửi xong thì đặt `notified_starts_at` (BR-100.66).
 
 Trả về 201 `{ "appointment": { … }, "mail": "queued" }`; `mail` là `queued` khi có thư, `none` khi khách lẻ hoặc hồ sơ không email.
@@ -507,7 +507,7 @@ Câu hỏi đổi người của lịch lễ tân (BR-100.38) dùng lại hai ro
 ```
 
 - `current` là lịch như đang có (đã đổi sang người mới); `previous` là giờ và người trước khi đổi; không có `proposal` vì lịch đã đổi.
-- `state`: `open` (`asked`, chưa quá `answerBy`), `expired` (`asked`, quá hạn), `answered` (`agreed` hoặc `reschedule_requested`, kèm `answer` là `agree` hoặc `reschedule` và `answeredVia`), `closed` (câu hỏi đã đóng, BR-100.45).
+- `state`: `open` (`asked`, chưa quá `answerBy`), `expired` (`asked`, quá hạn), `answered` (`agreed`, `reschedule_requested` hoặc `rescheduled`, kèm `answer` là `agree`, `reschedule` hoặc `rescheduled` và `answeredVia`: `email`, `phone`, `web`), `closed` (câu hỏi đã đóng, BR-100.45). Thêm `appointmentId` và `canReschedule` cho nút "Chọn giờ mới" ([Khách tự đổi, hủy và không đến](./customer-changes.md#phần-mở-rộng-của-trang-khách-trả-lời-13-14), BR-101.42).
 - Không có tên khách, ghi chú, số điện thoại khách.
 
 **#14** nhận `{ "answer": "agree" }` hoặc `{ "answer": "reschedule" }` cho `source = 'desk'`; `agree` hoặc `decline` cho `source = 'leave'`. Giá trị của nguồn kia hoặc giá trị lạ: **400** `INVALID_VALUE` ở `answer`. Trong một transaction, khóa dòng câu hỏi: `state` không phải `open`: **409** `REPLY_NOT_OPEN` kèm `state`. `agree`: `agreed`; `reschedule`: `reschedule_requested`; cả hai ghi `answered_at = Clock.now()`, `answered_via = 'email'`, tăng `version` của lịch hẹn và ghi `appointment.changed` (BR-100.46). Trả về 200 `{ "state": "answered", "answer": "agree" }` hoặc `"reschedule"`. Câu hỏi `reschedule_requested` không đổi lịch; số điện thoại chi nhánh nằm trong `branch` của #13.

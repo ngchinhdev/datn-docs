@@ -61,22 +61,22 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 
 - [x] Đăng ký khách thuê, xác thực email, slug (MH-02; 28/11, [kế hoạch](./signup.md))
 - [x] Đăng nhập bằng session token trong cookie httpOnly ([T-08](../../content/docs/decisions/t08-staff-session-cookie.md)), `memberships`, chọn cơ sở (24/11 đến 26/11, A1 đến A4 của [kế hoạch](./auth.md))
-- [ ] Guard theo (tenant, role) (cùng [kế hoạch chi nhánh và tài nguyên](./branch-settings.md))
+- [x] Guard theo (tenant, role) (cùng [kế hoạch chi nhánh và tài nguyên](./branch-settings.md))
 - [x] **RLS** trên mọi bảng nghiệp vụ + bộ test truy cập chéo tenant (BT6; 12/12, [kế hoạch](./tenant-isolation.md), E5 100% ở ba chế độ)
-- [ ] CRUD chi nhánh, giờ mở cửa, ngày đặc biệt, loại tài nguyên, tài nguyên ([kế hoạch](./branch-settings.md)), dịch vụ (biến thể, đoạn, yêu cầu tài nguyên), nhân sự, kỹ năng, ca làm
+- [x] CRUD chi nhánh, giờ mở cửa, ngày đặc biệt, loại tài nguyên, tài nguyên ([kế hoạch](./branch-settings.md)), dịch vụ (biến thể, đoạn, yêu cầu tài nguyên; [kế hoạch](./services.md)), nhân sự, kỹ năng ([kế hoạch](./staff.md)), ca làm ([kế hoạch](./shifts.md))
 - [x] Nhật ký thao tác nhạy cảm (BR-63, MH-57; 12/12, [kế hoạch](./audit-log.md), bước N0 đến N3)
 
 **Tiêu chí:** một tenant salon tóc (Tóc Mây) và một tenant spa (Spa Lá Sen) seed chạy song song; test cô lập xanh 100%.
 
 ### Giai đoạn 3 — Lõi đặt lịch (Tuần 9–14: 28/12/2026 – 07/02/2027)
 
-- [ ] Thuật toán tính giờ trống (BT1) viết theo TDD; thuật toán vét cạn làm đối chứng; property-based test
-- [ ] `resource_bookings` + exclusion constraint + giữ chỗ 10 phút + job dọn (BT2); test 100 request đồng thời ([kế hoạch](./holds.md))
-- [ ] Trang đặt lịch công khai: chọn chi nhánh, dịch vụ, nhân viên/"bất kỳ ai", giờ; OTP qua email ([kế hoạch](./booking-page.md))
+- [x] Thuật toán tính giờ trống (BT1) viết theo TDD; thuật toán vét cạn làm đối chứng; property-based test ([kế hoạch](./availability.md))
+- [x] `resource_bookings` + exclusion constraint + giữ chỗ 10 phút + job dọn (BT2); test 100 request đồng thời ([kế hoạch](./holds.md))
+- [x] Trang đặt lịch công khai: chọn chi nhánh, dịch vụ, nhân viên/"bất kỳ ai", giờ; OTP qua email ([kế hoạch](./booking-page.md))
 - [ ] Phân công "bất kỳ ai" theo quy tắc cấu hình
 - [ ] Chuỗi dịch vụ nối tiếp; đặt theo nhóm (nhiều người)
-- [ ] Lịch lễ tân realtime: xem theo nhân viên/tài nguyên, kéo thả có kiểm tra ràng buộc, khách vãng lai, check-in (BR-30 đến BR-33, BR-100; MH-24, MH-26, MH-27, MH-28; [kế hoạch](./front-desk.md), bước F0 đến F4)
-- [ ] Đổi/hủy theo chính sách; đánh dấu không đến
+- [x] Lịch lễ tân realtime: xem theo nhân viên/tài nguyên, kéo thả có kiểm tra ràng buộc, khách vãng lai, check-in (BR-30 đến BR-33, BR-100; MH-24, MH-26, MH-27, MH-28; [kế hoạch](./front-desk.md), bước F0 đến F4)
+- [ ] Đổi/hủy theo chính sách; đánh dấu không đến (BR-08, BR-09, BR-101; MH-16, MH-17, MH-18, MH-49; [kế hoạch](./customer-changes.md), bước P0 đến P3)
 - [x] Nghỉ phép kèm xử lý lịch bị ảnh hưởng: đơn nghỉ, chặn và trừ giờ trống, đổi người, dời giờ, hủy, hỏi ý khách, duyệt (BR-11, BR-34, BR-99; MH-36, MH-39, MH-40, MH-64; [kế hoạch](./leave.md), bước L0 đến L4)
 
 **Tiêu chí:** demo được cảnh 100 người bấm cùng một giờ; property test 10.000 kịch bản không lỗi, chạy với dịch vụ của Salon Tóc Mây và Spa Lá Sen.

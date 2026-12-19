@@ -10,7 +10,7 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 | Danh mục công khai: cơ sở, chi nhánh, dịch vụ, người làm của một biến thể và một ngày (MH-11, bước Dịch vụ và Thợ của MH-12) | Tìm giờ, giữ chỗ, trả giữ chỗ: [Tìm giờ và giữ chỗ](./booking.md) |
 | Gửi mã 6 số về email, xác nhận giữ chỗ thành lịch hẹn, đặt nhóm có tên người đi cùng (BR-16, BR-19) | Trả cọc, trạng thái `awaiting_deposit` (BR-29, MH-15): đặt cọc, giai đoạn 4 |
 | Hồ sơ khách tìm hoặc tạo theo email ([D-17](../decisions/d17-customer-identity-by-email.md)), bản chụp liên hệ trên lịch hẹn, mốc đồng ý (BR-64) | Màn hồ sơ của khách và đổi email (MH-21), danh sách khách của lễ tân (MH-32, MH-33) |
-| Phiên khách sau khi xác nhận, đọc hồ sơ để điền sẵn ([T-24](../decisions/t24-customer-otp-and-session.md)) | Đăng nhập khách không kèm đặt lịch (MH-16), Lịch của tôi, đổi và hủy lịch (MH-17, MH-18) |
+| Phiên khách sau khi xác nhận, đọc hồ sơ để điền sẵn ([T-24](../decisions/t24-customer-otp-and-session.md)) | Đăng nhập khách không kèm đặt lịch (MH-16), Lịch của tôi, đổi và hủy lịch (MH-17, MH-18): [Khách tự đổi, hủy và không đến](./customer-changes.md) |
 | Hai email: mã xác nhận và đã đặt lịch (MH-23) | Email nhắc 24 giờ và 2 giờ, đổi giờ, hủy, hoàn cọc (MH-23): thông báo, giai đoạn 5 |
 | Cơ sở đang dùng thử không nhận đặt lịch online (BR-81) | Giao diện các màn: [Trang đặt lịch](../screens/booking.md) |
 
@@ -22,7 +22,7 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 | Danh sách người làm của cả cơ sở cho MH-11 (hồ sơ công khai, giờ trống hôm nay) | Endpoint #7 cần một biến thể và một ngày; MH-11 trên web chưa có mục nhân viên | Khi có endpoint danh sách nhân viên không kèm biến thể |
 | Mô tả cơ sở, ảnh bìa, ảnh đại diện nhân viên | Chưa có cột và chỗ lưu tệp | Thương hiệu (MH-50) |
 | Gộp hai hồ sơ của cùng một người: hồ sơ quầy (có số, chưa có email) với hồ sơ online, hoặc hai email khác nhau | Email là danh tính và số điện thoại không dùng để ghép ([D-17](../decisions/d17-customer-identity-by-email.md)) | Hồ sơ khách (MH-33) |
-| Nút "Xem lịch hẹn" trong email đã đặt lịch | Chưa có MH-18 | Lịch của tôi |
+| Nút "Xem lịch hẹn" trong email đã đặt lịch | Thư thật chưa có nút; MH-18 có ở [Khách tự đổi, hủy và không đến](./customer-changes.md) | Thông báo, giai đoạn 5 |
 
 ## Khái niệm
 
@@ -44,7 +44,7 @@ description: Trang khách xem cơ sở, dịch vụ, người làm; gửi mã 6 
 
 | Mã | Quy tắc |
 |---|---|
-| BR-98.1 | #5 trả cơ sở (tên, slug, chữ viết tắt, màu nhấn, logo), các chi nhánh đang dùng và ba chính sách đặt lịch `minLeadMinutes`, `maxDaysAhead`, `holdMinutes` (BR-06, BR-07). Mỗi chi nhánh có tên, địa chỉ, số điện thoại, múi giờ, bước lưới, giờ mở cửa thường lệ và các ngày đặc biệt từ hôm nay đến hôm nay cộng `max_days_ahead` ngày (BR-02). Không trả số nhân viên, số tài nguyên, gói, ngày hết hạn, lý do khóa hay ghi chú nội bộ (BR-62). Màu nhấn là `#1a6650` và logo là rỗng cho tới khi có bảng `tenant_profiles` ([MH-50](../screens/index.md)) |
+| BR-98.1 | #5 trả cơ sở (tên, slug, chữ viết tắt, màu nhấn, logo), các chi nhánh đang dùng và năm chính sách: `minLeadMinutes`, `maxDaysAhead`, `holdMinutes` (BR-06, BR-07) và `changeCutoffMinutes`, `maxReschedules` (BR-08, [BR-101.47](./customer-changes.md#chính-sách-của-cơ-sở-br-10143-đến-br-10148)). Mỗi chi nhánh có tên, địa chỉ, số điện thoại, múi giờ, bước lưới, giờ mở cửa thường lệ và các ngày đặc biệt từ hôm nay đến hôm nay cộng `max_days_ahead` ngày (BR-02). Không trả số nhân viên, số tài nguyên, gói, ngày hết hạn, lý do khóa hay ghi chú nội bộ (BR-62). Màu nhấn là `#1a6650` và logo là rỗng cho tới khi có bảng `tenant_profiles` ([MH-50](../screens/index.md)) |
 | BR-98.2 | `bookingStatus` của #5: `open` khi gói đang dùng, `trial` khi đang dùng thử (BR-81), `closed` khi gói hết hạn (BR-82). Cơ sở bị khóa không có thân này: 403 `TENANT_LOCKED` (BR-97.1). Dùng thử và hết hạn vẫn trả đủ thân, vì web quyết định hiển thị (BR-98.39) |
 | BR-98.3 | #6 trả dịch vụ của một chi nhánh, chia theo nhóm theo thứ tự cơ sở đặt, dịch vụ không nhóm ở cuối dưới tên "Khác" (BR-94.5, BR-94.7), dịch vụ theo thứ tự trong nhóm (BR-94.11). Chỉ có dịch vụ đang dùng và nhận đặt online, biến thể chưa xóa (BR-97.2), và chỉ khi chi nhánh có ít nhất một nhân viên đủ điều kiện: đang nhận khách (BR-95.10), nhận đặt online (BR-95.22) và có kỹ năng làm dịch vụ (BR-03). Thiếu người đủ điều kiện thì giá "Bất kỳ ai" không xác định (BR-97.14), nên dịch vụ không hiện. Nhóm không còn dịch vụ nào thì không hiện |
 | BR-98.4 | Mỗi biến thể có `priceVnd` là giá cho "Bất kỳ ai" và `priceMaxVnd` là giá cao nhất trong số giá theo cấp của những người đủ điều kiện (BR-97.14, BR-56), nên không bao giờ thấp hơn `priceVnd`; hai số bằng nhau khi không có phụ thu. `durationMinutes` là phần khách thấy (BR-51), `waitMinutes` là tổng các đoạn Chờ nằm trong phần đó. Không có giá cọc (xem "Để sau") |

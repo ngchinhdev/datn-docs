@@ -55,6 +55,14 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Câu hỏi đổi người | `appointment_question` | Đề nghị gửi khách khi mục đích danh đã đổi sang người khác; khách trả lời "Đồng ý" hoặc "Chọn lại giờ" bằng link ký, hoặc lễ tân ghi nhận qua điện thoại (BR-100.38) |
 | Dấu trên lịch | `marks` | "Chưa xác nhận đổi người" (`swap_unconfirmed`) và "Khách muốn đổi giờ" (`wants_other_time`), suy từ câu hỏi đổi người đang mở (BR-100.40) |
 | Sự kiện lịch đổi | `appointment.changed` | Sự kiện outbox rồi Socket.IO, chỉ mang id lịch, chi nhánh và ngày; phát sau commit (BR-100.58) |
+| Lịch của tôi | `me/appointments` | Các lịch của khách đang đăng nhập ở một cơ sở: nhóm "Sắp tới" và "Đã qua" (MH-17, BR-101.9, BR-101.10) |
+| Hạn tự đổi (X) | `change_cutoff_minutes`, `changeCutoffMinutes` | Số phút tối thiểu trước giờ hẹn mà khách còn tự đổi giờ hay hủy; chính sách của cơ sở, chốt lên từng lịch (BR-08, BR-101.15, BR-101.16) |
+| Số lần tự đổi (N) | `max_reschedules`, `reschedule_count` | Số lần khách được tự đổi giờ một lịch, và số lần đã đổi (BR-08, BR-101.17) |
+| Không đến sau (M) | `no_show_after_minutes` | Số phút sau giờ hẹn mà lịch chưa check-in thì job chuyển sang "không đến" (BR-09, BR-101.50) |
+| Điều khoản chốt | `appointments.change_cutoff_minutes`, `appointments.max_reschedules` | X và N đã chốt lên lịch lúc xác nhận; sửa chính sách sau đó không đổi (BR-38, BR-101.15) |
+| Lần đổi miễn hạn | `exempt` | Lần khách đổi giờ khi lịch có câu hỏi đổi người còn hạn trả lời: không áp X, không tính N (BR-101.39) |
+| Đã chọn lại giờ | `appointment_questions.status = 'rescheduled'` | Câu hỏi đổi người đóng vì khách tự chọn giờ mới ở MH-18 (BR-101.40) |
+| Job không đến | `no-show-sweep` | Job mỗi phút đánh dấu "không đến" lịch `confirmed` quá giờ hẹn M phút (BR-101.49) |
 | Mục lịch hẹn | `appointmentItem` | Một dịch vụ cho một người trong lịch hẹn: người đặt, hoặc người đi cùng khi đặt nhóm (BR-19) |
 | Đặt chỗ tài nguyên | `resourceBooking` | Một đoạn chiếm dụng cụ thể trên một tài nguyên cụ thể; bảng có exclusion constraint |
 | Hóa đơn | `invoice` | Tạo khi lịch hoàn thành hoặc lễ tân bán lẻ |

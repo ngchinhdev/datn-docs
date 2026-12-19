@@ -223,6 +223,8 @@ Trả về 200:
   "minLeadMinutes": 120,
   "maxDaysAhead": 30,
   "holdMinutes": 10,
+  "changeCutoffMinutes": 1440,
+  "maxReschedules": 2,
   "branches": [
     {
       "id": "0193…",
@@ -242,6 +244,7 @@ Trả về 200:
 ```
 
 - `bookingStatus` là `open`, `trial` hoặc `closed` (BR-98.2). Với `trial` và `closed`, thân vẫn đủ; web quyết định hiển thị (BR-98.39).
+- `changeCutoffMinutes` và `maxReschedules` là hạn X và số lần N hiện hành của cơ sở ([Khách tự đổi, hủy và không đến](./customer-changes.md#9-đọc-chính-sách-đặt-lịch)); MH-11 dùng chúng cho câu chính sách đổi và hủy (BR-101.47). Lịch đã đặt giữ giá trị lúc xác nhận (BR-101.15).
 - `branches` là chi nhánh đang dùng, sắp theo `name`. `openingHours` và `specialDays` cùng dạng và cùng quy ước `weekday` (0 là Chủ Nhật) như [Chi nhánh và tài nguyên](./branch-settings.md#3-chi-tiết-chi-nhánh); `specialDays` chỉ gồm ngày từ hôm nay đến hôm nay cộng `maxDaysAhead` ngày (BR-98.1).
 - `monogram` là chữ viết tắt hiện khi chưa có `logoUrl`. `brandColor` là `#1a6650` và `logoUrl` là `null` cho tới khi có bảng `tenant_profiles` (MH-50).
 - Slug cũ còn trong 90 ngày: 404 `NOT_FOUND` có thêm `"currentSlug": "toc-may-q3"` (BR-98.9).
@@ -393,7 +396,7 @@ Xử lý, sau các bước chung:
 
 1. Giữ chỗ như #8 bước 1; `guests` kiểm theo `mode` của lịch hẹn (400 `VALIDATION_FAILED` ở `guests`).
 2. Có phiên khách với email bằng `email` thì bỏ qua mã. Không thì kiểm mã theo BR-98.21: 410 `OTP_EXPIRED`, 400 `OTP_INVALID` kèm `attemptsLeft`, 410 `OTP_ATTEMPTS_EXCEEDED`. Lần sai được ghi dù các bước sau thất bại.
-3. Một transaction (BR-98.22): đọc lại giữ chỗ dưới khóa (quá hạn hoặc đã xác nhận ở yêu cầu khác thì 409 `HOLD_EXPIRED` hoặc 404 `HOLD_NOT_FOUND`), chọn hồ sơ khách (BR-98.27 đến 98.29), cập nhật lịch hẹn, mục và đặt chỗ, ghi mã đã dùng (mã đã được yêu cầu khác dùng trước thì 410 `OTP_EXPIRED`), tạo phiên, ghi sự kiện email xác nhận vào outbox.
+3. Một transaction (BR-98.22): đọc lại giữ chỗ dưới khóa (quá hạn hoặc đã xác nhận ở yêu cầu khác thì 409 `HOLD_EXPIRED` hoặc 404 `HOLD_NOT_FOUND`), chọn hồ sơ khách (BR-98.27 đến 98.29), cập nhật lịch hẹn (kèm chốt `change_cutoff_minutes` và `max_reschedules` theo chính sách hiện hành, BR-101.15), mục và đặt chỗ, ghi mã đã dùng (mã đã được yêu cầu khác dùng trước thì 410 `OTP_EXPIRED`), tạo phiên, ghi sự kiện email xác nhận vào outbox.
 
 Trả về 200, kèm `Set-Cookie: __Host-sapio_customer=…; Max-Age=2592000; Path=/; Secure; HttpOnly; SameSite=Lax` và `Set-Cookie: __Host-sapio_hold=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax`:
 

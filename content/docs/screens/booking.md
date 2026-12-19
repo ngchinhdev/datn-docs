@@ -24,7 +24,7 @@ Nghiệp vụ: [Danh mục công khai, xác nhận lịch và hồ sơ khách](.
 | Mô tả cơ sở ở MH-11 | Một dòng viết tay | Không có (chưa có cột) |
 | Mục nhân viên và "Hôm nay còn giờ từ" ở MH-11 | Có, tính từ lịch mẫu | Không có: #7 cần một biến thể và một ngày. Hồ sơ người làm hiện ở bước Thợ và giờ |
 | Dòng "Đang mở · hôm nay 08:00–20:00" | Viết tay | Tính ở trình duyệt từ `openingHours`, `specialDays` và múi giờ chi nhánh |
-| Chính sách đặt lịch ở MH-11 | Đặt trước, đổi giờ và hủy, hoàn cọc | Chỉ dòng đặt trước ít nhất và xa nhất (`minLeadMinutes`, `maxDaysAhead`); đổi giờ, hủy, hoàn cọc làm cùng Chính sách (MH-49) |
+| Chính sách đặt lịch ở MH-11 | Đặt trước, đổi giờ và hủy, hoàn cọc | Dòng đặt trước ít nhất và xa nhất (`minLeadMinutes`, `maxDaysAhead`) và dòng đổi, hủy "Tự đổi hoặc hủy trước {X} giờ so với giờ hẹn, tối đa {N} lần đổi." từ `changeCutoffMinutes`, `maxReschedules` của #5 (BR-101.47); hoàn cọc không có |
 | Dòng "Hủy miễn phí trước 24 giờ" ở thanh tóm tắt | Có | Không có, cùng lý do |
 | Bắt đầu giữ chỗ | Lúc chọn giờ | Lúc bấm "Tiếp tục" ở bước Thợ và giờ (#2); chọn giờ khác trước đó không tốn lượt giữ chỗ (BR-97.18) |
 | Mã xác nhận | Mã cố định `482193`, không gửi gì | #8 gửi email thật; ô mã ở bước Thông tin, mã được kiểm khi bấm "Xác nhận đặt lịch" (#9) |
@@ -32,8 +32,9 @@ Nghiệp vụ: [Danh mục công khai, xác nhận lịch và hồ sơ khách](.
 | Dùng thử (BR-81) | Banner "Cơ sở chưa nhận đặt lịch online" trên chính `/book`, ai cũng thấy | Tên miền con chỉ hiện trang "chưa nhận đặt lịch online"; xem thử ở `/app/{slug}/preview` ([Dùng thử](#dùng-thử-br-81)) |
 | Trả cọc MH-15 (`/book/pay`), dịch vụ có cọc | Có | Không có: chưa có API cọc (BR-29), #6 không trả giá cọc |
 | Dòng "cọc {số tiền}" ở giỏ, tóm tắt và thanh dưới | Có | Không có, cùng lý do |
-| Đăng nhập khách MH-16, Lịch của tôi MH-17, chi tiết lịch MH-18, gói và ví MH-20, thông tin MH-21 | Có | Không có. Thanh đầu không có "Đăng nhập" và "Lịch của tôi"; màn "Đã đặt" không có "Xem lịch hẹn" |
-| Đổi giờ (`?doi=`), "Đặt lại" (`?lai=1`) | Có | Không có, làm cùng MH-18 |
+| Đăng nhập khách MH-16, Lịch của tôi MH-17, chi tiết lịch MH-18 | Có | Có, ở [Khách đăng nhập, lịch của tôi, chính sách](./customer-changes.md). Thanh đầu của MH-11 và MH-12 có "Đăng nhập" khi chưa có phiên khách, "Lịch của tôi" khi có phiên |
+| Gói và ví MH-20, thông tin MH-21 | Có | Không có. Màn "Đã đặt" không có "Xem lịch hẹn" |
+| Đổi giờ (`?doi=`), "Đặt lại" (`?lai=1`) | Có | Đổi giờ làm ngay trong MH-18, không có `?doi=`. "Đặt lại" mở `/book?step=service&variant=…` (BR-101.12), không có `?lai=` |
 | Trợ lý đặt lịch MH-22 (`?giu=1` từ trợ lý) | Có | Không có, giai đoạn 5 |
 | Email: trang `/mock/{slug}/emails` | Có, mọi mẫu | Chỉ hai mẫu gửi thật: mã xác nhận và đã đặt lịch. Email "Đã đặt lịch" không có nút "Xem lịch hẹn" |
 | Thêm vào lịch điện thoại | Tệp `.ics` dựng ở trình duyệt | Như mock, từ thân của #9; email đính kèm `.ics` |
@@ -80,7 +81,7 @@ Khi tải danh mục, vùng nội dung hiện khung xám (skeleton) đúng hình
 
 ## MH-12 Luồng đặt lịch
 
-Bốn bước, lưu ở `?step=`: **Dịch vụ** (`service`), **Thợ và giờ** (`datetime`), **Thông tin** (`info`), **Xác nhận** (`confirm`). Màn "Đã đặt" là trạng thái sau khi #9 thành công, không có `?step=` riêng: tải lại trang thì về bước Dịch vụ. Link tới bước mà lựa chọn của nó còn thiếu (chưa chọn dịch vụ, chưa giữ chỗ) về bước Dịch vụ.
+Bốn bước, lưu ở `?step=`: **Dịch vụ** (`service`), **Thợ và giờ** (`datetime`), **Thông tin** (`info`), **Xác nhận** (`confirm`). Màn "Đã đặt" là trạng thái sau khi #9 thành công, không có `?step=` riêng: tải lại trang thì về bước Dịch vụ. Link tới bước mà lựa chọn của nó còn thiếu (chưa chọn dịch vụ, chưa giữ chỗ) về bước Dịch vụ. `?variant=<id>` (lặp 1 đến 4 lần, theo thứ tự) chọn sẵn các biến thể ở bước Dịch vụ khi mở từ "Đặt lại" ở Lịch của tôi (BR-101.12): biến thể không dùng được ở chi nhánh thì bỏ, không còn biến thể nào thì bước Dịch vụ để trống; không mang người làm, giờ hay giá.
 
 Đầu trang có nút "Quay lại", "Bước {n}/4" và thanh tiến độ. Điện thoại: thanh dưới cố định có tổng giá, giờ đã chọn và nút "Tiếp tục". Máy tính (từ 900px): hai cột, cột trái là tóm tắt dính (dịch vụ, người làm, giờ, nút "Tiếp tục"), cột phải là nội dung bước. Mỗi bước có đúng một `h1`; khi chuyển bước, tiêu điểm về `h1` của bước đó.
 

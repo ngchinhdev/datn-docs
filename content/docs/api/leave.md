@@ -390,6 +390,8 @@ Trả về 200:
 
 `source` là `leave` hoặc `desk`; `previous` (giờ và người trước khi đổi) chỉ có khi `desk`, `null` khi `leave`. `answer` là `agree` hoặc `decline` khi `state` là `answered`, `answeredVia` đi kèm (`email`, `phone`); `null` còn lại. Không có lý do nghỉ, số điện thoại hay tên của khách khác.
 
+Nguồn `desk` trả thêm `appointmentId` (id lịch hẹn, để dựng liên kết `/me/appointments/{id}?reschedule=1` của nút "Chọn giờ mới") và `canReschedule`: `true` khi câu hỏi còn mở và chưa quá `answerBy`, lịch `confirmed` hay `awaiting_deposit`, và `mode = 'chain'`; `false` còn lại ([BR-101.42](../features/customer-changes.md#chọn-lại-giờ-sau-câu-hỏi-đổi-người-br-10137-đến-br-10142)). Khi khách đã tự chọn giờ mới ở MH-18, `state = 'answered'` kèm `answer = 'rescheduled'` ([BR-101.40](../features/customer-changes.md#chọn-lại-giờ-sau-câu-hỏi-đổi-người-br-10137-đến-br-10142)). Nguồn `leave`: `appointmentId` và `canReschedule` là `null` và `false`. Chi tiết ở [Khách tự đổi, hủy và không đến](./customer-changes.md#phần-mở-rộng-của-trang-khách-trả-lời-13-14).
+
 ## 14. Trả lời đề nghị (trang khách)
 
 Tham chiếu: [Trả lời đề nghị](./reference/leave/leaveReplyAnswer.mdx)
@@ -401,7 +403,7 @@ Thân `{ "answer": "agree" }` hoặc `{ "answer": "decline" }` (`answer`: `REQUI
 1. Khóa dòng `leave_handlings`. `state` không phải `open`: **409** `REPLY_NOT_OPEN` kèm `state`.
 2. `agree`: `consent = agreed`; `decline`: `consent = declined`; `answered_at = Clock.now()`, `answered_via = 'email'`.
 
-Trả về 200 `{ "state": "answered", "answer": "agree" }`. Hai yêu cầu cùng lúc: một 200, một 409 `REPLY_NOT_OPEN`.
+Trả về 200 `{ "state": "answered", "answer": "agree" }`. Hai yêu cầu cùng lúc: một 200, một 409 `REPLY_NOT_OPEN`. Với `source = 'desk'` và `answer = 'reschedule'`, thân 200 có thêm `appointmentId` và `canReschedule` như ở #13, để MH-64 hiện nút "Chọn giờ mới" ([BR-101.37](../features/customer-changes.md#chọn-lại-giờ-sau-câu-hỏi-đổi-người-br-10137-đến-br-10142)).
 
 Câu hiển thị ở MH-64 theo `state` và `code`: [Nghỉ phép](../screens/leave.md#mh-64-khách-trả-lời-đề-nghị).
 
