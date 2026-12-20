@@ -372,7 +372,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -1417,7 +1418,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -1688,7 +1690,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -2081,7 +2084,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -2481,7 +2485,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -3156,7 +3161,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -3552,7 +3558,8 @@
                                   "TOO_SHORT",
                                   "TOO_LONG",
                                   "TOO_COMMON",
-                                  "INVALID_VALUE"
+                                  "INVALID_VALUE",
+                                  "OUT_OF_RANGE"
                                 ],
                                 "example": "REQUIRED"
                               },
@@ -4409,7 +4416,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -4984,7 +4992,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -5537,7 +5546,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -6284,7 +6294,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -8007,7 +8018,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -9853,7 +9865,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -10481,7 +10494,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -11756,7 +11770,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -12411,7 +12426,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -13099,7 +13115,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -13784,7 +13801,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -14494,7 +14512,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -16743,7 +16762,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -17388,7 +17408,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -18017,7 +18038,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -19340,7 +19362,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -20375,7 +20398,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -21023,7 +21047,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -25266,7 +25291,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -26089,7 +26115,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -28295,7 +28322,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -30005,7 +30033,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -32086,7 +32115,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -32783,7 +32813,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -33918,7 +33949,8 @@
                   "member.disabled",
                   "service.price_changed",
                   "leave.approved",
-                  "leave.rejected"
+                  "leave.rejected",
+                  "policy.updated"
                 ]
               }
             },
@@ -34496,7 +34528,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -35517,7 +35550,8 @@
                   "member.disabled",
                   "service.price_changed",
                   "leave.approved",
-                  "leave.rejected"
+                  "leave.rejected",
+                  "policy.updated"
                 ]
               }
             },
@@ -35623,7 +35657,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -36997,7 +37032,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -39434,7 +39470,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -42662,7 +42699,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -43583,7 +43621,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -44684,7 +44723,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -45794,7 +45834,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -46577,7 +46618,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -50567,7 +50609,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -52127,7 +52170,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -54014,7 +54058,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -54695,6 +54740,18 @@
                       "maximum": 9007199254740991,
                       "example": 10
                     },
+                    "changeCutoffMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "example": 1440
+                    },
+                    "maxReschedules": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "example": 2
+                    },
                     "branches": {
                       "type": "array",
                       "items": {
@@ -54826,6 +54883,8 @@
                     "minLeadMinutes",
                     "maxDaysAhead",
                     "holdMinutes",
+                    "changeCutoffMinutes",
+                    "maxReschedules",
                     "branches"
                   ],
                   "additionalProperties": false
@@ -55798,7 +55857,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -56443,7 +56503,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -57246,7 +57307,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -58827,7 +58889,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -59664,7 +59727,8 @@
                                   "TOO_SHORT",
                                   "TOO_LONG",
                                   "TOO_COMMON",
-                                  "INVALID_VALUE"
+                                  "INVALID_VALUE",
+                                  "OUT_OF_RANGE"
                                 ],
                                 "example": "REQUIRED"
                               },
@@ -60714,6 +60778,2774 @@
         "summary": "Hồ sơ để điền sẵn",
         "tags": [
           "booking"
+        ]
+      }
+    },
+    "/v1/sites/{slug}/login/otp": {
+      "post": {
+        "operationId": "customerAuthSendCode",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "example": "quyen@example.com"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "gui-ma-co-ho-so": {
+                  "summary": "Gửi mã, email có hồ sơ",
+                  "value": {
+                    "email": "quyen@example.com"
+                  }
+                },
+                "gui-ma-chua-co-ho-so": {
+                  "summary": "Gửi mã, email chưa có hồ sơ",
+                  "value": {
+                    "email": "chua-co@example.com"
+                  }
+                },
+                "gui-lai-som": {
+                  "summary": "Gửi lại sớm",
+                  "value": {
+                    "email": "quyen@example.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Mã 6 số đã ghi cho mọi email hợp lệ; thư chỉ đi tới email có hồ sơ. Cùng thân, status và header cho mọi email (BR-101.2, BR-101.8)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-06T13:10:00.000Z"
+                    },
+                    "resendAfter": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-06T13:01:00.000Z"
+                    }
+                  },
+                  "required": [
+                    "expiresAt",
+                    "resendAfter"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "gui-ma-co-ho-so": {
+                    "summary": "Gửi mã, email có hồ sơ",
+                    "value": {
+                      "expiresAt": "2026-11-24T03:10:00.000Z",
+                      "resendAfter": "2026-11-24T03:01:00.000Z"
+                    }
+                  },
+                  "gui-ma-chua-co-ho-so": {
+                    "summary": "Gửi mã, email chưa có hồ sơ",
+                    "value": {
+                      "expiresAt": "2026-11-24T03:10:00.000Z",
+                      "resendAfter": "2026-11-24T03:01:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: `email` thiếu hoặc sai, hoặc có trường lạ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TENANT_LOCKED: cơ sở bị khóa (BR-75), không kèm lý do; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép; BOOKING_NOT_OPEN: cơ sở đang dùng thử nên không nhận giữ chỗ hay gửi mã (BR-81, BR-97.1)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BOOKING_NOT_OPEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở chưa nhận đặt lịch online."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "BOOKING_NOT_OPEN",
+                        "detail": "Cơ sở chưa nhận đặt lịch online.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: slug không phải slug hiện tại của cơ sở nào, kèm `currentSlug` khi là slug cũ trong 90 ngày (BR-98.9); chi nhánh, biến thể hoặc người được chọn không dùng được (BR-97.2)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "currentSlug": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "currentSlug": "toc-may-q3"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "OTP_RESEND_TOO_SOON: chưa đủ 60 giây kể từ mã gần nhất (BR-98.13); RATE_LIMITED: quá 5 mã mỗi giờ cho một email (BR-98.14) hoặc quá 10 lần mỗi 10 phút của một địa chỉ IP (BR-101.3)",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            429
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "OTP_RESEND_TOO_SOON"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Chờ một lúc rồi gửi lại mã."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 429,
+                        "code": "OTP_RESEND_TOO_SOON",
+                        "detail": "Chờ một lúc rồi gửi lại mã.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            429
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "RATE_LIMITED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Thử quá nhiều lần. Thử lại sau."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 429,
+                        "code": "RATE_LIMITED",
+                        "detail": "Thử quá nhiều lần. Thử lại sau.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "gui-lai-som": {
+                    "summary": "Gửi lại sớm",
+                    "value": {
+                      "status": 429,
+                      "code": "OTP_RESEND_TOO_SOON",
+                      "detail": "Chờ một lúc rồi gửi lại mã.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_BUSY: không có kết nối tới cơ sở dữ liệu trong thời gian chờ, gửi lại sau",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        503
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICE_BUSY"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Hệ thống đang bận. Thử lại sau giây lát."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 503,
+                    "code": "SERVICE_BUSY",
+                    "detail": "Hệ thống đang bận. Thử lại sau giây lát.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gửi mã đăng nhập",
+        "tags": [
+          "customer-changes"
+        ]
+      }
+    },
+    "/v1/sites/{slug}/login": {
+      "post": {
+        "operationId": "customerAuthLogin",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "example": "quyen@example.com"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$",
+                    "example": "482193"
+                  }
+                },
+                "required": [
+                  "email",
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "dang-nhap-sai-ma": {
+                  "summary": "Đăng nhập sai mã",
+                  "value": {
+                    "email": "quyen@example.com",
+                    "code": "000000"
+                  }
+                },
+                "dang-nhap-chua-co-ho-so": {
+                  "summary": "Đăng nhập, email chưa có hồ sơ",
+                  "value": {
+                    "email": "chua-co@example.com",
+                    "code": "000000"
+                  }
+                },
+                "dang-nhap": {
+                  "summary": "Đăng nhập",
+                  "value": {
+                    "email": "quyen@example.com",
+                    "code": "482193"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mã đúng: phiên khách 30 ngày, đặt cookie `__Host-sapio_customer` và thu hồi phiên cũ của trình duyệt (BR-101.4). Hồ sơ cùng dạng với `GET /me`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profile": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "example": "Nguyễn Minh Thư"
+                        },
+                        "phone": {
+                          "nullable": true,
+                          "example": "+84912345678",
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "thu@example.com"
+                        },
+                        "marketingConsent": {
+                          "type": "boolean"
+                        },
+                        "dataConsentAt": {
+                          "nullable": true,
+                          "example": "2026-11-06T13:00:00.000Z",
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "phone",
+                        "email",
+                        "marketingConsent",
+                        "dataConsentAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "profile"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "dang-nhap": {
+                    "summary": "Đăng nhập",
+                    "value": {
+                      "profile": {
+                        "name": "Chị Quyên",
+                        "phone": "+84901000003",
+                        "email": "quyen@example.com",
+                        "marketingConsent": false,
+                        "dataConsentAt": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: body sai; OTP_INVALID: mã sai, mã của luồng đặt lịch, email chưa có hồ sơ, kèm `attemptsLeft` (BR-101.4)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Thông tin chưa hợp lệ."
+                          ]
+                        },
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string",
+                                "example": "password"
+                              },
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "REQUIRED",
+                                  "INVALID_EMAIL",
+                                  "TOO_SHORT",
+                                  "TOO_LONG",
+                                  "TOO_COMMON",
+                                  "INVALID_VALUE",
+                                  "OUT_OF_RANGE"
+                                ],
+                                "example": "REQUIRED"
+                              },
+                              "message": {
+                                "type": "string",
+                                "example": "Nhập mật khẩu."
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "code",
+                              "message"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "errors",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 400,
+                        "code": "VALIDATION_FAILED",
+                        "detail": "Thông tin chưa hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "errors": [
+                          {
+                            "field": "password",
+                            "code": "REQUIRED",
+                            "message": "Nhập mật khẩu."
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "OTP_INVALID"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Mã chưa đúng."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "attemptsLeft": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 4
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "attemptsLeft"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 400,
+                        "code": "OTP_INVALID",
+                        "detail": "Mã chưa đúng.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "attemptsLeft": 4
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "dang-nhap-sai-ma": {
+                    "summary": "Đăng nhập sai mã",
+                    "value": {
+                      "status": 400,
+                      "code": "OTP_INVALID",
+                      "detail": "Mã chưa đúng.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "attemptsLeft": 4
+                    }
+                  },
+                  "dang-nhap-chua-co-ho-so": {
+                    "summary": "Đăng nhập, email chưa có hồ sơ",
+                    "value": {
+                      "status": 400,
+                      "code": "OTP_INVALID",
+                      "detail": "Mã chưa đúng.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "attemptsLeft": 4
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "TENANT_LOCKED: cơ sở bị khóa (BR-75), không kèm lý do; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép; BOOKING_NOT_OPEN: cơ sở đang dùng thử nên không nhận giữ chỗ hay gửi mã (BR-81, BR-97.1)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BOOKING_NOT_OPEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở chưa nhận đặt lịch online."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "BOOKING_NOT_OPEN",
+                        "detail": "Cơ sở chưa nhận đặt lịch online.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: slug không phải slug hiện tại của cơ sở nào, kèm `currentSlug` khi là slug cũ trong 90 ngày (BR-98.9); chi nhánh, biến thể hoặc người được chọn không dùng được (BR-97.2)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "currentSlug": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "currentSlug": "toc-may-q3"
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "OTP_EXPIRED: mã hết hạn, đã dùng, đã bị thay hoặc chưa từng gửi; OTP_ATTEMPTS_EXCEEDED: mã đã bị hủy vì nhập sai đủ lần (BR-98.21)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            410
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "OTP_EXPIRED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Mã đã hết hạn. Gửi mã mới."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 410,
+                        "code": "OTP_EXPIRED",
+                        "detail": "Mã đã hết hạn. Gửi mã mới.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            410
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "OTP_ATTEMPTS_EXCEEDED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Đã nhập sai quá nhiều lần. Gửi mã mới."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 410,
+                        "code": "OTP_ATTEMPTS_EXCEEDED",
+                        "detail": "Đã nhập sai quá nhiều lần. Gửi mã mới.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 20 lần mỗi 10 phút của một địa chỉ IP (BR-101.3)",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            429
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "OTP_RESEND_TOO_SOON"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Chờ một lúc rồi gửi lại mã."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 429,
+                        "code": "OTP_RESEND_TOO_SOON",
+                        "detail": "Chờ một lúc rồi gửi lại mã.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            429
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "RATE_LIMITED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Thử quá nhiều lần. Thử lại sau."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 429,
+                        "code": "RATE_LIMITED",
+                        "detail": "Thử quá nhiều lần. Thử lại sau.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_BUSY: không có kết nối tới cơ sở dữ liệu trong thời gian chờ, gửi lại sau",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        503
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICE_BUSY"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Hệ thống đang bận. Thử lại sau giây lát."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 503,
+                    "code": "SERVICE_BUSY",
+                    "detail": "Hệ thống đang bận. Thử lại sau giây lát.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Đăng nhập",
+        "tags": [
+          "customer-changes"
+        ]
+      }
+    },
+    "/v1/sites/{slug}/logout": {
+      "post": {
+        "operationId": "customerAuthLogout",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Phiên trong cookie đã thu hồi và cookie bị xóa (`Max-Age=0`). Luôn trả 204, kể cả khi không có phiên (BR-101.6)"
+          },
+          "403": {
+            "description": "TENANT_LOCKED: cơ sở bị khóa (BR-75), không kèm lý do; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép; BOOKING_NOT_OPEN: cơ sở đang dùng thử nên không nhận giữ chỗ hay gửi mã (BR-81, BR-97.1)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BOOKING_NOT_OPEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở chưa nhận đặt lịch online."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "BOOKING_NOT_OPEN",
+                        "detail": "Cơ sở chưa nhận đặt lịch online.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: slug không phải slug hiện tại của cơ sở nào, kèm `currentSlug` khi là slug cũ trong 90 ngày (BR-98.9); chi nhánh, biến thể hoặc người được chọn không dùng được (BR-97.2)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "currentSlug": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "currentSlug": "toc-may-q3"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá số lần cho phép của một địa chỉ IP trong cơ sở (BR-97.18, BR-98.15)",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_BUSY: không có kết nối tới cơ sở dữ liệu trong thời gian chờ, gửi lại sau",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        503
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICE_BUSY"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Hệ thống đang bận. Thử lại sau giây lát."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 503,
+                    "code": "SERVICE_BUSY",
+                    "detail": "Hệ thống đang bận. Thử lại sau giây lát.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Đăng xuất",
+        "tags": [
+          "customer-changes"
+        ]
+      }
+    },
+    "/v1/tenants/{slug}/booking-policies": {
+      "get": {
+        "operationId": "bookingPoliciesGet",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Năm chính sách chủ cơ sở sửa được và `holdMinutes`, chỉ để hiện (BR-101.43). Cơ sở dùng thử đọc được (BR-81)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "minLeadMinutes": {
+                      "type": "integer",
+                      "minimum": 60,
+                      "maximum": 10080,
+                      "example": 120
+                    },
+                    "maxDaysAhead": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 365,
+                      "example": 30
+                    },
+                    "changeCutoffMinutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10080,
+                      "example": 1440
+                    },
+                    "maxReschedules": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10,
+                      "example": 2
+                    },
+                    "noShowAfterMinutes": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 240,
+                      "example": 15
+                    },
+                    "holdMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "example": 10
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-07T01:00:00.000Z"
+                    }
+                  },
+                  "required": [
+                    "minLeadMinutes",
+                    "maxDaysAhead",
+                    "changeCutoffMinutes",
+                    "maxReschedules",
+                    "noShowAfterMinutes",
+                    "holdMinutes",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "doc-chinh-sach": {
+                    "summary": "Đọc chính sách",
+                    "value": {
+                      "minLeadMinutes": 120,
+                      "maxDaysAhead": 30,
+                      "holdMinutes": 10,
+                      "changeCutoffMinutes": 1440,
+                      "maxReschedules": 2,
+                      "noShowAfterMinutes": 15,
+                      "updatedAt": "2026-11-24T03:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: chỉ chủ cơ sở được gọi (BR-101.48); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Đọc chính sách đặt lịch",
+        "tags": [
+          "customer-changes"
+        ]
+      },
+      "put": {
+        "operationId": "bookingPoliciesUpdate",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "minLeadMinutes": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 10080,
+                    "example": 120
+                  },
+                  "maxDaysAhead": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365,
+                    "example": 30
+                  },
+                  "changeCutoffMinutes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10080,
+                    "example": 1440
+                  },
+                  "maxReschedules": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10,
+                    "example": 2
+                  },
+                  "noShowAfterMinutes": {
+                    "type": "integer",
+                    "minimum": 5,
+                    "maximum": 240,
+                    "example": 15
+                  }
+                },
+                "required": [
+                  "minLeadMinutes",
+                  "maxDaysAhead",
+                  "changeCutoffMinutes",
+                  "maxReschedules",
+                  "noShowAfterMinutes"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "sua-chinh-sach": {
+                  "summary": "Sửa chính sách",
+                  "value": {
+                    "minLeadMinutes": 120,
+                    "maxDaysAhead": 30,
+                    "changeCutoffMinutes": 720,
+                    "maxReschedules": 3,
+                    "noShowAfterMinutes": 30
+                  }
+                },
+                "chinh-sach-sai": {
+                  "summary": "Chính sách sai",
+                  "value": {
+                    "minLeadMinutes": 120,
+                    "maxDaysAhead": 30,
+                    "changeCutoffMinutes": 30,
+                    "maxReschedules": 3,
+                    "noShowAfterMinutes": 30
+                  }
+                },
+                "quan-ly-sua-chinh-sach": {
+                  "summary": "Quản lý sửa chính sách",
+                  "value": {
+                    "minLeadMinutes": 120,
+                    "maxDaysAhead": 30,
+                    "changeCutoffMinutes": 720,
+                    "maxReschedules": 3,
+                    "noShowAfterMinutes": 30
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã lưu, ghi nhật ký `policy.updated` khi có trường đổi. Hạn X và số lần N chỉ áp cho lịch xác nhận sau lần lưu (BR-101.46)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "minLeadMinutes": {
+                      "type": "integer",
+                      "minimum": 60,
+                      "maximum": 10080,
+                      "example": 120
+                    },
+                    "maxDaysAhead": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 365,
+                      "example": 30
+                    },
+                    "changeCutoffMinutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10080,
+                      "example": 1440
+                    },
+                    "maxReschedules": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10,
+                      "example": 2
+                    },
+                    "noShowAfterMinutes": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 240,
+                      "example": 15
+                    },
+                    "holdMinutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "example": 10
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "example": "2026-11-07T01:00:00.000Z"
+                    }
+                  },
+                  "required": [
+                    "minLeadMinutes",
+                    "maxDaysAhead",
+                    "changeCutoffMinutes",
+                    "maxReschedules",
+                    "noShowAfterMinutes",
+                    "holdMinutes",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "sua-chinh-sach": {
+                    "summary": "Sửa chính sách",
+                    "value": {
+                      "minLeadMinutes": 120,
+                      "maxDaysAhead": 30,
+                      "holdMinutes": 10,
+                      "changeCutoffMinutes": 720,
+                      "maxReschedules": 3,
+                      "noShowAfterMinutes": 30,
+                      "updatedAt": "2026-11-24T03:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: thiếu trường (`REQUIRED`), trường lạ kể cả `holdMinutes` hoặc giá trị không phải bội của 60 (`INVALID_VALUE`), giá trị ngoài khoảng (`OUT_OF_RANGE`) (BR-101.44)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                },
+                "examples": {
+                  "chinh-sach-sai": {
+                    "summary": "Chính sách sai",
+                    "value": {
+                      "status": 400,
+                      "code": "VALIDATION_FAILED",
+                      "detail": "Thông tin chưa hợp lệ.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "errors": [
+                        {
+                          "field": "changeCutoffMinutes",
+                          "code": "INVALID_VALUE",
+                          "message": "Giá trị chưa hợp lệ."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: chỉ chủ cơ sở được gọi (BR-101.48); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "FORBIDDEN"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Bạn không có quyền làm việc này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "FORBIDDEN",
+                        "detail": "Bạn không có quyền làm việc này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "TENANT_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Cơ sở đang bị khóa."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "TENANT_LOCKED",
+                        "detail": "Cơ sở đang bị khóa.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "EMAIL_NOT_VERIFIED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Email chưa được xác thực."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "detail": "Email chưa được xác thực.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            403
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "ORIGIN_NOT_ALLOWED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Yêu cầu không hợp lệ."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 403,
+                        "code": "ORIGIN_NOT_ALLOWED",
+                        "detail": "Yêu cầu không hợp lệ.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có cơ sở này, tài khoản không thuộc cơ sở, hoặc không có đối tượng trong đường dẫn ở cơ sở này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Không tìm thấy."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 404,
+                    "code": "NOT_FOUND",
+                    "detail": "Không tìm thấy.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Sửa chính sách đặt lịch",
+        "tags": [
+          "customer-changes"
         ]
       }
     },
@@ -62042,7 +64874,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -62710,7 +65543,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -64325,7 +67159,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -65078,7 +67913,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -66450,7 +69286,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -69137,7 +71974,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -70527,7 +73365,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -75471,7 +78310,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -77004,7 +79844,8 @@
                               "TOO_SHORT",
                               "TOO_LONG",
                               "TOO_COMMON",
-                              "INVALID_VALUE"
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
                             ],
                             "example": "REQUIRED"
                           },
@@ -77533,6 +80374,11 @@
       "name": "booking",
       "description": "Đặt lịch",
       "x-displayName": "Đặt lịch"
+    },
+    {
+      "name": "customer-changes",
+      "description": "Khách tự đổi, hủy và không đến",
+      "x-displayName": "Khách tự đổi, hủy và không đến"
     },
     {
       "name": "platform-auth",

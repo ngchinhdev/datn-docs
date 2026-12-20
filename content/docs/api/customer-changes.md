@@ -148,6 +148,8 @@ Một dòng của danh sách (`summary`, trả ở #4):
 
 ## 1. Gửi mã đăng nhập
 
+Tham chiếu: [Gửi mã đăng nhập](./reference/customer-changes/customerAuthSendCode.mdx)
+
 `POST /v1/sites/{slug}/login/otp`
 
 ```json
@@ -165,6 +167,8 @@ Trả về 202 cùng thân cho mọi email: `{ "expiresAt": "…", "resendAfter"
 
 ## 2. Đăng nhập
 
+Tham chiếu: [Đăng nhập](./reference/customer-changes/customerAuthLogin.mdx)
+
 `POST /v1/sites/{slug}/login`
 
 ```json
@@ -172,13 +176,15 @@ Trả về 202 cùng thân cho mọi email: `{ "expiresAt": "…", "resendAfter"
 ```
 
 1. Schema: `email`, `code` (`REQUIRED`, 6 chữ số: `INVALID_VALUE`).
-2. Kiểm mã như BR-98.21 trong transaction riêng, commit trước các bước sau để lần sai được đếm. Mã mới nhất của email phải là mã đăng nhập (`appointment_id` rỗng); là mã của luồng đặt lịch thì tính như sai. Không có mã, hết hạn, đã dùng, đã bị thay: 410 `OTP_EXPIRED`; sai: 400 `OTP_INVALID` kèm `attemptsLeft`, hoặc 410 `OTP_ATTEMPTS_EXCEEDED` khi đủ 5 lần.
-3. Mã đúng, trong một transaction: tìm hồ sơ theo email; không có (hồ sơ bị xóa từ lúc gửi mã): **400** `OTP_INVALID` như mã sai, mã chưa dùng. Có: dùng mã (`consumed_at`), ghi `email_verified_at` khi rỗng, tạo `customer_sessions` (30 ngày), thu hồi phiên đang có trong cookie.
+2. Kiểm mã như BR-98.21 trong transaction riêng, commit trước các bước sau để lần sai được đếm. Mã mới nhất của email phải là mã đăng nhập (`appointment_id` rỗng); là mã của luồng đặt lịch thì tính như sai. Email không còn hồ sơ (bị xóa từ lúc gửi mã) cũng tính như sai: hồ sơ được tìm trong chính transaction này, cùng `OtpRepository.check` với #9 của [Đặt lịch](./booking.md#9-xác-nhận-lịch). Không có mã, hết hạn, đã dùng, đã bị thay: 410 `OTP_EXPIRED`; sai: 400 `OTP_INVALID` kèm `attemptsLeft`, hoặc 410 `OTP_ATTEMPTS_EXCEEDED` khi đủ 5 lần.
+3. Mã đúng, trong một transaction: tìm lại hồ sơ theo email (bị xóa giữa hai transaction: 410 `OTP_EXPIRED`, mã chưa dùng), dùng mã (`consumed_at`), ghi `email_verified_at` khi rỗng, tạo `customer_sessions` (30 ngày), thu hồi phiên đang có trong cookie.
 4. Đặt cookie `__Host-sapio_customer` (BR-98.33).
 
 Trả về 200 `{ "profile": { "name": "Nguyễn Thị Quyên", "phone": "+84901000003", "email": "quyen@example.com", "marketingConsent": false, "dataConsentAt": "…" } }`, cùng dạng với `GET /v1/sites/{slug}/me` ([Đặt lịch #10](./booking.md#10-hồ-sơ-để-điền-sẵn)).
 
 ## 3. Đăng xuất
+
+Tham chiếu: [Đăng xuất](./reference/customer-changes/customerAuthLogout.mdx)
 
 `POST /v1/sites/{slug}/logout`
 
@@ -289,6 +295,8 @@ Trả về 200 `{ "appointment": { … } }` với `status = 'cancelled'`, `can` 
 
 ## 9. Đọc chính sách đặt lịch
 
+Tham chiếu: [Đọc chính sách đặt lịch](./reference/customer-changes/bookingPoliciesGet.mdx)
+
 `GET /v1/tenants/{slug}/booking-policies`
 
 Không có tham số. Trả về 200:
@@ -308,6 +316,8 @@ Không có tham số. Trả về 200:
 `holdMinutes` chỉ để hiện (BR-07). Cơ sở không có dòng `booking_policies` (không xảy ra sau migration) nhận giá trị mặc định.
 
 ## 10. Sửa chính sách đặt lịch
+
+Tham chiếu: [Sửa chính sách đặt lịch](./reference/customer-changes/bookingPoliciesUpdate.mdx)
 
 `PUT /v1/tenants/{slug}/booking-policies`
 
@@ -369,13 +379,15 @@ Mọi tài khoản nhân sự mẫu có mật khẩu `123456`. Dữ liệu của
 
 | Lịch mẫu | Giờ | Khách | Dịch vụ | Người, chọn | Trạng thái |
 |---|---|---|---|---|---|
-| `lich-q1` | N+3 14:00–14:45 | Chị Quyên `quyen@example.com` | Cắt ngắn | Lan, "Bất kỳ ai" | `confirmed`, đã đổi 0 lần |
+| `lich-q1` | N+9 14:00–14:45 | Chị Quyên `quyen@example.com` | Cắt ngắn | Lan, "Bất kỳ ai" | `confirmed`, đã đổi 0 lần |
 | `lich-q2` | N+4 10:00–11:45 | Chị Quyên | Nhuộm ngắn | Mai, đích danh | `confirmed`, đã đổi 2 lần |
-| `lich-q3` | N 15:00–15:45 | Chị Quyên | Cắt ngắn | Hùng, "Bất kỳ ai" | `confirmed`, còn dưới 24 giờ |
+| `lich-q3` | N+1 09:30–10:15 | Chị Quyên | Cắt ngắn | Hùng, "Bất kỳ ai" | `confirmed`, đặt khi hạn X là 48 giờ (cột chốt 2.880), nên đã quá hạn tự đổi |
 | `lich-q4` | N−7 10:00–10:45 | Chị Quyên | Cắt ngắn | Mai, đích danh | `completed` |
-| `lich-q6` | N+5 11:00–11:45 | Chị Quyên và người đi cùng Hà | Cắt ngắn mỗi người | Mai và Lan | `confirmed`, `mode` `group` |
+| `lich-q6` | N+5 14:00–14:45 | Chị Quyên và người đi cùng Hà | Cắt ngắn mỗi người | Mai và Lan | `confirmed`, `mode` `group` |
 | `lich-q7` | N+6 09:30–10:45 | Chị Quyên | Cắt ngắn rồi Gội sấy | Mai, đích danh | `confirmed`, `mode` `chain` |
 | `lich-t1` | N+9 16:00–16:45 | Chị Thư `thu@example.com` | Cắt ngắn | Hùng, "Bất kỳ ai" | `confirmed` |
+
+Chị Quyên còn có lịch Nhuộm ngắn N+3 14:00 của [mẫu nghỉ phép](./leave.md#thử-trong-scalar) (Lan đích danh, cọc 100.000 ₫, nằm trong đơn `nghi-lan`), nên danh sách của chị có thêm lịch đó. Các lịch trên nằm ở những giờ mà mẫu nghỉ phép (N+3, N+7) và mẫu lịch lễ tân (N, N−1) không dùng cùng người, ghế hay giường.
 
 | Ca | Endpoint | Đăng nhập là | Đầu vào | Kết quả |
 |---|---|---|---|---|
@@ -385,9 +397,9 @@ Mọi tài khoản nhân sự mẫu có mật khẩu `123456`. Dữ liệu của
 | Đăng nhập sai mã | #2 | không | `code` `000000` | 400 `OTP_INVALID`, `attemptsLeft` 4 |
 | Đăng nhập | #2 | không | mã trong thư | 200 kèm hồ sơ; có cookie phiên |
 | Đăng nhập, email chưa có hồ sơ | #2 | không | `chua-co@example.com`, mã bất kỳ | 400 `OTP_INVALID` như email có hồ sơ |
-| Lịch của tôi | #4 | khách Quyên | `group` `upcoming` | 200; `lich-q3`, `lich-q1`, `lich-q2`, `lich-q6`, `lich-q7` theo giờ |
+| Lịch của tôi | #4 | khách Quyên | `group` `upcoming` | 200; `lich-q3`, lịch Nhuộm ngắn N+3 của mẫu nghỉ phép, `lich-q2`, `lich-q6`, `lich-q7`, `lich-q1` theo giờ |
 | Lịch đã qua | #4 | khách Quyên | `group` `past` | 200; `lich-q4` có `rebook` |
-| Chi tiết | #5 | khách Quyên | `lich-q1` | 200; `can` đều `true`, `reschedulesLeft` 2, `changeDeadline` N+2 14:00 |
+| Chi tiết | #5 | khách Quyên | `lich-q1` | 200; `can` đều `true`, `reschedulesLeft` 2, `changeDeadline` N+8 14:00 |
 | Lịch của người khác | #5 | khách Quyên | id `lich-t1` | 404 `NOT_FOUND` |
 | Giờ trống | #6 | khách Quyên | `lich-q1`, `date` N+4 | 200; `slots` có 09:00, không có giờ lịch khác của Lan chiếm |
 | Đổi giờ | #7 | khách Quyên | `lich-q1`, `startsAt` N+4 15:00, `version` | 200; `reschedulesLeft` 1; thư "Đã đổi giờ" tới `quyen@example.com` ngay |
@@ -405,4 +417,4 @@ Mọi tài khoản nhân sự mẫu có mật khẩu `123456`. Dữ liệu của
 | Sửa chính sách | #10 | `chinh@tocmay.vn` | `changeCutoffMinutes` 720, `maxReschedules` 3, `noShowAfterMinutes` 30 | 200; dòng `policy.updated` ở nhật ký |
 | Chính sách sai | #10 | `chinh@tocmay.vn` | `changeCutoffMinutes` 30 | 400 `VALIDATION_FAILED` ở `changeCutoffMinutes` |
 | Quản lý sửa chính sách | #10 | `hung@tocmay.vn` | như ca sửa | 403 `FORBIDDEN` |
-| Job không đến | job | | `lich-q3` sau N 15:15 | `no_show`; thư không có; `lich-q3` nằm ở nhóm `past` của #4 |
+| Job không đến | job | | `lich-q3` sau N+1 09:45 | `no_show`; thư không có; `lich-q3` nằm ở nhóm `past` của #4 |
