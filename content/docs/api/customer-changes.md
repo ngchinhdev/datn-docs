@@ -63,8 +63,8 @@ Thêm giới hạn theo email của #1 (60 giây giữa hai mã, 5 mã mỗi gi�
 | 409 | `CHANGE_OUT_OF_WINDOW` | | Giờ mới sớm hơn hay xa hơn khoảng đặt được theo BR-06 (BR-101.25). `detail`: "Giờ này ngoài khoảng đặt được." |
 | 409 | `CHANGE_NOT_FREE` | | Giờ mới không còn trống, lệch lưới, ngoài giờ mở cửa hay ca, hoặc exclusion constraint báo trùng (BR-101.25). `detail`: "Giờ này không còn trống." |
 | 409 | `CHANGE_RETRY` | | Postgres hủy giao dịch để gỡ khóa chéo (`40P01`, BR-101.24). Không ghi gì; gửi lại được. `detail`: "Có thao tác khác đang xử lý cùng lúc. Thử lại sau giây lát." |
-| 400 | `OTP_INVALID` | `attemptsLeft` | Mã sai (BR-98.12); mã của luồng khác (mã đặt lịch ở #2, mã đăng nhập ở #9 của Đặt lịch); mã đúng nhưng hồ sơ không còn (BR-101.4); mã của [Đặt lịch](./booking.md#mã-lỗi-của-nhóm-này) |
-| 410 | `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED` | | Như Đặt lịch (BR-98.21) |
+| 400 | `OTP_INVALID` | `attemptsLeft` | Mã sai (BR-98.12); mã của luồng khác (mã đặt lịch ở #2, mã đăng nhập ở #9 của Đặt lịch); mã đúng nhưng hồ sơ không còn lúc kiểm mã (BR-101.4); mã của [Đặt lịch](./booking.md#mã-lỗi-của-nhóm-này) |
+| 410 | `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED` | | Như Đặt lịch (BR-98.21); ở #2 còn khi hồ sơ mất giữa lúc kiểm mã và transaction đăng nhập (BR-101.4) |
 | 429 | `OTP_RESEND_TOO_SOON` | `Retry-After` | Gửi lại chưa đủ 60 giây (BR-98.13) |
 | 403 | `BOOKING_NOT_OPEN` | | Đổi giờ khi cơ sở đang dùng thử (BR-81), mã của Đặt lịch |
 | 401 | `UNAUTHENTICATED` | | Không có phiên khách của cơ sở (BR-98.35) |
@@ -176,8 +176,8 @@ Tham chiếu: [Đăng nhập](./reference/customer-changes/customerAuthLogin.mdx
 ```
 
 1. Schema: `email`, `code` (`REQUIRED`, 6 chữ số: `INVALID_VALUE`).
-2. Kiểm mã như BR-98.21 trong transaction riêng, commit trước các bước sau để lần sai được đếm. Mã mới nhất của email phải là mã đăng nhập (`appointment_id` rỗng); là mã của luồng đặt lịch thì tính như sai. Email không còn hồ sơ (bị xóa từ lúc gửi mã) cũng tính như sai: hồ sơ được tìm trong chính transaction này, cùng `OtpRepository.check` với #9 của [Đặt lịch](./booking.md#9-xác-nhận-lịch). Không có mã, hết hạn, đã dùng, đã bị thay: 410 `OTP_EXPIRED`; sai: 400 `OTP_INVALID` kèm `attemptsLeft`, hoặc 410 `OTP_ATTEMPTS_EXCEEDED` khi đủ 5 lần.
-3. Mã đúng, trong một transaction: tìm lại hồ sơ theo email (bị xóa giữa hai transaction: 410 `OTP_EXPIRED`, mã chưa dùng), dùng mã (`consumed_at`), ghi `email_verified_at` khi rỗng, tạo `customer_sessions` (30 ngày), thu hồi phiên đang có trong cookie.
+2. Kiểm mã như BR-98.21 trong transaction riêng, commit trước các bước sau để lần sai được đếm. Mã mới nhất của email phải là mã đăng nhập (`appointment_id` rỗng); là mã của luồng đặt lịch thì tính như sai. Email không còn hồ sơ lúc kiểm mã (bị xóa từ lúc gửi mã) cũng tính như sai: hồ sơ được tìm trong chính transaction này, cùng `OtpRepository.check` với #9 của [Đặt lịch](./booking.md#9-xác-nhận-lịch). Không có mã, hết hạn, đã dùng, đã bị thay: 410 `OTP_EXPIRED`; sai: 400 `OTP_INVALID` kèm `attemptsLeft`, hoặc 410 `OTP_ATTEMPTS_EXCEEDED` khi đủ 5 lần.
+3. Mã đúng, trong một transaction: tìm lại hồ sơ theo email (hồ sơ có lúc kiểm mã nhưng bị xóa trước transaction này: 410 `OTP_EXPIRED`, mã chưa dùng, không có phiên; không tính lần sai), dùng mã (`consumed_at`), ghi `email_verified_at` khi rỗng, tạo `customer_sessions` (30 ngày), thu hồi phiên đang có trong cookie.
 4. Đặt cookie `__Host-sapio_customer` (BR-98.33).
 
 Trả về 200 `{ "profile": { "name": "Nguyễn Thị Quyên", "phone": "+84901000003", "email": "quyen@example.com", "marketingConsent": false, "dataConsentAt": "…" } }`, cùng dạng với `GET /v1/sites/{slug}/me` ([Đặt lịch #10](./booking.md#10-hồ-sơ-để-điền-sẵn)).
