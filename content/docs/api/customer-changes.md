@@ -123,7 +123,7 @@ Một lịch của tôi (`appointment`, trả ở #5, #7, #8):
 - `maxReschedules` và `changeDeadline` theo điều khoản chốt của lịch (BR-101.15): `changeDeadline` là `startsAt` trừ `change_cutoff_minutes`. `reschedulesLeft` là `maxReschedules` trừ `rescheduleCount`, không âm.
 - `question` là câu hỏi đổi người của lịch lễ tân đang mở (BR-100.38), hoặc `null`: `{ "state": "waiting" | "requested" | "overdue", "fromStaffName", "toStaffName", "answerBy" }`. `waiting` là `asked` chưa quá `answerBy`; `requested` là `reschedule_requested` chưa quá `answerBy`; `overdue` là đã quá `answerBy`. `exempt` là `true` khi `state` là `waiting` hay `requested` (BR-101.39).
 - `can.reschedule` và `can.cancel` do máy chủ tính; `rescheduleBlock` là `null`, `STATUS`, `GROUP`, `TOO_LATE` hoặc `LIMIT_REACHED`; `cancelBlock` là `null`, `STATUS` hoặc `TOO_LATE` (BR-101.14, BR-101.21). Khi `exempt`, `TOO_LATE` và `LIMIT_REACHED` không xuất hiện ở `rescheduleBlock`.
-- `cancelPreview` chỉ có khi `depositVnd` có giá trị: `{ "depositVnd": 100000, "refundPercent": 100, "refundVnd": 100000 }` theo BR-23 mặc định tính tại `Clock.now()` (BR-101.33); không thì `null`.
+- `cancelPreview` chỉ có khi `depositVnd` có giá trị và lịch còn là `confirmed` hay `awaiting_deposit`: `{ "depositVnd": 100000, "refundPercent": 100, "refundVnd": 100000 }` theo BR-23 mặc định tính tại `Clock.now()` (BR-101.33); không thì `null`.
 
 Một dòng của danh sách (`summary`, trả ở #4):
 
@@ -192,6 +192,8 @@ Không thân. Có phiên khách của cơ sở trong cookie: đặt `revoked_at 
 
 ## 4. Lịch của tôi
 
+Tham chiếu: [Lịch của tôi](./reference/customer-changes/customerAppointmentsList.mdx)
+
 `GET /v1/sites/{slug}/me/appointments?group=&page=`
 
 | Tham số | Ghi chú |
@@ -203,11 +205,15 @@ Không thân. Có phiên khách của cơ sở trong cookie: đặt `revoked_at 
 
 ## 5. Chi tiết lịch của tôi
 
+Tham chiếu: [Chi tiết lịch của tôi](./reference/customer-changes/customerAppointmentsDetail.mdx)
+
 `GET /v1/sites/{slug}/me/appointments/{id}`
 
 Trả về 200 `{ "appointment": { … } }` như "Hình dạng dùng chung". Lịch `held` và `expired` không phải lịch của khách: 404.
 
 ## 6. Giờ trống để đổi
+
+Tham chiếu: [Giờ trống để đổi](./reference/customer-changes/customerAppointmentsSlots.mdx)
 
 `GET /v1/sites/{slug}/me/appointments/{id}/slots?date=`
 
@@ -240,6 +246,8 @@ Trả về 200:
 
 ## 7. Đổi giờ
 
+Tham chiếu: [Đổi giờ](./reference/customer-changes/customerAppointmentsReschedule.mdx)
+
 `POST /v1/sites/{slug}/me/appointments/{id}/reschedule`
 
 ```json
@@ -259,7 +267,7 @@ Sau các bước chung (`@SiteBooking()`):
 4. Tìm câu hỏi đổi người mở của lịch (`asked` hay `reschedule_requested`, chưa quá `answer_by`): có thì lần đổi **miễn hạn** (bỏ bước 5 và 6, không tăng `reschedule_count`) và mục `item_id` của câu hỏi được xếp lại với `from_staff_resource_id` của câu hỏi, vẫn `chosen` (BR-101.39). Không có câu hỏi mở còn hạn thì giữ người hiện tại của mục (BR-101.41).
 5. `Clock.now()` sau `starts_at` trừ `change_cutoff_minutes` của lịch: **409** `CHANGE_TOO_LATE` kèm `deadline`.
 6. `reschedule_count >= max_reschedules`: **409** `CHANGE_LIMIT_REACHED` kèm `max`.
-7. `startsAt` bằng giờ hiện tại: **400** `INVALID_VALUE` ở `startsAt`. Ngoài khoảng đặt được theo BR-06: **409** `CHANGE_OUT_OF_WINDOW`.
+7. `startsAt` bằng giờ hiện tại của lịch (giờ bắt đầu của mục đầu) hay không tròn phút: **400** `INVALID_VALUE` ở `startsAt`. Ngoài khoảng đặt được theo BR-06: **409** `CHANGE_OUT_OF_WINDOW`.
 8. Kiểm lại bằng `checkChainStart` kênh `online` trên ngày của `startsAt`, đã bỏ đặt chỗ của chính lịch; mục `any` được xếp lại người theo BR-57; lần miễn hạn thì mục của câu hỏi chỉ xếp cho người ban đầu. Không xếp được (kể cả người ban đầu không còn kỹ năng hay không rảnh) hay lệch lưới: **409** `CHANGE_NOT_FREE`.
 9. Ghi qua module `AppointmentChanges` (BR-101.24): các mục và đặt chỗ mới, đặt chỗ cũ `released`, `starts_at`, `ends_at`, `reschedule_count + 1` (trừ lần miễn hạn), đóng câu hỏi mở thành `rescheduled` (`answered_via = 'web'`) khi miễn hạn hay `closed` khi không (BR-101.40, BR-101.41). Vi phạm `resource_bookings_no_overlap` là **409** `CHANGE_NOT_FREE`, mọi thay đổi bị bỏ.
 10. Tăng `version`, ghi `appointment.changed` mang ngày cũ và ngày mới, ghi sự kiện outbox `customer.time_changed` (thư "Đã đổi giờ" gửi ngay, BR-101.27).
@@ -277,6 +285,8 @@ Trả về 200:
 `previous` là giờ hẹn trước lần đổi. `exempt` là `true` khi lần đổi không tính vào N.
 
 ## 8. Hủy lịch
+
+Tham chiếu: [Hủy lịch](./reference/customer-changes/customerAppointmentsCancel.mdx)
 
 `POST /v1/sites/{slug}/me/appointments/{id}/cancel`
 
@@ -354,7 +364,7 @@ Job trả về số lịch đã đánh dấu. Không gửi thư, không ghi nh�
 | Sự kiện | Ghi khi | Xử lý |
 |---|---|---|
 | `appointment.changed` | Mọi đường ghi ở #7, #8 và job | Phát socket sau commit (BR-100.59); `dates` có ngày cũ và ngày mới khi đổi giờ |
-| `customer.time_changed` | #7 đổi giờ thành công | Thư "Đã đổi giờ" ngay (không có `available_at` trễ); điều kiện gửi và `notified_starts_at` như BR-100.65 |
+| `customer.time_changed` | #7 đổi giờ thành công | Thư "Đã đổi giờ" ngay (không có `available_at` trễ); điều kiện gửi và `notified_starts_at` như BR-100.65. Mang `appointmentId`, `version` sau lần đổi và `previousStartsAt`: giờ cũ trong thư là `notified_starts_at`, hoặc `previousStartsAt` khi khách chưa được báo giờ nào |
 | `appointment.cancelled` | #8 (`by = 'customer'`); #12 của lễ tân (`by = 'tenant'`) | `by = 'customer'`: thư "Bạn đã hủy lịch"; `by = 'tenant'`: thư "Đã hủy" (BR-100.67). Mang `depositVnd`, `refundPercent` cho giai đoạn 4 |
 
 ## Phần mở rộng của trang khách trả lời (#13, #14)
@@ -371,7 +381,7 @@ Với `source = 'desk'`, #13 của [Nghỉ phép](./leave.md#13-xem-đề-nghị
 }
 ```
 
-(các trường còn lại như ở #13.) `appointmentId` là id của lịch hẹn; `null` khi `source = 'leave'`. `canReschedule` là `true` khi câu hỏi còn mở và chưa quá `answerBy`, lịch `confirmed` hay `awaiting_deposit`, và `mode = 'chain'` (BR-101.42); `false` còn lại, và `false` khi `source = 'leave'`. `state = 'answered'` có thêm `answer = 'rescheduled'` khi khách đã tự chọn giờ mới (BR-101.40). #14 không đổi cách chạy: `reschedule` vẫn đặt `reschedule_requested` (BR-100.42); thân 200 của nó trả thêm `appointmentId` và `canReschedule` như #13, để MH-64 hiện nút "Chọn giờ mới".
+(các trường còn lại như ở #13.) `appointmentId` là id của lịch hẹn. `canReschedule` là `true` khi câu hỏi còn mở và chưa quá `answerBy`, lịch `confirmed` hay `awaiting_deposit`, và `mode = 'chain'` (BR-101.42); `false` còn lại. Nguồn `leave` không có hai trường này. `state = 'answered'` có thêm `answer = 'rescheduled'` khi khách đã tự chọn giờ mới (BR-101.40). #14 không đổi cách chạy: `reschedule` vẫn đặt `reschedule_requested` (BR-100.42); thân 200 của nó trả thêm `appointmentId` và `canReschedule` như #13 (cả khi trả lời `agree`, lúc đó `canReschedule` là `false`), để MH-64 hiện nút "Chọn giờ mới".
 
 ## Thử trong Scalar
 
@@ -384,7 +394,7 @@ Mọi tài khoản nhân sự mẫu có mật khẩu `123456`. Dữ liệu của
 | `lich-q3` | N+1 09:30–10:15 | Chị Quyên | Cắt ngắn | Hùng, "Bất kỳ ai" | `confirmed`, đặt khi hạn X là 48 giờ (cột chốt 2.880), nên đã quá hạn tự đổi |
 | `lich-q4` | N−7 10:00–10:45 | Chị Quyên | Cắt ngắn | Mai, đích danh | `completed` |
 | `lich-q6` | N+5 14:00–14:45 | Chị Quyên và người đi cùng Hà | Cắt ngắn mỗi người | Mai và Lan | `confirmed`, `mode` `group` |
-| `lich-q7` | N+6 09:30–10:45 | Chị Quyên | Cắt ngắn rồi Gội sấy | Mai, đích danh | `confirmed`, `mode` `chain` |
+| `lich-q7` | N+6 13:00–14:15 | Chị Quyên | Cắt ngắn rồi Gội sấy | Mai, đích danh | `confirmed`, `mode` `chain` |
 | `lich-t1` | N+9 16:00–16:45 | Chị Thư `thu@example.com` | Cắt ngắn | Hùng, "Bất kỳ ai" | `confirmed` |
 
 Chị Quyên còn có lịch Nhuộm ngắn N+3 14:00 của [mẫu nghỉ phép](./leave.md#thử-trong-scalar) (Lan đích danh, cọc 100.000 ₫, nằm trong đơn `nghi-lan`), nên danh sách của chị có thêm lịch đó. Các lịch trên nằm ở những giờ mà mẫu nghỉ phép (N+3, N+7) và mẫu lịch lễ tân (N, N−1) không dùng cùng người, ghế hay giường.
