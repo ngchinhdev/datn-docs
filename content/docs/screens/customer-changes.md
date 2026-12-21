@@ -56,6 +56,8 @@ Chỗ nào khác nhau thì theo đặc tả:
 | MH-49: ô "Đánh dấu không đến sau" | "Lễ tân vẫn bấm 'Đã đến' được nếu khách tới muộn hơn"; "từ 14:15 lễ tân thấy nút 'Không đến'" | "Sau mốc này lịch tự chuyển sang Không đến" và ví dụ theo job | Job tự đánh dấu, không hoàn tác (BR-101.49, BR-101.51) |
 | MH-49: nhóm "Bắt buộc cọc sau K lần", "Hoàn cọc khi khách hủy", "Kỹ thuật viên thấy số điện thoại khách" | Có | Không có | Cọc, hoàn cọc ở giai đoạn 4 (BR-10, BR-23); số điện thoại cho kỹ thuật viên (BR-36) làm cùng MH-35 |
 | MH-49: ô "Tự đổi, hủy trước" | Giờ nguyên | Giờ nguyên từ 0 đến 168 | BR-101.44 |
+| MH-16: nút "Đăng nhập" ở đầu trang | Có ở cả ba trạng thái | Không có | Liên kết về chính trang đang mở |
+| MH-18: lý do hủy | Ô chọn một trong ba lý do | Ô văn bản tối đa 200 ký tự, ba gợi ý bấm điền sẵn | Khách tự viết được; câu nào cũng lưu (BR-101.31) |
 
 ## MH-16 Đăng nhập khách
 
@@ -99,7 +101,7 @@ Lỗi hiện dưới ô liên quan, trong `role="alert"`; lỗi chung hiện th�
 
 ### Điện thoại và trợ năng
 
-Thiết kế cho điện thoại 390: khung rộng hết màn, nút cao 48. Tiêu điểm chuyển về `h1` khi đổi bước; trình đọc màn hình đọc câu lỗi nhờ `role="alert"`. Đếm ngược gửi lại không đọc từng giây, chỉ đọc "Có thể gửi lại mã" khi hết. Chữ đạt tương phản 4,5 : 1 ở nền sáng và tối (AC-712).
+Thiết kế cho điện thoại 390: khung rộng hết màn, nút cao 48. Tiêu điểm nằm ở ô email khi mở trang và ở ô mã khi sang bước mã; `h1` đổi chữ theo bước. Trình đọc màn hình đọc câu lỗi nhờ `role="alert"`. Đếm ngược gửi lại không đọc từng giây, chỉ đọc "Có thể gửi lại mã" khi hết. Chữ đạt tương phản 4,5 : 1 ở nền sáng và tối (AC-712).
 
 ## MH-17 Lịch của tôi
 
@@ -112,7 +114,7 @@ Thiết kế cho điện thoại 390: khung rộng hết màn, nút cao 48. Tiê
 | 5 | "Đã qua" | `h2` kèm danh sách thẻ | Theo `startsAt` giảm |
 | 6 | Thẻ lịch | Liên kết tới MH-18 | Dòng giờ "Thứ Ba 10/11 · 14:00–14:45"; chip trạng thái; dịch vụ "Cắt tóc · Tóc ngắn" (nhiều mục nối bằng ", "); người "Lan, xếp tự động" hay "Mai, bạn chọn"; "{tiền}" tổng; "đã cọc {tiền}" khi có; tên chi nhánh khi cơ sở có từ hai chi nhánh |
 | 7 | Chip trạng thái | Nhãn chữ | "Đã xác nhận" (`confirmed`), "Chờ cọc" (`awaiting_deposit`), "Đã check-in" (`checked_in`), "Đang làm" (`in_service`), "Hoàn thành", "Đã hủy", "Không đến"; thêm chip "Cần bạn trả lời" khi `needsAnswer` |
-| 8 | Đặt lại | Nút phụ trong thẻ `completed` | Mở `/book?step=service&variant=…` (BR-101.12); ẩn khi cơ sở hết gói |
+| 8 | Đặt lại | Nút phụ trong thẻ `completed` | Mở `/book?branch={chi nhánh của lịch}&step=service&variant=…` (BR-101.12); ẩn khi cơ sở chưa nhận đặt lịch (hết gói hay dùng thử) |
 | 9 | Xem thêm | Nút phụ | Khi còn trang sau (20 lịch mỗi trang), tải trang kế (`page`) |
 
 | Trạng thái | Hiển thị |
@@ -120,6 +122,8 @@ Thiết kế cho điện thoại 390: khung rộng hết màn, nút cao 48. Tiê
 | Đang tải | Ba thẻ giữ chỗ xám |
 | Không có lịch sắp tới | Dưới "Sắp tới": "Bạn chưa có lịch sắp tới." kèm nút "Đặt lịch" |
 | Không có lịch nào | Thay cả hai nhóm: "Chưa có lịch nào" và "Bạn chưa có lịch hẹn ở {tên cơ sở}." kèm nút "Đặt lịch" |
+
+Nút "Đặt lịch" của hai dòng trên chỉ có khi cơ sở nhận đặt lịch (`bookingStatus = open`): cơ sở hết gói hay đang dùng thử không có nút này.
 | 401 | Chuyển tới `/login?next=/me` |
 | 403 `TENANT_LOCKED` | Trang tạm ngưng (MH-10) |
 | 5xx, mất mạng | Dải báo "Chưa tải được dữ liệu, thử lại sau." kèm "Thử lại"; 5xx thêm "Mã lỗi: {requestId}" |
@@ -145,8 +149,10 @@ Câu giải thích (BR-101.36), kèm nút "Gọi {số điện thoại chi nhán
 
 | Điều kiện | Chữ |
 |---|---|
-| `TOO_LATE` | "Còn dưới {X} giờ tới giờ hẹn nên không tự đổi giờ hay hủy trên trang được. Cần thay đổi, bạn gọi tiệm." ({X} là `changeCutoffMinutes` chia 60; X bằng 0: "Đã quá giờ hẹn nên…") |
+| `TOO_LATE` | "Còn dưới {X} giờ tới giờ hẹn nên không tự đổi giờ hay hủy trên trang được. Cần thay đổi, bạn gọi tiệm." ({X} là số giờ từ `changeDeadline` tới `startsAt`; X bằng 0: "Đã quá giờ hẹn nên…") |
+| `TOO_LATE` của `cancelBlock` khi `rescheduleBlock` là `null` (đổi giờ sau câu hỏi của tiệm, BR-101.39) | "Còn dưới {X} giờ tới giờ hẹn nên không tự hủy trên trang được. Cần hủy, bạn gọi tiệm." |
 | `LIMIT_REACHED` (còn hủy được) | "Đã đổi giờ {N} lần. Cần đổi nữa, bạn gọi tiệm." |
+| `LIMIT_REACHED` khi N bằng 0 | "Tiệm không cho tự đổi giờ trên trang. Cần đổi giờ, bạn gọi tiệm." |
 | `GROUP` | "Lịch đặt nhóm đổi giờ qua tiệm. Bạn có thể hủy cả lịch hoặc gọi tiệm." |
 | `STATUS`, lịch `checked_in` hay `in_service` | "Lịch đang được thực hiện nên không đổi hay hủy trên trang được. Cần giúp, bạn gọi tiệm." |
 | `STATUS`, lịch `no_show` | "Lịch này đã được đánh dấu không đến. Cần giúp, bạn gọi tiệm." |
@@ -165,6 +171,8 @@ Mở bằng nút "Đổi giờ" hay `?reschedule=1`. Là một khối thay phầ
 | 5 | Giờ | Lưới theo ba buổi (sáng, chiều, tối) kèm số giờ, từ #6 của ngày đã chọn; giờ theo giờ chi nhánh, ghi "Giờ theo giờ Việt Nam" |
 | 6 | "Xác nhận đổi" | Nút chính, khóa khi chưa chọn giờ; gọi #7; lúc gửi khóa và có vòng xoay |
 | 7 | "Giữ giờ cũ" | Nút phụ, đóng chế độ |
+
+Chế độ và ngày đang chọn nằm ở địa chỉ (`?reschedule=1&date=YYYY-MM-DD`), nên tải lại trang vẫn giữ; giờ đã chọn không giữ. "Tuần trước" tắt ở tuần đầu, "Tuần sau" tắt khi tuần kế vượt `maxDaysAhead`; sang tuần khác thì ngày đầu mở cửa của tuần đó được chọn. Mỗi ngày mở cửa trong tuần đang xem được hỏi #6 ngay, để tên ngày nói "còn giờ" hay "hết giờ".
 
 Khi `exempt` mà người ban đầu không còn giờ trống nào trong thời gian đặt được (mọi ngày của dải và các tuần sau đều rỗng, hay người đó không còn nhận khách): lưới giờ không hiện, thay bằng "{Người cũ} không còn giờ trống trong thời gian đặt được. Bạn gọi {tên chi nhánh}: {số điện thoại}." kèm nút gọi (`tel:`); ghi chú miễn hạn vẫn hiện (BR-101.39).
 
@@ -224,6 +232,8 @@ Một trang trong khu quản trị, nhóm Cài đặt; chỉ ba nhóm của tín
 | 6 | "Tự đổi tối đa … lần mỗi lịch" | Ô số nguyên | `maxReschedules`, từ 0 đến 10. Chú thích: "Đổi theo đề nghị của tiệm không tính." Ví dụ: "đổi lần thứ {N + 1} thì khách phải gọi tiệm"; N bằng 0: "khách không tự đổi giờ, chỉ hủy được" |
 | 7 | "Đánh dấu không đến sau … phút" | Ô số nguyên | `noShowAfterMinutes`, từ 5 đến 240. Chú thích: "Sau mốc này lịch chưa check-in tự chuyển sang Không đến, lễ tân không check-in được nữa." Ví dụ: "lịch 14:00 thì từ {14:00 cộng số phút} lịch tự chuyển sang Không đến" |
 | 8 | Thanh lưu | Thanh dưới dính | "Chưa lưu: {trường} {trước} → {sau}…. Áp cho lịch đặt từ lúc lưu." kèm "Hủy" và "Lưu thay đổi"; chỉ hiện khi có thay đổi |
+
+Giá trị của `minLeadMinutes` hay `changeCutoffMinutes` trong DB không phải bội của 60 hiện làm tròn lên số giờ; lưu gửi số giờ đã làm tròn, nên mở rồi lưu không đổi gì thì giá trị đó thành bội của 60. Nút bỏ thay đổi ở thanh lưu ghi "Hủy". Ô "Đặt xa nhất" có chú thích "BR-06.".
 
 Ví dụ của ô 5 viết thời điểm theo số ngày lùi: cùng ngày ("tới 10:00"), hôm trước ("tới 14:00 hôm trước") hoặc nhiều ngày ("tới 02:00, 2 ngày trước"). Ví dụ của ô 2 và 3 lấy ngày giờ giả cố định của ví dụ, không theo đồng hồ máy.
 

@@ -60,7 +60,7 @@ Khi tải danh mục, vùng nội dung hiện khung xám (skeleton) đúng hình
 
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
-| 1 | Thanh đầu | Link tên cơ sở (logo hoặc chữ viết tắt, tên), nút "Đặt lịch" từ 900px | Nút dẫn tới `/book`. Không có "Đăng nhập" và "Lịch của tôi" (xem "Mock và web") |
+| 1 | Thanh đầu | Link tên cơ sở (logo hoặc chữ viết tắt, tên), nút "Đặt lịch" từ 900px | Nút dẫn tới `/book`. "Đăng nhập" và "Lịch của tôi" chỉ có ở web (xem "Mock và web"); trang xem thử của nhân viên không có |
 | 2 | Banner | Nền chuyển màu nhấn kèm logo hoặc chữ viết tắt | Không có ảnh bìa |
 | 3 | Tên cơ sở | `h1` | |
 | 4 | Địa chỉ và điện thoại | Link "Chỉ đường" mở bản đồ với địa chỉ, link `tel:` | Mỗi chi nhánh một khối khi có từ hai chi nhánh |

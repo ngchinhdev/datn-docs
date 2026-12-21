@@ -242,6 +242,7 @@ Repo `datn-docs`, nhánh `docs/customer-changes-p0`, tách từ `main`. Bước 
 
 - Mở lại lịch đã bị job đánh dấu "không đến" khi khách đến muộn hơn M phút; hiện lễ tân tạo lịch mới.
 - Hoàn cọc thật theo mức BR-23 và sửa mức hoàn ở MH-49 (giai đoạn 4).
+- Giai đoạn tiền: thư và `refundPercent` khi khách hủy lịch `awaiting_deposit` chỉ tính cọc đã trả.
 - Khách đổi giờ lịch đặt nhóm; khách đổi dịch vụ, bỏ một mục hay một người trong nhóm.
 - MH-20 (gói và ví), MH-21 (thông tin cá nhân, đổi email).
 - Thư nhắc 24 giờ và 2 giờ; nút "Xem lịch hẹn" trong thư "Đã đặt lịch".
