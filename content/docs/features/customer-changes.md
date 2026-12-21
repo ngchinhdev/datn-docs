@@ -20,6 +20,7 @@ description: Khách đăng nhập bằng mã email, xem lịch của mình, tự
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
 | Mức hoàn cọc theo thời điểm hủy (BR-23), hoàn tiền thật, sửa mức hoàn ở MH-49 | Cần sổ cái và hoàn tiền | Giai đoạn 4 |
+| Thư và `refundPercent` khi khách hủy lịch `awaiting_deposit` chỉ tính cọc đã trả | Lịch chờ cọc chưa có cọc nào đã trả; tính theo cọc đã trả cần sổ cái | Giai đoạn tiền |
 | Bắt buộc cọc sau K lần không đến (BR-10) | Cần đặt cọc | Giai đoạn 4 |
 | Khách đổi dịch vụ, bỏ một mục, bỏ một người trong nhóm (BR-08) | BR-08 giao việc này cho cơ sở | |
 | Khách đổi giờ lịch đặt nhóm (BR-19) | Giờ trống của nhóm gồm nhiều người; làm qua cơ sở | |
@@ -81,7 +82,7 @@ description: Khách đăng nhập bằng mã email, xem lịch của mình, tự
 | BR-101.9 | Khách chỉ thấy và sửa lịch có `customer_id` là hồ sơ của phiên, trong cơ sở của `slug`. Lịch của khách khác cùng cơ sở, lịch của cơ sở khác, lịch `held`, `expired`, lịch của khách lẻ: 404 `NOT_FOUND`, cùng thân với id không có (BR-68.5). Người đi cùng trong đặt nhóm không có tài khoản; người đặt thấy lịch của cả nhóm |
 | BR-101.10 | **Sắp tới:** `confirmed`, `awaiting_deposit`, `checked_in`, `in_service`, theo `starts_at` tăng. **Đã qua:** `completed`, `no_show`, `cancelled`, theo `starts_at` giảm. Mỗi nhóm 20 lịch mỗi trang |
 | BR-101.11 | Mỗi dòng ghi: giờ theo múi giờ chi nhánh, trạng thái bằng chữ, từng mục (dịch vụ, biến thể, người làm), tổng tiền, tiền cọc khi có; tên chi nhánh khi cơ sở có từ hai chi nhánh. Người làm ghi "{Tên}, bạn chọn" (`chosen`) hay "{Tên}, xếp tự động" (`any`), là tên hiển thị (BR-15). Lịch có câu hỏi đổi người còn hạn có dấu "Cần bạn trả lời" |
-| BR-101.12 | **Đặt lại:** lịch `completed` có nút "Đặt lại", mở MH-12 với cùng biến thể (`/book?step=service&variant=…`, lặp theo thứ tự các mục không có `guest_name`). Biến thể đã ngừng hoặc đã ẩn thì bỏ; không còn biến thể nào thì MH-12 mở trống. Không mang người làm, giờ hay giá cũ |
+| BR-101.12 | **Đặt lại:** lịch `completed` có nút "Đặt lại", mở MH-12 với cùng biến thể (`/book?branch={chi nhánh của lịch}&step=service&variant=…`, lặp theo thứ tự các mục không có `guest_name`). Biến thể đã ngừng hoặc đã ẩn thì bỏ; không còn biến thể nào thì MH-12 mở trống. Không mang người làm, giờ hay giá cũ |
 | BR-101.13 | **Chi tiết (#5)** có: giờ, chi nhánh (tên, địa chỉ, số điện thoại, múi giờ), các mục (dịch vụ, biến thể, người làm, `staffChoice`, giá chốt theo BR-12, tên người đi cùng), tổng tiền, tiền cọc khi có, trạng thái, `version`, số lần đã đổi và còn lại, hạn đổi, `can` (BR-101.14), câu hỏi đổi người đang mở. Không có: ghi chú nội bộ (`note`, BR-62), `cancel_reason`, `contact_phone_e164` của lịch, hồ sơ nội bộ của nhân viên (BR-15), `hold_token_hash` |
 | BR-101.14 | `can.reschedule` và `can.cancel` do máy chủ tính (BR-101.16 đến BR-101.19, BR-101.39); khi `false` thì `rescheduleBlock` hay `cancelBlock` nêu lý do: `STATUS`, `GROUP`, `TOO_LATE`, `LIMIT_REACHED`. Đây là gợi ý cho nút; mỗi thao tác kiểm lại |
 
@@ -125,7 +126,7 @@ description: Khách đăng nhập bằng mã email, xem lịch của mình, tự
 
 | Mã | Quy tắc |
 |---|---|
-| BR-101.36 | Khi `rescheduleBlock` hay `cancelBlock` khác `null`, MH-18 ẩn nút tương ứng và hiện câu giải thích kèm số điện thoại chi nhánh (`tel:`): quá hạn X ("Còn dưới {X} giờ tới giờ hẹn…"), đủ N lần ("Đã đổi giờ {N} lần…"), lịch nhóm ("Lịch đặt nhóm đổi giờ qua tiệm"), lịch không còn đổi được. Máy chủ vẫn kiểm lại và trả mã lỗi riêng cho từng trường hợp (BR-101.16 đến BR-101.19) |
+| BR-101.36 | Khi `rescheduleBlock` hay `cancelBlock` khác `null`, MH-18 ẩn nút tương ứng và hiện câu giải thích kèm số điện thoại chi nhánh (`tel:`): quá hạn X ("Còn dưới {X} giờ tới giờ hẹn…"), đủ N lần ("Đã đổi giờ {N} lần…"; N bằng 0: "Tiệm không cho tự đổi giờ trên trang…"), lịch nhóm ("Lịch đặt nhóm đổi giờ qua tiệm"), lịch không còn đổi được. Máy chủ vẫn kiểm lại và trả mã lỗi riêng cho từng trường hợp (BR-101.16 đến BR-101.19) |
 
 ### Chọn lại giờ sau câu hỏi đổi người (BR-101.37 đến BR-101.42)
 
