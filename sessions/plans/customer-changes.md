@@ -94,10 +94,10 @@ Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trư�
 ### Xong khi
 
 - [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:integration && pnpm test:e2e` **cả bộ** xanh trên máy, và ghi số ca qua, hỏng, bỏ qua vào PR.
-- [ ] AC của bước có test; test cũ của nghỉ phép và lịch lễ tân không đổi kỳ vọng.
-- [ ] Scalar chạy được các ca #4 đến #8 và ca "Câu hỏi đổi người rồi Chọn lại giờ" theo thứ tự của bảng; thư "Đã đổi giờ" và "Bạn đã hủy lịch" có trong Mailpit ngay.
-- [ ] Khách đổi giờ và lễ tân dời cùng một lịch ở hai yêu cầu cùng lúc: một 200, một 409, không 500.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] AC của bước có test; test cũ của nghỉ phép và lịch lễ tân không đổi kỳ vọng.
+- [x] Các ca Scalar #4 đến #8 và ca "Câu hỏi đổi người rồi Chọn lại giờ" chạy đúng thứ tự của bảng trong test (chưa bấm tay trong Scalar): và ca "Câu hỏi đổi người rồi Chọn lại giờ" theo thứ tự của bảng; thư "Đã đổi giờ" và "Bạn đã hủy lịch" có trong Mailpit ngay.
+- [x] Khách đổi giờ và lễ tân dời cùng một lịch ở hai yêu cầu cùng lúc: một 200, một 409, không 500.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 

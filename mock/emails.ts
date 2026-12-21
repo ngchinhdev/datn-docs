@@ -394,6 +394,48 @@ export function buildEmails(
     notes: [],
   });
 
+  // What the guest does on their own page (BR-101.27, BR-101.34): the same mails, said to the one who did it.
+  emails.push({
+    id: 'customer-moved',
+    label: 'Đã đổi giờ, do khách tự đổi (BR-101.27)',
+    from,
+    subject: `Lịch của bạn đã đổi sang ${hhmm(target.startAt)} ngày ${dayMonth(target.startAt)}`,
+    appointmentId: target.id,
+    greeting: hello,
+    lead: `bạn đã đổi giờ lịch hẹn ở ${shop}.`,
+    rows: [
+      ['Giờ cũ', `${hhmm(before)}, ${dayText(before)}`],
+      ['Giờ mới', `${hhmm(target.startAt)}, ${dayText(target.startAt)}`],
+      ['Dịch vụ', t.services],
+      ['Người làm', nameOf(proposed)],
+      ['Giá', `${formatVnd(t.price)} (giữ nguyên)`],
+    ],
+    actions: [],
+    notes: [callLine],
+  });
+
+  emails.push({
+    id: 'customer-cancelled',
+    label: 'Bạn đã hủy lịch (BR-101.34)',
+    from,
+    subject: `Bạn đã hủy lịch ${hhmm(target.startAt)} ngày ${dayMonth(target.startAt)}`,
+    appointmentId: target.id,
+    greeting: hello,
+    lead: `bạn đã hủy lịch ${hhmm(target.startAt)}, ${dayText(target.startAt)} ở ${shop}. Mời bạn đặt lịch khác khi cần.`,
+    rows: [
+      ['Dịch vụ', t.services],
+      ['Người làm', nameOf(absent)],
+      ...((target.depositVnd ?? 0n) > 0n
+        ? ([['Tiền cọc', 'Hoàn theo chính sách hủy của tiệm; tiệm sẽ liên hệ để hoàn tiền']] as [
+            string,
+            string,
+          ][])
+        : []),
+    ],
+    actions: [{ label: 'Đặt lịch khác', to: 'rebook' }],
+    notes: [phone ? `Cần hỗ trợ, hãy gọi ${phone}.` : 'Cần hỗ trợ, hãy gọi tiệm.'],
+  });
+
   const on = fixture.config?.notifications;
   return options.all || !on
     ? emails

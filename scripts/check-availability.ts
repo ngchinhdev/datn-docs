@@ -1218,8 +1218,10 @@ report(
       'desk-asked',
       'desk-moved',
       'desk-cancelled',
+      'customer-moved',
+      'customer-cancelled',
     ].every((id) => byId(id) !== undefined),
-    'Email: đủ mười một mẫu (mã, đã đặt, nhắc 24 giờ, nhắc 2 giờ, đã đổi, đã hủy, đã hoàn cọc, hỏi ý, và ba mẫu của lễ tân)',
+    'Email: đủ mười ba mẫu (mã, đã đặt, nhắc 24 giờ, nhắc 2 giờ, đã đổi, đã hủy, đã hoàn cọc, hỏi ý, ba mẫu của lễ tân và hai mẫu khách tự đổi, tự hủy)',
     emails.map((e) => e.id).join(' '),
   );
   const deskAsked = byId('desk-asked')!;
@@ -1231,10 +1233,17 @@ report(
     deskAsked.subject,
   );
   report(
-    [byId('desk-moved'), byId('desk-cancelled')].every(
+    [byId('desk-moved'), byId('desk-cancelled'), byId('customer-cancelled')].every(
       (email) => email !== undefined && !email.rows.some(([key]) => /lý do/i.test(key)),
     ),
-    'Email đã đổi giờ và đã hủy của lễ tân: không có dòng lý do hủy (BR-100.67)',
+    'Email đã đổi giờ và đã hủy của lễ tân, và email khách tự hủy: không có dòng lý do hủy (BR-100.67, BR-101.34)',
+  );
+  const customerCancelled = byId('customer-cancelled')!;
+  report(
+    customerCancelled.subject.startsWith('Bạn đã hủy lịch ') &&
+      customerCancelled.actions.map((action) => action.label).join('|') === 'Đặt lịch khác',
+    'Email khách tự hủy: "Bạn đã hủy lịch", mời đặt lịch khác (BR-101.34)',
+    customerCancelled.subject,
   );
   const booked = byId('booked')!;
   report(
