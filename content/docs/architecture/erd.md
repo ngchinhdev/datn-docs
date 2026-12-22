@@ -327,8 +327,8 @@ alter table appointment_items add constraint appointment_items_appointment_fk
 | `held` | `awaiting_deposit` | Khách xác nhận bằng mã (hay phiên khách) và lịch có cọc lớn hơn 0 (dịch vụ có cọc hay bắt buộc cọc sau K lần không đến, BR-102.12) | vẫn `hold`; **không gia hạn**: `hold_expires_at` giữ nguyên, 10 phút tính từ lúc chọn giờ (BR-29) |
 | `held` | `confirmed` | Xác thực OTP hoặc phiên khách, lịch không có cọc (BR-98.22) | `active`, `expires_at` rỗng |
 | `awaiting_deposit` | `confirmed` | Webhook báo đã nhận cọc, còn trong hạn giữ chỗ (BR-102.27) | `active`, `expires_at` rỗng |
-| `expired`, `cancelled` (do khách, trước khi trả), `awaiting_deposit` đã quá hạn mà job chưa dọn | `confirmed` | Tiền cọc về muộn mà mọi đặt chỗ cũ vẫn trống (exclusion constraint, BR-102.28) | `released` trở lại `active` |
-| `held`, `awaiting_deposit` | `expired` | Quá hạn giữ chỗ (job dọn hay lúc giữ chỗ mới, BR-97.6, BR-97.17). Tiền về muộn mà hết chỗ thì lịch ở lại `expired` và cọc được hoàn đủ (BR-102.29) | `released` |
+| `expired`, `awaiting_deposit` đã quá hạn mà job chưa dọn | `confirmed` | Tiền cọc về muộn mà mọi đặt chỗ cũ vẫn trống (exclusion constraint, BR-102.28) | `released` trở lại `active` |
+| `held`, `awaiting_deposit` | `expired` | Quá hạn giữ chỗ (job dọn hay lúc giữ chỗ mới, BR-97.6, BR-97.17). Tiền về muộn mà hết chỗ thì lịch ở lại `expired` và cọc được hoàn đủ (BR-102.29); lịch `cancelled` do khách hủy trước khi trả cũng ở lại `cancelled` và cọc được hoàn đủ, không xác nhận lại | `released` |
 | (mới) | `confirmed` | Lễ tân tạo tại quầy | `active` |
 | `confirmed` | `checked_in` | Lễ tân check-in (BR-100.47) | `active` |
 | `checked_in` | `confirmed` | Lễ tân bỏ check-in, trong 5 giây "Hoàn tác" hoặc về sau, khi chưa `in_service` (BR-100.48) | `active` |

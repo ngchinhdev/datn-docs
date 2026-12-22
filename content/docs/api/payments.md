@@ -51,7 +51,7 @@ Provider lạ ở `{provider}`: 404 `NOT_FOUND`. Thân sai schema: 400 `VALIDATI
 }
 ```
 
-`reason` là `service` (cọc của dịch vụ, BR-102.2) hoặc `no_show_policy` (bắt buộc cọc, BR-102.9). `holdExpiresAt` là hạn giữ chỗ đã chốt từ lúc chọn giờ, không đổi (BR-102.12).
+`reason` là `service` (cọc của dịch vụ, BR-102.2) hoặc `no_show_policy` (cọc bắt buộc đặt hay nâng số cọc của lịch, BR-102.9). `holdExpiresAt` là hạn giữ chỗ đã chốt từ lúc chọn giờ, không đổi (BR-102.12).
 
 **`outcome`** của #1, tính lúc đọc từ lịch, khoản `payments`, khoản `refunds` và `Clock.now()` (BR-102.19):
 
@@ -62,7 +62,7 @@ Provider lạ ở `{provider}`: 404 `NOT_FOUND`. Thân sai schema: 400 `VALIDATI
 | `confirmed` | Khoản `succeeded`, lịch đã xác nhận (`confirmed` hay trạng thái sau), `paid_at < hold_expires_at` | Đã nhận cọc đúng hạn |
 | `confirmed_late` | Như `confirmed` nhưng `paid_at ≥ hold_expires_at` | Tiền về sau khi hết giữ chỗ, giờ còn trống nên lịch vẫn xác nhận |
 | `refunded` | Khoản `succeeded` và có khoản hoàn `trigger = 'late_payment'` | Tiền về sau hạn, giờ đã có người đặt, cọc được hoàn đủ |
-| `cancelled` | Lịch `cancelled` | Lịch đã hủy (khách hủy, kể cả sau khi trả) |
+| `cancelled` | Lịch `cancelled` và không có khoản hoàn `late_payment` | Lịch đã hủy (khách hủy, kể cả sau khi trả); chưa nhận tiền thì MH-15 vẫn hỏi tiếp tới 30 phút sau `holdExpiresAt` |
 
 ## 1. Đọc trạng thái khoản cọc
 

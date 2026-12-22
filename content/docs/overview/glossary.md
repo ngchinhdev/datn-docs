@@ -72,7 +72,7 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Provider thanh toán | `PaymentProvider`, `MockPaymentProvider` | Interface `createPayment`, `verifyWebhook`, `refund`; bản chính là provider giả lập có chữ ký HMAC ([T-10](../decisions/t10-payment-provider.md)) |
 | Giả lập chuyển khoản | `PAYMENT_SIMULATOR` | Nút ở MH-15 làm provider gửi webhook ký HMAC qua hàng đợi; chỉ khi bật biến môi trường (BR-102.15) |
 | Webhook thanh toán | `POST /v1/payments/webhooks/{provider}` | Provider báo tiền đã về; idempotent: gửi lặp chỉ ghi nhận một lần (BR-21, BR-102.21 đến BR-102.25) |
-| Tiền về muộn | `confirmed_late`, `refunded` | Tiền cọc về sau `hold_expires_at`: vẫn xác nhận nếu đặt chỗ cũ còn trống, không thì hoàn đủ (BR-29, BR-102.28, BR-102.29) |
+| Tiền về muộn | `confirmed_late`, `refunded` | Tiền cọc về sau `hold_expires_at`: vẫn xác nhận nếu đặt chỗ cũ còn trống, không thì (hay khi khách đã tự hủy lịch) hoàn đủ (BR-29, BR-102.28, BR-102.29) |
 | Mức hoàn cọc | `refund_rules` | Ba bậc giờ và phần trăm hoàn khi khách hủy; chốt lên lịch lúc xác nhận (BR-23, BR-102.31, BR-102.32) |
 | Cọc đã trả | tổng `payments` `succeeded` của lịch | Phần cọc đã thật sự nhận; chỉ phần này được hoàn (BR-102.35) |
 | Khoản hoàn | `refunds` | Hoàn cọc tự động tạo ở `approved` rồi `done`, không qua quản lý duyệt (BR-102.36, BR-102.37) |
