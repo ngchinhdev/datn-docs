@@ -87,6 +87,7 @@ Chi tiết dịch vụ (đọc ở #8, trả về ở #7 và #9):
   "name": "Nhuộm tóc",
   "groupId": "0193…",
   "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+  "depositVnd": 100000,
   "bookableOnline": true,
   "archivedAt": null,
   "updatedAt": "2026-11-28T03:15:00.000Z",
@@ -121,7 +122,7 @@ Chi tiết dịch vụ (đọc ở #8, trả về ở #7 và #9):
 - `branches` là các chi nhánh đang dùng; `resourceTypeIds` là mọi loại (kể cả loại nhân viên) có ít nhất một tài nguyên đang dùng ở chi nhánh đó. Giao diện đối chiếu với đoạn của bản nháp để cảnh báo (BR-94.30).
 - `upcomingAppointments` là số lịch sắp tới dùng dịch vụ; **áp dụng khi có lịch hẹn**, trước đó luôn 0 (BR-94.31).
 - `levelSurcharges` chỉ gồm cấp có phụ thu khác 0 (BR-95.26). `levels` là mọi cấp của cơ sở. `staff` là mọi nhân viên đang nhận khách của cơ sở (mọi chi nhánh đang dùng), sắp theo chi nhánh rồi tên; `hasSkill` cho biết người đó có kỹ năng của dịch vụ (BR-95.25).
-- Giá không có trường `depositVnd`: đặt cọc làm ở giai đoạn 4.
+- `depositVnd` là cọc của cả dịch vụ, `null` khi không cần cọc (BR-102.1). Danh sách (một dòng của danh sách dịch vụ) không có trường này.
 - Tiền là số nguyên VND, tối đa 100.000.000, nên nằm trong dải số an toàn của JSON.
 
 ## 1. Danh sách nhóm dịch vụ
@@ -245,6 +246,7 @@ Một lần lưu cả thông tin chung, "Nhận đặt online", biến thể, đ
 | `name` | string, 1 đến 80 | Có | |
 | `groupId` | uuid hoặc `null` | Có | Đổi nhóm thì dịch vụ xếp cuối nhóm mới (BR-94.11) |
 | `description` | string, 0 đến 500 | Có | Chuỗi rỗng được |
+| `depositVnd` | integer hoặc `null` | Có | `null` là không cần cọc. Số thì từ 1.000 đến 100.000.000, bội của 1.000 (BR-102.1). Không vào nhật ký `service.price_changed` |
 | `bookableOnline` | boolean | Có | |
 | `variants` | mảng, 1 đến 10 | Có | Thứ tự trong mảng là thứ tự biến thể (BR-94.20) |
 | `variants[].id` | uuid | Không | Có thì là biến thể đang dùng của dịch vụ này; không có thì tạo biến thể mới |
@@ -274,6 +276,7 @@ Xử lý, sau các bước chung:
    | `field` | `code` | Khi |
    |---|---|---|
    | `name`, `description` | `REQUIRED`, `TOO_LONG` | Rỗng, hoặc quá dài |
+   | `depositVnd` | `REQUIRED`, `OUT_OF_RANGE`, `INVALID_VALUE` | Thiếu trường (gửi `null` để bỏ cọc); số ngoài 1.000 đến 100.000.000 (kể cả 0); không là số nguyên hay không là bội của 1.000 |
    | `variants` | `INVALID_VALUE` | Không có biến thể nào, hoặc hơn 10 |
    | `variants.{i}.name` | `REQUIRED`, `TOO_LONG`, `INVALID_VALUE` | Rỗng, quá dài, hoặc trùng một biến thể đứng trước nó trong mảng |
    | `variants.{i}.shortName` | `REQUIRED`, `TOO_LONG` | Rỗng, hoặc quá 20 ký tự |
@@ -292,7 +295,7 @@ Xử lý, sau các bước chung:
 4. Các luật cần biết loại nhân viên, báo **400** `VALIDATION_FAILED`: mọi đoạn Làm phải chiếm loại nhân viên, đoạn Chờ không chiếm loại nhân viên và phải chiếm ít nhất một loại khác (BR-94.26) báo ở `…segments.{j}.resourceTypeIds`; `…cleanups.{k}.resourceTypeId` là loại nhân viên hoặc không đoạn nào của biến thể chiếm (BR-94.28).
 5. Tên trùng dịch vụ đang dùng khác: **409** `NAME_TAKEN`.
 6. Ghi theo thứ tự, trong transaction đã khóa ở bước 2:
-   1. Cập nhật `name`, `description`, `bookable_online`, `updated_at`; nếu `groupId` đổi thì `sort` bằng lớn nhất của nhóm mới cộng 1.
+   1. Cập nhật `name`, `description`, `deposit_vnd`, `bookable_online`, `updated_at`; nếu `groupId` đổi thì `sort` bằng lớn nhất của nhóm mới cộng 1.
    2. Biến thể đang dùng không có trong `variants` thì đặt `archived_at` bằng `Clock.now()` (BR-94.21). Làm bước này trước khi ghi biến thể khác, để tên của biến thể vừa ẩn dùng lại được trong cùng lần lưu (BR-94.18).
    3. Biến thể có `id`: cập nhật `name`, `short_name`, `price_vnd`, `sort`; tên đổi chỗ giữa hai biến thể được giữ (A thành B, B thành A) thì mỗi biến thể lấy tạm id của nó làm tên trước, để chỉ mục duy nhất không thấy hai tên trùng. Biến thể không có `id`: tạo mới.
    4. Với mỗi biến thể: thay toàn bộ đoạn và loại tài nguyên mỗi đoạn, thay toàn bộ dọn dẹp, thay các dòng `service_prices` của chi nhánh đang dùng, và nếu gửi `levelSurcharges` thì thay các dòng `service_level_surcharges`. Dòng giá của chi nhánh đã ngừng dùng không bị chạm tới (BR-94.29).

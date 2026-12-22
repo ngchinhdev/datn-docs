@@ -9,7 +9,8 @@ description: Chủ cơ sở quản lý nhóm dịch vụ, dịch vụ, biến th
 |---|---|
 | Danh sách, thêm, sửa, ngừng dùng, dùng lại dịch vụ (MH-44, MH-45) | Phụ thu theo cấp nhân viên (BR-56, BR-95.26), cấp nhân viên: [Nhân sự](./staff.md) |
 | Nhóm dịch vụ: thêm, đổi tên, xóa, đổi thứ tự (MH-44) | "Ai làm được" (BR-03, `staff_skills`, BR-95.25) và cột "Người làm" (BR-95.40): [Nhân sự](./staff.md) |
-| Biến thể: 1 đến 10 mỗi dịch vụ, tên, giá gốc, thứ tự, xóa (BR-13, BR-55) | Đặt cọc khi đặt online (BR-29): giai đoạn 4 |
+| Biến thể: 1 đến 10 mỗi dịch vụ, tên, giá gốc, thứ tự, xóa (BR-13, BR-55) | Cách cọc được chốt, trả và hoàn (BR-29, BR-10, BR-23): [Đặt cọc và hoàn cọc](./deposit.md) |
+| Cọc của dịch vụ: một ô "Đặt cọc khi đặt online" cho cả dịch vụ, rỗng là không cọc (BR-102.1) | |
 | Đoạn Chuẩn bị, Làm, Chờ và loại tài nguyên mỗi đoạn chiếm (BR-50, BR-51) | Loại tài nguyên và tài nguyên: [Chi nhánh và tài nguyên](./branch-settings.md) |
 | Dọn dẹp theo loại tài nguyên (BR-52) | Lễ tân và khách đọc dịch vụ: API đặt lịch, giai đoạn 3 |
 | Giá riêng của từng chi nhánh (BR-02) | Tính giờ trống từ các đoạn: [Thuật toán giờ trống](../architecture/availability-algorithm.md) |
@@ -21,7 +22,6 @@ description: Chủ cơ sở quản lý nhóm dịch vụ, dịch vụ, biến th
 
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
-| Đặt cọc khi đặt online (BR-29) | Cột `services.deposit_vnd` có sẵn; API chưa nhận và chưa trả trường này | Giai đoạn 4 |
 | Số lịch sắp tới dùng dịch vụ, lịch đã đặt giữ nguyên khi sửa hay ngừng dùng (BR-12, BR-59) | Cần lịch hẹn. Hành vi mô tả ở dưới, đánh dấu **áp dụng khi có lịch hẹn** | Lõi đặt lịch, giai đoạn 3 |
 | Lễ tân, khách, chatbot đọc dịch vụ | Qua endpoint của tính năng dùng nó; nhóm endpoint này giữ chỉ chủ cơ sở (BR-94.1) | API đặt lịch, giai đoạn 3 |
 

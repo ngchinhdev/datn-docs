@@ -22,7 +22,7 @@ Mock có thêm phần chưa thuộc bước này, giữ để duyệt luồng; w
 | Phần | Ở mock | Ở web |
 |---|---|---|
 | Phụ thu theo cấp (BR-56), "Ai làm được" (BR-03), cột "Người làm" ở danh sách, số người ở dòng dưới tiêu đề | Có; đặc tả ở [Nhân sự](./staff.md#mh-44-và-mh-45-phần-của-nhân-sự) | Làm cùng Nhân sự |
-| "Đặt cọc khi đặt online" (BR-29) | Có | Giai đoạn 4; API chưa trả trường này |
+| "Đặt cọc khi đặt online" (BR-29, BR-102.1) | Có | Có, ô số của mục 9, lưu cùng cả biểu mẫu qua `depositVnd` của #9 |
 | "Xem như khách" | Có | Khi có trang khách, giai đoạn 3 |
 | "{n} lịch đã đặt giữ thời gian và giá cũ", ô "Lịch sắp tới dùng biến thể" | Có, đếm từ dữ liệu mẫu | **Áp dụng khi có lịch hẹn** |
 
@@ -119,7 +119,7 @@ Một biểu mẫu, một thanh lưu cho cả dịch vụ (BR-94.16). Máy tính
 | 6 | Tên dịch vụ | Ô nhập | Có | Tên hiện tại | Tối đa 80 ký tự |
 | 7 | Nhóm | Ô chọn | | Nhóm hiện tại | "Không nhóm" và các nhóm. Gợi ý "Đổi nhóm thì dịch vụ đứng cuối nhóm mới." |
 | 8 | Mô tả cho khách | Vùng nhập | Không | Mô tả hiện tại | Tối đa 500 ký tự; từ 450 ký tự hiện bộ đếm "{n}/500" |
-| 9 | Đặt cọc khi đặt online | Ô nhập số, hậu tố ₫ | Không | | Chỉ ở mock |
+| 9 | Đặt cọc khi đặt online | Ô nhập số, hậu tố ₫ | Không | Trống | Một số cho cả dịch vụ (mọi biến thể); trống là không cần cọc. Gợi ý trong ô "Không cọc"; dòng chú "Khách trả cọc khi đặt online; cọc của mỗi biến thể không vượt giá của nó. Cọc đã chốt cho lịch đặt trước không đổi." Hiện `150.000`; từ 1.000 đến 100.000.000, bội của 1.000 (BR-102.1). Lỗi dưới ô: "Nhập cọc từ 1.000 đến 100.000.000 ₫, bội của 1.000, hoặc để trống." (`depositVnd` của #9: `OUT_OF_RANGE`, `INVALID_VALUE`). Không có trong hộp "Thêm dịch vụ". Dịch vụ đã ngừng dùng: ô bị khóa như mọi ô |
 | | **Thẻ "Biến thể"** | | | | |
 | 10 | Thêm biến thể | Nút nhỏ | | | Khóa khi đã có 10 biến thể, kèm gợi ý "Tối đa 10 biến thể." |
 | 11 | Cảnh báo thiếu tài nguyên | `Banner` loại warning | | Ẩn | Hiện khi có chi nhánh thiếu loại tài nguyên mà một biến thể cần (BR-94.30), mỗi dòng "Chi nhánh {X} không có {Y}, biến thể {Z} không đặt được ở đó." ({Y} nối nhiều loại bằng dấu phẩy) và link "Mở Tài nguyên" tới MH-46. Vẫn lưu được |

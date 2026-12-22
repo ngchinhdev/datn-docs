@@ -63,6 +63,19 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Lần đổi miễn hạn | `exempt` | Lần khách đổi giờ khi lịch có câu hỏi đổi người còn hạn trả lời: không áp X, không tính N, xếp lại với người khách đã chọn ban đầu (BR-101.39) |
 | Đã chọn lại giờ | `appointment_questions.status = 'rescheduled'` | Câu hỏi đổi người đóng vì khách tự chọn giờ mới ở MH-18 (BR-101.40) |
 | Job không đến | `no-show-sweep` | Job mỗi phút đánh dấu "không đến" lịch `confirmed` quá giờ hẹn M phút (BR-101.49) |
+| Cọc của dịch vụ | `services.deposit_vnd`, `depositVnd` | Số tiền cọc chủ cơ sở đặt cho cả dịch vụ; rỗng là không cần cọc (BR-29, BR-102.1) |
+| Cọc của lịch | `appointments.deposit_vnd` | Tổng cọc các mục, chốt lúc giữ chỗ cùng giá (BR-38, BR-102.3) |
+| Bắt buộc cọc | `deposit_after_no_shows` (K), `forced_deposit_vnd` | Khách có từ K lần không đến trong 6 tháng thì lần đặt sau phải có cọc; đếm lúc xác nhận, không lưu cờ (BR-10, BR-102.6) |
+| Chờ cọc | `awaiting_deposit` | Lịch đã xác nhận mã, chờ tiền cọc trong thời gian giữ chỗ (BR-102.12) |
+| Khoản thanh toán cọc | `payments` (`purpose = 'deposit'`) | Một khoản cho mỗi lịch có cọc; `pending`, rồi `succeeded` khi webhook về (BR-102.13) |
+| Mã chuyển khoản | `payments.provider_ref`, `transferContent` | Mã 5 ký tự khách ghi vào nội dung chuyển khoản, ví dụ "SP 7K2Q9" (BR-102.14) |
+| Provider thanh toán | `PaymentProvider`, `MockPaymentProvider` | Interface `createPayment`, `verifyWebhook`, `refund`; bản chính là provider giả lập có chữ ký HMAC ([T-10](../decisions/t10-payment-provider.md)) |
+| Giả lập chuyển khoản | `PAYMENT_SIMULATOR` | Nút ở MH-15 làm provider gửi webhook ký HMAC qua hàng đợi; chỉ khi bật biến môi trường (BR-102.15) |
+| Webhook thanh toán | `POST /v1/payments/webhooks/{provider}` | Provider báo tiền đã về; idempotent: gửi lặp chỉ ghi nhận một lần (BR-21, BR-102.21 đến BR-102.25) |
+| Tiền về muộn | `confirmed_late`, `refunded` | Tiền cọc về sau `hold_expires_at`: vẫn xác nhận nếu đặt chỗ cũ còn trống, không thì (hay khi khách đã tự hủy lịch) hoàn đủ (BR-29, BR-102.28, BR-102.29) |
+| Mức hoàn cọc | `refund_rules` | Ba bậc giờ và phần trăm hoàn khi khách hủy; chốt lên lịch lúc xác nhận (BR-23, BR-102.31, BR-102.32) |
+| Cọc đã trả | tổng `payments` `succeeded` của lịch | Phần cọc đã thật sự nhận; chỉ phần này được hoàn (BR-102.35) |
+| Khoản hoàn | `refunds` | Hoàn cọc tự động tạo ở `approved` rồi `done`, không qua quản lý duyệt (BR-102.36, BR-102.37) |
 | Mục lịch hẹn | `appointmentItem` | Một dịch vụ cho một người trong lịch hẹn: người đặt, hoặc người đi cùng khi đặt nhóm (BR-19) |
 | Đặt chỗ tài nguyên | `resourceBooking` | Một đoạn chiếm dụng cụ thể trên một tài nguyên cụ thể; bảng có exclusion constraint |
 | Hóa đơn | `invoice` | Tạo khi lịch hoàn thành hoặc lễ tân bán lẻ |

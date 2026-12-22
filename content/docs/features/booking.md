@@ -12,12 +12,12 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 | Tìm giờ cho một mục, chuỗi dịch vụ, nhóm cùng giờ, gợi ý giờ lệch nhau (BR-18, BR-19) | Bước chọn thợ (BR-14), giờ sớm nhất của từng người (BR-15): [Danh mục công khai](./booking-confirm.md#danh-mục-công-khai-br-981-đến-br-989) |
 | Giữ chỗ 10 phút, chốt giá lúc giữ (BR-07, BR-56), trả giữ chỗ, job dọn | Xác nhận bằng mã email, bảng `customers` (BR-16, BR-17): [Xác nhận lịch](./booking-confirm.md) |
 | Chống trùng khi đặt đồng thời, gợi ý 3 giờ gần nhất (BR-01, BT2, E2) | Lễ tân tạo lịch tại quầy (BR-30): lịch lễ tân |
+| Chốt cọc lên lịch lúc giữ chỗ cùng giá (BR-102.3) | Trạng thái `awaiting_deposit`, trả cọc, giữ chỗ không gia hạn (BR-29): [Đặt cọc và hoàn cọc](./deposit.md) |
 
 ## Để sau
 
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
-| Trạng thái `awaiting_deposit`, gia hạn giữ chỗ khi trả cọc (BR-29) | Cần thanh toán | Đặt cọc, giai đoạn 4 |
 | Màn sửa bước lưới của chi nhánh (BR-58) | Chưa có màn Chính sách; chi nhánh dùng mặc định 15 phút | Chính sách đặt lịch |
 | Màn sửa chính sách đặt lịch (BR-06, BR-07) | Như trên; cơ sở dùng giá trị mặc định | Chính sách đặt lịch |
 
@@ -62,14 +62,14 @@ description: Trang khách tìm giờ trống của một chi nhánh trong một 
 | Mã | Quy tắc |
 |---|---|
 | BR-97.9 | Tạo giữ chỗ là một transaction: (1) trả giữ chỗ cũ của cùng trình duyệt (BR-97.11); (2) dựng đầu vào như BR-97.4 đến BR-97.6 rồi kiểm lại giờ khách chọn bằng lõi; (3) trả các giữ chỗ đã quá hạn trên những tài nguyên sắp dùng; (4) ghi lịch hẹn, các mục và các đặt chỗ tài nguyên. Giờ khách chọn phải nằm trên lưới (BR-58) và, ở chế độ `staggered`, các giờ cách nhau không quá 60 phút (BR-19); không thì 400 `VALIDATION_FAILED`. Kiểm lại thấy giờ không còn đặt được: 409 `SLOT_UNAVAILABLE` |
-| BR-97.10 | Lịch hẹn ghi `status = 'held'`, `channel = 'online'`, `mode` là chế độ của yêu cầu (để xác nhận biết có người đi cùng hay không, BR-98.19), chưa có khách, `starts_at` là giờ bắt đầu sớm nhất của các mục, `ends_at` là giờ xong muộn nhất (BR-51), `hold_expires_at = now + hold_minutes`. Mỗi mục ghi vị trí, biến thể, người được xếp, `staff_choice` (`chosen` khi khách chọn người, `any` khi "Bất kỳ ai"), giá và giờ khách thấy. Mỗi đoạn của mục ghi một `resource_bookings` trên từng tài nguyên đoạn đó chiếm, `kind` theo loại đoạn; mỗi dọn dẹp ghi một dòng `kind = 'cleanup'` (BR-52). Mọi dòng có `status = 'hold'` và `expires_at = hold_expires_at` |
+| BR-97.10 | Lịch hẹn ghi `status = 'held'`, `channel = 'online'`, `mode` là chế độ của yêu cầu (để xác nhận biết có người đi cùng hay không, BR-98.19), chưa có khách, `starts_at` là giờ bắt đầu sớm nhất của các mục, `ends_at` là giờ xong muộn nhất (BR-51), `hold_expires_at = now + hold_minutes`. Mỗi mục ghi vị trí, biến thể, người được xếp, `staff_choice` (`chosen` khi khách chọn người, `any` khi "Bất kỳ ai"), giá và giờ khách thấy. `deposit_vnd` của lịch là tổng cọc các mục (số nhỏ hơn trong cọc của dịch vụ và giá chốt của mục), chốt cùng lúc với giá; rỗng khi tổng bằng 0 (BR-102.2, BR-102.3). Mỗi đoạn của mục ghi một `resource_bookings` trên từng tài nguyên đoạn đó chiếm, `kind` theo loại đoạn; mỗi dọn dẹp ghi một dòng `kind = 'cleanup'` (BR-52). Mọi dòng có `status = 'hold'` và `expires_at = hold_expires_at` |
 | BR-97.11 | Mỗi trình duyệt có tối đa một giữ chỗ ([T-23](../decisions/t23-customer-site-api.md)). Cookie trỏ tới một giữ chỗ còn hạn thì bước (1) chuyển lịch hẹn đó sang `cancelled` (`cancelled_by = 'customer'`) và các đặt chỗ của nó sang `released`. Transaction thất bại thì giữ chỗ cũ còn nguyên |
 | BR-97.12 | Exclusion constraint chặn bước (4) (BR-01, hai khách cùng giữ một giờ): transaction hủy cả, trả 409 `SLOT_TAKEN` |
 | BR-97.13 | 409 `SLOT_UNAVAILABLE` và `SLOT_TAKEN` kèm `suggestions`: tối đa 3 giờ của cùng ngày, cùng chế độ, gần giờ khách chọn nhất, tính lại sau khi transaction kết thúc. Gần nhất theo khoảng cách tới giờ khách chọn, cách đều thì giờ sớm hơn trước. Chế độ `group` không còn giờ chung thì lấy từ gợi ý giờ lệch nhau, và `staggered` cũng vậy; khi đó khoảng cách tính theo giờ bắt đầu sớm nhất của gợi ý |
 | BR-97.14 | Giá của mục chốt lúc giữ chỗ (BR-12): giá của chi nhánh, không có thì giá gốc của biến thể, cộng phụ thu theo cấp (BR-56). Khách chọn người thì lấy cấp của người đó. "Bất kỳ ai" thì lấy cấp thấp nhất trong số nhân viên của chi nhánh đang nhận khách, nhận đặt online và có kỹ năng làm dịch vụ, dù hệ thống xếp ai. Cấp không có phụ thu thì phụ thu bằng 0 |
 | BR-97.15 | Tạo giữ chỗ thành công thì đặt cookie `__Host-sapio_hold` với token mới, `Max-Age` bằng `hold_minutes` phút. DB chỉ lưu SHA-256 của token ở `appointments.hold_token_hash` |
 | BR-97.16 | Xem giữ chỗ hiện tại: cookie trỏ tới lịch hẹn `held` có `hold_expires_at > now` thì trả lịch hẹn đó; không có cookie, cookie lạ, đã hết hạn hoặc đã trả: 404 `HOLD_NOT_FOUND`. Trả giữ chỗ hiện tại: chuyển như BR-97.11 nếu còn hạn, xóa cookie, luôn trả 204 |
-| BR-97.17 | Giữ chỗ hết hạn được trả lại theo hai đường, không đường nào xóa dòng: bước (3) của BR-97.9, và một job chạy mỗi phút chuyển mọi lịch hẹn `held` có `hold_expires_at ≤ now` sang `expired` cùng các đặt chỗ `hold` của chúng sang `released` (BR-07) |
+| BR-97.17 | Giữ chỗ hết hạn được trả lại theo hai đường, không đường nào xóa dòng: bước (3) của BR-97.9, và một job chạy mỗi phút chuyển mọi lịch hẹn `held` hay `awaiting_deposit` có `hold_expires_at ≤ now` sang `expired` cùng các đặt chỗ `hold` của chúng sang `released` (BR-07) |
 
 ### Giới hạn và lưới (BR-97.18, BR-97.19)
 

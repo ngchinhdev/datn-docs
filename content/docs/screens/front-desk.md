@@ -43,7 +43,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 |---|---|---|---|
 | Bảng chi tiết: nút | "Hoàn thành và thu tiền", "Thêm dịch vụ"; dòng "Hoa hồng Mai" | Không có ba mục này | Thu tiền thuộc MH-29, thêm dịch vụ và hoa hồng ở "Để sau" |
 | Bảng chi tiết: khách | "khách lần thứ 6", "thợ quen Mai" | Tên, số điện thoại, nhãn "Khách lẻ" khi không có hồ sơ | Chưa có thống kê lịch sử khách ở bước này |
-| Bảng chi tiết: tiền | "Đã cọc", "Còn phải thu" | Tổng tiền; "Đã cọc {tiền}" chỉ khi lịch có cọc | Thu tiền ở giai đoạn 4 |
+| Bảng chi tiết: tiền | "Đã cọc", "Còn phải thu" | Tổng tiền; "Đã cọc {tiền}" chỉ khi cọc đã trả, "Chờ cọc {tiền}" khi lịch `awaiting_deposit` | Thu tiền ở giai đoạn 4 |
 | Điện thoại: bố cục | Nút "Danh sách \| Lịch", thẻ "Tiếp theo của Mai" kèm "Check-in" | Lưới một nhân viên, tab nhân viên và thẻ "Tiếp theo của {Tên}" (khách chưa đến gần nhất của người đang xem, hôm nay, kiểu Nhân viên); thẻ là một nút mở MH-28, không có "Check-in" và không có nút "Danh sách \| Lịch" | "Check-in" làm ở MH-28; danh sách đầy đủ thuộc "Hôm nay" (MH-25) |
 | Kiểu Tài nguyên | Dòng "Lúc 10:20 còn trống: Ghế 2, Giường gội 1" | Không có dòng này; chip lọc theo loại tài nguyên có | Dòng đó cần giờ chọn; không có trong phạm vi |
 | Tạo lịch: dịch vụ | Một dịch vụ | 1 đến 4 dịch vụ làm nối tiếp (BR-18, BR-100.17) | Chuỗi dịch vụ |
@@ -108,7 +108,7 @@ Dùng chung cho MH-24 (cột phải từ 1280px, ngăn trượt dưới 1280px) 
 | 1 | Đầu | "{HH:mm}–{HH:mm} · {Người}" (nhiều người: "{Người 1}, {Người 2}"); badge trạng thái ("Đã xác nhận", "Đã check-in lúc {HH:mm}", "Đang giữ chỗ", "Hoàn thành", "Không đến", "Đã hủy") và ngày "{Thứ dd/mm}" |
 | 2 | Khách | Tên; số điện thoại là liên kết `tel:`; "Khách lẻ" không có số. Lịch `held` chưa xác nhận: "Khách đang đặt online" |
 | 3 | Dịch vụ | Mỗi mục: "{Dịch vụ} · {Biến thể}", giá, nhãn "Bất kỳ ai" hoặc "Chọn đích danh {Tên}"; các đoạn "{HH:mm}–{HH:mm} {Người}, {Ghế} · {Chuẩn bị \| Làm \| Chờ \| Dọn dẹp}" |
-| 4 | Tiền | "Tổng {tiền}"; "Đã cọc {tiền}" khi `depositVnd` có giá trị |
+| 4 | Tiền | "Tổng {tiền}"; "Đã cọc {tiền}" khi `depositPaidVnd` lớn hơn 0; "Chờ cọc {tiền}" (`depositVnd`) khi lịch `awaiting_deposit` |
 | 5 | Kênh | "Đặt qua {Trang đặt lịch \| Tại quầy \| Điện thoại \| Trợ lý đặt lịch}" |
 | 6 | Ghi chú nội bộ | Chữ của `note`; không có thì ẩn mục. Nhãn "Ghi chú nội bộ" (BR-62) |
 | 7 | Câu hỏi đổi người | Khối nổi khi có `question`, theo bảng bên dưới |
@@ -139,7 +139,7 @@ Hộp thoại:
 | Hộp | Nội dung | Nút |
 |---|---|---|
 | Không đến | "Đánh dấu {khách} không đến?" "Lịch {HH:mm} với {Người}. Không hoàn tác được." | "Đánh dấu không đến" (danger), "Đóng" |
-| Hủy lịch | "Hủy lịch {HH:mm} của {khách}?" "Cơ sở hủy nên hoàn cọc 100%: {tiền} (BR-24)." (có cọc) hoặc "Lịch này không có tiền cọc." Ô "Lý do hủy" bắt buộc, tối đa 200 ký tự, lỗi "Nhập lý do hủy.", chữ phụ "Chỉ nhân viên thấy lý do." Khách có email: "Khách sẽ nhận email báo hủy." | "Hủy lịch" (danger), "Đóng" |
+| Hủy lịch | "Hủy lịch {HH:mm} của {khách}?" "Cơ sở hủy nên hoàn 100% cọc đã trả: {tiền} (BR-24)." (cọc đã trả lớn hơn 0) hoặc "Lịch này chưa có cọc đã trả." Ô "Lý do hủy" bắt buộc, tối đa 200 ký tự, lỗi "Nhập lý do hủy.", chữ phụ "Chỉ nhân viên thấy lý do." Khách có email: "Khách sẽ nhận email báo hủy." | "Hủy lịch" (danger), "Đóng" |
 | Ghi nhận khách đồng ý | "Ghi nhận {khách} đồng ý?" Ô "Ghi chú" bắt buộc, tối đa 200 ký tự, gợi ý "Ví dụ: khách đồng ý qua điện thoại lúc 10:15", lỗi "Nhập ghi chú để ghi lại cuộc gọi." | "Ghi nhận", "Đóng" |
 
 ### Trạng thái của MH-24

@@ -25,8 +25,6 @@ Mỗi thao tác dưới đây có mã riêng. Tính năng nào làm sau thì ghi
 | `customers.exported` | Xuất danh sách khách | Khách hàng (MH-32), giai đoạn 3 |
 | `commission_rule.saved` | Thêm, sửa quy tắc hoa hồng (BR-41) | Hoa hồng (MH-56), giai đoạn 5 |
 | `commission_period.closed` | Chốt kỳ hoa hồng (BR-42) | Hoa hồng (MH-56), giai đoạn 5 |
-| `deposit.required_enabled` | **Hệ thống** bật bắt buộc đặt cọc cho một khách sau K lần không đến (BR-10) | Đặt cọc, giai đoạn 4 |
-| `deposit.auto_refunded` | **Hệ thống** tự hoàn cọc khi giờ đã có người đặt (BR-29) | Đặt cọc, giai đoạn 4 |
 
 ## Khái niệm
 
@@ -61,7 +59,8 @@ Mã ghi ngay:
 | `service.price_changed` | `PUT` dịch vụ ([Dịch vụ #9](../api/services.md#9-lưu-cả-dịch-vụ)) làm đổi một trường quyết định giá | Chủ cơ sở | `service`, tên dịch vụ lúc lưu | `variants`: mỗi biến thể có trường giá đổi, dạng trước → sau |
 | `leave.approved` | Duyệt đơn nghỉ ([Nghỉ phép #11](../api/leave.md#11-duyệt)), cùng transaction với việc áp các cách xử lý (BR-99.37) | Người duyệt (chủ cơ sở, quản lý) | `leave_request`, tên hiển thị của người nghỉ | `staffName`, `firstDate`, `lastDate`, `from`, `to` (rỗng là cả ngày), `swapped`, `moved`, `cancelled` |
 | `leave.rejected` | Từ chối đơn nghỉ ([Nghỉ phép #12](../api/leave.md#12-từ-chối), BR-99.34) | Người từ chối | `leave_request`, tên hiển thị của người nghỉ | `staffName`, `firstDate`, `lastDate`, `from`, `to`, `reason` |
-| `policy.updated` | `PUT` chính sách đặt lịch ([Khách tự đổi, hủy và không đến #10](../api/customer-changes.md#10-sửa-chính-sách-đặt-lịch)) làm đổi ít nhất một trường (BR-101.45) | Chủ cơ sở | `booking_policies`, "Chính sách đặt lịch" | Mỗi trường đổi dạng trước → sau: `minLeadMinutes`, `maxDaysAhead`, `changeCutoffMinutes`, `maxReschedules`, `noShowAfterMinutes` |
+| `policy.updated` | `PUT` chính sách đặt lịch ([Khách tự đổi, hủy và không đến #10](../api/customer-changes.md#10-sửa-chính-sách-đặt-lịch)) làm đổi ít nhất một trường (BR-101.45) | Chủ cơ sở | `booking_policies`, "Chính sách đặt lịch" | Mỗi trường đổi dạng trước → sau: `minLeadMinutes`, `maxDaysAhead`, `changeCutoffMinutes`, `maxReschedules`, `noShowAfterMinutes`, `depositAfterNoShows`, `forcedDepositVnd`, `refundRules` |
+| `deposit.refunded` | Tạo khoản hoàn cọc tự động: khách hủy, cơ sở hủy, hoặc tiền cọc về muộn mà hết chỗ ([Đặt cọc và hoàn cọc](./deposit.md), BR-102.36, BR-102.43), cùng transaction với việc đó | Người hủy khi là nhân sự (lễ tân, người duyệt nghỉ phép); **Hệ thống** khi khách tự hủy hay hoàn muộn | `appointment`, "{HH:mm dd/MM} · {khách}" | `amountVnd`, `percent`, `trigger` (`customer_cancel`, `tenant_cancel`, `late_payment`) |
 
 **Trường quyết định giá.** Giá khách trả của một biến thể là giá gốc, hoặc giá riêng của chi nhánh nếu có, cộng phụ thu theo cấp của người làm (BR-95.27). Vì vậy `service.price_changed` ghi khi đổi một trong ba trường:
 
@@ -178,7 +177,8 @@ Nhãn và ví dụ câu "Chi tiết":
 | `service.price_changed` | Đổi giá dịch vụ | `Tóc ngắn: giá 500.000 ₫ → 520.000 ₫; Tóc Mây Quận 7: chưa đặt → 540.000 ₫; phụ thu Thợ chính: 50.000 ₫ → 60.000 ₫` (nhiều biến thể ngăn nhau bằng `. `) |
 | `leave.approved` | Duyệt đơn nghỉ | `Lan · Thứ Ba 10/11, cả ngày · đổi người 2, dời giờ 1, hủy 1` ([câu đầy đủ](./leave.md#nhật-ký-br-9937)) |
 | `leave.rejected` | Từ chối đơn nghỉ | `Hùng · Thứ Bảy 14/11, 14:00–17:00 · Lý do: Cuối tuần đông khách` |
-| `policy.updated` | Sửa chính sách đặt lịch | `Tự đổi, hủy trước: 24 giờ → 12 giờ; Không đến sau: 15 phút → 30 phút` (nhãn: "Đặt trước ít nhất" giờ, "Đặt xa nhất" ngày, "Tự đổi, hủy trước" giờ, "Tự đổi tối đa" lần, "Không đến sau" phút; theo thứ tự đó, ngăn nhau bằng `; `; `data` lưu phút, câu hiển thị đổi "Đặt trước ít nhất" và "Tự đổi, hủy trước" sang giờ) |
+| `deposit.refunded` | Hoàn cọc | `Chị Quyên · Thứ Năm 12/11, 14:00 · Hoàn 50.000 ₫ (50%) · Khách hủy` (hậu tố theo `trigger`: "Khách hủy", "Cơ sở hủy", "Tiền về muộn, hết chỗ") |
+| `policy.updated` | Sửa chính sách đặt lịch | `Tự đổi, hủy trước: 24 giờ → 12 giờ; Không đến sau: 15 phút → 30 phút` (nhãn: "Đặt trước ít nhất" giờ, "Đặt xa nhất" ngày, "Tự đổi, hủy trước" giờ, "Tự đổi tối đa" lần, "Không đến sau" phút, "Bắt buộc cọc sau" lần, "Cọc bắt buộc" tiền, "Hoàn cọc" ba bậc viết `24 giờ 100% · 4 giờ 50% · dưới 4 giờ 0%`; theo thứ tự đó, ngăn nhau bằng `; `; `data` lưu phút, câu hiển thị đổi "Đặt trước ít nhất" và "Tự đổi, hủy trước" sang giờ) |
 
 Tiền viết `520.000 ₫`; "không đặt" viết "chưa đặt" khi là giá trước, "bỏ" khi là giá sau; vai trò viết "Chủ cơ sở", "Quản lý", "Lễ tân", "Kỹ thuật viên". Phạm vi rỗng viết "mọi chi nhánh" ở câu của lời mời và của việc gỡ, và "Mọi chi nhánh" sau "Chi nhánh:" của `member.updated`; chi nhánh có cột lịch viết `Chi nhánh có cột lịch: Tóc Mây Quận 3 → Tóc Mây Quận 7`. Câu của `member.updated` nối các trường đổi bằng `; ` theo thứ tự vai trò, chi nhánh, chi nhánh có cột lịch, cấp.
 

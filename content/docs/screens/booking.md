@@ -30,8 +30,8 @@ Nghiệp vụ: [Danh mục công khai, xác nhận lịch và hồ sơ khách](.
 | Mã xác nhận | Mã cố định `482193`, không gửi gì | #8 gửi email thật; ô mã ở bước Thông tin, mã được kiểm khi bấm "Xác nhận đặt lịch" (#9) |
 | Khách đã có phiên | `useCustomerSession` | #10 và cookie `__Host-sapio_customer` |
 | Dùng thử (BR-81) | Banner "Cơ sở chưa nhận đặt lịch online" trên chính `/book`, ai cũng thấy | Tên miền con chỉ hiện trang "chưa nhận đặt lịch online"; xem thử ở `/app/{slug}/preview` ([Dùng thử](#dùng-thử-br-81)) |
-| Trả cọc MH-15 (`/book/pay`), dịch vụ có cọc | Có | Không có: chưa có API cọc (BR-29), #6 không trả giá cọc |
-| Dòng "cọc {số tiền}" ở giỏ, tóm tắt và thanh dưới | Có | Không có, cùng lý do |
+| Trả cọc MH-15 (`/book/pay`), dịch vụ có cọc | Có | Có, ở [Trả tiền cọc](./deposit.md); #9 trả `deposit` thì chuyển tới đó (BR-102.12) |
+| Dòng "cọc {số tiền}" ở giỏ, tóm tắt và thanh dưới | Có | Có, từ `depositVnd` của #6 và #2 ([Cọc ở MH-12](#cọc-ở-mh-12-br-1024)) |
 | Đăng nhập khách MH-16, Lịch của tôi MH-17, chi tiết lịch MH-18 | Có | Có, ở [Khách đăng nhập, lịch của tôi, chính sách](./customer-changes.md). Thanh đầu của MH-11 và MH-12 có "Đăng nhập" khi chưa có phiên khách, "Lịch của tôi" khi có phiên |
 | Gói và ví MH-20, thông tin MH-21 | Có | Không có. Màn "Đã đặt" không có "Xem lịch hẹn" |
 | Đổi giờ (`?doi=`), "Đặt lại" (`?lai=1`) | Có | Đổi giờ làm ngay trong MH-18, không có `?doi=`. "Đặt lại" mở `/book?step=service&variant=…` (BR-101.12), không có `?lai=` |
@@ -172,15 +172,16 @@ Xử lý:
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
 | 1 | Lịch của bạn | Khối | Chuỗi hoặc nhóm: từng mục như ở bước 2, theo giờ và người của giữ chỗ (#2) |
-| 2 | Chi tiết | Bảng hai cột | Một dịch vụ: Dịch vụ, Thời gian, Thợ, Liên hệ, Giá. Chuỗi hoặc nhóm: Liên hệ, Giá. Thợ ghi "{tên}, xếp tự động" khi chọn "Bất kỳ ai" |
-| 3 | Xác nhận đặt lịch | Nút chính ở thanh dưới | Tiêu đề thanh: giá; phụ đề: giờ. Gọi #9 |
+| 2 | Chi tiết | Bảng hai cột | Một dịch vụ: Dịch vụ, Thời gian, Thợ, Liên hệ, Giá, và Cọc khi `depositVnd` của #2 có giá trị. Chuỗi hoặc nhóm: Liên hệ, Giá, Cọc. Thợ ghi "{tên}, xếp tự động" khi chọn "Bất kỳ ai" |
+| 3 | Xác nhận đặt lịch | Nút chính ở thanh dưới | Tiêu đề thanh: giá; phụ đề: giờ. Gọi #9. Có cọc thì phụ đề thêm "cọc {tiền}" ([Cọc ở MH-12](#cọc-ở-mh-12-br-1024)) |
 
 Xử lý #9:
 
 | Khi | Xử lý |
 |---|---|
 | Đang gửi | Nút khóa kèm vòng quay; bấm lần hai không gửi thêm |
-| 200 | Chuyển sang "Đã đặt" ([Màn Đã đặt](#màn-đã-đặt)) |
+| 200, `deposit` là `null` | Chuyển sang "Đã đặt" ([Màn Đã đặt](#màn-đã-đặt)) |
+| 200, `deposit` có giá trị | Chuyển tới MH-15 `/book/pay?appointment={appointmentId}`, thay mục trong lịch sử trình duyệt để "Quay lại" không về bước Xác nhận (BR-102.12). Giữ chỗ đã chuyển thành lịch chờ cọc: đồng hồ của MH-12 không còn |
 | 400 `VALIDATION_FAILED` | Về bước Thông tin, lỗi dưới ô theo `errors[].field` (`name`, `phone`, `email`, `dataConsent`, `guests`, `code`) |
 | 400 `OTP_INVALID` | Về bước Thông tin, ô mã báo "Mã chưa đúng. Còn {attemptsLeft} lần thử."; xóa ô mã |
 | 410 `OTP_EXPIRED` | Về bước Thông tin, ô mã báo "Mã đã hết hạn hoặc đã bị thay. Gửi mã mới." và về trạng thái chưa gửi (nút "Gửi mã", chờ nếu còn trong 60 giây) |
@@ -192,6 +193,17 @@ Xử lý #9:
 ### Màn Đã đặt
 
 Tiêu đề "Đã đặt lịch". Dòng "Lịch hẹn đã xác nhận" kèm nhãn trạng thái, "Đã gửi email xác nhận tới {email}.", khối "Lịch của bạn" và bảng chi tiết như bước Xác nhận. Hai nút: "Thêm vào lịch điện thoại" (tải `.ics`) và "Về trang {tên cơ sở}". Không có đồng hồ, không có nút "Quay lại". Trình duyệt có phiên khách của cơ sở này từ lúc xác nhận.
+
+### Cọc ở MH-12 (BR-102.4)
+
+Chỉ hiện cọc của dịch vụ. Cọc bắt buộc sau K lần không đến (BR-10) không hiện ở MH-12 vì chỉ biết sau khi mã đúng (BR-102.10): khách đó thấy cọc ở MH-15.
+
+| Chỗ | Hiển thị |
+|---|---|
+| Bước Dịch vụ, từng biến thể | Biến thể có `depositVnd` ghi thêm "cọc {tiền}" sau giá |
+| Giỏ dịch vụ (mục 3), nhóm (MH-14) | Dòng "Cọc {tổng}" dưới giỏ khi tổng lớn hơn 0: tổng `depositVnd` của #6 theo từng mục (chuỗi) hay từng người (nhóm); không có dịch vụ cọc thì không có dòng |
+| Thanh dưới và phần tóm tắt ở cột trái | "{giá} · cọc {tổng}" sau khi giỏ có cọc; sau khi giữ chỗ (#2) lấy số `depositVnd` của #2 (đã chốt, BR-102.3) |
+| Bước Xác nhận | Dòng "Cọc" ở bảng chi tiết và "cọc {tiền}" ở phụ đề nút "Xác nhận đặt lịch"; dòng chú dưới bảng "Sau khi xác nhận, bạn trả cọc trong thời gian giữ chỗ." |
 
 ### Đồng hồ giữ chỗ
 

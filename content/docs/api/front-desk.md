@@ -97,6 +97,7 @@ Một lịch hẹn (`appointment`, trả ở #2, #5, #7 đến #12):
   ],
   "totalVnd": 200000,
   "depositVnd": null,
+  "depositPaidVnd": 0,
   "checkedInAt": null,
   "hold": null,
   "cancel": null,
@@ -131,6 +132,7 @@ Một lịch hẹn (`appointment`, trả ở #2, #5, #7 đến #12):
 
   `status` là `asked` hoặc `reschedule_requested` (câu hỏi mở); `state` là `waiting` (`asked`, chưa quá `answerBy`), `overdue` (`asked`, quá hạn: "Quá hạn, gọi khách"), `reschedule_requested`. `viaEmail` là `true` khi thư đã được xếp hàng gửi (khách có email và hạn trả lời sau lúc hỏi).
 - `marks` là `swap_unconfirmed` khi `question.status = 'asked'` và `wants_other_time` khi `reschedule_requested`; rỗng khi `question` là `null` (BR-100.40).
+- `depositVnd` là cọc của lịch, `depositPaidVnd` là cọc đã trả (BR-102.35): "Đã cọc" chỉ khi `depositPaidVnd` lớn hơn 0, "Chờ cọc" khi lịch `awaiting_deposit`.
 - `can` do máy chủ tính theo trạng thái, giờ và ngày (BR-100.13): `move` khi `confirmed` hoặc `awaiting_deposit`; `checkIn` khi `confirmed` và hôm nay; `undoCheckIn` khi `checked_in`; `noShow` khi `confirmed` và `Clock.now()` không trước `startsAt`; `cancel` khi `confirmed`, `awaiting_deposit` hoặc `checked_in`; `recordConsent` khi có câu hỏi mở. Đây là gợi ý cho nút; mỗi thao tác vẫn kiểm lại.
 - `cancel` là `{ "at": "…", "by": "tenant", "reason": "…" }` khi lịch đã hủy, không thì `null`.
 
@@ -422,7 +424,7 @@ Tham chiếu: [Hủy lịch](./reference/front-desk/frontDeskCancel.mdx)
 
 `POST /v1/tenants/{slug}/appointments/{id}/cancel`
 
-Thân `{ "version": 3, "reason": "Khách báo bận" }`, `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`). Lịch phải `confirmed`, `awaiting_deposit` hoặc `checked_in`. Trong một transaction, qua module đổi lịch (BR-99.38, BR-99.23): `cancelled`, `cancelled_by = 'tenant'`, `cancel_reason`, `cancelled_at = Clock.now()`, đặt chỗ `released`; đóng câu hỏi mở; ghi sự kiện outbox `appointment.cancelled` kèm `depositVnd` và `refundPercent = 100` (BR-100.51), từ đó gửi ngay thư báo hủy cho khách có email, không kèm `cancel_reason` (BR-100.67); tăng `version`, ghi `appointment.changed`. Trả về 200 `{ "appointment": { … }, "mail": "queued" }`; `mail` là `queued` khi có thư, `none` khi khách lẻ hoặc không email.
+Thân `{ "version": 3, "reason": "Khách báo bận" }`, `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`). Lịch phải `confirmed`, `awaiting_deposit` hoặc `checked_in`. Trong một transaction, qua module đổi lịch (BR-99.38, BR-99.23): `cancelled`, `cancelled_by = 'tenant'`, `cancel_reason`, `cancelled_at = Clock.now()`, đặt chỗ `released`; đóng câu hỏi mở; nếu cọc đã trả lớn hơn 0 thì tạo khoản hoàn 100% cọc đã trả (`refunds` `approved`, `trigger = 'tenant_cancel'`, nhật ký `deposit.refunded` có người là người hủy, outbox `refund.approved`, BR-102.34, BR-102.36); ghi sự kiện outbox `appointment.cancelled` kèm `depositPaidVnd`, `refundPercent = 100` và `refundVnd` (BR-100.51), từ đó gửi ngay thư báo hủy cho khách có email, không kèm `cancel_reason` (BR-100.67); tăng `version`, ghi `appointment.changed`. Trả về 200 `{ "appointment": { … }, "mail": "queued" }`; `mail` là `queued` khi có thư, `none` khi khách lẻ hoặc không email.
 
 ## 15. Dịch vụ và người để tạo lịch
 
