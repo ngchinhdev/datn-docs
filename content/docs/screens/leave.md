@@ -104,7 +104,7 @@ Một dòng lịch:
 |---|---|
 | Giờ | `HH:mm` giờ bắt đầu của lịch, `sp-num` |
 | Tiêu đề | "{Khách} · {Dịch vụ (tên ngắn)}" kèm badge: "Bất kỳ ai" hoặc "Chọn đích danh {Tên người nghỉ}" |
-| Dòng phụ | "{Ghế, giường…} · {tổng tiền}" và " · đã cọc {tiền}" khi có cọc |
+| Dòng phụ | "{Ghế, giường…} · {tổng tiền}" và " · đã cọc {tiền}" khi cọc đã trả (`depositPaidVnd`, BR-102.35) |
 | Dòng cách xử lý | Chữ theo bảng "Các trạng thái của một lịch" |
 | Nút | Theo bảng "Các trạng thái của một lịch" |
 
@@ -120,7 +120,7 @@ Dưới 640px các nút xuống dòng dưới nội dung.
 | `waiting` | "Đã gửi email hỏi ý {dd/mm HH:mm}, đề nghị {đổi sang {Tên} \| dời sang {HH:mm}, {Tên}}. Chờ trả lời đến {dd/mm HH:mm}; quá hạn thì gọi khách." | "Gọi khách", "Ghi nhận khách đồng ý", "Hoàn tác" |
 | `overdue` | "Quá hạn trả lời. Gọi khách." (chữ đỏ) | "Gọi khách", "Ghi nhận khách đồng ý", "Hủy và báo khách", "Hoàn tác" |
 | `declined` | "Khách không đồng ý {đổi sang {Tên} \| dời sang {HH:mm}}. Chọn cách khác." (chữ đỏ) | Như `unhandled` có gợi ý |
-| `done` | "Đã đổi sang {Tên}, cùng giờ, {Ghế}"; "Khách đã đồng ý đổi sang {Tên}, cùng giờ"; "Đã dời sang {HH:mm}, {Tên}"; "Đã hủy, báo khách{; hoàn cọc {tiền} (BR-24)}" | "Hoàn tác" (`data-done`, nền `surface`) |
+| `done` | "Đã đổi sang {Tên}, cùng giờ, {Ghế}"; "Khách đã đồng ý đổi sang {Tên}, cùng giờ"; "Đã dời sang {HH:mm}, {Tên}"; "Đã hủy, báo khách{; hoàn cọc {tiền} (BR-24)}" (phần trong ngoặc khi cọc đã trả) | "Hoàn tác" (`data-done`, nền `surface`) |
 
 "Gọi khách" là liên kết `tel:` kèm tên cho trình đọc màn hình ("Gọi khách Chị Quyên"); không có số điện thoại thì ẩn. "Hoàn tác" gọi API #10.
 
@@ -138,7 +138,7 @@ Dưới 640px các nút xuống dòng dưới nội dung.
 
 | Hộp | Mở từ | Nội dung | Nút |
 |---|---|---|---|
-| Hủy lịch | "Hủy và báo khách" | "Hủy lịch {HH:mm} của {khách} và báo khách?" Có cọc: "Cơ sở hủy nên hoàn cọc 100%: {tiền} (BR-24)." Không cọc: "Lịch này không có tiền cọc." | "Hủy và báo khách" (danger), "Đóng" |
+| Hủy lịch | "Hủy và báo khách" | "Hủy lịch {HH:mm} của {khách} và báo khách?" Có cọc đã trả: "Cơ sở hủy nên hoàn 100% cọc đã trả: {tiền} (BR-24)." Chưa trả cọc hay không cọc: "Lịch này chưa có cọc đã trả." | "Hủy và báo khách" (danger), "Đóng" |
 | Cách khác | "Cách khác" | Ba lựa chọn đánh dấu một: "Đổi sang người khác, cùng giờ" (danh sách `candidates`: tên, "Trống, {Ghế}" hoặc lý do), "Dời giờ" (danh sách `moves`: giờ, người), "Hủy và báo khách". Chọn "Đổi sang" cho lịch cần hỏi ý hoặc "Dời giờ" thì sang hộp "Hỏi ý khách" | "Tiếp tục", "Đóng" |
 | Hỏi ý khách | "Gửi email hỏi ý", "Hỏi ý dời sang…", "Ghi nhận khách đồng ý" ở lịch chưa hỏi | "Hỏi ý {khách}: đề nghị {đổi sang {Tên} \| dời sang {HH:mm}, {Tên}}." Hai lựa chọn: "Gửi email hỏi ý" (khóa khi chưa có email, kèm lý do); "Ghi nhận khách đã đồng ý" kèm ô ghi chú (bắt buộc, tối đa 200 ký tự) | "Gửi", "Đóng" |
 | Ghi nhận khách đồng ý | "Ghi nhận khách đồng ý" ở lịch đã hỏi | Ô ghi chú (bắt buộc, "Ví dụ: khách đồng ý qua điện thoại lúc 10:15") | "Ghi nhận", "Đóng" |

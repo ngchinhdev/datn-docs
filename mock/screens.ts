@@ -418,7 +418,7 @@ const rows: Row[] = [
     wave: 2,
     level: 'Vẽ',
     routes: ['/[tenant]/book/pay'],
-    note: 'QR của provider giả lập (D-09), đếm ngược giữ chỗ, kết quả thanh toán; trả xong mà giữ chỗ đã hết hạn (BR-07, BR-21)',
+    note: 'QR của provider giả lập (D-09), đếm ngược giữ chỗ (không gia hạn), hỏi trạng thái mỗi 3 giây; ba kết quả: đã xác nhận, tiền về muộn vẫn xác nhận, đã hoàn kèm giờ gợi ý (BR-29, BR-102)',
   },
   {
     code: 'MH-16',
@@ -448,7 +448,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Vẽ',
     routes: ['/[tenant]/me/appointments/[id]'],
-    note: 'Đổi giờ cả lịch (BR-08: trước X giờ, tối đa N lần), hủy cả lịch kèm hộp hỏi lại, câu về cọc theo chính sách; hết hạn tự đổi hay đủ N lần thì ẩn nút và hiện số điện thoại cơ sở; chế độ đổi giờ cho "Chọn lại giờ" từ MH-64 (BR-101)',
+    note: 'Đổi giờ cả lịch (BR-08: trước X giờ, tối đa N lần), hủy cả lịch kèm hộp hỏi lại, cọc đã trả và mức hoàn theo chính sách đã chốt (BR-102); hết hạn tự đổi hay đủ N lần thì ẩn nút và hiện số điện thoại cơ sở; chế độ đổi giờ cho "Chọn lại giờ" từ MH-64 (BR-101)',
   },
   {
     code: 'MH-20',
@@ -598,7 +598,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Vẽ',
     routes: ['/app/[tenant]/customers/[id]'],
-    note: 'Lịch sử, ghi chú nội bộ (BR-62), gói, ví, bắt buộc cọc (BR-10)',
+    note: 'Lịch sử, ghi chú nội bộ (BR-62), gói, ví, số lần không đến trong 6 tháng và có bị bắt buộc cọc ở lần đặt sau không (BR-10, đếm khi xem, không lưu cờ)',
   },
   {
     code: 'MH-34',
@@ -758,7 +758,7 @@ const rows: Row[] = [
     wave: 1,
     level: 'Form',
     routes: ['/app/[tenant]/settings/policies'],
-    note: 'Đặt trước ít nhất, đặt xa nhất (BR-06), hạn tự đổi X, số lần N (BR-08), không đến sau M (BR-09), kèm câu ví dụ; bắt buộc cọc và mức hoàn cọc ở giai đoạn 4 (BR-10, BR-23)',
+    note: 'Đặt trước ít nhất, đặt xa nhất (BR-06), hạn tự đổi X, số lần N (BR-08), không đến sau M (BR-09), bắt buộc cọc sau K lần không đến và cọc bắt buộc (BR-10), mức hoàn cọc ba bậc (BR-23), kèm câu ví dụ',
   },
   {
     code: 'MH-50',
@@ -897,6 +897,7 @@ const APPROVED = new Set([
   'MH-02',
   'MH-05',
   'MH-06',
+  'MH-15',
   'MH-16',
   'MH-17',
   'MH-18',

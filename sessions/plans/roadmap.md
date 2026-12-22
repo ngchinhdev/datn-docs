@@ -73,8 +73,8 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 - [x] Thuật toán tính giờ trống (BT1) viết theo TDD; thuật toán vét cạn làm đối chứng; property-based test ([kế hoạch](./availability.md))
 - [x] `resource_bookings` + exclusion constraint + giữ chỗ 10 phút + job dọn (BT2); test 100 request đồng thời ([kế hoạch](./holds.md))
 - [x] Trang đặt lịch công khai: chọn chi nhánh, dịch vụ, nhân viên/"bất kỳ ai", giờ; OTP qua email ([kế hoạch](./booking-page.md))
-- [ ] Phân công "bất kỳ ai" theo quy tắc cấu hình
-- [ ] Chuỗi dịch vụ nối tiếp; đặt theo nhóm (nhiều người)
+- [x] Phân công "bất kỳ ai" theo quy tắc cố định (BR-57: cấp thấp nhất, rồi người ít phút bận nhất trong ngày, rồi thứ tự danh sách); không làm phần cấu hình quy tắc ([kế hoạch](./availability.md), bước B1, B2)
+- [x] Chuỗi dịch vụ nối tiếp; đặt theo nhóm (nhiều người) (BR-18, BR-19; MH-13, MH-14; [kế hoạch lõi](./availability.md), bước B2; [kế hoạch trang đặt lịch](./booking-page.md), bước Đ3b, Đ3c)
 - [x] Lịch lễ tân realtime: xem theo nhân viên/tài nguyên, kéo thả có kiểm tra ràng buộc, khách vãng lai, check-in (BR-30 đến BR-33, BR-100; MH-24, MH-26, MH-27, MH-28; [kế hoạch](./front-desk.md), bước F0 đến F4)
 - [x] Đổi/hủy theo chính sách; đánh dấu không đến (BR-08, BR-09, BR-101; MH-16, MH-17, MH-18, MH-49; [kế hoạch](./customer-changes.md), bước P0 đến P4)
 - [x] Nghỉ phép kèm xử lý lịch bị ảnh hưởng: đơn nghỉ, chặn và trừ giờ trống, đổi người, dời giờ, hủy, hỏi ý khách, duyệt (BR-11, BR-34, BR-99; MH-36, MH-39, MH-40, MH-64; [kế hoạch](./leave.md), bước L0 đến L4)
@@ -88,14 +88,14 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 ### Giai đoạn 4 — Tiền: thanh toán, ví, gói (Tuần 17–20: 22/02 – 21/03)
 
 - [ ] Hóa đơn tự tạo khi hoàn thành (outbox + BullMQ)
-- [ ] Đặt cọc; QR + webhook idempotent (BT3); xử lý thanh toán sau khi giữ chỗ hết hạn
-- [ ] Chính sách hoàn cọc; hoàn tiền có lý do và phê duyệt
-- [ ] Sổ cái chỉ ghi thêm (BT4); ví tiền thật/tiền tặng; nạp ví
+- [ ] Đặt cọc; QR + webhook idempotent (BT3); xử lý thanh toán sau khi giữ chỗ hết hạn (BR-10, BR-29; MH-15; [kế hoạch](./deposit.md), bước D1 đến D8, D10, D12; đặc tả ở D0)
+- [ ] Chính sách hoàn cọc (BR-23, BR-24; [kế hoạch](./deposit.md), bước D3, D8, D9, D11, D12); hoàn tiền có lý do và phê duyệt (BR-28, MH-34; chưa có kế hoạch)
+- [ ] Sổ cái chỉ ghi thêm (BT4); ví tiền thật/tiền tặng; nạp ví (sổ cái đọc `payment.succeeded`, `refund.done` của [đặt cọc](./deposit.md))
 - [ ] Gói liệu trình: bán, trừ buổi, ghi doanh thu thực hiện, hết hạn, hoàn gói
 - [ ] Thanh toán kết hợp nhiều phương thức
 - [ ] Gói Sapio: dùng thử 7 ngày, hai gói, kích hoạt và gia hạn bằng QR giả lập, nâng gói tính phần chênh, hạ gói kỳ sau, hết hạn chỉ còn trang gói (D-15, T-17, BR-80 đến BR-88)
 
-**Tiêu chí:** test webhook lặp 10 lần; test bất biến sổ cái sau 5.000 thao tác ngẫu nhiên.
+**Tiêu chí:** test webhook lặp 10 lần (E3, [kế hoạch](./deposit.md), bước D6, D7); test bất biến sổ cái sau 5.000 thao tác ngẫu nhiên.
 
 ### Giai đoạn 5 — Hoa hồng, thông báo, báo cáo (Tuần 21–23: 22/03 – 11/04)
 

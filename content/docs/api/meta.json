@@ -13,6 +13,7 @@
     "audit-log",
     "booking",
     "customer-changes",
+    "payments",
     "reference"
   ]
 }

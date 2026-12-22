@@ -139,7 +139,7 @@ Xử lý, sau các bước chung, trong một transaction (BR-97.9):
 1. Cookie `__Host-sapio_hold` trỏ tới giữ chỗ còn hạn: trả giữ chỗ đó (BR-97.11).
 2. Dựng đầu vào cho lõi rồi kiểm lại: `checkChainStart`, `checkGroupStart` hoặc `checkStaggeredStarts`. Kết quả `null`: hủy transaction, 409 `SLOT_UNAVAILABLE`. Ngày ngoài khoảng đặt được (BR-97.3) cũng là 409 `SLOT_UNAVAILABLE`, với `suggestions` rỗng.
 3. Chuyển các giữ chỗ đã quá hạn trên những tài nguyên của phương án gán sang `released`, lịch hẹn của chúng sang `expired`.
-4. Ghi `appointments`, `appointment_items`, `resource_bookings` (BR-97.10), giá theo BR-97.14, `hold_token_hash` là SHA-256 của token mới. Exclusion constraint chặn: hủy transaction, 409 `SLOT_TAKEN`.
+4. Ghi `appointments`, `appointment_items`, `resource_bookings` (BR-97.10), giá theo BR-97.14 và `deposit_vnd` theo BR-102.2 (cùng lúc, cùng transaction), `hold_token_hash` là SHA-256 của token mới. Exclusion constraint chặn: hủy transaction, 409 `SLOT_TAKEN`.
 
 Với 409, `suggestions` tính sau khi transaction kết thúc (BR-97.13).
 
@@ -166,10 +166,12 @@ Trả về 201, kèm `Set-Cookie: __Host-sapio_hold=…; Max-Age=600; Path=/; Se
       "priceVnd": 500000
     }
   ],
-  "totalVnd": 500000
+  "totalVnd": 500000,
+  "depositVnd": 100000
 }
 ```
 
+- `depositVnd` là tổng cọc các mục đã chốt cùng giá (BR-102.2, BR-102.3), `null` khi bằng 0; không gồm cọc bắt buộc theo BR-10 (BR-102.10).
 - `holdId` là id của lịch hẹn. `mode` là chế độ của yêu cầu (`chain`, `group` hoặc `staggered`), để web biết có cần tên người đi cùng ở bước xác nhận (BR-98.19). `staff` là hồ sơ công khai của người được xếp (BR-15).
 - Thân lỗi 409:
 
@@ -276,7 +278,8 @@ Chi nhánh phải thuộc cơ sở và đang dùng, không thì 404 `NOT_FOUND` 
               "durationMinutes": 105,
               "waitMinutes": 45,
               "priceVnd": 500000,
-              "priceMaxVnd": 550000
+              "priceMaxVnd": 550000,
+              "depositVnd": 100000
             }
           ]
         }
@@ -290,7 +293,7 @@ Chi nhánh phải thuộc cơ sở và đang dùng, không thì 404 `NOT_FOUND` 
 - `groups` theo thứ tự cơ sở đặt; nhóm "Khác" (`id` là `null`) chỉ có khi còn dịch vụ không nhóm, và đứng cuối (BR-98.3).
 - `priceVnd` là giá "Bất kỳ ai", `priceMaxVnd` là giá cao nhất khi chọn đích danh (BR-98.4). Web hiện "từ {priceVnd}" khi hai số khác nhau hoặc dịch vụ có nhiều biến thể, và đúng `priceVnd` khi chỉ có một biến thể và hai số bằng nhau.
 - `durationMinutes` là phần khách thấy (BR-51), đã gồm `waitMinutes`.
-- Không có `depositVnd`: cọc làm ở giai đoạn 4 (BR-29).
+- `depositVnd` là cọc của biến thể: số nhỏ hơn trong `deposit_vnd` của dịch vụ và `priceVnd`, `null` khi dịch vụ không cọc (BR-102.4). Cọc bắt buộc theo BR-10 không có ở đây (BR-102.10).
 
 ## 7. Người làm của một biến thể trong một ngày
 
@@ -396,7 +399,7 @@ Xử lý, sau các bước chung:
 
 1. Giữ chỗ như #8 bước 1; `guests` kiểm theo `mode` của lịch hẹn (400 `VALIDATION_FAILED` ở `guests`).
 2. Có phiên khách với email bằng `email` thì bỏ qua mã. Không thì kiểm mã theo BR-98.21: 410 `OTP_EXPIRED`, 400 `OTP_INVALID` kèm `attemptsLeft`, 410 `OTP_ATTEMPTS_EXCEEDED`. Lần sai được ghi dù các bước sau thất bại.
-3. Một transaction (BR-98.22): đọc lại giữ chỗ dưới khóa (quá hạn hoặc đã xác nhận ở yêu cầu khác thì 409 `HOLD_EXPIRED` hoặc 404 `HOLD_NOT_FOUND`), chọn hồ sơ khách (BR-98.27 đến 98.29), cập nhật lịch hẹn (kèm chốt `change_cutoff_minutes` và `max_reschedules` theo chính sách hiện hành, BR-101.15), mục và đặt chỗ, ghi mã đã dùng (mã đã được yêu cầu khác dùng trước thì 410 `OTP_EXPIRED`), tạo phiên, ghi sự kiện email xác nhận vào outbox.
+3. Một transaction (BR-98.22): đọc lại giữ chỗ dưới khóa (quá hạn hoặc đã xác nhận ở yêu cầu khác thì 409 `HOLD_EXPIRED` hoặc 404 `HOLD_NOT_FOUND`), chọn hồ sơ khách (BR-98.27 đến 98.29), cập nhật lịch hẹn (kèm chốt `change_cutoff_minutes`, `max_reschedules` và `refund_rules` theo chính sách hiện hành, BR-101.15, BR-102.32), mục và đặt chỗ, ghi mã đã dùng (mã đã được yêu cầu khác dùng trước thì 410 `OTP_EXPIRED`), tạo phiên. Đếm lịch `no_show` của hồ sơ trong 6 tháng, nếu từ K lần thì nâng `deposit_vnd` (BR-102.7, BR-102.9). Lịch có `deposit_vnd` lớn hơn 0 thì `awaiting_deposit` và tạo khoản `payments` `pending` (BR-102.12, BR-102.13), các đặt chỗ vẫn `hold`, `hold_expires_at` giữ nguyên; lịch không cọc thì `confirmed` và ghi sự kiện email xác nhận vào outbox.
 
 Trả về 200, kèm `Set-Cookie: __Host-sapio_customer=…; Max-Age=2592000; Path=/; Secure; HttpOnly; SameSite=Lax` và `Set-Cookie: __Host-sapio_hold=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax`:
 
@@ -427,7 +430,7 @@ Trả về 200, kèm `Set-Cookie: __Host-sapio_customer=…; Max-Age=2592000; Pa
 }
 ```
 
-`items` cùng dạng như thân #2, thêm `guestName` (`null` cho người đặt). `contact` là bản chụp liên hệ của lịch hẹn (BR-98.30).
+`items` cùng dạng như thân #2, thêm `guestName` (`null` cho người đặt). `contact` là bản chụp liên hệ của lịch hẹn (BR-98.30). `status` là `confirmed` khi lịch không có cọc, `awaiting_deposit` khi có; thân thêm `deposit`, là `null` khi không có cọc hay một đối tượng khi có ([Thanh toán cọc](./payments.md#hình-dạng-dùng-chung)): `{ "amountVnd": 100000, "reason": "service", "holdExpiresAt": "…" }`. Web chuyển tới MH-15 `/book/pay?appointment={appointmentId}` khi `deposit` khác `null` (BR-102.12).
 
 Thân lỗi `OTP_INVALID`:
 

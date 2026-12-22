@@ -106,6 +106,7 @@ Một lịch của tôi (`appointment`, trả ở #5, #7, #8):
   ],
   "totalVnd": 150000,
   "depositVnd": null,
+  "depositPaidVnd": 0,
   "rescheduleCount": 0,
   "maxReschedules": 2,
   "reschedulesLeft": 2,
@@ -123,7 +124,8 @@ Một lịch của tôi (`appointment`, trả ở #5, #7, #8):
 - `maxReschedules` và `changeDeadline` theo điều khoản chốt của lịch (BR-101.15): `changeDeadline` là `startsAt` trừ `change_cutoff_minutes`. `reschedulesLeft` là `maxReschedules` trừ `rescheduleCount`, không âm.
 - `question` là câu hỏi đổi người của lịch lễ tân đang mở (BR-100.38), hoặc `null`: `{ "state": "waiting" | "requested" | "overdue", "fromStaffName", "toStaffName", "answerBy" }`. `waiting` là `asked` chưa quá `answerBy`; `requested` là `reschedule_requested` chưa quá `answerBy`; `overdue` là đã quá `answerBy`. `exempt` là `true` khi `state` là `waiting` hay `requested` (BR-101.39).
 - `can.reschedule` và `can.cancel` do máy chủ tính; `rescheduleBlock` là `null`, `STATUS`, `GROUP`, `TOO_LATE` hoặc `LIMIT_REACHED`; `cancelBlock` là `null`, `STATUS` hoặc `TOO_LATE` (BR-101.14, BR-101.21). Khi `exempt`, `TOO_LATE` và `LIMIT_REACHED` không xuất hiện ở `rescheduleBlock`.
-- `cancelPreview` chỉ có khi `depositVnd` có giá trị và lịch còn là `confirmed` hay `awaiting_deposit`: `{ "depositVnd": 100000, "refundPercent": 100, "refundVnd": 100000 }` theo BR-23 mặc định tính tại `Clock.now()` (BR-101.33); không thì `null`.
+- `depositVnd` là cọc của lịch; `depositPaidVnd` là cọc đã trả (tổng khoản `succeeded`, 0 khi chưa trả, BR-102.35).
+- `cancelPreview` chỉ có khi `depositPaidVnd` lớn hơn 0 và lịch còn là `confirmed` hay `awaiting_deposit`: `{ "depositPaidVnd": 100000, "refundPercent": 100, "refundVnd": 100000 }` theo `refund_rules` đã chốt của lịch, tính tại `Clock.now()` (BR-101.33, BR-102.33, BR-102.40); không thì `null`.
 
 Một dòng của danh sách (`summary`, trả ở #4):
 
@@ -139,12 +141,13 @@ Một dòng của danh sách (`summary`, trả ở #4):
   ],
   "totalVnd": 150000,
   "depositVnd": null,
+  "depositPaidVnd": 0,
   "needsAnswer": false,
   "rebook": null
 }
 ```
 
-`needsAnswer` là `true` khi lịch có câu hỏi đổi người ở `waiting`. `rebook` là `{ "variantIds": ["0192…"] }` ở lịch `completed` (BR-101.12), `null` còn lại.
+`depositPaidVnd` là cọc đã trả (BR-102.35); web chỉ ghi "đã cọc" khi lớn hơn 0 và ghi chip "Chờ cọc" khi `status = 'awaiting_deposit'`. `needsAnswer` là `true` khi lịch có câu hỏi đổi người ở `waiting`. `rebook` là `{ "variantIds": ["0192…"] }` ở lịch `completed` (BR-101.12), `null` còn lại.
 
 ## 1. Gửi mã đăng nhập
 
@@ -299,7 +302,8 @@ Tham chiếu: [Hủy lịch](./reference/customer-changes/customerAppointmentsCa
 1. Khóa lịch, kiểm `version` (**409** `CHANGE_STALE`) và trạng thái (**409** `CHANGE_BAD_STATUS`).
 2. Quá hạn X: **409** `CHANGE_TOO_LATE` kèm `deadline`. Số lần N không áp. Lịch nhóm hủy được.
 3. Qua module `AppointmentChanges` (BR-99.23): `cancelled`, `cancelled_by = 'customer'`, `cancel_reason`, `cancelled_at = Clock.now()`, đặt chỗ `released`; đóng câu hỏi mở (BR-100.45).
-4. Tăng `version`, ghi `appointment.changed` và `appointment.cancelled` kèm `by = 'customer'`, `depositVnd`, `refundPercent` (BR-101.33); từ đó gửi ngay thư "Bạn đã hủy lịch" (BR-101.34).
+4. Cọc đã trả lớn hơn 0 và mức hoàn lớn hơn 0 (BR-102.33): cùng transaction tạo `refunds` `approved` (`trigger = 'customer_cancel'`), ghi nhật ký `deposit.refunded` (người là "Hệ thống") và outbox `refund.approved` (BR-102.36, BR-102.43); lịch chưa trả cọc không tạo gì (BR-102.35). Khóa lịch trước, đọc `payments` sau (BR-102.24).
+5. Tăng `version`, ghi `appointment.changed` và `appointment.cancelled` kèm `by = 'customer'`, `depositPaidVnd`, `refundPercent`, `refundVnd` (BR-101.33); từ đó gửi ngay thư "Bạn đã hủy lịch" (BR-101.34); thư "Hoàn cọc" gửi khi `refund-pay` xong (BR-102.39).
 
 Trả về 200 `{ "appointment": { … } }` với `status = 'cancelled'`, `can` đều `false`.
 
@@ -319,6 +323,13 @@ Không có tham số. Trả về 200:
   "changeCutoffMinutes": 1440,
   "maxReschedules": 2,
   "noShowAfterMinutes": 15,
+  "depositAfterNoShows": 2,
+  "forcedDepositVnd": 100000,
+  "refundRules": [
+    { "hoursBefore": 24, "percent": 100 },
+    { "hoursBefore": 4, "percent": 50 },
+    { "hoursBefore": 0, "percent": 0 }
+  ],
   "updatedAt": "2026-11-07T01:00:00.000Z"
 }
 ```
@@ -337,13 +348,20 @@ Tham chiếu: [Sửa chính sách đặt lịch](./reference/customer-changes/bo
   "maxDaysAhead": 30,
   "changeCutoffMinutes": 720,
   "maxReschedules": 3,
-  "noShowAfterMinutes": 30
+  "noShowAfterMinutes": 30,
+  "depositAfterNoShows": 2,
+  "forcedDepositVnd": 100000,
+  "refundRules": [
+    { "hoursBefore": 24, "percent": 100 },
+    { "hoursBefore": 4, "percent": 50 },
+    { "hoursBefore": 0, "percent": 0 }
+  ]
 }
 ```
 
-Thay cả năm trường; `holdMinutes` không nhận (`INVALID_VALUE`). Sau các bước chung:
+Thay cả tám trường; `holdMinutes` không nhận (`INVALID_VALUE`). Sau các bước chung:
 
-1. Schema (BR-101.44): `minLeadMinutes` bội của 60 từ 60 đến 10.080; `maxDaysAhead` từ 1 đến 365; `changeCutoffMinutes` bội của 60 từ 0 đến 10.080; `maxReschedules` từ 0 đến 10; `noShowAfterMinutes` từ 5 đến 240. Thiếu: `REQUIRED`; sai: `INVALID_VALUE`, `OUT_OF_RANGE`.
+1. Schema (BR-101.44, BR-102.6, BR-102.31): `minLeadMinutes` bội của 60 từ 60 đến 10.080; `maxDaysAhead` từ 1 đến 365; `changeCutoffMinutes` bội của 60 từ 0 đến 10.080; `maxReschedules` từ 0 đến 10; `noShowAfterMinutes` từ 5 đến 240; `depositAfterNoShows` từ 0 đến 10; `forcedDepositVnd` từ 1.000 đến 100.000.000, bội của 1.000; `refundRules` đúng ba bậc, `hoursBefore` bậc đầu và bậc giữa nguyên từ 1 đến 720 và bậc đầu lớn hơn bậc giữa, bậc cuối là 0, `percent` nguyên từ 0 đến 100 và không tăng theo bậc. Thiếu: `REQUIRED`; sai: `INVALID_VALUE`, `OUT_OF_RANGE`, `field` của bậc là `refundRules.{i}.hoursBefore` hay `refundRules.{i}.percent`.
 2. Một transaction: đọc dòng hiện tại, ghi các trường đổi và `updated_at`, ghi `policy.updated` vào nhật ký (BR-63, BR-101.45) kèm `data` là các trường đổi dạng trước → sau. Không trường nào đổi thì không ghi gì, không ghi nhật ký.
 
 Trả về 200 như #9. X và N chỉ áp cho lịch xác nhận sau lần lưu (BR-101.46).
@@ -365,7 +383,7 @@ Job trả về số lịch đã đánh dấu. Không gửi thư, không ghi nh�
 |---|---|---|
 | `appointment.changed` | Mọi đường ghi ở #7, #8 và job | Phát socket sau commit (BR-100.59); `dates` có ngày cũ và ngày mới khi đổi giờ |
 | `customer.time_changed` | #7 đổi giờ thành công | Thư "Đã đổi giờ" ngay (không có `available_at` trễ); điều kiện gửi và `notified_starts_at` như BR-100.65. Mang `appointmentId`, `version` sau lần đổi và `previousStartsAt`: giờ cũ trong thư là `notified_starts_at`, hoặc `previousStartsAt` khi khách chưa được báo giờ nào |
-| `appointment.cancelled` | #8 (`by = 'customer'`); #12 của lễ tân (`by = 'tenant'`) | `by = 'customer'`: thư "Bạn đã hủy lịch"; `by = 'tenant'`: thư "Đã hủy" (BR-100.67). Mang `depositVnd`, `refundPercent` cho giai đoạn 4 |
+| `appointment.cancelled` | #8 (`by = 'customer'`); #12 của lễ tân (`by = 'tenant'`) | `by = 'customer'`: thư "Bạn đã hủy lịch"; `by = 'tenant'`: thư "Đã hủy" (BR-100.67). Mang `depositPaidVnd`, `refundPercent`, `refundVnd` (BR-102.40); khoản hoàn tạo cùng transaction, xem [Thanh toán cọc](./payments.md#sự-kiện-outbox-của-nhóm-này) |
 
 ## Phần mở rộng của trang khách trả lời (#13, #14)
 

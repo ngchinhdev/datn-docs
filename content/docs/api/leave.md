@@ -117,11 +117,12 @@ Một lịch bị ảnh hưởng (phần tử của `appointments` ở #2 và #7
   ],
   "resources": ["Ghế 2"],
   "totalVnd": 500000,
-  "depositVnd": 100000
+  "depositVnd": 100000,
+  "depositPaidVnd": 0
 }
 ```
 
-`mine` là `true` cho mục của người nghỉ. Ở #2 (xem trước) thân không có số điện thoại và không có `customer.id`; `customer.phone` và `depositVnd` chỉ ở #7.
+`mine` là `true` cho mục của người nghỉ. Ở #2 (xem trước) thân không có số điện thoại và không có `customer.id`; `customer.phone`, `depositVnd` và `depositPaidVnd` chỉ ở #7. `depositPaidVnd` là cọc đã trả (BR-102.35), 0 ở lịch mẫu vì cọc 100.000 ₫ chưa có khoản thanh toán `succeeded`: cách xử lý "hủy" hoàn 100% số đã trả khi duyệt (BR-102.34).
 
 ## 1. Gửi đơn
 
