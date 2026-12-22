@@ -217,7 +217,7 @@ Xử lý, sau các bước chung:
 
 1. `groupId` không thuộc cơ sở: **404** `NOT_FOUND`.
 2. Tên trùng dịch vụ đang dùng khác (không phân biệt hoa thường): **409** `NAME_TAKEN`. Vi phạm chỉ mục duy nhất `(tenant_id, lower(name))` của dịch vụ đang dùng cũng trả mã này.
-3. Tạo dịch vụ với `bookableOnline = false`, `sort` bằng lớn nhất của nhóm cộng 1, và một biến thể: `shortName` là `name` (tên dịch vụ) cắt còn 20 ký tự, bỏ khoảng trắng thừa ở cuối; một đoạn `work` tên "Làm", `minutes` như trên, chiếm loại nhân viên của cơ sở; không dọn dẹp, không giá chi nhánh (BR-94.9).
+3. Tạo dịch vụ với `bookableOnline = false`, `sort` bằng lớn nhất của nhóm cộng 1, và một biến thể: `shortName` là `name` (tên dịch vụ) cắt còn 20 ký tự, bỏ khoảng trắng thừa ở cuối; một đoạn `work` tên "Làm", `minutes` như trên, chiếm loại nhân viên của cơ sở; không dọn dẹp, không giá chi nhánh (BR-94.9); `deposit_vnd` rỗng (BR-102.1).
 
 Trả về 201 với [Chi tiết dịch vụ](#hình-dạng-dùng-chung).
 
@@ -276,7 +276,7 @@ Xử lý, sau các bước chung:
    | `field` | `code` | Khi |
    |---|---|---|
    | `name`, `description` | `REQUIRED`, `TOO_LONG` | Rỗng, hoặc quá dài |
-   | `depositVnd` | `REQUIRED`, `OUT_OF_RANGE`, `INVALID_VALUE` | Thiếu trường (gửi `null` để bỏ cọc); số ngoài 1.000 đến 100.000.000 (kể cả 0); không là số nguyên hay không là bội của 1.000 |
+   | `depositVnd` | `REQUIRED`, `OUT_OF_RANGE`, `INVALID_VALUE` | Thiếu trường (gửi `null` để bỏ cọc); số là bội của 1.000 nhưng ngoài 1.000 đến 100.000.000 (kể cả 0); không là số nguyên hay không là bội của 1.000 (xét trước, nên 999 là `INVALID_VALUE`) |
    | `variants` | `INVALID_VALUE` | Không có biến thể nào, hoặc hơn 10 |
    | `variants.{i}.name` | `REQUIRED`, `TOO_LONG`, `INVALID_VALUE` | Rỗng, quá dài, hoặc trùng một biến thể đứng trước nó trong mảng |
    | `variants.{i}.shortName` | `REQUIRED`, `TOO_LONG` | Rỗng, hoặc quá 20 ký tự |
@@ -380,7 +380,7 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-m
 | `toc-may` | Cắt, Gội, Nhuộm và uốn | Cắt tóc (Tóc ngắn, Tóc dài); Gội sấy (Tiêu chuẩn); Nhuộm tóc (Tóc ngắn, Tóc dài; đoạn Chuẩn bị, Làm, Chờ, Làm, Làm; dọn Ghế cắt 10 phút) |
 | `la-sen` | Trị liệu, Massage, Chăm sóc da, Gội | Ngâm bùn, xông hơi (Tiêu chuẩn; Làm, Chờ, Làm; dọn Bồn ngâm 10 phút, Phòng xông 5 phút); Massage body (60 phút, 90 phút); Chăm sóc da mặt (Tiêu chuẩn; Làm, Chờ, Làm); Gội dưỡng sinh (Tiêu chuẩn) |
 
-Đoạn chiếm các loại tài nguyên mà dữ liệu mẫu của chi nhánh đã có: Thợ, Ghế cắt, Giường gội ở Tóc Mây; Kỹ thuật viên, Giường, Bồn ngâm, Phòng xông ở Lá Sen. Mọi dịch vụ mẫu nhận đặt online; "Ngâm bùn, xông hơi" và "Nhuộm tóc" có `deposit_vnd` 100.000 trong DB, API chưa trả trường này. Id nhóm, dịch vụ, loại, chi nhánh lấy từ phản hồi của #1, #6 và của [Chi nhánh và tài nguyên](./branch-settings.md). Dữ liệu mẫu có phụ thu theo cấp của hai biến thể Nhuộm tóc (cấp 2 cộng 50.000 và 70.000, cấp 3 cộng 100.000 và 140.000) và người làm được theo hồ sơ mẫu của [Nhân sự](./staff.md#thử-trong-scalar). Danh sách ca nằm ở `apps/api/src/openapi/examples/services.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu.
+Đoạn chiếm các loại tài nguyên mà dữ liệu mẫu của chi nhánh đã có: Thợ, Ghế cắt, Giường gội ở Tóc Mây; Kỹ thuật viên, Giường, Bồn ngâm, Phòng xông ở Lá Sen. Mọi dịch vụ mẫu nhận đặt online; "Nhuộm tóc" và "Ngâm bùn, xông hơi" có `depositVnd` 100.000, "Massage body" có 150.000; các dịch vụ khác không cọc. Id nhóm, dịch vụ, loại, chi nhánh lấy từ phản hồi của #1, #6 và của [Chi nhánh và tài nguyên](./branch-settings.md). Dữ liệu mẫu có phụ thu theo cấp của hai biến thể Nhuộm tóc (cấp 2 cộng 50.000 và 70.000, cấp 3 cộng 100.000 và 140.000) và người làm được theo hồ sơ mẫu của [Nhân sự](./staff.md#thử-trong-scalar). Danh sách ca nằm ở `apps/api/src/openapi/examples/services.ts`, và một test chạy từng ca trên dữ liệu mẫu để kiểm kết quả ghi dưới đây. Ca nào làm đổi dữ liệu thì chạy lại cho kết quả khác; `db:seed -- --reset` đưa về như ban đầu.
 
 | Ca | Endpoint | Đăng nhập là | Đầu vào | Kết quả |
 |---|---|---|---|---|
@@ -407,6 +407,8 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-m
 | Đặt phụ thu theo cấp | #9 | `chinh@tocmay.vn` | Như chi tiết "Nhuộm tóc", `levelSurcharges` của Tóc ngắn: cấp 2 là 60000, cấp 3 là 120000 | 200, `levelSurcharges` có hai cấp với số mới |
 | Phụ thu sai | #9 | `chinh@tocmay.vn` | Phụ thu cấp 2 là 150500 | 400 `VALIDATION_FAILED`, `variants.0.levelSurcharges.0.surchargeVnd` |
 | Đổi người làm được | #9 | `chinh@tocmay.vn` | Như chi tiết, `staffIds` chỉ có Mai | 200; `GET` #8 cho `hasSkill` chỉ ở Mai |
+| Cọc sai | #9 | `chinh@tocmay.vn` | Như ca "Đặt phụ thu theo cấp", `depositVnd` 100500 | 400 `VALIDATION_FAILED`, `depositVnd` `INVALID_VALUE` |
+| Đặt cọc | #9 | `chinh@tocmay.vn` | Như ca "Đặt phụ thu theo cấp", `depositVnd` 150000 | 200, `depositVnd` 150000 |
 | Ngừng dùng | #11 | `chinh@tocmay.vn` | "Gội sấy" | 200, `archivedAt` có giá trị; mất khỏi #6 mặc định |
 | Sửa dịch vụ đã ngừng dùng | #9 | `chinh@tocmay.vn` | "Gội sấy", như chi tiết | 409 `SERVICE_ARCHIVED` |
 | Dùng lại | #12 | `chinh@tocmay.vn` | "Gội sấy" | 200, `archivedAt` rỗng |

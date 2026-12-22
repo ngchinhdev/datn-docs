@@ -19961,6 +19961,13 @@
                     "description": {
                       "type": "string"
                     },
+                    "depositVnd": {
+                      "nullable": true,
+                      "example": 100000,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "bookableOnline": {
                       "type": "boolean"
                     },
@@ -20251,6 +20258,7 @@
                     "name",
                     "groupId",
                     "description",
+                    "depositVnd",
                     "bookableOnline",
                     "archivedAt",
                     "updatedAt",
@@ -20270,6 +20278,7 @@
                       "name": "Uốn tóc",
                       "groupId": "01930000-0000-7000-8000-000000000303",
                       "description": "",
+                      "depositVnd": null,
                       "bookableOnline": false,
                       "archivedAt": null,
                       "updatedAt": "2026-11-24T03:00:00.000Z",
@@ -21588,6 +21597,13 @@
                     "description": {
                       "type": "string"
                     },
+                    "depositVnd": {
+                      "nullable": true,
+                      "example": 100000,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "bookableOnline": {
                       "type": "boolean"
                     },
@@ -21878,6 +21894,7 @@
                     "name",
                     "groupId",
                     "description",
+                    "depositVnd",
                     "bookableOnline",
                     "archivedAt",
                     "updatedAt",
@@ -21897,6 +21914,7 @@
                       "name": "Nhuộm tóc",
                       "groupId": "01930000-0000-7000-8000-000000000303",
                       "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "depositVnd": 100000,
                       "bookableOnline": true,
                       "archivedAt": null,
                       "updatedAt": "2026-11-24T03:00:00.000Z",
@@ -22524,6 +22542,14 @@
                 "summary": "Đổi người làm được",
                 "value": "01930000-0000-7000-8000-000000000313"
               },
+              "coc-sai": {
+                "summary": "Cọc sai",
+                "value": "01930000-0000-7000-8000-000000000313"
+              },
+              "dat-coc": {
+                "summary": "Đặt cọc",
+                "value": "01930000-0000-7000-8000-000000000313"
+              },
               "sua-dich-vu-da-ngung": {
                 "summary": "Sửa dịch vụ đã ngừng dùng",
                 "value": "01930000-0000-7000-8000-000000000312"
@@ -22566,6 +22592,14 @@
                   "description": {
                     "type": "string",
                     "maxLength": 500
+                  },
+                  "depositVnd": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 1000,
+                    "maximum": 100000000,
+                    "multipleOf": 1000,
+                    "example": 100000
                   },
                   "bookableOnline": {
                     "type": "boolean"
@@ -22754,6 +22788,7 @@
                   "name",
                   "groupId",
                   "description",
+                  "depositVnd",
                   "bookableOnline",
                   "variants"
                 ],
@@ -22766,6 +22801,7 @@
                     "name": "Nhuộm tóc",
                     "groupId": "01930000-0000-7000-8000-000000000303",
                     "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 100000,
                     "bookableOnline": true,
                     "variants": [
                       {
@@ -22913,6 +22949,7 @@
                     "name": "Nhuộm tóc",
                     "groupId": "01930000-0000-7000-8000-000000000303",
                     "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 100000,
                     "bookableOnline": true,
                     "variants": [
                       {
@@ -23068,6 +23105,7 @@
                     "name": "Nhuộm tóc",
                     "groupId": "01930000-0000-7000-8000-000000000303",
                     "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 100000,
                     "bookableOnline": true,
                     "variants": [
                       {
@@ -23214,6 +23252,7 @@
                     "name": "Nhuộm tóc",
                     "groupId": "01930000-0000-7000-8000-000000000303",
                     "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 100000,
                     "bookableOnline": true,
                     "variants": [
                       {
@@ -23366,6 +23405,7 @@
                     "name": "Nhuộm tóc",
                     "groupId": "01930000-0000-7000-8000-000000000303",
                     "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 100000,
                     "bookableOnline": true,
                     "variants": [
                       {
@@ -23518,6 +23558,7 @@
                     "name": "Nhuộm tóc",
                     "groupId": "01930000-0000-7000-8000-000000000303",
                     "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 100000,
                     "bookableOnline": true,
                     "variants": [
                       {
@@ -23666,6 +23707,7 @@
                     "name": "Nhuộm tóc",
                     "groupId": "01930000-0000-7000-8000-000000000303",
                     "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 100000,
                     "bookableOnline": true,
                     "variants": [
                       {
@@ -23815,12 +23857,319 @@
                     ]
                   }
                 },
+                "coc-sai": {
+                  "summary": "Cọc sai",
+                  "value": {
+                    "name": "Nhuộm tóc",
+                    "groupId": "01930000-0000-7000-8000-000000000303",
+                    "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 100500,
+                    "bookableOnline": true,
+                    "variants": [
+                      {
+                        "id": "01930000-0000-7000-8000-000000000324",
+                        "name": "Tóc ngắn",
+                        "shortName": "Nhuộm ngắn",
+                        "priceVnd": 500000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 30,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [
+                          {
+                            "branchId": "<id lấy từ phản hồi của ca trước (newBranch)>",
+                            "priceVnd": 520000
+                          }
+                        ],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 60000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 120000
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Tóc dài",
+                        "shortName": "Nhuộm dài",
+                        "priceVnd": 700000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 40,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 20,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ],
+                        "id": "<id lấy từ phản hồi của ca trước (dyeLong)>"
+                      }
+                    ]
+                  }
+                },
+                "dat-coc": {
+                  "summary": "Đặt cọc",
+                  "value": {
+                    "name": "Nhuộm tóc",
+                    "groupId": "01930000-0000-7000-8000-000000000303",
+                    "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                    "depositVnd": 150000,
+                    "bookableOnline": true,
+                    "variants": [
+                      {
+                        "id": "01930000-0000-7000-8000-000000000324",
+                        "name": "Tóc ngắn",
+                        "shortName": "Nhuộm ngắn",
+                        "priceVnd": 500000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 30,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [
+                          {
+                            "branchId": "<id lấy từ phản hồi của ca trước (newBranch)>",
+                            "priceVnd": 520000
+                          }
+                        ],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 60000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 120000
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Tóc dài",
+                        "shortName": "Nhuộm dài",
+                        "priceVnd": 700000,
+                        "segments": [
+                          {
+                            "kind": "prep",
+                            "label": "Pha thuốc",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Bôi thuốc",
+                            "minutes": 40,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "wait",
+                            "label": "Chờ lên màu",
+                            "minutes": 45,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Xả thuốc, gội",
+                            "minutes": 15,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000113"
+                            ]
+                          },
+                          {
+                            "kind": "work",
+                            "label": "Sấy, tạo kiểu",
+                            "minutes": 20,
+                            "resourceTypeIds": [
+                              "01930000-0000-7000-8000-000000000111",
+                              "01930000-0000-7000-8000-000000000112"
+                            ]
+                          }
+                        ],
+                        "cleanups": [
+                          {
+                            "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                            "minutes": 10
+                          }
+                        ],
+                        "branchPrices": [],
+                        "levelSurcharges": [
+                          {
+                            "level": 2,
+                            "surchargeVnd": 70000
+                          },
+                          {
+                            "level": 3,
+                            "surchargeVnd": 140000
+                          }
+                        ],
+                        "id": "<id lấy từ phản hồi của ca trước (dyeLong)>"
+                      }
+                    ]
+                  }
+                },
                 "sua-dich-vu-da-ngung": {
                   "summary": "Sửa dịch vụ đã ngừng dùng",
                   "value": {
                     "name": "Gội sấy",
                     "groupId": "01930000-0000-7000-8000-000000000302",
                     "description": "",
+                    "depositVnd": null,
                     "bookableOnline": true,
                     "variants": [
                       {
@@ -23877,6 +24226,13 @@
                     },
                     "description": {
                       "type": "string"
+                    },
+                    "depositVnd": {
+                      "nullable": true,
+                      "example": 100000,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     },
                     "bookableOnline": {
                       "type": "boolean"
@@ -24168,6 +24524,7 @@
                     "name",
                     "groupId",
                     "description",
+                    "depositVnd",
                     "bookableOnline",
                     "archivedAt",
                     "updatedAt",
@@ -24187,6 +24544,7 @@
                       "name": "Nhuộm tóc",
                       "groupId": "01930000-0000-7000-8000-000000000303",
                       "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "depositVnd": 100000,
                       "bookableOnline": true,
                       "archivedAt": null,
                       "updatedAt": "2026-11-24T03:00:00.000Z",
@@ -24394,6 +24752,7 @@
                       "name": "Nhuộm tóc",
                       "groupId": "01930000-0000-7000-8000-000000000303",
                       "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "depositVnd": 100000,
                       "bookableOnline": true,
                       "archivedAt": null,
                       "updatedAt": "2026-11-24T03:00:00.000Z",
@@ -24601,6 +24960,7 @@
                       "name": "Nhuộm tóc",
                       "groupId": "01930000-0000-7000-8000-000000000303",
                       "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "depositVnd": 100000,
                       "bookableOnline": true,
                       "archivedAt": null,
                       "updatedAt": "2026-11-24T03:00:00.000Z",
@@ -24818,6 +25178,7 @@
                       "name": "Nhuộm tóc",
                       "groupId": "01930000-0000-7000-8000-000000000303",
                       "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "depositVnd": 100000,
                       "bookableOnline": true,
                       "archivedAt": null,
                       "updatedAt": "2026-11-24T03:00:00.000Z",
@@ -25035,6 +25396,225 @@
                       "name": "Nhuộm tóc",
                       "groupId": "01930000-0000-7000-8000-000000000303",
                       "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "depositVnd": 100000,
+                      "bookableOnline": true,
+                      "archivedAt": null,
+                      "updatedAt": "2026-11-24T03:00:00.000Z",
+                      "upcomingAppointments": 0,
+                      "variants": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000324",
+                          "name": "Tóc ngắn",
+                          "shortName": "Nhuộm ngắn",
+                          "priceVnd": 500000,
+                          "segments": [
+                            {
+                              "kind": "prep",
+                              "label": "Pha thuốc",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Bôi thuốc",
+                              "minutes": 30,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "wait",
+                              "label": "Chờ lên màu",
+                              "minutes": 45,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Xả thuốc, gội",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000113"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Sấy, tạo kiểu",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            }
+                          ],
+                          "cleanups": [
+                            {
+                              "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                              "minutes": 10
+                            }
+                          ],
+                          "branchPrices": [
+                            {
+                              "branchId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "priceVnd": 520000
+                            }
+                          ],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 60000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 120000
+                            }
+                          ],
+                          "visibleMinutes": 105
+                        },
+                        {
+                          "name": "Tóc dài",
+                          "shortName": "Nhuộm dài",
+                          "priceVnd": 700000,
+                          "segments": [
+                            {
+                              "kind": "prep",
+                              "label": "Pha thuốc",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Bôi thuốc",
+                              "minutes": 40,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "wait",
+                              "label": "Chờ lên màu",
+                              "minutes": 45,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Xả thuốc, gội",
+                              "minutes": 15,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000113"
+                              ]
+                            },
+                            {
+                              "kind": "work",
+                              "label": "Sấy, tạo kiểu",
+                              "minutes": 20,
+                              "resourceTypeIds": [
+                                "01930000-0000-7000-8000-000000000111",
+                                "01930000-0000-7000-8000-000000000112"
+                              ]
+                            }
+                          ],
+                          "cleanups": [
+                            {
+                              "resourceTypeId": "01930000-0000-7000-8000-000000000112",
+                              "minutes": 10
+                            }
+                          ],
+                          "branchPrices": [],
+                          "levelSurcharges": [
+                            {
+                              "level": 2,
+                              "surchargeVnd": 70000
+                            },
+                            {
+                              "level": 3,
+                              "surchargeVnd": 140000
+                            }
+                          ],
+                          "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                          "visibleMinutes": 120
+                        }
+                      ],
+                      "branches": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3",
+                          "resourceTypeIds": [
+                            "01930000-0000-7000-8000-000000000111",
+                            "01930000-0000-7000-8000-000000000112",
+                            "01930000-0000-7000-8000-000000000113"
+                          ]
+                        },
+                        {
+                          "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                          "name": "Tóc Mây Quận 7",
+                          "resourceTypeIds": []
+                        }
+                      ],
+                      "levels": [
+                        {
+                          "level": 1,
+                          "name": "Thợ"
+                        },
+                        {
+                          "level": 2,
+                          "name": "Thợ chính"
+                        },
+                        {
+                          "level": 3,
+                          "name": "Thợ cả"
+                        }
+                      ],
+                      "staff": [
+                        {
+                          "id": "01930000-0000-7000-8000-000000000123",
+                          "displayName": "Hùng",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": false
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000122",
+                          "displayName": "Lan",
+                          "title": "Thợ",
+                          "level": 1,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": false
+                        },
+                        {
+                          "id": "01930000-0000-7000-8000-000000000121",
+                          "displayName": "Mai",
+                          "title": "Thợ chính",
+                          "level": 2,
+                          "branchId": "01930000-0000-7000-8000-000000000101",
+                          "bookableOnline": true,
+                          "hasSkill": true
+                        }
+                      ]
+                    }
+                  },
+                  "dat-coc": {
+                    "summary": "Đặt cọc",
+                    "value": {
+                      "id": "01930000-0000-7000-8000-000000000313",
+                      "name": "Nhuộm tóc",
+                      "groupId": "01930000-0000-7000-8000-000000000303",
+                      "description": "Nhuộm một màu, đã gồm gội và sấy. Thợ tư vấn màu trước khi làm.",
+                      "depositVnd": 150000,
                       "bookableOnline": true,
                       "archivedAt": null,
                       "updatedAt": "2026-11-24T03:00:00.000Z",
@@ -25364,6 +25944,22 @@
                       "errors": [
                         {
                           "field": "variants.0.levelSurcharges.0.surchargeVnd",
+                          "code": "INVALID_VALUE",
+                          "message": "Giá trị chưa hợp lệ."
+                        }
+                      ]
+                    }
+                  },
+                  "coc-sai": {
+                    "summary": "Cọc sai",
+                    "value": {
+                      "status": 400,
+                      "code": "VALIDATION_FAILED",
+                      "detail": "Thông tin chưa hợp lệ.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "errors": [
+                        {
+                          "field": "depositVnd",
                           "code": "INVALID_VALUE",
                           "message": "Giá trị chưa hợp lệ."
                         }
@@ -55309,6 +55905,13 @@
                                         "minimum": -9007199254740991,
                                         "maximum": 9007199254740991,
                                         "example": 550000
+                                      },
+                                      "depositVnd": {
+                                        "nullable": true,
+                                        "example": 100000,
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
                                       }
                                     },
                                     "required": [
@@ -55317,7 +55920,8 @@
                                       "durationMinutes",
                                       "waitMinutes",
                                       "priceVnd",
-                                      "priceMaxVnd"
+                                      "priceMaxVnd",
+                                      "depositVnd"
                                     ],
                                     "additionalProperties": false
                                   }
@@ -57247,6 +57851,13 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "example": 500000
+                    },
+                    "depositVnd": {
+                      "nullable": true,
+                      "example": 100000,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -57258,7 +57869,8 @@
                     "start",
                     "finish",
                     "items",
-                    "totalVnd"
+                    "totalVnd",
+                    "depositVnd"
                   ],
                   "additionalProperties": false
                 }
@@ -58091,6 +58703,13 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991,
                       "example": 500000
+                    },
+                    "depositVnd": {
+                      "nullable": true,
+                      "example": 100000,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -58102,7 +58721,8 @@
                     "start",
                     "finish",
                     "items",
-                    "totalVnd"
+                    "totalVnd",
+                    "depositVnd"
                   ],
                   "additionalProperties": false
                 }
