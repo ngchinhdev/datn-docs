@@ -4,11 +4,12 @@ Bước này không thêm tính năng. Nó tìm nguyên nhân của ba nhóm tes
 
 ## Bối cảnh
 
-Ba nhóm test được ghi là chập chờn:
+Bốn nhóm test được ghi là chập chờn:
 
 1. **AC-271**, `apps/web/src/features/shifts/shifts-screen.test.tsx`: thỉnh thoảng trượt khi chạy cả bộ lúc máy tải nặng, chạy riêng thì qua (mục "Vướng" của shifts-web và site ở [tiến độ 12/2026](../progress/2026-12.md)).
 2. **MH-47**, `apps/web/e2e/staff.spec.ts`: kế hoạch [booking-page](./booking-page.md) ghi là "hay tự trượt"; không mục tiến độ nào ghi nó trượt thế nào.
 3. **`e2e/language.spec.ts` (English MH-63 and MH-06) và `e2e/login.spec.ts` (AC-23)**: trượt cùng một lần ở CI main, run 47472464089 ngày 05/12.
+4. **BR-100.63**, `apps/web/e2e/front-desk.spec.ts:397` ("the connection is lost"): trượt một lần rồi qua ở lần chạy lại, run 50834817521 của main. Chưa tìm nguyên nhân.
 
 ## Chia PR
 
