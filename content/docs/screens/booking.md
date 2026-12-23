@@ -200,7 +200,7 @@ Chỉ hiện cọc của dịch vụ. Cọc bắt buộc sau K lần không đ�
 
 | Chỗ | Hiển thị |
 |---|---|
-| Bước Dịch vụ, từng biến thể | Biến thể có `depositVnd` ghi thêm "cọc {tiền}" sau giá |
+| Bước Dịch vụ, từng biến thể | Biến thể có `depositVnd` ghi thêm "· cọc {tiền}" ở dòng phụ, sau thời lượng |
 | Giỏ dịch vụ (mục 3), nhóm (MH-14) | Dòng "Cọc {tổng}" dưới giỏ khi tổng lớn hơn 0: tổng `depositVnd` của #6 theo từng mục (chuỗi) hay từng người (nhóm); không có dịch vụ cọc thì không có dòng |
 | Thanh dưới và phần tóm tắt ở cột trái | "{giá} · cọc {tổng}" sau khi giỏ có cọc; sau khi giữ chỗ (#2) lấy số `depositVnd` của #2 (đã chốt, BR-102.3) |
 | Bước Xác nhận | Dòng "Cọc" ở bảng chi tiết và "cọc {tiền}" ở phụ đề nút "Xác nhận đặt lịch"; dòng chú dưới bảng "Sau khi xác nhận, bạn trả cọc trong thời gian giữ chỗ." |
