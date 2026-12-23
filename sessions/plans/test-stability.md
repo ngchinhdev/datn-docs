@@ -88,3 +88,16 @@ Xong khi: pnpm lint && pnpm format:check && pnpm typecheck && pnpm test xanh; pn
 ### `revokeObjectURL`
 
 `apps/web/src/lib/download.ts` có `saveBlob(blob, filename)`: tạo URL, bấm link, rồi `setTimeout(() => URL.revokeObjectURL(url), 0)`. `saveFile` của nhật ký và `download` của "Thêm vào lịch điện thoại" gọi hàm này. `lib/download.test.ts` kiểm bằng fake timer rằng URL chưa bị thu hồi lúc `click` trả về. `audit-log-screen.test.tsx` đợi `revokeObjectURL` bằng `waitFor`; `book-hold.test.tsx` đợi bằng `vi.waitFor`, vì file đó giả `setInterval` mà `waitFor` của Testing Library dùng để kiểm lại.
+
+### AC-464: hai lần chọn liền nhau trong menu "Thao tác"
+
+- **Ca trượt:** `audit-log.spec.ts` "BR-63.13, BR-63.15 (AC-464)…", một lần ở `pnpm verify` ngày 23/12/2026: chip nhận "Đổi giá dịch vụ" thay vì "2 thao tác".
+- **Nguyên nhân:** chọn một mã thì địa chỉ đổi và menu vẽ lại; lần bấm thứ hai trước lúc đó bị mất.
+- **Sửa:** đợi địa chỉ có `action=member.disabled` rồi mới bấm mã thứ hai, ở `audit-log.spec.ts` và `audit-log-shots.spec.ts` (datn-saas #59).
+- **Sau khi sửa:** `audit-log.spec.ts` lặp 3 lần (`--repeat-each=3`): 48/48 xanh.
+
+### AC-545: link của lần hỏi lại (chưa sửa)
+
+- **Ca trượt:** `leave-staff.spec.ts:383` "AC-545, BR-99.28: asked again…": link mới lấy từ thư hiện "Link không còn dùng được" (`REPLY_LINK_INVALID`).
+- **Tái hiện:** 23/12/2026 trượt 2 lần (cả bộ e2e, rồi riêng file), sau đó qua 4 lần liền (riêng file ở `4dc3d98`, `e6815cb`, `044d6e3` và trên `main`; cả bộ ở `pnpm verify`). Không gắn được với commit nào.
+- **Hướng tìm:** chữ ký của link gồm `asked_at` (BR-99.27); xem thư mới nhất mà `waitForReplyToken` đọc có đúng là thư của lần hỏi lại, và `asked_at` ghi vào DB có trùng mốc đã ký trong thư.
