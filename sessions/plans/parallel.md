@@ -1,0 +1,60 @@
+# Quy trình đợt song song
+
+Một đợt gồm vài phần việc độc lập, mỗi phần một subagent trong một git worktree riêng. Phiên Claude Code chính là phiên điều phối: chuẩn bị, giao việc, gom kết quả, chạy ảnh và e2e, mở PR. Phiên điều phối không tự viết code của các phần việc.
+
+Prompt của mỗi đợt nêu: danh sách phần việc (worktree, nhánh, mục kế hoạch), ngoại lệ của luật chung (ví dụ phần nào được thêm thư viện, phần nào được sửa file nào), và việc riêng của phiên điều phối ở mục 3.
+
+## 0. Chuẩn bị (phiên điều phối)
+
+- `git -C datn-saas fetch`, kiểm `origin/main` đã có các PR mà đợt dựa vào.
+- Tạo worktree từ `origin/main` dưới `datn/wt/` (`datn/` không phải repo nên không dùng `isolation: worktree` có sẵn):
+  `git -C datn-saas worktree add ../wt/<tên> -b <nhánh> origin/main`
+- Chép `datn-saas/.env` vào từng worktree. Trong mỗi worktree chạy `pnpm install --frozen-lockfile` (store dùng chung nên nhanh).
+- Giao các subagent (general-purpose) cùng lúc, chạy nền. Mỗi subagent nhận: đường dẫn tuyệt đối của worktree, tên nhánh, phần việc, và nguyên văn luật chung ở mục 1.
+
+## 1. Luật chung cho mọi subagent (chép nguyên văn vào prompt)
+
+- Chỉ làm trong worktree của mình (đường dẫn tuyệt đối đã nêu). Không sửa, không chạy lệnh trong datn-saas/, trong datn-docs/ hay trong worktree khác.
+  Được ĐỌC datn-docs/ để lấy đặc tả và kế hoạch: `sessions/plans/<kế hoạch>.md`, `content/docs/features/<tính năng>.md` và các trang liên quan.
+- Đọc datn-saas/CLAUDE.md và datn-docs/CLAUDE.md trước khi làm. Sửa apps/web thì đọc apps/web/AGENTS.md trước.
+- Mỗi file nguồn chỉ do một phần việc sửa, trừ `apps/api/src/database/schema.ts` và trừ khi prompt của đợt nói khác. Cần sửa file của phần khác thì dừng và ghi vào báo cáo.
+- Không thêm thư viện, không sửa pnpm-lock.yaml. Cần thư viện thì dừng và ghi vào báo cáo.
+- Không chạy: `docker compose`, `pnpm dev`, `pnpm test:e2e`, `--serve`, `pnpm verify`, chụp ảnh, Playwright. Các worktree dùng chung cổng 3000, 4000, 3200, 4200.
+- Được chạy: lint, format:check, typecheck, test đơn vị của package đã đổi, và đúng file integration liên quan với `--maxWorkers=1`.
+  Docker hay Testcontainers lỗi vì thiếu tài nguyên thì chờ 1 phút rồi thử lại một lần; vẫn lỗi thì ghi vào báo cáo.
+- Một ca hỏng sau 2 lần sửa thì dừng, ghi vào báo cáo.
+- Commit nhỏ theo Conventional Commits, tối đa 3 commit. Không dùng `--no-verify`. Hook pre-commit hết giờ vì máy đang bận thì chờ 1 phút rồi commit lại; vẫn hỏng thì để thay đổi đã stage và ghi message dự định vào báo cáo. Không push, không mở PR.
+- Không sửa datn-docs. Chỗ code buộc khác đặc tả thì ghi vào báo cáo, phiên điều phối sẽ sửa đặc tả.
+- Báo cáo cuối (trả về cho phiên điều phối), gồm:
+  1. đã làm gì;
+  2. danh sách file đã đổi;
+  3. test đã chạy và kết quả;
+  4. Tự quyết;
+  5. chỗ khác đặc tả;
+  6. việc chưa làm hoặc chưa kiểm.
+- Nhắm khoảng 1 giờ.
+
+## 2. Phần việc
+
+Theo prompt của từng đợt.
+
+## 3. Sau khi mọi phần việc xong (phiên điều phối, lần lượt)
+
+1. Đọc báo cáo. Commit hộ phần còn stage nếu hook đã hết giờ, lúc máy rảnh. Với mỗi nhánh, chạy `git diff --stat origin/main...` và kiểm chỉ đụng phần của mình. Nhánh nào sửa lan sang phần khác thì ghi vào PR của nhánh đó.
+2. Ảnh, axe và e2e: bật `pnpm --filter @datn/web test:e2e -- --serve` trong worktree cần kiểm, **một stack tại một thời điểm**.
+   - Thêm ca axe và ca chụp vào spec có sẵn của màn. Chụp 1440 và 390 theme sáng, cộng một ảnh tối ở 390. So với bản vẽ một vòng; chỗ còn lệch thì ghi vào PR. Commit vào nhánh của màn.
+   - Chạy các spec e2e có sẵn mà nhánh có thể làm đổi kỳ vọng.
+   - Tắt stack trước khi bật stack của worktree khác. Dừng tác vụ nền không dọn được tiến trình con: kiểm cổng 3200 và 4200, dừng đúng `next start --port 3200` và `node dist-e2e/main.js` của worktree đó, rồi kiểm `docker ps` không còn container của Testcontainers.
+3. Giả lập merge theo thứ tự đề xuất bằng `git merge-tree --write-tree` (mỗi nhánh lên kết quả của nhánh trước), ghi trước PR nào sẽ phải rebase.
+4. Push các nhánh và mở PR datn-saas. Mô tả PR lấy từ báo cáo của subagent, kèm danh sách test đã chạy.
+5. Mở một PR datn-docs cho cả đợt: `pnpm sync:openapi` từ nhánh đổi API, link "Tham chiếu", sửa đặc tả theo mục "chỗ khác đặc tả" của các báo cáo, một mục tiến độ.
+6. Báo người dùng danh sách PR, thứ tự merge đề xuất, và PR nào sẽ phải rebase.
+7. Sau mỗi lần người dùng merge, PR tiếp theo nào bị xung đột thì rebase lên `origin/main`:
+   - `openapi.json` xung đột: sinh lại bằng lệnh, không sửa tay;
+   - migration của các nhánh cùng đợt có cùng cha: nhánh merge sau xóa folder migration của mình rồi `db:generate` lại (dán lại SQL tay nếu có), sửa mọi chỗ đọc migration theo tên folder, rồi chạy `drizzle-kit check`;
+   - chạy lại đúng các file test liên quan; push bằng `--force-with-lease`.
+8. Khi mọi PR đã merge: `git worktree remove` các worktree, pull `main` của hai repo, chạy `pnpm verify` một lần trên `main` (chạy ngầm, chờ xong). Đỏ thì ghi lại và báo, không tự sửa; xanh thì chép `verify-report.md` vào mục tiến độ.
+
+## Lưu ý về repo
+
+- Remote `origin` của datn-docs không có refspec fetch, nên `git fetch` không cập nhật `origin/main`. Dùng `git fetch origin +refs/heads/main:refs/remotes/origin/main`.
