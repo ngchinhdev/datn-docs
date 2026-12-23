@@ -34,8 +34,8 @@ Nghiệp vụ ở [Đặt cọc và hoàn cọc](../features/deposit.md). Quy ư
 | Status | `code` | Trường thêm | Khi nào |
 |---|---|---|---|
 | 401 | `WEBHOOK_SIGNATURE_INVALID` | | #3: thiếu header `X-Sapio-Signature`, sai định dạng, hay chữ ký không khớp thân thô (BR-102.22). `detail`: "Chữ ký không hợp lệ." |
-| 404 | `PAYMENT_NOT_FOUND` | | #3: không có khoản thanh toán nào với `(provider, providerRef)` (BR-102.22) |
-| 409 | `PAYMENT_AMOUNT_MISMATCH` | | #3: `amountVnd` của webhook khác số tiền của khoản (BR-102.26) |
+| 404 | `PAYMENT_NOT_FOUND` | | #3: không có khoản thanh toán nào với `(provider, providerRef)` (BR-102.22). `detail`: "Không tìm thấy khoản thanh toán." |
+| 409 | `PAYMENT_AMOUNT_MISMATCH` | | #3: `amountVnd` của webhook khác số tiền của khoản (BR-102.26). `detail`: "Số tiền không khớp với khoản thanh toán." |
 
 Provider lạ ở `{provider}`: 404 `NOT_FOUND`. Thân sai schema: 400 `VALIDATION_FAILED`.
 
@@ -134,7 +134,7 @@ Trả về 202 `{ "queued": 10 }`.
 
 | Status | `code` | Khi nào |
 |---|---|---|
-| 409 | `PAYMENT_ALREADY_PAID` | Khoản đã `succeeded` |
+| 409 | `PAYMENT_ALREADY_PAID` | Khoản đã `succeeded`. `detail`: "Khoản cọc đã được thanh toán." |
 
 ## 3. Webhook thanh toán
 

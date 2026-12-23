@@ -64097,26 +64097,10 @@
                               "example": 100000
                             },
                             "refundPercent": {
-                              "anyOf": [
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    100
-                                  ]
-                                },
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    50
-                                  ]
-                                },
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    0
-                                  ]
-                                }
-                              ]
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100,
+                              "example": 100
                             },
                             "refundVnd": {
                               "type": "integer",
@@ -65777,26 +65761,10 @@
                               "example": 100000
                             },
                             "refundPercent": {
-                              "anyOf": [
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    100
-                                  ]
-                                },
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    50
-                                  ]
-                                },
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    0
-                                  ]
-                                }
-                              ]
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100,
+                              "example": 100
                             },
                             "refundVnd": {
                               "type": "integer",
@@ -67254,26 +67222,10 @@
                               "example": 100000
                             },
                             "refundPercent": {
-                              "anyOf": [
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    100
-                                  ]
-                                },
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    50
-                                  ]
-                                },
-                                {
-                                  "type": "number",
-                                  "enum": [
-                                    0
-                                  ]
-                                }
-                              ]
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100,
+                              "example": 100
                             },
                             "refundVnd": {
                               "type": "integer",
@@ -68020,7 +67972,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Năm chính sách chủ cơ sở sửa được và `holdMinutes`, chỉ để hiện (BR-101.43). Cơ sở dùng thử đọc được (BR-81)",
+            "description": "Tám chính sách chủ cơ sở sửa được và `holdMinutes`, chỉ để hiện (BR-101.43, BR-102.6, BR-102.31). Cơ sở dùng thử đọc được (BR-81)",
             "content": {
               "application/json": {
                 "schema": {
@@ -68030,6 +67982,7 @@
                       "type": "integer",
                       "minimum": 60,
                       "maximum": 10080,
+                      "multipleOf": 60,
                       "example": 120
                     },
                     "maxDaysAhead": {
@@ -68042,6 +67995,7 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 10080,
+                      "multipleOf": 60,
                       "example": 1440
                     },
                     "maxReschedules": {
@@ -68055,6 +68009,60 @@
                       "minimum": 5,
                       "maximum": 240,
                       "example": 15
+                    },
+                    "depositAfterNoShows": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10,
+                      "example": 2
+                    },
+                    "forcedDepositVnd": {
+                      "type": "integer",
+                      "minimum": 1000,
+                      "maximum": 100000000,
+                      "multipleOf": 1000,
+                      "example": 100000
+                    },
+                    "refundRules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "hoursBefore": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 720,
+                            "example": 24
+                          },
+                          "percent": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "example": 100
+                          }
+                        },
+                        "required": [
+                          "hoursBefore",
+                          "percent"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "example": [
+                        {
+                          "hoursBefore": 24,
+                          "percent": 100
+                        },
+                        {
+                          "hoursBefore": 4,
+                          "percent": 50
+                        },
+                        {
+                          "hoursBefore": 0,
+                          "percent": 0
+                        }
+                      ]
                     },
                     "holdMinutes": {
                       "type": "integer",
@@ -68075,6 +68083,9 @@
                     "changeCutoffMinutes",
                     "maxReschedules",
                     "noShowAfterMinutes",
+                    "depositAfterNoShows",
+                    "forcedDepositVnd",
+                    "refundRules",
                     "holdMinutes",
                     "updatedAt"
                   ],
@@ -68090,6 +68101,22 @@
                       "changeCutoffMinutes": 1440,
                       "maxReschedules": 2,
                       "noShowAfterMinutes": 15,
+                      "depositAfterNoShows": 2,
+                      "forcedDepositVnd": 100000,
+                      "refundRules": [
+                        {
+                          "hoursBefore": 24,
+                          "percent": 100
+                        },
+                        {
+                          "hoursBefore": 4,
+                          "percent": 50
+                        },
+                        {
+                          "hoursBefore": 0,
+                          "percent": 0
+                        }
+                      ],
                       "updatedAt": "2026-11-24T03:00:00.000Z"
                     }
                   }
@@ -68507,6 +68534,7 @@
                     "type": "integer",
                     "minimum": 60,
                     "maximum": 10080,
+                    "multipleOf": 60,
                     "example": 120
                   },
                   "maxDaysAhead": {
@@ -68519,6 +68547,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 10080,
+                    "multipleOf": 60,
                     "example": 1440
                   },
                   "maxReschedules": {
@@ -68532,6 +68561,60 @@
                     "minimum": 5,
                     "maximum": 240,
                     "example": 15
+                  },
+                  "depositAfterNoShows": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10,
+                    "example": 2
+                  },
+                  "forcedDepositVnd": {
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 100000000,
+                    "multipleOf": 1000,
+                    "example": 100000
+                  },
+                  "refundRules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "hoursBefore": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 720,
+                          "example": 24
+                        },
+                        "percent": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100,
+                          "example": 100
+                        }
+                      },
+                      "required": [
+                        "hoursBefore",
+                        "percent"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "example": [
+                      {
+                        "hoursBefore": 24,
+                        "percent": 100
+                      },
+                      {
+                        "hoursBefore": 4,
+                        "percent": 50
+                      },
+                      {
+                        "hoursBefore": 0,
+                        "percent": 0
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -68539,7 +68622,10 @@
                   "maxDaysAhead",
                   "changeCutoffMinutes",
                   "maxReschedules",
-                  "noShowAfterMinutes"
+                  "noShowAfterMinutes",
+                  "depositAfterNoShows",
+                  "forcedDepositVnd",
+                  "refundRules"
                 ],
                 "additionalProperties": false
               },
@@ -68551,7 +68637,23 @@
                     "maxDaysAhead": 30,
                     "changeCutoffMinutes": 720,
                     "maxReschedules": 3,
-                    "noShowAfterMinutes": 30
+                    "noShowAfterMinutes": 30,
+                    "depositAfterNoShows": 2,
+                    "forcedDepositVnd": 100000,
+                    "refundRules": [
+                      {
+                        "hoursBefore": 24,
+                        "percent": 100
+                      },
+                      {
+                        "hoursBefore": 4,
+                        "percent": 50
+                      },
+                      {
+                        "hoursBefore": 0,
+                        "percent": 0
+                      }
+                    ]
                   }
                 },
                 "chinh-sach-sai": {
@@ -68561,7 +68663,23 @@
                     "maxDaysAhead": 30,
                     "changeCutoffMinutes": 30,
                     "maxReschedules": 3,
-                    "noShowAfterMinutes": 30
+                    "noShowAfterMinutes": 30,
+                    "depositAfterNoShows": 2,
+                    "forcedDepositVnd": 100000,
+                    "refundRules": [
+                      {
+                        "hoursBefore": 24,
+                        "percent": 100
+                      },
+                      {
+                        "hoursBefore": 4,
+                        "percent": 50
+                      },
+                      {
+                        "hoursBefore": 0,
+                        "percent": 0
+                      }
+                    ]
                   }
                 },
                 "quan-ly-sua-chinh-sach": {
@@ -68571,7 +68689,23 @@
                     "maxDaysAhead": 30,
                     "changeCutoffMinutes": 720,
                     "maxReschedules": 3,
-                    "noShowAfterMinutes": 30
+                    "noShowAfterMinutes": 30,
+                    "depositAfterNoShows": 2,
+                    "forcedDepositVnd": 100000,
+                    "refundRules": [
+                      {
+                        "hoursBefore": 24,
+                        "percent": 100
+                      },
+                      {
+                        "hoursBefore": 4,
+                        "percent": 50
+                      },
+                      {
+                        "hoursBefore": 0,
+                        "percent": 0
+                      }
+                    ]
                   }
                 }
               }
@@ -68580,7 +68714,7 @@
         },
         "responses": {
           "200": {
-            "description": "Đã lưu, ghi nhật ký `policy.updated` khi có trường đổi. Hạn X và số lần N chỉ áp cho lịch xác nhận sau lần lưu (BR-101.46)",
+            "description": "Đã lưu, ghi nhật ký `policy.updated` khi có trường đổi. Hạn X, số lần N và mức hoàn cọc chỉ áp cho lịch xác nhận sau lần lưu; K và cọc bắt buộc áp từ lần xác nhận kế (BR-101.46)",
             "content": {
               "application/json": {
                 "schema": {
@@ -68590,6 +68724,7 @@
                       "type": "integer",
                       "minimum": 60,
                       "maximum": 10080,
+                      "multipleOf": 60,
                       "example": 120
                     },
                     "maxDaysAhead": {
@@ -68602,6 +68737,7 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 10080,
+                      "multipleOf": 60,
                       "example": 1440
                     },
                     "maxReschedules": {
@@ -68615,6 +68751,60 @@
                       "minimum": 5,
                       "maximum": 240,
                       "example": 15
+                    },
+                    "depositAfterNoShows": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10,
+                      "example": 2
+                    },
+                    "forcedDepositVnd": {
+                      "type": "integer",
+                      "minimum": 1000,
+                      "maximum": 100000000,
+                      "multipleOf": 1000,
+                      "example": 100000
+                    },
+                    "refundRules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "hoursBefore": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 720,
+                            "example": 24
+                          },
+                          "percent": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100,
+                            "example": 100
+                          }
+                        },
+                        "required": [
+                          "hoursBefore",
+                          "percent"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "example": [
+                        {
+                          "hoursBefore": 24,
+                          "percent": 100
+                        },
+                        {
+                          "hoursBefore": 4,
+                          "percent": 50
+                        },
+                        {
+                          "hoursBefore": 0,
+                          "percent": 0
+                        }
+                      ]
                     },
                     "holdMinutes": {
                       "type": "integer",
@@ -68635,6 +68825,9 @@
                     "changeCutoffMinutes",
                     "maxReschedules",
                     "noShowAfterMinutes",
+                    "depositAfterNoShows",
+                    "forcedDepositVnd",
+                    "refundRules",
                     "holdMinutes",
                     "updatedAt"
                   ],
@@ -68650,6 +68843,22 @@
                       "changeCutoffMinutes": 720,
                       "maxReschedules": 3,
                       "noShowAfterMinutes": 30,
+                      "depositAfterNoShows": 2,
+                      "forcedDepositVnd": 100000,
+                      "refundRules": [
+                        {
+                          "hoursBefore": 24,
+                          "percent": 100
+                        },
+                        {
+                          "hoursBefore": 4,
+                          "percent": 50
+                        },
+                        {
+                          "hoursBefore": 0,
+                          "percent": 0
+                        }
+                      ],
                       "updatedAt": "2026-11-24T03:00:00.000Z"
                     }
                   }
@@ -68658,7 +68867,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED: thiếu trường (`REQUIRED`), trường lạ kể cả `holdMinutes` hoặc giá trị không phải bội của 60 (`INVALID_VALUE`), giá trị ngoài khoảng (`OUT_OF_RANGE`) (BR-101.44)",
+            "description": "VALIDATION_FAILED: thiếu trường (`REQUIRED`), trường lạ kể cả `holdMinutes`, giá trị không phải bội của 60 hay cọc bắt buộc không phải bội của 1.000, hoặc `refundRules` không đúng ba bậc giảm dần với bậc cuối 0 giờ (`INVALID_VALUE`), giá trị ngoài khoảng (`OUT_OF_RANGE`, ở `refundRules.{i}.hoursBefore` hay `.percent` với một bậc) (BR-101.44, BR-102.6, BR-102.31)",
             "content": {
               "application/json": {
                 "schema": {
