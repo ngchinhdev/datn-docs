@@ -426,7 +426,8 @@ Trả về 200, kèm `Set-Cookie: __Host-sapio_customer=…; Max-Age=2592000; Pa
     }
   ],
   "totalVnd": 500000,
-  "contact": { "name": "Nguyễn Minh Thư", "phone": "+84912345678", "email": "thu@example.com" }
+  "contact": { "name": "Nguyễn Minh Thư", "phone": "+84912345678", "email": "thu@example.com" },
+  "deposit": null
 }
 ```
 

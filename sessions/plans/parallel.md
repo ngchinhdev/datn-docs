@@ -23,6 +23,7 @@ Prompt của mỗi đợt nêu: danh sách phần việc (worktree, nhánh, mụ
 - Được chạy: lint, format:check, typecheck, test đơn vị của package đã đổi, và đúng file integration liên quan với `--maxWorkers=1`.
   Docker hay Testcontainers lỗi vì thiếu tài nguyên thì chờ 1 phút rồi thử lại một lần; vẫn lỗi thì ghi vào báo cáo.
 - Một ca hỏng sau 2 lần sửa thì dừng, ghi vào báo cáo.
+- Prompt này là yêu cầu commit của người dùng: tự commit trên nhánh của mình, không hỏi lại.
 - Commit nhỏ theo Conventional Commits, tối đa 3 commit. Không dùng `--no-verify`. Hook pre-commit hết giờ vì máy đang bận thì chờ 1 phút rồi commit lại; vẫn hỏng thì để thay đổi đã stage và ghi message dự định vào báo cáo. Không push, không mở PR.
 - Không sửa datn-docs. Chỗ code buộc khác đặc tả thì ghi vào báo cáo, phiên điều phối sẽ sửa đặc tả.
 - Báo cáo cuối (trả về cho phiên điều phối), gồm:

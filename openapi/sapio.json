@@ -34546,7 +34546,8 @@
                   "service.price_changed",
                   "leave.approved",
                   "leave.rejected",
-                  "policy.updated"
+                  "policy.updated",
+                  "deposit.refunded"
                 ]
               }
             },
@@ -36147,7 +36148,8 @@
                   "service.price_changed",
                   "leave.approved",
                   "leave.rejected",
-                  "policy.updated"
+                  "policy.updated",
+                  "deposit.refunded"
                 ]
               }
             },
@@ -60141,8 +60143,10 @@
                     "status": {
                       "type": "string",
                       "enum": [
-                        "confirmed"
-                      ]
+                        "confirmed",
+                        "awaiting_deposit"
+                      ],
+                      "example": "confirmed"
                     },
                     "branchId": {
                       "type": "string",
@@ -60284,6 +60288,40 @@
                         "email"
                       ],
                       "additionalProperties": false
+                    },
+                    "deposit": {
+                      "nullable": true,
+                      "example": null,
+                      "type": "object",
+                      "properties": {
+                        "amountVnd": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991,
+                          "example": 100000
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "service",
+                            "no_show_policy"
+                          ],
+                          "example": "service"
+                        },
+                        "holdExpiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "example": "2026-11-07T01:10:00.000Z"
+                        }
+                      },
+                      "required": [
+                        "amountVnd",
+                        "reason",
+                        "holdExpiresAt"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -60296,7 +60334,8 @@
                     "finish",
                     "items",
                     "totalVnd",
-                    "contact"
+                    "contact",
+                    "deposit"
                   ],
                   "additionalProperties": false
                 }

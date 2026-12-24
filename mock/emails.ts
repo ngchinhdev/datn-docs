@@ -5,7 +5,7 @@
  */
 import { formatVnd } from './format.ts';
 import type { Appointment, TenantFixture } from './fixtures/types.ts';
-import { refundPercent, refundVnd, replyDeadline } from './policy.ts';
+import { refundVnd, replyDeadline } from './policy.ts';
 import { termsOfAppointment } from './terms.ts';
 import { heldItems, modeOf, openQuestion } from './reschedule.ts';
 import { addMinutes, formatDay, formatTime, localDate } from './time.ts';
@@ -255,7 +255,6 @@ export function buildEmails(
 
   if (deposit > 0n) {
     const tiers = termsOfAppointment(booked, fixture.tenant.slug).refund;
-    const percent = refundPercent(booked.startAt, now, tiers);
     emails.push({
       id: 'refunded',
       label: 'Đã hoàn cọc',
@@ -266,7 +265,7 @@ export function buildEmails(
       lead: `tiệm đã hoàn tiền cọc của lịch ${hhmm(booked.startAt)}, ${dayText(booked.startAt)}.`,
       rows: [
         ['Đã cọc', formatVnd(deposit)],
-        ['Hoàn lại', `${formatVnd(refundVnd(deposit, booked.startAt, now, tiers))} (${percent}%)`],
+        ['Đã hoàn', formatVnd(refundVnd(deposit, booked.startAt, now, tiers))],
         ['Mã hoàn', refundCode(booked.id)],
       ],
       actions: [{ label: 'Đặt lại', to: 'rebook' }],

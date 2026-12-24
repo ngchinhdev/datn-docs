@@ -100,18 +100,20 @@ Không có tham số truy vấn. Sau các bước chung, tính `outcome` ở b�
   "paidVnd": 0,
   "paidAt": null,
   "refund": null,
-  "suggestions": []
+  "suggestions": [],
+  "rebook": null
 }
 ```
 
 - `status` là `appointments.status`. `serverNow` là `Clock.now()`, để đếm ngược không phụ thuộc đồng hồ máy khách. `holdExpiresAt` là `hold_expires_at` đã chốt (giữ nguyên cả sau khi xác nhận).
 - `contactEmail` là email của bản chụp liên hệ của lịch (BR-98.30), để MH-15 nói thư xác nhận đã gửi tới đâu; có ở mọi `outcome`.
-- `payment` chỉ có khi `outcome = 'waiting'`. `provider` là tên provider (`mock`), web dùng để hiện ghi chú môi trường thử. `qrPayload` là chuỗi VietQR (EMVCo) để web dựng QR (BR-102.14). `payeeName`, `transferContent` hiển thị cạnh QR.
+- `payment` có giá trị khi `outcome = 'waiting'`, `null` ở các `outcome` khác. `provider` là tên provider (`mock`), web dùng để hiện ghi chú môi trường thử. `qrPayload` là chuỗi VietQR (EMVCo) để web dựng QR (BR-102.14). `payeeName`, `transferContent` hiển thị cạnh QR.
 - `simulator` là `true` khi `PAYMENT_SIMULATOR=true` và outcome là `waiting` hay `expired` (để demo cả luồng tiền về muộn); ngoài hai outcome đó, và khi tắt, là `false`.
 - `appointment` có ở mọi `outcome`: `items` như [#5 của Khách tự đổi, hủy và không đến](./customer-changes.md#5-chi-tiết-lịch-của-tôi); không có `note`, `cancel_reason`, số điện thoại, id tài nguyên (BR-101.13).
 - `paidVnd` là cọc đã trả (BR-102.35), `paidAt` là `payments.paid_at`; `0` và `null` khi chưa trả. "Còn trả ở tiệm" là `totalVnd − paidVnd` do web tính.
-- `refund` chỉ có khi `outcome = 'refunded'`: `{ "amountVnd": 100000, "status": "approved" | "done", "code": "RF-7K2Q9" }`; `code` là "RF-" cộng `providerRef`. `status = 'approved'` là đang hoàn, `done` là đã hoàn.
+- `refund` có giá trị khi `outcome = 'refunded'`, `null` ở các `outcome` khác: `{ "amountVnd": 100000, "status": "approved" | "done", "code": "RF-7K2Q9" }`; `code` là "RF-" cộng `providerRef`. `status = 'approved'` là đang hoàn, `done` là đã hoàn.
 - `suggestions` chỉ có phần tử khi `outcome = 'refunded'`: tối đa 3 giờ gần giờ đã chọn nhất còn trống cho cùng dịch vụ (BR-97.13, tính lúc đọc); cùng dạng phần tử của `suggestions` ở 409 `SLOT_TAKEN` của [Đặt lịch #2](./booking.md#2-tạo-giữ-chỗ). Rỗng ở các `outcome` khác.
+- `rebook` cùng dạng và cùng quy tắc với `rebook` của [#4 Khách tự đổi, hủy và không đến](./customer-changes.md#4-lịch-của-tôi) (BR-101.12): `{ "variantIds": ["0192…"] }` gồm biến thể của các mục không có `guestName`, bỏ biến thể đã ngừng hay đã ẩn. Có giá trị khi `outcome` là `refunded` hay `expired`, để giờ gợi ý và "Chọn giờ khác" của MH-15 mở MH-12 với đúng biến thể; `null` ở các `outcome` khác.
 
 ## 2. Giả lập chuyển khoản
 

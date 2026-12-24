@@ -13,21 +13,24 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 
 ## Chia bước
 
-| Bước | Repo, nhánh                                                                   | Nội dung                                                                                                                                                               | AC                                                                                                   |
-| ---- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| D0   | `datn-docs`, `docs/deposit-d0`                                                | Đặc tả: trang tính năng, API thanh toán, màn MH-15; phần cọc của MH-12, MH-45, MH-49, MH-18, MH-28, MH-40; sửa ERD, quy tắc, thuật ngữ; kế hoạch này; roadmap          |                                                                                                      |
-| D1   | `datn-saas`, `feat/deposit-service-api`; `datn-docs`, `docs/deposit-d1`       | API cọc theo dịch vụ: migration, #8 và #9 Dịch vụ, #6 và #2 Đặt lịch chốt `appointments.deposit_vnd`, dữ liệu mẫu                                                      | AC-716 đến AC-720 (lịch ở quầy không có cọc)                                                         |
-| D2   | `datn-saas`, `feat/deposit-service-web`; `datn-docs`, `docs/deposit-d2`       | Web: ô cọc ở MH-45, dòng "Cọc" ở MH-12                                                                                                                                 | AC-721                                                                                               |
-| D3   | `datn-saas`, `feat/deposit-policy-api`; `datn-docs`, `docs/deposit-d3`        | Chính sách: ba cột của `booking_policies`, `appointments.refund_rules`, bỏ `customers.requires_deposit`, #9 và #10, `policy.updated`, chốt `refund_rules` lúc xác nhận | AC-722, AC-723, AC-727 (phần cột), AC-755 (phần chốt)                                                |
-| D4   | `datn-saas`, `feat/deposit-payments-core`; `datn-docs`, `docs/deposit-d4`     | Lõi thanh toán: bảng `payments` và `refunds`, RLS, `withPaymentRef`, `PaymentProvider`, `MockPaymentProvider`, chữ ký HMAC, schema dùng chung                          | AC-729, AC-758 (phần bảng)                                                                           |
-| D5   | `datn-saas`, `feat/deposit-confirm-api`; `datn-docs`, `docs/deposit-d5`       | Xác nhận lịch có cọc: đếm không đến, cọc bắt buộc, `awaiting_deposit`, khoản `pending`, thư "Đã đặt lịch" chỉ khi `confirmed`, job dọn nhận `awaiting_deposit`         | AC-720 (bắt buộc cọc không áp ở quầy), AC-724 đến AC-728, AC-731, AC-733, AC-727 (phần nhật ký, thư) |
-| D6   | `datn-saas`, `feat/deposit-webhook-api`; `datn-docs`, `docs/deposit-d6`       | Webhook #3: chữ ký, tra cơ sở, khóa lịch rồi khoản, nhánh đúng hạn, trùng, sai số tiền, `payment.succeeded`, thư; test E3                                              | AC-735 đến AC-738, AC-740 đến AC-742 (phần dọn giữ chỗ), AC-759 (phần `payment.succeeded`)           |
-| D7   | `datn-saas`, `feat/deposit-status-api`; `datn-docs`, `docs/deposit-d7`        | #1 đọc trạng thái, #2 giả lập chuyển khoản qua hàng đợi, script E3, ví dụ Scalar                                                                                       | AC-730, AC-732, AC-739, AC-758 (phần route)                                                          |
-| D8   | `datn-saas`, `feat/deposit-late-refund-api`; `datn-docs`, `docs/deposit-d8`   | Tiền về muộn: nhánh còn trống và nhánh hoàn đủ (hết chỗ, lịch đã hủy), `RefundService`, job `refund-pay`, thư "Hoàn cọc", `deposit.refunded`                           | AC-742 (phần hủy), AC-743 đến AC-749, AC-759 (phần hoàn)                                             |
-| D9   | `datn-saas`, `feat/deposit-cancel-refund-api`; `datn-docs`, `docs/deposit-d9` | Hoàn khi hủy: khách hủy, lễ tân hủy, duyệt nghỉ phép, không đến; `cancelPreview`, `depositPaidVnd`, thư hủy                                                            | AC-734, AC-750 đến AC-757                                                                            |
-| D10  | `datn-saas`, `feat/deposit-pay-web`; `datn-docs`, `docs/deposit-d10`          | Web: MH-15                                                                                                                                                             | AC-760 đến AC-762, AC-768                                                                            |
-| D11  | `datn-saas`, `feat/deposit-policy-web`; `datn-docs`, `docs/deposit-d11`       | Web: MH-49 (K, cọc bắt buộc, mức hoàn), MH-18 (cọc đã trả, số tiền hoàn)                                                                                               | AC-763, AC-764                                                                                       |
-| D12  | `datn-saas`, `feat/deposit-desk-web`; `datn-docs`, `docs/deposit-d12`         | Web: MH-28 và MH-40 (cọc đã trả, chờ cọc, câu hoàn); e2e đặt cọc                                                                                                       | AC-765 đến AC-767                                                                                    |
+| Bước | Repo, nhánh                                                                    | Nội dung                                                                                                                                                                               | AC                                                                                                   |
+| ---- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| D0   | `datn-docs`, `docs/deposit-d0`                                                 | Đặc tả: trang tính năng, API thanh toán, màn MH-15; phần cọc của MH-12, MH-45, MH-49, MH-18, MH-28, MH-40; sửa ERD, quy tắc, thuật ngữ; kế hoạch này; roadmap                          |                                                                                                      |
+| D1   | `datn-saas`, `feat/deposit-service-api`; `datn-docs`, `docs/deposit-d1`        | API cọc theo dịch vụ: migration, #8 và #9 Dịch vụ, #6 và #2 Đặt lịch chốt `appointments.deposit_vnd`, dữ liệu mẫu                                                                      | AC-716 đến AC-720 (lịch ở quầy không có cọc)                                                         |
+| D2   | `datn-saas`, `feat/deposit-service-web`; `datn-docs`, `docs/deposit-d2`        | Web: ô cọc ở MH-45, dòng "Cọc" ở MH-12                                                                                                                                                 | AC-721                                                                                               |
+| D3   | `datn-saas`, `feat/deposit-policy-api`; `datn-docs`, `docs/deposit-d3`         | Chính sách: ba cột của `booking_policies`, `appointments.refund_rules`, bỏ `customers.requires_deposit`, #9 và #10, `policy.updated`, chốt `refund_rules` lúc xác nhận                 | AC-722, AC-723, AC-727 (phần cột), AC-755 (phần chốt)                                                |
+| D4   | `datn-saas`, `feat/deposit-payments-core`; `datn-docs`, `docs/deposit-d4`      | Lõi thanh toán: bảng `payments` và `refunds`, RLS, `withPaymentRef`, `PaymentProvider`, `MockPaymentProvider`, chữ ký HMAC, schema dùng chung                                          | AC-729, AC-758 (phần bảng)                                                                           |
+| D5   | `datn-saas`, `feat/deposit-confirm-api`; `datn-docs`, `docs/deposit-d5`        | Xác nhận lịch có cọc: đếm không đến, cọc bắt buộc, `awaiting_deposit`, khoản `pending`, thư "Đã đặt lịch" chỉ khi `confirmed`, job dọn nhận `awaiting_deposit`                         | AC-720 (bắt buộc cọc không áp ở quầy), AC-724 đến AC-728, AC-731, AC-733, AC-727 (phần nhật ký, thư) |
+| D6   | `datn-saas`, `feat/deposit-webhook-api`; `datn-docs`, `docs/deposit-d6`        | Webhook #3: chữ ký, tra cơ sở, khóa lịch rồi khoản, nhánh đúng hạn, trùng, sai số tiền, `payment.succeeded`, thư; test E3                                                              | AC-735 đến AC-738, AC-740 đến AC-742 (phần dọn giữ chỗ), AC-759 (phần `payment.succeeded`)           |
+| D7   | `datn-saas`, `feat/deposit-status-api`; `datn-docs`, `docs/deposit-d7`         | #1 đọc trạng thái, #2 giả lập chuyển khoản qua hàng đợi, script E3, ví dụ Scalar                                                                                                       | AC-730, AC-732, AC-739, AC-758 (phần route)                                                          |
+| D8a  | `datn-saas`, `feat/deposit-refunds-core` (đợt song song 2)                     | Lõi hoàn: `RefundService.createAuto`, job `refund-pay`, thư "Hoàn cọc" (chưa có giờ gợi ý), `deposit.refunded`                                                                         | AC-754, AC-759 (phần `refund.done`, `deposit.refunded`), phần sau commit của AC-748 và AC-753        |
+| D8   | `datn-saas`, `feat/deposit-late-refund-api`; `datn-docs`, `docs/deposit-d8`    | Tiền về muộn: nhánh còn trống và nhánh hoàn đủ (hết chỗ, lịch đã hủy) của webhook, `outcome` `confirmed_late` và `refunded` của #1, giờ gợi ý và link đặt lại trong thư "Hoàn cọc"     | AC-742 (phần hủy), AC-743 đến AC-749, AC-759 (phần còn lại)                                          |
+| D9   | `datn-saas`, `feat/deposit-cancel-refund-api`; `datn-docs`, `docs/deposit-d9`  | Hoàn khi hủy: khách hủy, lễ tân hủy, duyệt nghỉ phép, không đến; `cancelPreview`, `depositPaidVnd`, thư hủy                                                                            | AC-734, AC-750 đến AC-757                                                                            |
+| D10a | `datn-saas`, `feat/deposit-pay-web` (đợt song song 2)                          | Web: MH-15 dựng theo hợp đồng #1, #2; axe và ảnh trên thân chặn bằng `page.route`                                                                                                      | AC-761, AC-762, AC-768                                                                               |
+| D10b | `datn-saas`, `feat/deposit-pay-redirect-web`; `datn-docs`, `docs/deposit-d10b` | Web: MH-12 chuyển sang MH-15 khi #9 có `deposit`; AC-760 chạy API thật; giờ gợi ý và "Chọn giờ khác" mở MH-12 với đúng biến thể (`rebook` của #1); chữ phụ của thanh dưới bị cắt ở 390 | AC-760                                                                                               |
+| D11a | `datn-saas`, `feat/deposit-policy-web` (đợt song song 2)                       | Web: MH-49 (K, cọc bắt buộc, ba bậc hoàn)                                                                                                                                              | AC-763                                                                                               |
+| D11b | `datn-saas`, `feat/deposit-cancel-web`; `datn-docs`, `docs/deposit-d11b`       | Web: MH-18 (cọc đã trả, số tiền hoàn theo `cancelPreview` của D9)                                                                                                                      | AC-764                                                                                               |
+| D12  | `datn-saas`, `feat/deposit-desk-web`; `datn-docs`, `docs/deposit-d12`          | Web: MH-28 và MH-40 (cọc đã trả, chờ cọc, câu hoàn); e2e đặt cọc                                                                                                                       | AC-765 đến AC-767                                                                                    |
 
 Các bước nối tiếp: mỗi bước tách từ `main` sau khi bước trước đã merge. Mỗi bước mở hai PR (mỗi repo một PR), không tự merge; D0 chỉ có PR của `datn-docs`. Bước thêm hay đổi API thì chạy `pnpm sync:openapi` ở `datn-docs`, thêm hay cập nhật link "Tham chiếu" ở trang API của endpoint đó, commit cùng PR.
 
@@ -184,6 +187,7 @@ Mỗi bước làm dưới một giờ. Bước nào vượt thì dừng ở ch�
 - Thư "Đã đặt lịch" cho lịch có cọc: thêm "Đã cọc" và "Còn trả ở tiệm" vào mẫu; cập nhật `mock/emails.ts` ở `datn-docs`.
 - Không kiểm gói hết hạn, dùng thử, khóa (BR-102.30). Route vào danh sách miễn của bảng ca cô lập kèm lý do (BR-102.45).
 - Nhánh muộn (BR-102.28, BR-102.29) chưa làm ở bước này: webhook gặp lịch không còn `awaiting_deposit` còn hạn trả 501 `NOT_IMPLEMENTED` và không ghi gì; D8 thay bằng hai nhánh.
+- Migration thay check hiện có của `appointments` về `hold_expires_at` bằng check của ERD (`status not in ('held','awaiting_deposit') or hold_expires_at is not null`); sửa các world integration đang chèn `awaiting_deposit` không có `hold_expires_at`.
 - Test AC-735 đến AC-738, AC-740, AC-741, AC-742 (phần dọn giữ chỗ), AC-759 (phần `payment.succeeded`); AC-737 và AC-738 là integration trên PostgreSQL thật, gọi thẳng route, không mock database; song song bằng nhiều kết nối thật.
 
 ### Xong khi
@@ -202,7 +206,7 @@ Mỗi bước làm dưới một giờ. Bước nào vượt thì dừng ở ch�
 
 ### Việc
 
-- #1 `GET /v1/sites/{slug}/me/appointments/{id}/deposit` (`SiteGuard`, phiên khách, điều kiện `customer_id` ở repository, BR-102.20): hàm thuần `outcomeOf` ở `packages/shared` theo bảng của `api/payments.md`; `serverNow`, `holdExpiresAt`, `payment` (chỉ khi `waiting`), `simulator`, `paidVnd`, `contactEmail`, `appointment`. `outcome` `refunded` để D8.
+- #1 `GET /v1/sites/{slug}/me/appointments/{id}/deposit` (`SiteGuard`, phiên khách, điều kiện `customer_id` ở repository, BR-102.20): hàm thuần `outcomeOf` ở `packages/shared` theo bảng của `api/payments.md`; `serverNow`, `holdExpiresAt`, `payment` (chỉ khi `waiting`), `simulator`, `paidVnd`, `contactEmail`, `appointment`, `rebook` (`{ variantIds } | null`, cùng dạng và cùng quy tắc với `rebook` của #4 Khách tự đổi, BR-101.12). `outcome` `refunded` để D8.
 - #2 `POST …/deposit/simulate` chỉ đăng ký route khi `PAYMENT_SIMULATOR=true`; hàng đợi BullMQ `payment-webhook`: processor dựng thân, ký bằng `MockPaymentProvider`, gửi tới route #3 của chính API; `repeat` từ 1 đến 10.
 - Script E3: `datn-saas/experiments/e3/run.ts`, `e3` ở `apps/api/package.json` (như `e5`), ghi `experiments/e3/result.json` (ngày, commit, bốn số đếm của hai chế độ; không có thời gian).
 - Ví dụ Scalar cho #1 đến #3 và dữ liệu mẫu `lich-d1` đến `lich-d4` của bảng "Thử trong Scalar" (`api/payments.md`); `pnpm sync:openapi`, link "Tham chiếu" của #1 đến #3.
@@ -222,6 +226,8 @@ Mỗi bước làm dưới một giờ. Bước nào vượt thì dừng ở ch�
 - Mọi chỗ code buộc khác đặc tả: sửa đặc tả và ghi vào PR.
 
 ## D8. Tiền về muộn và hoàn cọc tự động
+
+D8a (đợt song song 2) đã làm `RefundService.createAuto`, job `refund-pay`, thư "Hoàn cọc" không có giờ gợi ý và mã `deposit.refunded`. D8 làm phần còn lại: hai nhánh muộn của webhook, `outcome` `confirmed_late` và `refunded` của #1, giờ gợi ý và link đặt lại trong thư, và gọi `createAuto` từ nhánh hoàn đủ.
 
 ### Việc
 
@@ -270,6 +276,8 @@ Mỗi bước làm dưới một giờ. Bước nào vượt thì dừng ở ch�
 
 ## D10. Web: MH-15
 
+D10a (đợt song song 2) đã dựng MH-15 theo hợp đồng, kèm `e2e/deposit-shots.spec.ts` chặn #1, #2 bằng `page.route`. D10b: MH-12 chuyển sang MH-15 khi thân #9 có `deposit`, AC-760 chạy API thật (sau D7), giờ gợi ý và "Chọn giờ khác" của MH-15 mở MH-12 với đúng biến thể theo `rebook` của #1, và sửa chữ phụ của thanh dưới MH-12 bị cắt ở 390.
+
 ### Việc
 
 - Route `/book/pay?appointment=` trong nhóm `(site)`, ngoài khung đặt lịch (cơ sở hết gói vẫn xem được, `noindex`); MH-12 chuyển tới đây khi thân #9 có `deposit` (thay mục lịch sử).
@@ -292,6 +300,8 @@ Mỗi bước làm dưới một giờ. Bước nào vượt thì dừng ở ch�
 - Mọi chỗ khác bản vẽ ngoài bảng "Bản vẽ và đặc tả" của trang màn hình.
 
 ## D11. Web: MH-49 và MH-18
+
+D11a (đợt song song 2) đã làm MH-49 và AC-763. D11b làm MH-18 và AC-764, sau D9 (cần `cancelPreview` mới).
 
 ### Việc
 
@@ -346,3 +356,5 @@ Prompt của từng bước D1 đến D12 viết ở PR của bước liền tr�
 - Hoàn thủ công có lý do và quản lý duyệt (BR-28, MH-34); xử lý khoản hoàn lỗi hết lần thử.
 - Nút "Trả cọc" ở MH-17 và MH-18 cho lịch chờ cọc; thư nhắc trả cọc.
 - Mức hoàn cọc ở MH-11 và bước Xác nhận của MH-12 (cần `refundRules` ở #5 của trang đặt lịch).
+- Gom `money`, `WEEKDAYS`, `firstName` của các file thư về `apps/api/src/mail/format.ts`; làm cùng PR coding-standards.
+- Ở D10b, tách `pay-screen.tsx` mỗi trạng thái một file.

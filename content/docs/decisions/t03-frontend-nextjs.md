@@ -12,3 +12,4 @@ title: "T-03. Frontend: Next.js 16.4 + React 19.3"
 - UI: Tailwind CSS 4 + shadcn/ui preset `base-nova` (Base UI, màu nền `neutral`, icon lucide), cùng bộ với repo mock để chuyển component sang dễ dàng.
 - **Lịch lễ tân tự dựng** (CSS grid theo tài nguyên × thời gian, kéo thả bằng `dnd-kit`). Lý do: chế độ resource timeline của FullCalendar thuộc gói Premium cần license; tự dựng còn hiển thị được đoạn chờ theo đúng mô hình đoạn chiếm dụng. Kiểm tra lại license nếu muốn dùng FullCalendar.
 - Bật React Compiler nếu không gặp lỗi (Next 16 hỗ trợ `reactCompiler: true`).
+- **Mã QR:** `uqr` (ghim bản 0.1.3), chỉ dùng `encode()` lấy ma trận rồi tự vẽ `<svg>` theo Sapio. Thư viện nhỏ, không phụ thuộc gì, không kèm component React nên màu và viền theo bản vẽ; không tự viết bộ mã QR (Reed–Solomon, mặt nạ) vì dễ sai mà không thuộc đề tài.
