@@ -100,7 +100,8 @@ Không có tham số truy vấn. Sau các bước chung, tính `outcome` ở b�
   "paidVnd": 0,
   "paidAt": null,
   "refund": null,
-  "suggestions": []
+  "suggestions": [],
+  "rebook": null
 }
 ```
 
@@ -112,6 +113,7 @@ Không có tham số truy vấn. Sau các bước chung, tính `outcome` ở b�
 - `paidVnd` là cọc đã trả (BR-102.35), `paidAt` là `payments.paid_at`; `0` và `null` khi chưa trả. "Còn trả ở tiệm" là `totalVnd − paidVnd` do web tính.
 - `refund` có giá trị khi `outcome = 'refunded'`, `null` ở các `outcome` khác: `{ "amountVnd": 100000, "status": "approved" | "done", "code": "RF-7K2Q9" }`; `code` là "RF-" cộng `providerRef`. `status = 'approved'` là đang hoàn, `done` là đã hoàn.
 - `suggestions` chỉ có phần tử khi `outcome = 'refunded'`: tối đa 3 giờ gần giờ đã chọn nhất còn trống cho cùng dịch vụ (BR-97.13, tính lúc đọc); cùng dạng phần tử của `suggestions` ở 409 `SLOT_TAKEN` của [Đặt lịch #2](./booking.md#2-tạo-giữ-chỗ). Rỗng ở các `outcome` khác.
+- `rebook` cùng dạng và cùng quy tắc với `rebook` của [#4 Khách tự đổi, hủy và không đến](./customer-changes.md#4-lịch-của-tôi) (BR-101.12): `{ "variantIds": ["0192…"] }` gồm biến thể của các mục không có `guestName`, bỏ biến thể đã ngừng hay đã ẩn. Có giá trị khi `outcome` là `refunded` hay `expired`, để giờ gợi ý và "Chọn giờ khác" của MH-15 mở MH-12 với đúng biến thể; `null` ở các `outcome` khác.
 
 ## 2. Giả lập chuyển khoản
 
