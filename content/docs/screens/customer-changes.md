@@ -55,6 +55,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | MH-18: câu quá hạn "Hủy lúc này hoặc không đến thì không hoàn cọc." | Có | Chỉ khi lịch có cọc đã trả; hoàn {p}% thì ghi "Hủy lúc này được hoàn {p}% cọc." | Mức theo `refund_rules` đã chốt (BR-102.33) |
 | MH-49: ô "Đánh dấu không đến sau" | "Lễ tân vẫn bấm 'Đã đến' được nếu khách tới muộn hơn"; "từ 14:15 lễ tân thấy nút 'Không đến'" | "Sau mốc này lịch tự chuyển sang Không đến" và ví dụ theo job | Job tự đánh dấu, không hoàn tác (BR-101.49, BR-101.51) |
 | MH-49: ô "Bắt buộc cọc sau … lần không đến" và nhóm "Hoàn cọc khi khách hủy" | Có | Có, thêm ô "Cọc bắt buộc … ₫" và hai ô giờ; nhãn dòng cuối "Dưới {giờ} giờ" (không ghi "không đến"); không đến luôn giữ cọc | BR-10, BR-23, BR-102.6, BR-102.31, BR-102.34 |
+| MH-49: bố cục nhóm "Hoàn cọc khi khách hủy" | Lưới 3 cột, mỗi bậc một ô phần trăm | Mỗi bậc là một dòng câu có ô giờ và ô phần trăm nằm trong câu (phần 10 đến 12); ở điện thoại câu xuống dòng | Bậc 1 và bậc 2 có giờ sửa được (BR-102.31), lưới 3 cột không có chỗ cho ô giờ |
 | MH-49: nhóm "Kỹ thuật viên thấy số điện thoại khách" | Có | Không có | Số điện thoại cho kỹ thuật viên (BR-36) làm cùng MH-35 |
 | MH-49: ô "Tự đổi, hủy trước" | Giờ nguyên | Giờ nguyên từ 0 đến 168 | BR-101.44 |
 | MH-16: nút "Đăng nhập" ở đầu trang | Có ở cả ba trạng thái | Không có | Liên kết về chính trang đang mở |
@@ -235,7 +236,7 @@ Một trang trong khu quản trị, nhóm Cài đặt; bốn nhóm: đặt lịc
 | 8 | "Bắt buộc cọc sau … lần không đến" | Ô số nguyên | `depositAfterNoShows`, từ 0 đến 10; 0 là tắt. Chú thích "BR-10, trong 6 tháng gần nhất. 0 là không bắt buộc." Ví dụ: "không đến lần thứ {K} thì lần đặt sau phải cọc"; 0: "không bắt buộc cọc" |
 | 9 | "Cọc bắt buộc … ₫" | Ô số nguyên, hậu tố ₫ | `forcedDepositVnd`, từ 1.000 đến 100.000.000, bội của 1.000; là mức cọc tối thiểu của khách bị bắt buộc cọc: cọc của lịch là số lớn hơn trong cọc dịch vụ và mức này (BR-102.9). Chú thích "Không vượt tổng giá của lịch." Ví dụ: "lịch 80.000 ₫ thì cọc {min(mức, 80.000)}; dịch vụ cọc nhiều hơn mức này thì giữ cọc của dịch vụ"; ô khóa khi K bằng 0 |
 | 10 | "Hủy từ … giờ trước giờ hẹn hoàn … %" | Hai ô số nguyên | Bậc 1 của `refundRules`: giờ từ 1 đến 720, phần trăm từ 0 đến 100; mặc định 24 giờ, 100% |
-| 11 | "Từ … giờ đến dưới bậc 1 hoàn … %" | Hai ô số nguyên | Bậc 2: giờ nhỏ hơn giờ của bậc 1, phần trăm không lớn hơn bậc 1; mặc định 4 giờ, 50% |
+| 11 | "Từ … giờ đến dưới {giờ bậc 1} giờ hoàn … %" | Hai ô số nguyên | Bậc 2 (nhãn ghi giờ của bậc 1 đang gõ): giờ nhỏ hơn giờ của bậc 1, phần trăm không lớn hơn bậc 1; mặc định 4 giờ, 50% |
 | 12 | "Dưới … giờ hoàn … %" | Chữ cho giờ, một ô số nguyên | Bậc 3: giờ lấy từ bậc 2 (không có ô riêng), phần trăm không lớn hơn bậc 2; mặc định 0%. Chú thích "Tiệm hủy thì luôn hoàn 100% (BR-24). Không đến thì giữ cọc." Ví dụ: "cọc 100.000 ₫, khách hủy khi còn 10 giờ tới giờ hẹn thì được hoàn {số tiền}" theo giá trị gõ (BR-23) |
 | 13 | Thanh lưu | Thanh dưới dính | "Chưa lưu: {trường} {trước} → {sau}…. Áp cho lịch đặt từ lúc lưu." kèm "Hủy" và "Lưu thay đổi"; chỉ hiện khi có thay đổi |
 
@@ -247,7 +248,7 @@ Ví dụ của ô 5 viết thời điểm theo số ngày lùi: cùng ngày ("t�
 |---|---|
 | Đang tải | Các thẻ giữ chỗ xám |
 | Ô sai | Lỗi dưới ô, "Nhập số từ {min} đến {max}." ; nút "Lưu thay đổi" khóa |
-| Bậc hoàn cọc sai thứ tự | Lỗi dưới nhóm "Hoàn cọc khi khách hủy": "Giờ của bậc đầu phải lớn hơn giờ của bậc giữa." hoặc "Phần trăm không được tăng khi còn ít giờ hơn."; nút "Lưu thay đổi" khóa. Máy chủ trả 400 `VALIDATION_FAILED` ở `refundRules` thì hiện cùng chỗ |
+| Bậc hoàn cọc sai thứ tự | Lỗi dưới nhóm "Hoàn cọc khi khách hủy": "Giờ của bậc đầu phải lớn hơn giờ của bậc giữa." hoặc "Phần trăm không được tăng khi còn ít giờ hơn."; nút "Lưu thay đổi" khóa. Máy chủ trả 400 `VALIDATION_FAILED` ở `refundRules` thì hiện cùng chỗ, khi trên máy không thấy bậc nào sai thì câu "Các bậc hoàn cọc chưa hợp lệ: giờ giảm dần, phần trăm không tăng." |
 | Lưu thành công | Toast "Đã lưu chính sách."; thanh lưu biến mất |
 | 400 `VALIDATION_FAILED` từ máy chủ | Lỗi đúng ô theo `field` |
 | Rời trang khi còn thay đổi | Hộp hỏi "Bỏ thay đổi chưa lưu?" kèm "Ở lại" và "Bỏ thay đổi" |
