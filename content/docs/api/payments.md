@@ -51,7 +51,7 @@ Provider lạ ở `{provider}`: 404 `NOT_FOUND`. Thân sai schema: 400 `VALIDATI
 }
 ```
 
-`reason` là `service` (cọc của dịch vụ, BR-102.2) hoặc `no_show_policy` (cọc bắt buộc đặt hay nâng số cọc của lịch, BR-102.9). `holdExpiresAt` là hạn giữ chỗ đã chốt từ lúc chọn giờ, không đổi (BR-102.12).
+`reason` là `service` (cọc của dịch vụ, BR-102.2) hoặc `no_show_policy` (cọc bắt buộc đặt hay nâng số cọc của lịch, BR-102.9). `reason` không lưu thành cột: #1 suy ra khi đọc, là `no_show_policy` khi `appointments.deposit_vnd` lớn hơn tổng cọc hiện tại của các mục, còn lại là `service`; đổi cọc của dịch vụ sau khi đặt có thể đổi kết quả. `holdExpiresAt` là hạn giữ chỗ đã chốt từ lúc chọn giờ, không đổi (BR-102.12).
 
 **`outcome`** của #1, tính lúc đọc từ lịch, khoản `payments`, khoản `refunds` và `Clock.now()` (BR-102.19):
 
@@ -65,6 +65,8 @@ Provider lạ ở `{provider}`: 404 `NOT_FOUND`. Thân sai schema: 400 `VALIDATI
 | `cancelled` | Lịch `cancelled` và không có khoản hoàn `late_payment` | Lịch đã hủy (khách hủy, kể cả sau khi trả); chưa nhận tiền thì MH-15 vẫn hỏi tiếp tới 30 phút sau `holdExpiresAt` |
 
 ## 1. Đọc trạng thái khoản cọc
+
+Tham chiếu: [Đọc trạng thái khoản cọc](./reference/payments/depositStatusRead.mdx)
 
 `GET /v1/sites/{slug}/me/appointments/{appointmentId}/deposit`
 
@@ -117,6 +119,8 @@ Không có tham số truy vấn. Sau các bước chung, tính `outcome` ở b�
 
 ## 2. Giả lập chuyển khoản
 
+Tham chiếu: [Giả lập chuyển khoản](./reference/payments/depositSimulateSimulate.mdx)
+
 `POST /v1/sites/{slug}/me/appointments/{appointmentId}/deposit/simulate`
 
 ```json
@@ -139,6 +143,8 @@ Trả về 202 `{ "queued": 10 }`.
 | 409 | `PAYMENT_ALREADY_PAID` | Khoản đã `succeeded`. `detail`: "Khoản cọc đã được thanh toán." |
 
 ## 3. Webhook thanh toán
+
+Tham chiếu: [Webhook thanh toán](./reference/payments/paymentWebhookReceive.mdx)
 
 `POST /v1/payments/webhooks/{provider}`
 
@@ -218,12 +224,14 @@ Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đ
 
 ## Thử trong Scalar
 
-Dữ liệu mẫu do bước D6 và D8 thêm vào `scripts/seed.ts` (id cố định, ngày theo ngày chạy seed), khách là Chị Quyên (`quyen@example.com`, đăng nhập bằng #1, #2 của [Khách tự đổi, hủy và không đến](./customer-changes.md#thử-trong-scalar)). Scalar không tính được HMAC, nên ví dụ của #3 mang chữ ký đã tính bằng khóa dev của `PAYMENT_WEBHOOK_SECRET` (chạy được khi biến này để mặc định ở dev); #2 dùng được khi `PAYMENT_SIMULATOR=true`.
+Dữ liệu mẫu do bước D6 và D8 thêm vào `scripts/seed.ts` (id cố định, ngày theo ngày chạy seed), khách là Chị Quyên (`quyen@example.com`, đăng nhập bằng #1, #2 của [Khách tự đổi, hủy và không đến](./customer-changes.md#thử-trong-scalar)). Scalar không tính được HMAC, nên ví dụ của #3 mang chữ ký đã tính bằng khóa dev của `PAYMENT_WEBHOOK_SECRET` (chạy được khi biến này để mặc định ở dev), trên thân thụt hai dấu cách như ô soạn thảo hiện; thân gửi khác từng ký tự thì trả 401. #2 dùng được khi `PAYMENT_SIMULATOR=true`: khi biến này tắt, route trả 404 và Scalar không liệt kê nó, còn `openapi.json` luôn có route này.
+
+Ngày của bốn lịch tính từ ngày chạy seed N: `lich-d1` N+14, `lich-d2` và `lich-d3` N+15, `lich-d4` N+16.
 
 | Lịch | Trạng thái | Khoản | Ca thử | Kết quả |
 |---|---|---|---|---|
 | `lich-d1` | `expired` (giữ chỗ đã hết hạn), Nhuộm tóc ngắn, giờ còn trống | `pending`, mã `7K2Q9`, 100.000 ₫ | #1; webhook `7K2Q9`; webhook lần hai | #1 `expired`; 200 `confirmed_late`; 200 `duplicate`; #1 `confirmed_late` |
 | `lich-d2` | `expired`, Nhuộm tóc ngắn, giờ đã có `lich-d3` của Chị Thư | `pending`, mã `9XM4B`, 100.000 ₫ | Webhook `9XM4B` | 200 `refunded`; #1 `refunded` kèm `suggestions` và `refund.code` `RF-9XM4B` |
-| `lich-d4` | `confirmed`, cọc đã trả 100.000 ₫, cách 4 ngày | `succeeded` | #5 của khách (chi tiết); #8 (hủy) | `cancelPreview` 100% (100.000 ₫); hủy tạo `refunds` `approved` rồi `done` |
+| `lich-d4` | `confirmed`, cọc đã trả 100.000 ₫, N+16, nằm trong nhóm `upcoming` của Chị Quyên | `succeeded` | #5 của khách (chi tiết); #8 (hủy) | `cancelPreview` 100% (100.000 ₫); hủy tạo `refunds` `approved` rồi `done` |
 | Lịch tạo bằng tay ở MH-12 (Nhuộm tóc, xác nhận bằng mã trong Mailpit) | `awaiting_deposit`; hạn giữ chỗ chỉ 10 phút nên không có mẫu sẵn | `pending` | #1; #2 với `repeat` 3 | #1 `waiting`; 202 `{ "queued": 3 }`; #1 `confirmed`; ba webhook, hai `duplicate` |
 | (không có) | | | Webhook chữ ký sai; webhook `providerRef` không có; webhook `amountVnd` sai | 401 `WEBHOOK_SIGNATURE_INVALID`; 404 `PAYMENT_NOT_FOUND`; 409 `PAYMENT_AMOUNT_MISMATCH` |

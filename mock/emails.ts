@@ -5,7 +5,7 @@
  */
 import { formatVnd } from './format.ts';
 import type { Appointment, TenantFixture } from './fixtures/types.ts';
-import { refundVnd, replyDeadline } from './policy.ts';
+import { refundPercent, refundVnd, replyDeadline } from './policy.ts';
 import { termsOfAppointment } from './terms.ts';
 import { heldItems, modeOf, openQuestion } from './reschedule.ts';
 import { addMinutes, formatDay, formatTime, localDate } from './time.ts';
@@ -383,10 +383,12 @@ export function buildEmails(
       ['Dịch vụ', t.services],
       ['Người làm', nameOf(absent)],
       ...((target.depositVnd ?? 0n) > 0n
-        ? ([['Tiền cọc', `Tiệm hoàn 100% tiền cọc (${formatVnd(target.depositVnd ?? 0n)})`]] as [
-            string,
-            string,
-          ][])
+        ? ([
+            [
+              'Tiền cọc',
+              `Tiệm hoàn 100% tiền cọc (${formatVnd(target.depositVnd ?? 0n)}), về tài khoản đã chuyển trong 1 đến 3 ngày làm việc`,
+            ],
+          ] as [string, string][])
         : []),
     ],
     actions: [{ label: 'Đặt lịch khác', to: 'rebook' }],
@@ -413,6 +415,15 @@ export function buildEmails(
     notes: [callLine],
   });
 
+  const cancelTiers = termsOfAppointment(target, fixture.tenant.slug).refund;
+  const cancelPaid = target.depositVnd ?? 0n;
+  const cancelPercent = refundPercent(target.startAt, now, cancelTiers);
+  const cancelBack = refundVnd(cancelPaid, target.startAt, now, cancelTiers);
+  const cancelDepositLine =
+    cancelBack > 0n
+      ? `Hoàn ${cancelPercent}% theo chính sách hủy (${formatVnd(cancelBack)}), về tài khoản đã chuyển trong 1 đến 3 ngày làm việc`
+      : `Không hoàn lại theo chính sách hủy (đã cọc ${formatVnd(cancelPaid)})`;
+
   emails.push({
     id: 'customer-cancelled',
     label: 'Bạn đã hủy lịch (BR-101.34)',
@@ -425,10 +436,7 @@ export function buildEmails(
       ['Dịch vụ', t.services],
       ['Người làm', nameOf(absent)],
       ...((target.depositVnd ?? 0n) > 0n
-        ? ([['Tiền cọc', 'Hoàn theo chính sách hủy của tiệm; tiệm sẽ liên hệ để hoàn tiền']] as [
-            string,
-            string,
-          ][])
+        ? ([['Tiền cọc', cancelDepositLine]] as [string, string][])
         : []),
     ],
     actions: [{ label: 'Đặt lịch khác', to: 'rebook' }],

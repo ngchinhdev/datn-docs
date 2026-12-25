@@ -44,6 +44,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | MH-40: nút phụ của lịch | "Người khác" | "Cách khác" mở hộp có ba lựa chọn (đổi người, dời giờ, hủy) | Bản vẽ không có chỗ chọn dời giờ cho lịch đã có gợi ý đổi người |
 | MH-40: dời giờ | "Dời sang 18:00, Hùng" lưu ngay | Mở hộp "Hỏi ý khách" trước khi lưu | Dời giờ luôn cần hỏi ý (BR-99.24) |
 | MH-40: lịch đã hỏi ý | Chỉ "Gọi khách" và "Ghi nhận khách đồng ý" | Thêm "Hoàn tác" | Đổi cách khi khách chưa trả lời (BR-99.28) |
+| MH-40: dòng phụ cọc | "đã cọc 100.000 ₫" ở dòng Chị Quyên | "đã cọc {tiền}" chỉ khi `depositPaidVnd` lớn hơn 0; lịch mẫu của #7 chưa có khoản `succeeded` nên không có dòng | Chỉ cọc đã trả mới được hoàn (BR-102.34, BR-102.35) |
 | MH-36: dải ngày | Bảy ngày | Bảy ngày kèm "Ngày khác" | Ngày đầu xa tới 12 tuần (BR-99.8) |
 | MH-36: danh sách đơn | Không có | Mục "Đơn của bạn" dưới nút "Gửi đơn" | Rút đơn (BR-99.4) |
 
