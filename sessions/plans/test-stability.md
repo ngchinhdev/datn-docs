@@ -101,3 +101,9 @@ Xong khi: pnpm lint && pnpm format:check && pnpm typecheck && pnpm test xanh; pn
 - **Ca trượt:** `leave-staff.spec.ts:383` "AC-545, BR-99.28: asked again…": link mới lấy từ thư hiện "Link không còn dùng được" (`REPLY_LINK_INVALID`).
 - **Tái hiện:** 23/12/2026 trượt 2 lần (cả bộ e2e, rồi riêng file), sau đó qua 4 lần liền (riêng file ở `4dc3d98`, `e6815cb`, `044d6e3` và trên `main`; cả bộ ở `pnpm verify`). Không gắn được với commit nào.
 - **Hướng tìm:** chữ ký của link gồm `asked_at` (BR-99.27); xem thư mới nhất mà `waitForReplyToken` đọc có đúng là thư của lần hỏi lại, và `asked_at` ghi vào DB có trùng mốc đã ký trong thư.
+
+### BR-100.60 (AC-565): quét 448 file nguồn hết giờ 5 giây (chưa sửa)
+
+- **Ca trượt:** `apps/api/src/outbox/appointment-writes.spec.ts` "every file that writes appointments, items or bookings calls `recordAppointmentChanged`": `Test timed out in 5000ms`, không phải sai kết quả quét. Trượt ở bước `test` của `pnpm verify` trên `d58f4ea` (25/12/2026), rồi trượt lần chạy riêng ngay sau đó.
+- **Tái hiện:** trượt ở `pnpm verify` và ở lần chạy riêng đầu tiên, sau đó qua hai lần liền (một lần với `--testTimeout=60000`, một lần với giới hạn mặc định). Cả ba ca của file qua trong dưới 1 giây khi máy rảnh.
+- **Hướng tìm:** ca đọc đồng bộ mọi file `.ts` dưới `apps/api/src` (448 file) bằng `readFileSync`; nghi lần đọc đầu chậm khi bộ nhớ đệm đĩa nguội, ngay sau khi `test:e2e` và Testcontainers chạy xong. Đo xem thời gian nằm ở `readdirSync` hay `readFileSync`, rồi quyết định có đọc song song, hoặc đặt giới hạn giờ riêng cho ca này.
