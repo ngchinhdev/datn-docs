@@ -43,7 +43,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Trạng thái "Đã đặt lịch" | Một kiểu | Hai kiểu: đúng hạn, và muộn (thêm một câu về giờ tiền về) | Phân biệt `confirmed` và `confirmed_late` (BR-102.19) |
 | Trạng thái "Giờ vừa có người đặt" | Hộp "Đã hoàn", ba giờ, câu "Chọn giờ khác thì đặt lại từ bước Xác nhận, cọc lần nữa." | Thêm trạng thái "Đang hoàn" khi `refund.status = 'approved'`; bấm một giờ mở MH-12 ở bước Dịch vụ với đúng biến thể đã chọn (`?variant=`, BR-101.12), không điền sẵn giờ; `rebook` rỗng hay `null` (như lúc đồng hồ về 0 ở `waiting`, trước khi #1 trả `expired`) thì địa chỉ chỉ có chi nhánh; câu cuối "Chọn một giờ rồi đặt lại. Bạn sẽ đặt cọc lần nữa." | MH-12 chưa nhận giờ trong địa chỉ; hoàn do job nên có lúc chưa xong |
 | Trạng thái hết giữ chỗ chưa nhận tiền, lịch đã hủy, lỗi tải | Không có | Có, ở bảng "Trạng thái" | Khách rời trang rồi quay lại, hoặc tiền chưa về, vẫn phải thấy kết quả đúng (BR-102.20) |
-| Dòng "Cọc trừ vào tiền dịch vụ khi thanh toán ở tiệm." | Có | Giữ nguyên | Việc trừ cọc vào hóa đơn làm ở Thu tiền (BR-22); dòng này nói trước điều đó |
+| Dòng "Cọc trừ vào tiền dịch vụ khi thanh toán ở tiệm." | Có | Giữ nguyên | Việc trừ cọc vào hóa đơn làm ở [Hóa đơn](./invoices.md) (BR-103.14); dòng này nói trước điều đó |
 | Dòng lý do khi cọc bắt buộc | Không có | "Lần đặt này cần đặt cọc theo chính sách của tiệm." thay cho dòng trên khi `reason = 'no_show_policy'` | BR-102.9, BR-102.11 |
 
 ## MH-15 Trả tiền cọc

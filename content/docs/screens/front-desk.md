@@ -41,9 +41,9 @@ Chỗ nào khác nhau thì theo đặc tả:
 
 | Phần | Bản vẽ | Đặc tả (theo) | Vì sao |
 |---|---|---|---|
-| Bảng chi tiết: nút | "Hoàn thành và thu tiền", "Thêm dịch vụ"; dòng "Hoa hồng Mai" | Không có ba mục này | Thu tiền thuộc MH-29, thêm dịch vụ và hoa hồng ở "Để sau" |
+| Bảng chi tiết: nút | "Hoàn thành và thu tiền", "Thêm dịch vụ"; dòng "Hoa hồng Mai" | Có "Hoàn thành và thu tiền" (theo `can.complete`), thêm "Thu tiền" và "Mở hóa đơn"; không có "Thêm dịch vụ" và dòng hoa hồng | Thêm dịch vụ và hoa hồng ở "Để sau"; thu tiền ở [Hóa đơn](./invoices.md) |
 | Bảng chi tiết: khách | "khách lần thứ 6", "thợ quen Mai" | Tên, số điện thoại, nhãn "Khách lẻ" khi không có hồ sơ | Chưa có thống kê lịch sử khách ở bước này |
-| Bảng chi tiết: tiền | "Đã cọc", "Còn phải thu" | Tổng tiền; "Đã cọc {tiền}" chỉ khi cọc đã trả, "Chờ cọc {tiền}" khi lịch `awaiting_deposit` | Thu tiền ở giai đoạn 4 |
+| Bảng chi tiết: tiền | "Đã cọc", "Còn phải thu" | Tổng tiền; "Đã cọc {tiền}" chỉ khi cọc đã trả, "Chờ cọc {tiền}" khi lịch `awaiting_deposit`; lịch đã hoàn thành có thêm dòng "Hóa đơn {số}" kèm trạng thái | "Còn phải thu" thuộc hóa đơn, xem ở MH-29 và MH-31 |
 | Điện thoại: bố cục | Nút "Danh sách \| Lịch", thẻ "Tiếp theo của Mai" kèm "Check-in" | Lưới một nhân viên, tab nhân viên và thẻ "Tiếp theo của {Tên}" (khách chưa đến gần nhất của người đang xem, hôm nay, kiểu Nhân viên); thẻ là một nút mở MH-28, không có "Check-in" và không có nút "Danh sách \| Lịch" | "Check-in" làm ở MH-28; danh sách đầy đủ thuộc "Hôm nay" (MH-25) |
 | Kiểu Tài nguyên | Dòng "Lúc 10:20 còn trống: Ghế 2, Giường gội 1" | Không có dòng này; chip lọc theo loại tài nguyên có | Dòng đó cần giờ chọn; không có trong phạm vi |
 | Tạo lịch: dịch vụ | Một dịch vụ | 1 đến 4 dịch vụ làm nối tiếp (BR-18, BR-100.17) | Chuỗi dịch vụ |
@@ -108,7 +108,7 @@ Dùng chung cho MH-24 (cột phải từ 1280px, ngăn trượt dưới 1280px) 
 | 1 | Đầu | "{HH:mm}–{HH:mm} · {Người}" (nhiều người: "{Người 1}, {Người 2}"); badge trạng thái ("Đã xác nhận", "Đã check-in lúc {HH:mm}", "Đang giữ chỗ", "Hoàn thành", "Không đến", "Đã hủy") và ngày "{Thứ dd/mm}" |
 | 2 | Khách | Tên; số điện thoại là liên kết `tel:`; "Khách lẻ" không có số. Lịch `held` chưa xác nhận: "Khách đang đặt online" |
 | 3 | Dịch vụ | Mỗi mục: "{Dịch vụ} · {Biến thể}", giá, nhãn "Bất kỳ ai" hoặc "Chọn đích danh {Tên}"; các đoạn "{HH:mm}–{HH:mm} {Người}, {Ghế} · {Chuẩn bị \| Làm \| Chờ \| Dọn dẹp}" |
-| 4 | Tiền | "Tổng {tiền}"; "Đã cọc {tiền}" khi `depositPaidVnd` lớn hơn 0; "Chờ cọc {tiền}" (`depositVnd`) khi lịch `awaiting_deposit` |
+| 4 | Tiền | "Tổng {tiền}"; "Đã cọc {tiền}" khi `depositPaidVnd` lớn hơn 0; "Chờ cọc {tiền}" (`depositVnd`) khi lịch `awaiting_deposit`; "Hóa đơn {số} · {Chưa thu \| Chờ tiền về \| Đã thu}" khi `invoice` có giá trị, là liên kết tới chi tiết hóa đơn (MH-31) |
 | 5 | Kênh | "Đặt qua {Trang đặt lịch \| Tại quầy \| Điện thoại \| Trợ lý đặt lịch}" |
 | 6 | Ghi chú nội bộ | Chữ của `note`; không có thì ẩn mục. Nhãn "Ghi chú nội bộ" (BR-62) |
 | 7 | Câu hỏi đổi người | Khối nổi khi có `question`, theo bảng bên dưới |
@@ -128,6 +128,9 @@ Nút của bảng chi tiết:
 | Nút | Hiện khi | Hành vi |
 |---|---|---|
 | "Check-in" (chính) | `can.checkIn` | Chạy ngay, toast "Đã check-in {khách} lúc {HH:mm}." kèm "Hoàn tác" 5 giây (BR-100.47) |
+| "Hoàn thành và thu tiền" (chính) | `can.complete` | Mở hộp "Hoàn thành lịch"; xác nhận gọi [Hóa đơn #1](../api/invoices.md#1-hoàn-thành-lịch) rồi tới MH-29 (BR-103.1) |
+| "Thu tiền" (chính) | Lịch `completed`, hóa đơn chưa thu hay chờ tiền về | Tới MH-29 ([Hóa đơn](./invoices.md#mh-29-thu-tiền)) |
+| "Mở hóa đơn" | Hóa đơn `paid` | Tới chi tiết hóa đơn (MH-31) |
 | "Bỏ check-in" | `can.undoCheckIn` | Chạy ngay (BR-100.48) |
 | "Đổi giờ, đổi người" | `can.move` | Mở hộp ở MH-27 |
 | "Ghi nhận khách đồng ý" | `can.recordConsent` | Mở hộp "Ghi nhận", ô ghi chú bắt buộc |
@@ -138,6 +141,7 @@ Hộp thoại:
 
 | Hộp | Nội dung | Nút |
 |---|---|---|
+| Hoàn thành lịch | "Hoàn thành lịch {HH:mm} của {khách}?" "Hóa đơn nháp được tạo ngay. Lịch không quay lại trạng thái trước được." | "Hoàn thành và thu tiền" (chính), "Đóng" |
 | Không đến | "Đánh dấu {khách} không đến?" "Lịch {HH:mm} với {Người}. Không hoàn tác được." | "Đánh dấu không đến" (danger), "Đóng" |
 | Hủy lịch | "Hủy lịch {HH:mm} của {khách}?" "Cơ sở hủy nên hoàn 100% cọc đã trả: {tiền}." (cọc đã trả lớn hơn 0) hoặc "Lịch này chưa có cọc đã trả." Ô "Lý do hủy" bắt buộc, tối đa 200 ký tự, lỗi "Nhập lý do hủy.", chữ phụ "Chỉ nhân viên thấy lý do." Khách có email: "Khách sẽ nhận email báo hủy." | "Hủy lịch" (danger), "Đóng" |
 | Ghi nhận khách đồng ý | "Ghi nhận {khách} đồng ý?" Ô "Ghi chú" bắt buộc, tối đa 200 ký tự, gợi ý "Ví dụ: khách đồng ý qua điện thoại lúc 10:15", lỗi "Nhập ghi chú để ghi lại cuộc gọi." | "Ghi nhận", "Đóng" |

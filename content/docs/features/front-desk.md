@@ -11,7 +11,7 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Tạo lịch tại quầy hoặc qua điện thoại: tìm hoặc tạo khách, khách lẻ, chuỗi 1 đến 4 dịch vụ, giờ lệch lưới (MH-26) | Đặt nhóm, đặt cọc, đặt online: [Tìm giờ và giữ chỗ](./booking.md), [Xác nhận lịch](./booking-confirm.md) |
 | Kéo thả và nút "Đổi giờ, đổi người": dời giờ, đổi người, hỏi ý khách chọn đích danh (MH-27, BR-32, BR-33) | Đổi người và dời giờ do nghỉ phép: [Nghỉ phép](./leave.md); cả hai dùng chung module thao tác đổi lịch (BR-99.38) |
 | Trang khách trả lời câu hỏi đổi người bằng link ký (MH-64) | Khách tự chọn lại giờ, khách tự đổi hoặc hủy theo chính sách (BR-08): [Khách tự đổi, hủy và không đến](./customer-changes.md) |
-| Check-in và hoàn tác, đánh dấu không đến bằng tay, hủy lịch do cơ sở | "Bắt đầu", "Xong" (MH-35), thu tiền (MH-29): giai đoạn 4. Hoàn cọc khi cơ sở hủy (BR-24): [Đặt cọc và hoàn cọc](./deposit.md) |
+| Check-in và hoàn tác, đánh dấu không đến bằng tay, hủy lịch do cơ sở | "Bắt đầu", "Xong" của kỹ thuật viên (MH-35): giai đoạn 4. Hoàn thành lịch và thu tiền (MH-29): [Hóa đơn và thu tiền](./invoices.md). Hoàn cọc khi cơ sở hủy (BR-24): [Đặt cọc và hoàn cọc](./deposit.md) |
 | Realtime: Socket.IO theo cơ sở và chi nhánh, sự kiện phát sau commit qua outbox | Hạ tầng hàng đợi và outbox: [T-09](../decisions/t09-queue-outbox-realtime.md) |
 
 ## Để sau
@@ -19,7 +19,7 @@ description: Lịch nhiều cột theo nhân viên hoặc tài nguyên cho lễ 
 | Việc | Vì sao để sau | Làm cùng |
 |---|---|---|
 | Hàng chờ "Hôm nay" (MH-25) | Màn riêng của lễ tân, đọc cùng dữ liệu lịch | |
-| "Bắt đầu" và "Xong" (MH-35), thu tiền (MH-29), hóa đơn thật | Cần tiền và sổ cái | Giai đoạn 4 |
+| "Bắt đầu" và "Xong" của kỹ thuật viên (MH-35) | Cần màn riêng của kỹ thuật viên; hoàn thành ở lịch lễ tân là lối tạo hóa đơn (BR-103.1) | Giai đoạn 4 |
 | Kỹ thuật viên mở chi tiết lịch của mình | Họ dùng MH-35; số điện thoại khách ẩn với họ (BR-36) | MH-35 |
 | Dời lịch sang ngày khác, thêm dịch vụ vào lịch có sẵn, đổi khách của lịch, sửa ghi chú | Chưa có nhu cầu ở bước này; hủy rồi tạo mới | |
 | Đặt nhóm ở quầy (BR-19) | Quầy tạo từng lịch cho từng khách | |
@@ -98,8 +98,8 @@ Khoảng chồng nhau lấy theo thứ tự `leave`, `off_shift`, `closed`, `pau
 
 | Mã | Quy tắc |
 |---|---|
-| BR-100.12 | Chi tiết có: giờ, các mục (dịch vụ, biến thể, người, tài nguyên, giá, các đoạn), khách và số điện thoại, ghi chú nội bộ, kênh đặt, dấu đích danh của từng mục, dấu chờ khách trả lời, tiền cọc khi có (`depositVnd` và `depositPaidVnd`, BR-102.35). Số điện thoại hiện cho cả ba vai được xem (BR-36 chỉ ẩn với kỹ thuật viên); ghi chú nội bộ không có đường nào tới khách (BR-62) |
-| BR-100.13 | Chi tiết trả `can`: từng thao tác (đổi, check-in, bỏ check-in, không đến, hủy, ghi nhận khách đồng ý) làm được hay không theo trạng thái, giờ và ngày, để web bật hoặc khóa nút. Thao tác làm sai vẫn bị chặn theo luật của chính nó |
+| BR-100.12 | Chi tiết có: giờ, các mục (dịch vụ, biến thể, người, tài nguyên, giá, các đoạn), khách và số điện thoại, ghi chú nội bộ, kênh đặt, dấu đích danh của từng mục, dấu chờ khách trả lời, tiền cọc khi có (`depositVnd` và `depositPaidVnd`, BR-102.35), hóa đơn (số và trạng thái) khi lịch đã hoàn thành (BR-103.1). Số điện thoại hiện cho cả ba vai được xem (BR-36 chỉ ẩn với kỹ thuật viên); ghi chú nội bộ không có đường nào tới khách (BR-62) |
+| BR-100.13 | Chi tiết trả `can`: từng thao tác (đổi, check-in, bỏ check-in, không đến, hủy, ghi nhận khách đồng ý, hoàn thành) làm được hay không theo trạng thái, giờ và ngày, để web bật hoặc khóa nút. Thao tác làm sai vẫn bị chặn theo luật của chính nó |
 
 ### Tạo lịch (BR-100.14 đến BR-100.25, BR-100.68)
 
