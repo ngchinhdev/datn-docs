@@ -58,7 +58,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | 4 | Nhân viên | Chip có menu | "Tất cả" hoặc một người có cột lịch trong phạm vi; lưu `?staff=` (id tài nguyên) |
 | 5 | Bảng đơn | `DataTable` | Cột bên dưới. Đơn chờ duyệt trước, rồi đơn khác theo ngày giảm dần (API #5) |
 | 6 | Xem thêm | Phân trang | 50 đơn mỗi trang; chân bảng "{n} đơn" |
-| 7 | Chú thích | Chữ | "Đơn chỉ duyệt được khi mọi lịch bị ảnh hưởng đã có cách xử lý (BR-11). Từ chối thì nhân viên nhận thông báo kèm lý do." |
+| 7 | Chú thích | Chữ | "Đơn chỉ duyệt được khi mọi lịch bị ảnh hưởng đã có cách xử lý. Từ chối thì nhân viên nhận thông báo kèm lý do." |
 
 Ô ở mục 5:
 
@@ -94,7 +94,7 @@ Bảng thành danh sách thẻ (`cards`): tiêu đề "{Tên} · {Thời gian}",
 |---|---|---|---|
 | 1 | Đường dẫn | Breadcrumb | Nghỉ phép › "{Tên}, {dd/mm}" |
 | 2 | Tiêu đề, dòng dưới, badge | `h1`, chữ, `sp-badge` | "{Tên} xin nghỉ {Thứ dd/mm}, {cả ngày \| HH:mm–HH:mm}"; "Lý do: {lý do} · gửi {dd/mm HH:mm}"; badge trạng thái đơn |
-| 3 | Tiêu đề khối | `h2` | "{n} lịch bị ảnh hưởng · {m} đã xử lý"; chú thích "Khách để "Bất kỳ ai": đổi người không cần hỏi. Khách chọn đích danh: phải hỏi ý (BR-11)." |
+| 3 | Tiêu đề khối | `h2` | "{n} lịch bị ảnh hưởng · {m} đã xử lý"; chú thích "Khách để "Bất kỳ ai": đổi người không cần hỏi. Khách chọn đích danh: phải hỏi ý." |
 | 4 | Tiến độ | `sp-progress` (`role="progressbar"`) | `aria-label` "Đã xử lý {m} trên {n} lịch" |
 | 5 | Danh sách lịch | `AffectedList` | Mỗi lịch một dòng như bảng bên dưới; theo giờ |
 | 6 | Thanh duyệt | `sp-savebar` | Chữ trạng thái; nút "Từ chối đơn" (ghost) và "Duyệt nghỉ" (primary) |
@@ -121,7 +121,7 @@ Dưới 640px các nút xuống dòng dưới nội dung.
 | `waiting` | "Đã gửi email hỏi ý {dd/mm HH:mm}, đề nghị {đổi sang {Tên} \| dời sang {HH:mm}, {Tên}}. Chờ trả lời đến {dd/mm HH:mm}; quá hạn thì gọi khách." | "Gọi khách", "Ghi nhận khách đồng ý", "Hoàn tác" |
 | `overdue` | "Quá hạn trả lời. Gọi khách." (chữ đỏ) | "Gọi khách", "Ghi nhận khách đồng ý", "Hủy và báo khách", "Hoàn tác" |
 | `declined` | "Khách không đồng ý {đổi sang {Tên} \| dời sang {HH:mm}}. Chọn cách khác." (chữ đỏ) | Như `unhandled` có gợi ý |
-| `done` | "Đã đổi sang {Tên}, cùng giờ, {Ghế}"; "Khách đã đồng ý đổi sang {Tên}, cùng giờ"; "Đã dời sang {HH:mm}, {Tên}"; "Đã hủy, báo khách{; hoàn cọc {tiền} (BR-24)}" (phần trong ngoặc khi cọc đã trả) | "Hoàn tác" (`data-done`, nền `surface`) |
+| `done` | "Đã đổi sang {Tên}, cùng giờ, {Ghế}"; "Khách đã đồng ý đổi sang {Tên}, cùng giờ"; "Đã dời sang {HH:mm}, {Tên}"; "Đã hủy, báo khách{; hoàn cọc {tiền}}" (phần trong ngoặc khi cọc đã trả) | "Hoàn tác" (`data-done`, nền `surface`) |
 
 "Gọi khách" là liên kết `tel:` kèm tên cho trình đọc màn hình ("Gọi khách Chị Quyên"); không có số điện thoại thì ẩn. "Hoàn tác" gọi API #10.
 
@@ -139,7 +139,7 @@ Dưới 640px các nút xuống dòng dưới nội dung.
 
 | Hộp | Mở từ | Nội dung | Nút |
 |---|---|---|---|
-| Hủy lịch | "Hủy và báo khách" | "Hủy lịch {HH:mm} của {khách} và báo khách?" Có cọc đã trả: "Cơ sở hủy nên hoàn 100% cọc đã trả: {tiền} (BR-24)." Chưa trả cọc hay không cọc: "Lịch này chưa có cọc đã trả." | "Hủy và báo khách" (danger), "Đóng" |
+| Hủy lịch | "Hủy và báo khách" | "Hủy lịch {HH:mm} của {khách} và báo khách?" Có cọc đã trả: "Cơ sở hủy nên hoàn 100% cọc đã trả: {tiền}." Chưa trả cọc hay không cọc: "Lịch này chưa có cọc đã trả." | "Hủy và báo khách" (danger), "Đóng" |
 | Cách khác | "Cách khác" | Ba lựa chọn đánh dấu một: "Đổi sang người khác, cùng giờ" (danh sách `candidates`: tên, "Trống, {Ghế}" hoặc lý do), "Dời giờ" (danh sách `moves`: giờ, người), "Hủy và báo khách". Chọn "Đổi sang" cho lịch cần hỏi ý hoặc "Dời giờ" thì sang hộp "Hỏi ý khách" | "Tiếp tục", "Đóng" |
 | Hỏi ý khách | "Gửi email hỏi ý", "Hỏi ý dời sang…", "Ghi nhận khách đồng ý" ở lịch chưa hỏi | "Hỏi ý {khách}: đề nghị {đổi sang {Tên} \| dời sang {HH:mm}, {Tên}}." Hai lựa chọn: "Gửi email hỏi ý" (khóa khi chưa có email, kèm lý do); "Ghi nhận khách đã đồng ý" kèm ô ghi chú (bắt buộc, tối đa 200 ký tự) | "Gửi", "Đóng" |
 | Ghi nhận khách đồng ý | "Ghi nhận khách đồng ý" ở lịch đã hỏi | Ô ghi chú (bắt buộc, "Ví dụ: khách đồng ý qua điện thoại lúc 10:15") | "Ghi nhận", "Đóng" |
@@ -176,7 +176,7 @@ Danh sách lịch là `ul` với tên cho trình đọc màn hình ("Lịch bị
 | 3 | Thời gian nghỉ | Nút chọn một (`sp-segmented`) | "Cả ngày" (mặc định), "Vài giờ". "Vài giờ" chỉ nhận một ngày: đang chọn nhiều ngày thì giữ ngày đầu và hiện "Nghỉ vài giờ chỉ chọn một ngày." |
 | 4 | Từ, Đến | Hai ô chọn giờ | Chỉ khi "Vài giờ". Bước 15 phút, từ `00:00` đến `24:00`; mặc định `14:00` và `17:00` |
 | 5 | Lý do | `textarea` 2 dòng, bộ đếm `{n}/200` | Chữ phụ "Quản lý và chủ cơ sở thấy lý do; khách không thấy." |
-| 6 | Lịch bị ảnh hưởng | Khối (`sp-panel`) | Hiện khi đã chọn ngày: "{n} lịch của bạn trong {ngày \| những ngày} này" hoặc "Không có lịch nào bị ảnh hưởng"; chú thích "Quản lý sẽ đổi người hoặc hỏi ý khách trước khi duyệt (BR-11). Bạn không cần tự báo khách."; mỗi dòng "{HH:mm} · {Khách} · {Dịch vụ}" kèm badge "Chọn bạn" khi khách chọn đích danh; nhiều ngày thì thêm "{Thứ dd/mm} · " ở đầu. Không có số điện thoại (BR-99.19) |
+| 6 | Lịch bị ảnh hưởng | Khối (`sp-panel`) | Hiện khi đã chọn ngày: "{n} lịch của bạn trong {ngày \| những ngày} này" hoặc "Không có lịch nào bị ảnh hưởng"; chú thích "Quản lý sẽ đổi người hoặc hỏi ý khách trước khi duyệt. Bạn không cần tự báo khách."; mỗi dòng "{HH:mm} · {Khách} · {Dịch vụ}" kèm badge "Chọn bạn" khi khách chọn đích danh; nhiều ngày thì thêm "{Thứ dd/mm} · " ở đầu. Không có số điện thoại (BR-99.19) |
 | 7 | Gửi đơn | Nút chính, cao 48 | "Gửi đơn" |
 | 8 | Đơn của bạn | Danh sách (`sp-panel`) | 5 đơn mới nhất: "{Thứ dd/mm}, {cả ngày \| HH:mm–HH:mm}", lý do, badge trạng thái. Đơn chờ duyệt có nút "Rút đơn" |
 

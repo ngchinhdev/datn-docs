@@ -39,7 +39,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Chip Thao tác | Chọn một | Chọn nhiều mã (hộp kiểm) | `action` nhận nhiều mã |
 | Khung bảng | Cao cố định 520, cuộn trong khung | Cao theo nội dung, trang cuộn | "Xem thêm" nối dòng vào cuối bảng |
 | Dòng mẫu | Thu tiền, hoàn tiền, giảm giá, duyệt nghỉ, chính sách | Chỉ thao tác đã ghi | Các thao tác kia thuộc tính năng chưa làm |
-| Chân bảng | "Chỉ thêm, không sửa, không xóa; giữ 12 tháng (BR-63)" | Giữ nguyên | |
+| Chân bảng | "Chỉ thêm, không sửa, không xóa; giữ 12 tháng" | Giữ nguyên | |
 
 ## MH-57 Nhật ký thao tác
 
@@ -53,7 +53,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | 6 | Khoảng ngày | Chip có menu | "7 ngày" (mặc định), "30 ngày", "12 tháng", "Chọn ngày". "Chọn ngày" mở hộp nhỏ có hai ô ngày "Từ ngày", "Đến ngày" và nút "Áp dụng"; giá trị chip là "{dd/mm} – {dd/mm}"; ngày lớn nhất chọn được là hôm nay. Lưu ở `?from=&to=`; không có hai tham số thì là 7 ngày. "30 ngày" và "12 tháng" chỉ lưu `from` (ngày đầu của khoảng; không có `to` là đến hôm nay), "7 ngày" không lưu gì. `from`, `to` khác ba khoảng đó thì chip ghi hai ngày |
 | 7 | Bảng nhật ký | `DataTable` | Cột bên dưới. Mới nhất trước |
 | 8 | Xem thêm | Nút phụ, cuối bảng | Chỉ khi `nextCursor` khác `null`. Nối 50 dòng tiếp theo vào bảng, giữ vị trí cuộn; vòng xoay trong lúc chờ |
-| 9 | Chân bảng | Chữ | "Chỉ thêm, không sửa, không xóa; giữ 12 tháng (BR-63)" |
+| 9 | Chân bảng | Chữ | "Chỉ thêm, không sửa, không xóa; giữ 12 tháng" |
 
 Ô ở mục 7:
 

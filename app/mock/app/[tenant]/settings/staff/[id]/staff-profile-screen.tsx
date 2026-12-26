@@ -512,7 +512,7 @@ export function StaffProfileScreen({
               <FormSection
                 id="st-s1"
                 title="Hồ sơ công khai"
-                description="Khách thấy phần này khi chọn người làm ở trang đặt lịch (BR-15)."
+                description="Khách thấy phần này khi chọn người làm ở trang đặt lịch."
               >
                 <div className="sp-field--full flex items-center gap-(--space-4)">
                   <span
@@ -638,7 +638,7 @@ export function StaffProfileScreen({
               <FormSection
                 id="st-s4"
                 title="Cấp và kỹ năng"
-                description="Chỉ được xếp cho dịch vụ có trong kỹ năng (BR-03)."
+                description="Chỉ được xếp cho dịch vụ có trong kỹ năng."
               >
                 {levels.length >= 2 && (
                   <Field

@@ -116,13 +116,11 @@ export function PlatformAuditScreen() {
           )}
           foot={
             <div className="sp-table-foot">
-              <span>Chỉ thêm, không sửa, không xóa; giữ 12 tháng (BR-63)</span>
+              <span>Chỉ thêm, không sửa, không xóa; giữ 12 tháng</span>
             </div>
           }
           phoneFoot={
-            <p className="sp-table-foot m-0">
-              Chỉ thêm, không sửa, không xóa; giữ 12 tháng (BR-63)
-            </p>
+            <p className="sp-table-foot m-0">Chỉ thêm, không sửa, không xóa; giữ 12 tháng</p>
           }
         />
       )}

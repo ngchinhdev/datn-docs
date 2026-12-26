@@ -1214,6 +1214,7 @@ report(
       'moved',
       'cancelled',
       'refunded',
+      'refunded-late',
       'asked',
       'desk-asked',
       'desk-moved',
@@ -1221,7 +1222,7 @@ report(
       'customer-moved',
       'customer-cancelled',
     ].every((id) => byId(id) !== undefined),
-    'Email: đủ mười ba mẫu (mã, đã đặt, nhắc 24 giờ, nhắc 2 giờ, đã đổi, đã hủy, đã hoàn cọc, hỏi ý, ba mẫu của lễ tân và hai mẫu khách tự đổi, tự hủy)',
+    'Email: đủ mười bốn mẫu (mã, đã đặt, nhắc 24 giờ, nhắc 2 giờ, đã đổi, đã hủy, đã hoàn cọc, đã hoàn cọc vì tiền về muộn, hỏi ý, ba mẫu của lễ tân và hai mẫu khách tự đổi, tự hủy)',
     emails.map((e) => e.id).join(' '),
   );
   const deskAsked = byId('desk-asked')!;
@@ -1263,6 +1264,15 @@ report(
   report(
     byId('refunded')?.rows.some(([k, v]) => k === 'Đã hoàn' && v.includes('100.000 ₫')) === true,
     'Email đã hoàn cọc: 100% khi còn hơn 24 giờ (BR-23)',
+  );
+  const late = byId('refunded-late')!;
+  report(
+    byId('refunded')!.actions.length === 0 &&
+      late.actions.map((action) => action.label).join('|') === 'Đặt lại' &&
+      late.rows.filter(([key]) => key === 'Giờ còn trống').length === 3 &&
+      late.notes.some((note) => note.includes('nên tiệm hoàn đủ')),
+    'Email hoàn cọc vì tiền về muộn: ba giờ còn trống, nút "Đặt lại"; email hoàn cọc khi hủy không có nút (BR-102.39)',
+    late.rows.map(([key, value]) => `${key}: ${value}`).join(' | '),
   );
   const sen = buildEmails(sample('la-sen'), '2026-11-07T03:20:00Z');
   report(sen.length >= 7, 'Email Lá Sen: dựng được từ lịch mẫu của Chị Linh', `${sen.length} mẫu`);

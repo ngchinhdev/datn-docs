@@ -7,7 +7,8 @@ import { formatVnd } from './format.ts';
 import type { Appointment, TenantFixture } from './fixtures/types.ts';
 import { refundPercent, refundVnd, replyDeadline } from './policy.ts';
 import { termsOfAppointment } from './terms.ts';
-import { heldItems, modeOf, openQuestion } from './reschedule.ts';
+import { nearestSlots } from './booking.ts';
+import { heldItems, modeOf, openQuestion, refsOfItems } from './reschedule.ts';
 import { addMinutes, formatDay, formatTime, localDate } from './time.ts';
 import { staffNounOf } from './staff-noun.ts';
 
@@ -268,8 +269,39 @@ export function buildEmails(
         ['Đã hoàn', formatVnd(refundVnd(deposit, booked.startAt, now, tiers))],
         ['Mã hoàn', refundCode(booked.id)],
       ],
-      actions: [{ label: 'Đặt lại', to: 'rebook' }],
+      actions: [],
       notes: ['Tiền về tài khoản đã chuyển. Ngân hàng xử lý trong 1 đến 3 ngày làm việc.'],
+    });
+    const free = nearestSlots(
+      fixture,
+      refsOfItems(heldItems(fixture, booked, false)),
+      modeOf(booked),
+      booked.startAt,
+      now,
+      { appointments: fixture.appointments },
+    );
+    emails.push({
+      id: 'refunded-late',
+      label: 'Đã hoàn cọc, tiền về muộn',
+      from,
+      subject: `Đã hoàn cọc ${formatVnd(deposit)}`,
+      appointmentId: booked.id,
+      greeting: hello,
+      lead: `tiệm đã hoàn tiền cọc của lịch ${hhmm(booked.startAt)}, ${dayText(booked.startAt)}.`,
+      rows: [
+        ['Đã cọc', formatVnd(deposit)],
+        ['Đã hoàn', formatVnd(deposit)],
+        ['Mã hoàn', refundCode(booked.id)],
+        ...free.map((slot): [string, string] => [
+          'Giờ còn trống',
+          `${hhmm(slot.startAt)} đến ${hhmm(slot.endAt)}, ${dayText(slot.startAt)}`,
+        ]),
+      ],
+      actions: [{ label: 'Đặt lại', to: 'rebook' }],
+      notes: [
+        'Tiền về tài khoản đã chuyển. Ngân hàng xử lý trong 1 đến 3 ngày làm việc.',
+        'Tiền cọc về sau khi lịch đã hết giờ giữ chỗ hoặc đã hủy, nên tiệm hoàn đủ.',
+      ],
     });
   }
 

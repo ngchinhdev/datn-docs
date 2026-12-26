@@ -82,8 +82,7 @@ export function windowsProblem(windows: readonly OpenWindow[]): string | null {
   }
   const sorted = [...windows].sort((a, b) => a.open.localeCompare(b.open));
   for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i]!.open < sorted[i - 1]!.close)
-      return 'Các khung giờ không được chồng nhau (BR-02).';
+    if (sorted[i]!.open < sorted[i - 1]!.close) return 'Các khung giờ không được chồng nhau.';
   }
   return null;
 }

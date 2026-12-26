@@ -264,7 +264,7 @@ function BranchForm({ tenantSlug, saved }: { tenantSlug: string; saved: Branch }
               <Field
                 id="b-p"
                 label="Số điện thoại"
-                help="Khách thấy số này khi không tự đổi, hủy được lịch (BR-08)."
+                help="Khách thấy số này khi không tự đổi, hủy được lịch."
                 error={submitted ? (phoneBad ?? undefined) : undefined}
               >
                 <input

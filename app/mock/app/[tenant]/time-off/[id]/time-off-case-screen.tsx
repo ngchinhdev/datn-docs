@@ -248,7 +248,7 @@ export function TimeOffCaseScreen({ tenantSlug, id }: { tenantSlug: string; id: 
                 ? `Khách đã chọn giờ mới ${formatWhenInline(h.startAt)}, ${L.name(h.staffResourceId)}`
                 : h.kind === 'customer_cancelled'
                   ? 'Khách đã hủy lịch'
-                  : `Đã hủy, báo khách${deposit > 0n ? `; hoàn cọc ${formatVnd(deposit)} (BR-24)` : ''}`;
+                  : `Đã hủy, báo khách${deposit > 0n ? `; hoàn cọc ${formatVnd(deposit)}` : ''}`;
       // What the customer did on their own cannot be taken back from here.
       const byCustomer = h.kind === 'rescheduled' || h.kind === 'customer_cancelled';
       return { ...base, fix: text, tone: 'done', done: true, actions: byCustomer ? null : undo };
@@ -535,7 +535,7 @@ export function TimeOffCaseScreen({ tenantSlug, id }: { tenantSlug: string; id: 
           title={`Hủy lịch ${formatTime(cancelling.startAt)} của ${who(cancelling)} và báo khách?`}
           body={
             (cancelling.depositVnd ?? 0n) > 0n
-              ? `Cơ sở hủy nên hoàn cọc 100%: ${formatVnd(cancelling.depositVnd ?? 0n)} (BR-24).`
+              ? `Cơ sở hủy nên hoàn cọc 100%: ${formatVnd(cancelling.depositVnd ?? 0n)}.`
               : 'Lịch này không có tiền cọc.'
           }
           confirmLabel="Hủy và báo khách"

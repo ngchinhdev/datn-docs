@@ -86340,6 +86340,18 @@
               "webhook-sai-so-tien": {
                 "summary": "Sai số tiền",
                 "value": "sha256=478c6d846270fa57d8c2510fb99fe97d14f22e46c01e0e35c83dd8e980e1f41a"
+              },
+              "webhook-tien-ve-muon-con-trong": {
+                "summary": "Tiền về sau giữ chỗ, giờ còn trống",
+                "value": "sha256=9148a4e07d5b268f9d388312a367d00c00b13df8e265035a59a1537041cb6a7f"
+              },
+              "webhook-gui-lai": {
+                "summary": "Gửi lại cùng webhook",
+                "value": "sha256=9148a4e07d5b268f9d388312a367d00c00b13df8e265035a59a1537041cb6a7f"
+              },
+              "webhook-tien-ve-muon-het-cho": {
+                "summary": "Tiền về sau giữ chỗ, giờ đã có người đặt",
+                "value": "sha256=af3a040ff35c4381f49d54fe0e0d441735873b46c611d118061e38c2d84a47a3"
               }
             },
             "schema": {
@@ -86403,6 +86415,30 @@
                     "eventId": "evt_d1_sai_tien",
                     "providerRef": "7K2Q9",
                     "amountVnd": 99000
+                  }
+                },
+                "webhook-tien-ve-muon-con-trong": {
+                  "summary": "Tiền về sau giữ chỗ, giờ còn trống",
+                  "value": {
+                    "eventId": "evt_d1_muon",
+                    "providerRef": "7K2Q9",
+                    "amountVnd": 100000
+                  }
+                },
+                "webhook-gui-lai": {
+                  "summary": "Gửi lại cùng webhook",
+                  "value": {
+                    "eventId": "evt_d1_muon",
+                    "providerRef": "7K2Q9",
+                    "amountVnd": 100000
+                  }
+                },
+                "webhook-tien-ve-muon-het-cho": {
+                  "summary": "Tiền về sau giữ chỗ, giờ đã có người đặt",
+                  "value": {
+                    "eventId": "evt_d2_muon",
+                    "providerRef": "9XM4B",
+                    "amountVnd": 100000
                   }
                 }
               }
@@ -86803,6 +86839,14 @@
               "trang-thai-lich-cua-nguoi-khac": {
                 "summary": "Lịch của người khác",
                 "value": "01930000-0000-7000-8000-000000000913"
+              },
+              "trang-thai-xac-nhan-muon": {
+                "summary": "Xác nhận muộn",
+                "value": "01930000-0000-7000-8000-000000000911"
+              },
+              "trang-thai-da-hoan": {
+                "summary": "Đã hoàn cọc, kèm giờ gợi ý",
+                "value": "01930000-0000-7000-8000-000000000912"
               }
             },
             "schema": {
@@ -87230,6 +87274,121 @@
                       "suggestions": [],
                       "rebook": null
                     }
+                  },
+                  "trang-thai-xac-nhan-muon": {
+                    "summary": "Xác nhận muộn",
+                    "value": {
+                      "appointmentId": "01930000-0000-7000-8000-000000000911",
+                      "outcome": "confirmed_late",
+                      "status": "confirmed",
+                      "amountVnd": 100000,
+                      "reason": "service",
+                      "serverNow": "2026-11-24T03:00:00.000Z",
+                      "holdExpiresAt": "2026-11-24T02:40:00.000Z",
+                      "contactEmail": "quyen@example.com",
+                      "payment": null,
+                      "simulator": false,
+                      "appointment": {
+                        "startsAt": "2026-12-08T03:00:00.000Z",
+                        "endsAt": "2026-12-08T04:45:00.000Z",
+                        "branch": {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        },
+                        "items": [
+                          {
+                            "serviceName": "Nhuộm tóc",
+                            "variantName": "Tóc ngắn",
+                            "staffName": "Mai",
+                            "staffChoice": "chosen",
+                            "guestName": null
+                          }
+                        ],
+                        "totalVnd": 500000
+                      },
+                      "paidVnd": 100000,
+                      "paidAt": "2026-11-24T03:00:00.000Z",
+                      "refund": null,
+                      "suggestions": [],
+                      "rebook": null
+                    }
+                  },
+                  "trang-thai-da-hoan": {
+                    "summary": "Đã hoàn cọc, kèm giờ gợi ý",
+                    "value": {
+                      "appointmentId": "01930000-0000-7000-8000-000000000912",
+                      "outcome": "refunded",
+                      "status": "expired",
+                      "amountVnd": 100000,
+                      "reason": "service",
+                      "serverNow": "2026-11-24T03:00:00.000Z",
+                      "holdExpiresAt": "2026-11-24T02:40:00.000Z",
+                      "contactEmail": "quyen@example.com",
+                      "payment": null,
+                      "simulator": false,
+                      "appointment": {
+                        "startsAt": "2026-12-09T03:00:00.000Z",
+                        "endsAt": "2026-12-09T04:45:00.000Z",
+                        "branch": {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3"
+                        },
+                        "items": [
+                          {
+                            "serviceName": "Nhuộm tóc",
+                            "variantName": "Tóc ngắn",
+                            "staffName": "Mai",
+                            "staffChoice": "chosen",
+                            "guestName": null
+                          }
+                        ],
+                        "totalVnd": 500000
+                      },
+                      "paidVnd": 100000,
+                      "paidAt": "2026-11-24T03:00:00.000Z",
+                      "refund": {
+                        "amountVnd": 100000,
+                        "status": "approved",
+                        "code": "RF-9XM4B"
+                      },
+                      "suggestions": [
+                        {
+                          "start": "09:15",
+                          "finish": "11:00",
+                          "items": [
+                            {
+                              "start": "09:15",
+                              "end": "11:00"
+                            }
+                          ]
+                        },
+                        {
+                          "start": "10:45",
+                          "finish": "12:30",
+                          "items": [
+                            {
+                              "start": "10:45",
+                              "end": "12:30"
+                            }
+                          ]
+                        },
+                        {
+                          "start": "12:00",
+                          "finish": "13:45",
+                          "items": [
+                            {
+                              "start": "12:00",
+                              "end": "13:45"
+                            }
+                          ]
+                        }
+                      ],
+                      "rebook": {
+                        "variantIds": [
+                          "01930000-0000-7000-8000-000000000324"
+                        ]
+                      }
+                    }
                   }
                 }
               }
@@ -87621,6 +87780,14 @@
               "trang-thai-lich-cua-nguoi-khac": {
                 "summary": "Lịch của người khác",
                 "value": "01930000-0000-7000-8000-000000000913"
+              },
+              "trang-thai-xac-nhan-muon": {
+                "summary": "Xác nhận muộn",
+                "value": "01930000-0000-7000-8000-000000000911"
+              },
+              "trang-thai-da-hoan": {
+                "summary": "Đã hoàn cọc, kèm giờ gợi ý",
+                "value": "01930000-0000-7000-8000-000000000912"
               }
             },
             "schema": {

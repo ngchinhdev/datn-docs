@@ -26,7 +26,7 @@ const PRESETS = [
 /** Rows added by one "Xem thêm"; the real list adds 50, the sample data is too short to show the button. */
 const PAGE = 5;
 
-const FOOT = 'Chỉ thêm, không sửa, không xóa; giữ 12 tháng (BR-63)';
+const FOOT = 'Chỉ thêm, không sửa, không xóa; giữ 12 tháng';
 
 /** `2026-11-07` as `07/11`. */
 const dayMonth = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
