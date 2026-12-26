@@ -1,6 +1,6 @@
 # Quy trình đợt song song
 
-Một đợt gồm vài phần việc độc lập, mỗi phần một subagent trong một git worktree riêng. Phiên Claude Code chính là phiên điều phối: chuẩn bị, giao việc, gom kết quả, chạy ảnh và e2e, mở PR. Phiên điều phối không tự viết code của các phần việc.
+Một đợt gồm tối đa 3 phần việc độc lập, mỗi phần một subagent trong một git worktree riêng. Phiên Claude Code chính là phiên điều phối: chuẩn bị, giao việc, gom kết quả, chạy ảnh và e2e, mở PR. Phiên điều phối không tự viết code của các phần việc.
 
 Prompt của mỗi đợt nêu: danh sách phần việc (worktree, nhánh, mục kế hoạch), ngoại lệ của luật chung (ví dụ phần nào được thêm thư viện, phần nào được sửa file nào), và việc riêng của phiên điều phối ở mục 3.
 
@@ -10,7 +10,7 @@ Prompt của mỗi đợt nêu: danh sách phần việc (worktree, nhánh, mụ
 - Tạo worktree từ `origin/main` dưới `datn/wt/` (`datn/` không phải repo nên không dùng `isolation: worktree` có sẵn):
   `git -C datn-saas worktree add ../wt/<tên> -b <nhánh> origin/main`
 - Chép `datn-saas/.env` vào từng worktree. Trong mỗi worktree chạy `pnpm install --frozen-lockfile` (store dùng chung nên nhanh).
-- Giao các subagent (general-purpose) cùng lúc, chạy nền. Mỗi subagent nhận: đường dẫn tuyệt đối của worktree, tên nhánh, phần việc, và nguyên văn luật chung ở mục 1.
+- Giao các subagent (general-purpose) cùng lúc, chạy nền, tối đa 3 mỗi đợt. Mỗi subagent nhận: đường dẫn tuyệt đối của worktree, tên nhánh, phần việc, và nguyên văn luật chung ở mục 1.
 
 ## 1. Luật chung cho mọi subagent (chép nguyên văn vào prompt)
 
@@ -54,7 +54,10 @@ Theo prompt của từng đợt.
    - `openapi.json` xung đột: sinh lại bằng lệnh, không sửa tay;
    - migration của các nhánh cùng đợt có cùng cha: nhánh merge sau xóa folder migration của mình rồi `db:generate` lại (dán lại SQL tay nếu có), sửa mọi chỗ đọc migration theo tên folder, rồi chạy `drizzle-kit check`;
    - chạy lại đúng các file test liên quan; push bằng `--force-with-lease`.
-8. Khi mọi PR đã merge: `git worktree remove` các worktree, pull `main` của hai repo, chạy `pnpm verify` một lần trên `main` (chạy ngầm, chờ xong). Đỏ thì ghi lại và báo, không tự sửa; xanh thì chép `verify-report.md` vào mục tiến độ.
+8. Khi mọi PR đã merge và cả tính năng đã xong: `git worktree remove` các worktree, pull `main` của hai repo, chạy `pnpm verify` một lần trên `main` (chạy ngầm, chờ xong). Không chạy ở giữa các đợt.
+   - `verify` lưu từng bước ở `.verify/<sha>/`; chạy lại trên cùng sha với cây sạch thì bỏ qua bước đã qua, `--fresh` chạy lại từ đầu. `verify-report.md` luôn có đủ sáu bước.
+   - `verify` dừng với mã 2 và không chạy bước sau khi: RAM trống dưới 3 GB (`VERIFY_MIN_FREE_GB`) trước `test`, `test:integration` hay `test:e2e`; stack `docker compose` của dev đang chạy trước `test:integration` hay `test:e2e`; một bước chết vì bộ nhớ (báo cáo ghi "không kết luận", không ghi "hỏng"). Dừng thì báo người dùng và nêu lệnh cần chạy (`docker compose stop`); không tự chạy lại, không tự tắt container.
+   - Đỏ thì ghi lại và báo, không tự sửa; xanh thì chép `verify-report.md` vào mục tiến độ.
 
 ## Lưu ý về repo
 

@@ -87,13 +87,13 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 
 ### Giai đoạn 4 — Tiền: thanh toán, ví, gói (Tuần 17–20: 22/02 – 21/03)
 
-- [ ] Hóa đơn tự tạo khi hoàn thành (outbox + BullMQ)
+- [ ] Hóa đơn nháp tự tạo khi lịch hoàn thành, cùng transaction với việc hoàn thành; thu tiền mặt, thẻ, chuyển khoản QR; danh sách và chi tiết hóa đơn (BR-103; MH-29, MH-31; [kế hoạch](./invoices.md), bước H1 đến H6; đặc tả ở H0)
 - [x] Đặt cọc; QR + webhook idempotent (BT3); xử lý thanh toán sau khi giữ chỗ hết hạn (BR-10, BR-29; MH-15; 26/12, [kế hoạch](./deposit.md), bước D1 đến D8, D10, D12; đặc tả ở D0; E3 đạt)
 - [x] Chính sách hoàn cọc (BR-23, BR-24; 26/12, [kế hoạch](./deposit.md), bước D3, D8, D9, D11, D12)
 - [ ] Hoàn tiền có lý do và phê duyệt (BR-28, MH-34; chưa có kế hoạch)
 - [ ] Sổ cái chỉ ghi thêm (BT4); ví tiền thật/tiền tặng; nạp ví (sổ cái đọc `payment.succeeded`, `refund.done` của [đặt cọc](./deposit.md))
 - [ ] Gói liệu trình: bán, trừ buổi, ghi doanh thu thực hiện, hết hạn, hoàn gói
-- [ ] Thanh toán kết hợp nhiều phương thức
+- [ ] Thanh toán kết hợp nhiều phương thức (tiền mặt, thẻ, chuyển khoản: BR-103.19; [kế hoạch](./invoices.md), bước H2, H5; kết hợp với ví để sau)
 - [ ] Gói Sapio: dùng thử 7 ngày, hai gói, kích hoạt và gia hạn bằng QR giả lập, nâng gói tính phần chênh, hạ gói kỳ sau, hết hạn chỉ còn trang gói (D-15, T-17, BR-80 đến BR-88)
 
 **Tiêu chí:** test webhook lặp 10 lần (E3, [kế hoạch](./deposit.md), bước D6, D7); test bất biến sổ cái sau 5.000 thao tác ngẫu nhiên.
