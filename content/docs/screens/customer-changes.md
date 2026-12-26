@@ -192,7 +192,9 @@ Bảng trượt từ dưới lên trên điện thoại, hộp giữa màn trên
 | 4 | "Giữ lịch" | Nút phụ, đóng hộp |
 | 5 | "Hủy lịch" | Nút nguy hiểm, gọi #8; lúc gửi khóa |
 
-Thành công: về MH-17 với toast "Đã hủy lịch. Bạn nhận thư xác nhận qua email." Lịch có hoàn cọc lớn hơn 0: "Đã hủy lịch. Hoàn {tiền} về tài khoản đã chuyển; bạn nhận thư xác nhận qua email."
+Thành công: về MH-17 với toast "Đã hủy lịch. Bạn nhận thư xác nhận qua email." Lịch có hoàn cọc lớn hơn 0: "Đã hủy lịch. Hoàn {tiền} về tài khoản đã chuyển; bạn nhận thư xác nhận qua email." `{tiền}` là `cancelPreview.refundVnd` của #5 đã đọc khi mở trang, vì #8 không trả số tiền hoàn.
+
+Khi `can.cancel` là `false` (quá hạn tự hủy) mà `cancelPreview` khác `null`, dưới nút gọi tiệm có một dòng chữ nhỏ màu `--ink-muted`: "Hủy lúc này được hoàn {p}% cọc." hoặc, ở mức 0%, "Hủy lúc này hoặc không đến thì không hoàn cọc."
 
 ### Trạng thái và chữ của các mã lỗi
 

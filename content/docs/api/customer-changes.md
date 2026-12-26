@@ -425,7 +425,7 @@ Chị Quyên còn có lịch Nhuộm ngắn N+3 14:00 của [mẫu nghỉ phép]
 | Đăng nhập sai mã | #2 | không | `code` `000000` | 400 `OTP_INVALID`, `attemptsLeft` 4 |
 | Đăng nhập | #2 | không | mã trong thư | 200 kèm hồ sơ; có cookie phiên |
 | Đăng nhập, email chưa có hồ sơ | #2 | không | `chua-co@example.com`, mã bất kỳ | 400 `OTP_INVALID` như email có hồ sơ |
-| Lịch của tôi | #4 | khách Quyên | `group` `upcoming` | 200; `lich-q3`, lịch Nhuộm ngắn N+3 của mẫu nghỉ phép, `lich-q2`, `lich-q6`, `lich-q7`, `lich-q1` theo giờ |
+| Lịch của tôi | #4 | khách Quyên | `group` `upcoming` | 200; `lich-q3`, lịch Nhuộm ngắn N+3 của mẫu nghỉ phép, `lich-q2`, `lich-q6`, `lich-q7`, `lich-q1`, rồi `lich-d4` (cọc đã trả, [Thanh toán cọc](./payments.md#thử-trong-scalar)) theo giờ; `total` 7 |
 | Lịch đã qua | #4 | khách Quyên | `group` `past` | 200; `lich-q4` có `rebook` |
 | Chi tiết | #5 | khách Quyên | `lich-q1` | 200; `can` đều `true`, `reschedulesLeft` 2, `changeDeadline` N+8 14:00 |
 | Lịch của người khác | #5 | khách Quyên | id `lich-t1` | 404 `NOT_FOUND` |
