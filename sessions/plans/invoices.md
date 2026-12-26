@@ -2,7 +2,7 @@
 
 Đặc tả chính thức:
 
-- Quy tắc BR-103.1 đến 103.41, tiêu chí AC-769 đến AC-820: `content/docs/features/invoices.md`
+- Quy tắc BR-103.1 đến 103.41, tiêu chí AC-769 đến AC-822: `content/docs/features/invoices.md`
 - API: `content/docs/api/invoices.md`; phần mở rộng ở `content/docs/api/front-desk.md` (hình dạng lịch hẹn), `api/payments.md` (#3 webhook)
 - Màn hình: `content/docs/screens/invoices.md` (MH-29, MH-31; bản vẽ `design/screens/ThuTien.dc.html`, `ThuTienQR.dc.html`, `HoaDonDanhSach.dc.html`, `HoaDonChiTiet.dc.html`); nút hoàn thành ở MH-24 và MH-28 trong `screens/front-desk.md`
 - Bảng, ràng buộc, vòng đời: `content/docs/architecture/erd.md` (`invoices`, `invoice_lines`, `invoice_counters`, `payment_collections`, `payments`, mục 11)
@@ -19,7 +19,7 @@ Mỗi phần việc khoảng một giờ. Mỗi đợt tối đa ba phần, ch�
 | ---- | --- | ------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | H0   |     | `datn-docs`, `docs/invoices-h0`                                    |                           | Đặc tả: trang tính năng, API, màn hình; ERD, quy tắc, thuật ngữ, nhật ký; kế hoạch này; `parallel.md`; roadmap                      |                                                           |
 | H1   | 1   | `datn-saas`, `feat/invoices-core`; `datn-docs`, `docs/invoices-h1` | H0                        | Hợp đồng Zod của mọi endpoint, hàm tính tiền, bốn bảng, hoàn thành lịch và tạo hóa đơn nháp, `can.complete` và `invoice` ở lịch hẹn | AC-769 đến AC-777; phần bảng của AC-804 đến AC-806        |
-| H2   | 2   | `datn-saas`, `feat/invoices-edit-collect-api`                      | H1                        | API dòng bán lẻ, giảm giá, thu tiền mặt và thẻ, hoàn tất khi còn phải thu 0, idempotent                                             | AC-778 đến AC-792, AC-820; AC-804, AC-806                 |
+| H2   | 2   | `datn-saas`, `feat/invoices-edit-collect-api`                      | H1                        | API dòng bán lẻ, giảm giá, thu tiền mặt và thẻ, hoàn tất khi còn phải thu 0, idempotent                                             | AC-778 đến AC-792, AC-820 đến AC-822; AC-804, AC-806      |
 | H3   | 2   | `datn-saas`, `feat/invoices-checkout-web`                          | H1                        | Web MH-29 theo hợp đồng của H1 (MSW), chưa có chuyển khoản                                                                          | AC-812 đến AC-814                                         |
 | H4   | 2   | `datn-saas`, `feat/invoices-list-detail`                           | H1                        | API danh sách, chi tiết, theo lịch; web MH-31 danh sách, chi tiết, in                                                               | AC-807 đến AC-811, AC-816, AC-817; AC-804, AC-805, AC-806 |
 | H5a  | 3   | `datn-saas`, `feat/invoices-transfer-api`                          | H2                        | Chuyển khoản trong lần thu, webhook cho hóa đơn, hủy lần thu, giả lập, tiền về cho lần thu đã hủy                                   | AC-793 đến AC-803; AC-804 đến AC-806                      |
@@ -33,7 +33,7 @@ H5 tách thành H5a và H5b, và e2e (H6b) thành một đợt riêng, vì API c
 
 Mỗi phần làm khoảng một giờ. Phần nào vượt thì dừng ở chỗ đã xong, ghi phần còn lại vào mục "Vướng" của tiến độ và hỏi, không gộp thêm việc của phần sau.
 
-**Chạy trên máy** theo mục "Test budget" của `datn-saas/CLAUDE.md`, ở mọi phần: lint, format:check, typecheck, test đơn vị của package đã đổi, và đúng file hay đúng ca integration hay e2e đã đổi (`--grep`). Trước lần chạy integration đầu tiên, làm các bước chuẩn bị máy ở mục đó (kiểm Docker, `docker compose stop`, kiểm RAM). Không phần nào chạy cả bộ `pnpm test:e2e` hay `pnpm test:integration` trên máy. Hết bộ nhớ thì dừng và báo, không tự chạy lại. Cả bộ chỉ chạy bằng `pnpm verify` khi cả tính năng xong, ở bước 8 của quy trình đợt song song.
+**Chạy trên máy** theo mục "Test budget" của `datn-saas/CLAUDE.md`, ở mọi phần: lint, format:check, typecheck, test đơn vị của package đã đổi, và đúng file hay đúng ca integration hay e2e đã đổi (`--grep`). Trước lần chạy integration đầu tiên, làm các bước chuẩn bị máy ở mục đó (kiểm Docker, `docker compose stop`). Không phần nào chạy cả bộ `pnpm test:e2e` hay `pnpm test:integration` trên máy. Việc nặng chạy qua `scripts/heavy.mjs` với ngưỡng RAM theo loại việc; hết bộ nhớ thì chờ RAM rồi chạy lại riêng file đó một lần, vẫn chết thì báo. Cả bộ chỉ chạy bằng `pnpm verify` khi cả tính năng xong, ở bước 8 của quy trình đợt song song.
 
 ## Đợt song song: file mỗi phần được sửa
 
@@ -141,11 +141,11 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Việc
 
-- #5, #6, #7 (BR-103.10 đến 103.12, BR-103.16): kiểm giá trị, người bán, tối đa 30 dòng, `INVOICE_LINE_FIXED`, tính lại tổng, kiểm `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` (#6, #7) rồi `INVOICE_TOTAL_BELOW_DEPOSIT`, không để `RangeError` của `invoiceTotals` thành 500; khóa lịch, hóa đơn bằng `invoice-locks.ts`; `version` + 1.
+- #5, #6, #7 (BR-103.10 đến 103.12, BR-103.16): kiểm giá trị, người bán, tối đa 30 dòng, `INVOICE_LINE_FIXED`, tính lại tổng, kiểm `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` (#6, #7) rồi `INVOICE_TOTAL_BELOW_DEPOSIT`, không để `RangeError` của `invoiceTotals` thành 500; khóa lịch, hóa đơn bằng `invoice-locks.ts`; `version` + 1; giảm giá `percent` tính lại theo tạm tính mới khi thêm, sửa, xóa dòng (BR-103.15).
 - #8 (BR-103.15, BR-103.16): `@Roles('owner', 'manager')`, giá trị và lý do, đặt lại, gỡ bằng `null`, y nguyên thì không ghi; nhật ký `invoice.discount_applied` cùng transaction.
-- #9 (BR-103.18 đến 103.23, BR-103.30, BR-103.31): `idempotencyKey`, thứ tự kiểm khóa, `version`, khóa sửa, tổng; khoản `cash` và `card`, `tenderedVnd`; hóa đơn `paid` trong một transaction; `payment.collected`, `invoice.paid`; `payments` rỗng khi còn phải thu 0. Phương thức `transfer` ở bước này trả 400 `INVALID_VALUE`; H5a mở nó.
+- #9 (BR-103.18 đến 103.23, BR-103.30, BR-103.31): `idempotencyKey`, thứ tự kiểm khóa, `version`, khóa sửa, tổng; khóa trùng kiểm sau khi đã khóa lịch và hóa đơn, ràng buộc duy nhất `(tenant_id, idempotency_key)` đụng nhau giữa hai hóa đơn là 409 `IDEMPOTENCY_KEY_REUSED`, không 500 (AC-821); khoản `cash` và `card`, `tenderedVnd`; hóa đơn `paid` trong một transaction; `payment.collected`, `invoice.paid`; `payments` rỗng khi còn phải thu 0. Phương thức `transfer` ở bước này trả 400 `INVALID_VALUE`; H5a mở nó.
 - `invoice-edit.module.ts` điền nội dung; route vào `ROUTES`; dữ liệu mẫu `hd-h3`; ví dụ Scalar cho #5 đến #9; `pnpm sync:openapi` và link "Tham chiếu".
-- Test AC-778 đến AC-792, AC-820; phần route của AC-804, AC-806. AC-788 đến AC-790 là integration trên PostgreSQL thật, nhiều kết nối, ép thứ tự bằng điểm dừng; không mock database.
+- Test AC-778 đến AC-792, AC-820 đến AC-822; phần route của AC-804, AC-806. AC-788 đến AC-790 là integration trên PostgreSQL thật, nhiều kết nối, ép thứ tự bằng điểm dừng; không mock database.
 
 ### Xong khi
 
@@ -164,7 +164,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 ### Việc
 
 - Route `/app/[slug]/checkout/[appointmentId]`: mở theo id của lịch (#4); đầu trang, bảng dòng, biểu mẫu dòng bán lẻ, khối giảm giá (khóa với lễ tân), khối "Thanh toán", các hàng tiền mặt và thẻ, tiền thối, dòng "Đủ …", nút "Thu {tiền}" hay "Hoàn tất", đúng chữ ở `screens/invoices.md`. Phương thức "Chuyển khoản" chưa có ở bước này (H5b gắn vào).
-- `idempotencyKey` sinh lúc mở màn và lúc đổi nội dung lần thu; bấm hai lần chỉ một yêu cầu; `INVOICE_STALE` tải lại và hiện toast; `INVOICE_TOTAL_BELOW_DEPOSIT`, `COLLECTION_TOTAL_MISMATCH` đúng câu; thu xong chuyển tới chi tiết hóa đơn (route do H4 làm; trước khi H4 merge, chuyển về `calendar`).
+- `idempotencyKey` sinh lúc mở màn và lúc đổi nội dung lần thu; bấm hai lần chỉ một yêu cầu; `INVOICE_STALE` tải lại và hiện toast; `INVOICE_TOTAL_BELOW_DEPOSIT`, `COLLECTION_TOTAL_MISMATCH` đúng câu; thu xong chuyển tới chi tiết hóa đơn (`/app/[slug]/invoices/[id]`, route do H4 làm; H4 merge trước H3, nên không cần đường tạm).
 - Chữ ở `messages/vi.json` và `en.json` (T-21), namespace `checkout`, không câu nào có mã BR. Test thành phần bằng Testing Library và MSW theo hợp đồng của H1 (AC-812, AC-813); ca axe và ca chụp ở `checkout-shots.spec.ts` (AC-814), thân chặn bằng `page.route`.
 - **So với bản vẽ:** chụp 1440×900 và 390×844, sáng và tối; ảnh ở `apps/web/.shots/`, không commit; mở từng ảnh, so với `ThuTien.dc.html`: bố cục, khoảng cách, màu chữ, chữ bị cắt, phần tử chồng nhau; chỗ khác do bảng "Bản vẽ và đặc tả" không phải lỗi, chỗ khác khác thì sửa hoặc ghi vào "Tự quyết".
 
@@ -184,7 +184,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Việc
 
-- API #2, #3, #4 (BR-103.36 đến 103.40): lọc ngày theo giờ chi nhánh, phương thức, trạng thái, tìm (số hóa đơn, tên, số điện thoại chuẩn hóa), `summary` trên mọi hóa đơn khớp, phân trang con trỏ 50; chi tiết có `history` dạng dữ liệu có cấu trúc; `invoice-read.module.ts` điền nội dung; route vào `ROUTES`; ví dụ Scalar; `pnpm sync:openapi` và link "Tham chiếu".
+- API #2, #3, #4 (BR-103.36 đến 103.40): lọc ngày theo giờ chi nhánh, phương thức, trạng thái, tìm (số hóa đơn, tên như `/customers/search` của lịch lễ tân, số điện thoại chuẩn hóa), `lineNames` lấy tên dịch vụ từ bảng dịch vụ, danh sách không đọc riêng từng hóa đơn (một truy vấn cho trang rồi gom dòng, khoản và tên theo lô, không N+1), `summary` trên mọi hóa đơn khớp, phân trang con trỏ 50; chi tiết có `history` dạng dữ liệu có cấu trúc; `invoice-read.module.ts` điền nội dung; route vào `ROUTES`; ví dụ Scalar; `pnpm sync:openapi` và link "Tham chiếu".
 - Web MH-31: danh sách (dòng tổng, ô tìm, chip ngày, phương thức, trạng thái, bảng, thẻ trên điện thoại, trạng thái rỗng và lỗi), chi tiết (dòng, khoản, tổng, lịch sử, "In", "Thu tiền", "Mở mã QR" trỏ tới MH-29), bản in `@media print`; mục "Hóa đơn" ở thanh bên cho lễ tân, quản lý, chủ cơ sở.
 - Chữ ở `messages/*.json`, namespace `invoices`; test thành phần bằng MSW; ca axe và chụp ở `invoices-shots.spec.ts` (AC-816, AC-817). **So với bản vẽ** `HoaDonDanhSach.dc.html` và `HoaDonChiTiet.dc.html` như ở H3; thêm một ảnh bản in.
 - Test AC-807 đến AC-811, AC-816, AC-817; phần route của AC-804 đến AC-806.
