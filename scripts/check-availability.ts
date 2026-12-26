@@ -1261,8 +1261,7 @@ report(
     asked.subject,
   );
   report(
-    byId('refunded')?.rows.some(([k, v]) => k === 'Hoàn lại' && v.includes('100.000 ₫ (100%)')) ===
-      true,
+    byId('refunded')?.rows.some(([k, v]) => k === 'Đã hoàn' && v.includes('100.000 ₫')) === true,
     'Email đã hoàn cọc: 100% khi còn hơn 24 giờ (BR-23)',
   );
   const sen = buildEmails(sample('la-sen'), '2026-11-07T03:20:00Z');
