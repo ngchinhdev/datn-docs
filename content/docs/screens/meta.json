@@ -1,4 +1,21 @@
 {
   "title": "Màn hình",
-  "pages": ["index", "login", "password-reset", "select-workspace", "signup", "branch-settings", "services", "staff", "shifts", "leave", "front-desk", "audit-log", "booking", "customer-changes", "deposit"]
+  "pages": [
+    "index",
+    "login",
+    "password-reset",
+    "select-workspace",
+    "signup",
+    "branch-settings",
+    "services",
+    "staff",
+    "shifts",
+    "leave",
+    "front-desk",
+    "audit-log",
+    "booking",
+    "customer-changes",
+    "deposit",
+    "invoices"
+  ]
 }

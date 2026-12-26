@@ -78,7 +78,12 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Khoản hoàn | `refunds` | Hoàn cọc tự động tạo ở `approved` rồi `done`, không qua quản lý duyệt (BR-102.36, BR-102.37) |
 | Mục lịch hẹn | `appointmentItem` | Một dịch vụ cho một người trong lịch hẹn: người đặt, hoặc người đi cùng khi đặt nhóm (BR-19) |
 | Đặt chỗ tài nguyên | `resourceBooking` | Một đoạn chiếm dụng cụ thể trên một tài nguyên cụ thể; bảng có exclusion constraint |
-| Hóa đơn | `invoice` | Tạo khi lịch hoàn thành hoặc lễ tân bán lẻ |
+| Hóa đơn | `invoice` | Tạo nháp cùng transaction khi lịch hoàn thành; `draft` rồi `paid`, mỗi lịch một hóa đơn (BR-103.2, BR-103.30) |
+| Số hóa đơn | `invoices.number` | `HĐ-0001`, tăng theo từng chi nhánh (BR-103.4) |
+| Dòng bán lẻ | `invoice_lines.kind = 'retail'` | Hàng bán thêm nhập tay trên hóa đơn: tên, số lượng, đơn giá, không quản lý kho (BR-103.10) |
+| Còn phải thu | `due_vnd`, `dueVnd` | Tạm tính trừ giảm giá trừ cọc đã trả (BR-103.13) |
+| Lần thu | `payment_collections` | Các khoản có tổng đúng bằng còn phải thu, gửi cùng một `idempotencyKey` (BR-103.19) |
+| Chờ tiền về | `state = 'awaiting_transfer'` | Hóa đơn có lần thu chờ chuyển khoản; suy ra khi đọc (BR-103.37) |
 | Bút toán | `ledgerEntry` | Một dòng ghi sổ cái chỉ được thêm, không sửa, không xóa |
 | Tài khoản sổ cái | `ledgerAccount` | Ví khách (tiền thật, tiền tặng), gói liệu trình, hoa hồng nhân viên... |
 | Gói liệu trình | `package`, `customerPackage` | Nhiều buổi bán trước, dùng dần |

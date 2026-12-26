@@ -1,0 +1,404 @@
+---
+title: Hóa đơn
+description: Hoàn thành lịch tạo hóa đơn nháp, danh sách và chi tiết hóa đơn, dòng bán lẻ, giảm giá tay, thu tiền idempotent, hủy lần thu, giả lập chuyển khoản; phần mở rộng của lịch lễ tân và webhook thanh toán.
+---
+
+Nghiệp vụ ở [Hóa đơn và thu tiền](../features/invoices.md). Quy ước chung (cookie, lỗi, `Origin`, guard theo cơ sở và vai trò, tiền, thời gian) ở [Quy ước API](./index.md). Hoàn thành lịch (#1) dùng chung các bước của thao tác ghi ở [Lịch lễ tân](./front-desk.md#thứ-tự-chung). Chuyển khoản về qua webhook của [Thanh toán cọc](./payments.md#3-webhook-thanh-toán).
+
+## Danh sách
+
+Mười một endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`), `@Roles('owner', 'manager', 'receptionist')`. Không có `@RequiresFeature`: cả hai gói Sapio dùng được.
+
+| # | Endpoint | Thành công | Lỗi nghiệp vụ | Quy tắc |
+|---|---|---|---|---|
+| 1 | `POST /v1/tenants/{slug}/appointments/{id}/complete` | 200 | `DESK_STALE`, `DESK_BAD_STATUS` | BR-103.1 đến 103.7 |
+| 2 | `GET /v1/tenants/{slug}/invoices` | 200 | `BRANCH_ARCHIVED` | BR-103.36 đến 103.39 |
+| 3 | `GET /v1/tenants/{slug}/invoices/{id}` | 200 | | BR-103.40 |
+| 4 | `GET /v1/tenants/{slug}/appointments/{appointmentId}/invoice` | 200 | | BR-103.40 |
+| 5 | `POST /v1/tenants/{slug}/invoices/{id}/lines` | 201 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_LIMIT`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.10 đến 103.12 |
+| 6 | `PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_FIXED`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.10 đến 103.12 |
+| 7 | `DELETE /v1/tenants/{slug}/invoices/{id}/lines/{lineId}` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_FIXED`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.12 |
+| 8 | `PUT /v1/tenants/{slug}/invoices/{id}/discount` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.15, BR-103.16 |
+| 9 | `POST /v1/tenants/{slug}/invoices/{id}/collections` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `COLLECTION_TOTAL_MISMATCH`, `IDEMPOTENCY_KEY_REUSED` | BR-103.18 đến 103.24 |
+| 10 | `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/cancel` | 200 | `INVOICE_STALE`, `COLLECTION_NOT_PENDING` | BR-103.26 |
+| 11 | `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/simulate` | 202 | `PAYMENT_ALREADY_PAID` | BR-103.25 |
+
+#2, #3 và #4 chỉ đọc: không ghi gì, không đổi `version`; chúng tính vào hạn mức đọc. #11 chỉ đăng ký route khi `PAYMENT_SIMULATOR=true`.
+
+## Thứ tự chung
+
+Với #1 đến #11:
+
+1. Guard theo cơ sở và vai trò ([Quy ước API](./index.md#quyền-theo-cơ-sở-và-vai-trò)): 401 `UNAUTHENTICATED`, 403 `EMAIL_NOT_VERIFIED`, 404 `NOT_FOUND`, 403 `FORBIDDEN` (kỹ thuật viên), 403 `TENANT_LOCKED`, 402 `SUBSCRIPTION_EXPIRED` (BR-103.32, BR-103.33).
+2. Tham số hoặc thân sai schema: 400 `VALIDATION_FAILED`. Schema không nhận trường lạ: trường thừa báo `INVALID_VALUE` ở chính trường đó.
+3. Hóa đơn, dòng, lần thu, lịch: tìm theo `tenant_id` (RLS, T-07) và chi nhánh trong phạm vi của người gọi; không có hay ngoài phạm vi: 404 `NOT_FOUND` như id không có (BR-68.5). Chi nhánh của #2: không chỉ định thì dùng chi nhánh đang dùng đầu tiên trong phạm vi (BR-100.3); ngoài phạm vi 404, đã ngừng dùng 409 `BRANCH_ARCHIVED`.
+4. Thao tác ghi (#1, #5 đến #10), trong một transaction qua `withTenant()`: khóa dòng lịch (`FOR UPDATE`), khóa dòng hóa đơn, khóa lần thu và khoản thanh toán khi cần (BR-103.29). Với #5 đến #10, rồi theo thứ tự: gửi lại cùng `idempotencyKey` (chỉ #9), kiểm `version` (409 `INVOICE_STALE`), kiểm khóa sửa (409 `INVOICE_LOCKED`), kiểm giá trị, rồi ghi. `40P01` trả 409 `DESK_RETRY` ([Lịch lễ tân](./front-desk.md#mã-lỗi-của-nhóm-này)).
+5. Ghi xong trong cùng transaction: tăng `invoices.version` (trừ khi nói khác), ghi nhật ký và sự kiện outbox của endpoint.
+
+## Giới hạn theo phiên
+
+Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giới-hạn-theo-phiên): 300 yêu cầu đọc và 60 yêu cầu ghi mỗi phút theo phiên, `RATE_LIMITED` kèm `Retry-After`. MH-29 hỏi #3 mỗi 3 giây khi chờ tiền về (20 lần mỗi phút).
+
+## Mã lỗi của nhóm này
+
+| Status | `code` | Trường thêm | Khi nào |
+|---|---|---|---|
+| 409 | `INVOICE_STALE` | `currentVersion` | `version` gửi lên khác `version` hiện tại của hóa đơn (BR-103.8). `detail`: "Hóa đơn vừa được thay đổi. Đã tải lại." |
+| 409 | `INVOICE_LOCKED` | `reason` (`awaiting_transfer` hay `paid`) | Hóa đơn đang chờ tiền về hay đã thu, không sửa được (BR-103.9). `detail`: "Hóa đơn đang khóa, không sửa được." |
+| 409 | `INVOICE_LINE_FIXED` | | Sửa hay xóa dòng dịch vụ (BR-103.5). `detail`: "Dòng dịch vụ không sửa được." |
+| 409 | `INVOICE_LINE_LIMIT` | `max` (30) | Thêm dòng bán lẻ thứ 31 (BR-103.10). `detail`: "Hóa đơn đã đủ số dòng bán lẻ." |
+| 409 | `INVOICE_TOTAL_BELOW_DEPOSIT` | `minTotalVnd` | Tổng sau giảm sẽ thấp hơn cọc đã trả (BR-103.16). `detail`: "Tổng sau giảm không được thấp hơn tiền cọc đã trả." |
+| 409 | `COLLECTION_TOTAL_MISMATCH` | `dueVnd` | Tổng các khoản khác số còn phải thu (BR-103.19). `detail`: "Tổng các khoản chưa đúng số còn phải thu." |
+| 409 | `COLLECTION_NOT_PENDING` | `collectionStatus` | Hủy lần thu không còn `pending` (BR-103.26). `detail`: "Lần thu này không còn chờ tiền." |
+| 409 | `IDEMPOTENCY_KEY_REUSED` | | Cùng `idempotencyKey` với các khoản khác (BR-103.20). `detail`: "Khóa này đã dùng cho một lần thu khác." |
+
+Dùng lại: `DESK_STALE`, `DESK_BAD_STATUS`, `DESK_RETRY` ([Lịch lễ tân](./front-desk.md#mã-lỗi-của-nhóm-này)); `PAYMENT_ALREADY_PAID`, `PAYMENT_AMOUNT_MISMATCH`, `PAYMENT_NOT_FOUND`, `WEBHOOK_SIGNATURE_INVALID` ([Thanh toán cọc](./payments.md#mã-lỗi-của-nhóm-này)); `BRANCH_ARCHIVED`.
+
+## Hình dạng dùng chung
+
+Một hóa đơn (`invoice`, trả ở #1, #3 đến #10):
+
+```json
+{
+  "id": "0195…",
+  "number": "HĐ-0187",
+  "version": 4,
+  "status": "paid",
+  "state": "paid",
+  "branch": { "id": "0193…", "name": "Tóc Mây Quận 3", "timeZone": "Asia/Ho_Chi_Minh" },
+  "appointment": {
+    "id": "0194…",
+    "status": "completed",
+    "startsAt": "2026-11-07T02:00:00.000Z",
+    "endsAt": "2026-11-07T03:45:00.000Z"
+  },
+  "customer": { "id": "0197…", "name": "Lê Thu Hà", "phone": "+84934567890" },
+  "createdAt": "2026-11-07T03:45:00.000Z",
+  "paidAt": "2026-11-07T03:48:00.000Z",
+  "lines": [
+    {
+      "id": "0196…",
+      "kind": "service",
+      "description": "Nhuộm tóc · Tóc ngắn",
+      "guestName": null,
+      "quantity": 1,
+      "unitPriceVnd": 500000,
+      "amountVnd": 500000,
+      "netVnd": 500000,
+      "staff": { "id": "0198…", "name": "Mai" }
+    },
+    {
+      "id": "0199…",
+      "kind": "retail",
+      "description": "Dầu xả giữ màu 250 ml",
+      "guestName": null,
+      "quantity": 1,
+      "unitPriceVnd": 120000,
+      "amountVnd": 120000,
+      "netVnd": 120000,
+      "staff": { "id": "0198…", "name": "Mai" }
+    }
+  ],
+  "discount": null,
+  "totals": {
+    "subtotalVnd": 620000,
+    "discountVnd": 0,
+    "totalVnd": 620000,
+    "depositPaidVnd": 100000,
+    "dueVnd": 520000
+  },
+  "collections": [
+    {
+      "id": "019a…",
+      "status": "succeeded",
+      "amountVnd": 520000,
+      "createdAt": "2026-11-07T03:48:00.000Z",
+      "createdBy": { "id": "0192…", "name": "Thu" },
+      "completedAt": "2026-11-07T03:48:00.000Z",
+      "cancelledAt": null,
+      "payments": [
+        {
+          "id": "019b…",
+          "method": "cash",
+          "status": "succeeded",
+          "amountVnd": 320000,
+          "tenderedVnd": 500000,
+          "changeVnd": 180000,
+          "providerRef": null,
+          "paidAt": "2026-11-07T03:48:00.000Z",
+          "transfer": null
+        },
+        {
+          "id": "019c…",
+          "method": "card",
+          "status": "succeeded",
+          "amountVnd": 200000,
+          "tenderedVnd": null,
+          "changeVnd": null,
+          "providerRef": null,
+          "paidAt": "2026-11-07T03:48:00.000Z",
+          "transfer": null
+        }
+      ]
+    }
+  ],
+  "history": [
+    { "at": "2026-11-07T03:45:00.000Z", "kind": "created", "actor": { "id": "0192…", "name": "Thu" } },
+    { "at": "2026-11-07T03:48:00.000Z", "kind": "collected", "actor": { "id": "0192…", "name": "Thu" }, "data": { "amountVnd": 520000 } }
+  ],
+  "can": { "edit": false, "discount": false, "collect": false, "cancelCollection": false },
+  "simulator": false
+}
+```
+
+- `status` là `draft` hay `paid` (cột). `state` là `draft`, `awaiting_transfer` hay `paid`, suy ra khi đọc: `awaiting_transfer` khi có lần thu `pending` (BR-103.37). `number` là `HĐ-0001`, `HĐ-10000` (BR-103.4).
+- `customer` là `null` với khách lẻ; `phone` là E.164 (BR-100.12). `appointment.status` luôn `completed` ở bước này.
+- `lines`: `kind` là `service` hay `retail`; `guestName` rỗng là người đặt (BR-103.5); `staff` là người làm hay người bán, `null` khi không ai (BR-103.11); `netVnd` là thành tiền sau phần giảm giá được phân bổ (BR-103.17). Sắp theo thứ tự hiển thị (dòng dịch vụ theo `position` của mục, rồi dòng bán lẻ theo thứ tự thêm).
+- `discount` là `null` hay `{ "kind": "percent" | "amount", "value": 10, "amountVnd": 62000, "reason": "Khách quen", "by": { "id": "…", "name": "Hùng" }, "at": "…" }`; `value` là phần trăm hay số tiền.
+- `totals`: BR-103.13; `totalVnd` là tổng sau giảm; `depositPaidVnd` là cọc đã trả trừ vào hóa đơn (BR-103.14).
+- `collections` gồm mọi lần thu của hóa đơn, mới nhất trước. `payments[].status` là `pending`, `succeeded` hay `cancelled`. `tenderedVnd` và `changeVnd` chỉ có ở khoản tiền mặt (BR-103.21). `providerRef` là mã chuyển khoản 5 ký tự của khoản chuyển khoản, `null` ở phương thức khác. `transfer` có giá trị chỉ khi khoản chuyển khoản `pending` thuộc lần thu `pending`:
+
+  ```json
+  {
+    "provider": "mock",
+    "providerRef": "7K2Q9",
+    "transferContent": "SP 7K2Q9",
+    "payeeName": "SAPIO PAY · TOC MAY",
+    "qrPayload": "00020101021238…6304ABCD"
+  }
+  ```
+
+  Không có trường hết hạn (BR-103.25). `qrPayload` là chuỗi VietQR (EMVCo) để web dựng QR (BR-102.14).
+- `history` là dữ liệu có cấu trúc, sắp theo giờ tăng dần, không có câu đã ghép: `created` (hóa đơn nháp được tạo, người hoàn thành), `discount` (giảm giá hiện tại, `data` như `discount`), `collection_started` (lần thu `pending` bắt đầu, `data.amountVnd`), `collection_cancelled`, `collected` (thu xong, `data.amountVnd`). Giao diện ghép câu.
+- `can` do máy chủ tính theo trạng thái, vai trò và khóa: `edit` (thêm, sửa, xóa dòng) khi `draft` và không chờ tiền về; `discount` khi `edit` và vai trò quản lý hay chủ cơ sở; `collect` khi `edit`; `cancelCollection` khi có lần thu `pending`. Đây là gợi ý cho nút; mỗi thao tác vẫn kiểm lại.
+- `simulator` là `true` khi `PAYMENT_SIMULATOR=true` và hóa đơn có lần thu `pending`.
+
+Một dòng của danh sách (`item`, phần tử của `items` ở #2):
+
+```json
+{
+  "id": "0195…",
+  "number": "HĐ-0187",
+  "at": "2026-11-07T03:48:00.000Z",
+  "state": "paid",
+  "customer": { "id": "0197…", "name": "Lê Thu Hà" },
+  "lineNames": ["Nhuộm tóc", "Dầu xả giữ màu 250 ml"],
+  "moreLines": 0,
+  "amountVnd": 520000,
+  "methods": ["cash", "card"]
+}
+```
+
+`at` là `paid_at` khi `paid`, không thì `created_at` (BR-103.36). `customer` là `null` với khách lẻ. `lineNames` là tên tối đa ba dòng đầu (dòng dịch vụ lấy tên dịch vụ, không kèm biến thể), `moreLines` là số dòng còn lại. `amountVnd` theo BR-103.39. `methods` là phương thức của lần thu không `cancelled`, theo thứ tự `cash`, `card`, `transfer`.
+
+## 1. Hoàn thành lịch
+
+`POST /v1/tenants/{slug}/appointments/{id}/complete`
+
+Thân `{ "version": 3 }`, `version` của lịch. Các bước chung 1 đến 3 như [Lịch lễ tân](./front-desk.md#thứ-tự-chung). Trong một transaction (BR-103.2):
+
+1. Khóa dòng lịch (`FOR UPDATE`). Lịch đã `completed` và có hóa đơn: **200** trả lịch và hóa đơn đó, không ghi gì, không kiểm `version` (BR-103.3).
+2. `version` khác `appointments.version`: 409 `DESK_STALE` kèm `currentVersion`. Lịch không `checked_in` hay `in_service`: 409 `DESK_BAD_STATUS` kèm `appointmentStatus`.
+3. Cấp số hóa đơn bằng bộ đếm của chi nhánh (BR-103.4), tạo hóa đơn `draft` và các dòng dịch vụ (BR-103.5), tính tổng và cọc đã trả (BR-103.13, BR-103.14).
+4. Đặt lịch `completed`, `completed_at = Clock.now()`, tăng `version`, ghi `appointment.changed` (BR-100.59).
+
+Trả về 200:
+
+```json
+{
+  "appointment": { "id": "0194…", "version": 4, "status": "completed" },
+  "invoice": { "id": "0195…", "number": "HĐ-0187", "state": "draft" }
+}
+```
+
+`appointment` là [hình dạng lịch hẹn](./front-desk.md#hình-dạng-dùng-chung) đầy đủ; `invoice` là hình dạng ở trên, rút gọn ở ví dụ.
+
+## 2. Danh sách hóa đơn
+
+`GET /v1/tenants/{slug}/invoices?branch=&from=&to=&status=&method=&q=&cursor=`
+
+| Tham số | Kiểu | Bắt buộc | Ghi chú |
+|---|---|---|---|
+| `branch` | uuid | Không | Chi nhánh; mặc định như BR-100.3 |
+| `from`, `to` | `YYYY-MM-DD` | Không | Ngày địa phương của chi nhánh, mặc định cả hai là hôm nay; `from` sau `to` hay quá 92 ngày: 400 `OUT_OF_RANGE` ở `to` |
+| `status` | chuỗi | Không | `draft`, `awaiting_transfer` hay `paid`; giá trị khác: 400 `INVALID_VALUE` |
+| `method` | chuỗi | Không | `cash`, `card` hay `transfer` |
+| `q` | chuỗi | Không | Tối đa 100 ký tự; số hóa đơn, tên khách hay số điện thoại (BR-103.36) |
+| `cursor` | chuỗi | Không | `nextCursor` của trang trước; chuỗi đục, không đoán, không tự dựng; sai dạng: 400 `VALIDATION_FAILED` ở `cursor` |
+
+Sắp theo `at` rồi `id` giảm dần; 50 hóa đơn một trang. Trả về 200:
+
+```json
+{
+  "branch": { "id": "0193…", "name": "Tóc Mây Quận 3", "timeZone": "Asia/Ho_Chi_Minh" },
+  "range": { "from": "2026-11-07", "to": "2026-11-07" },
+  "summary": { "invoices": 4, "collectedVnd": 600000, "awaitingTransferVnd": 150000 },
+  "items": [],
+  "nextCursor": null
+}
+```
+
+`summary` tính trên mọi hóa đơn khớp bộ lọc, không chỉ trang này (BR-103.38). `range` là khoảng đã dùng, kể cả khi lấy mặc định.
+
+## 3. Chi tiết hóa đơn
+
+`GET /v1/tenants/{slug}/invoices/{id}`
+
+Trả 200 `{ "invoice": { … } }` theo hình dạng ở trên. MH-29 hỏi endpoint này mỗi 3 giây khi `state = 'awaiting_transfer'` (BR-103.25).
+
+## 4. Hóa đơn của một lịch
+
+`GET /v1/tenants/{slug}/appointments/{appointmentId}/invoice`
+
+Cùng thân với #3. Lịch chưa có hóa đơn (chưa hoàn thành), ngoài phạm vi hay của cơ sở khác: 404 `NOT_FOUND`. MH-29 mở theo id của lịch.
+
+## 5. Thêm dòng bán lẻ
+
+`POST /v1/tenants/{slug}/invoices/{id}/lines`
+
+```json
+{
+  "version": 1,
+  "description": "Dầu xả giữ màu 250 ml",
+  "quantity": 1,
+  "unitPriceVnd": 120000,
+  "staffResourceId": "0198…"
+}
+```
+
+`description` 1 đến 100 ký tự sau khi cắt khoảng trắng, `quantity` nguyên 1 đến 99, `unitPriceVnd` nguyên 1.000 đến 100.000.000 (BR-103.10). `staffResourceId` là tùy chọn: không gửi thì mặc định người làm của mục đầu, `null` là không ai, một id thì phải là nhân viên của chi nhánh (BR-103.11). Thêm xong tính lại tổng (BR-103.13) và kiểm BR-103.16. Trả về **201** `{ "invoice": { … } }`.
+
+## 6. Sửa dòng bán lẻ
+
+`PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}`
+
+Cùng thân như #5 (thay toàn bộ, `staffResourceId` bắt buộc ở đây: id hay `null`). Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Trả về 200 `{ "invoice": { … } }`.
+
+## 7. Xóa dòng bán lẻ
+
+`DELETE /v1/tenants/{slug}/invoices/{id}/lines/{lineId}?version=1`
+
+`version` ở tham số truy vấn (nguyên, bắt buộc). Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Xóa làm tổng sau giảm thấp hơn cọc đã trả (giảm giá là số tiền): 409 `INVOICE_TOTAL_BELOW_DEPOSIT`, dòng còn nguyên. Trả về 200 `{ "invoice": { … } }`.
+
+## 8. Đặt giảm giá
+
+`PUT /v1/tenants/{slug}/invoices/{id}/discount`
+
+```json
+{ "version": 2, "discount": { "kind": "percent", "value": 10, "reason": "Khách quen" } }
+```
+
+`discount` là `null` để gỡ. `kind` là `percent` (`value` nguyên 1 đến 100) hay `amount` (`value` nguyên 1 đến tạm tính); `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (BR-103.15). `@Roles('owner', 'manager')` cho riêng endpoint này: lễ tân 403 `FORBIDDEN`. Đặt y nguyên giá trị hiện tại: 200, không ghi gì, không đổi `version`. Còn lại: tính lại tổng, kiểm BR-103.16, ghi `invoice.discount_applied` (`before`, `after`) cùng transaction. Trả về 200 `{ "invoice": { … } }`.
+
+## 9. Thu tiền
+
+`POST /v1/tenants/{slug}/invoices/{id}/collections`
+
+```json
+{
+  "version": 2,
+  "idempotencyKey": "0195c8a2-3e1b-7d4a-9f20-6a1c5b0d9e77",
+  "payments": [
+    { "method": "cash", "amountVnd": 320000, "tenderedVnd": 500000 },
+    { "method": "card", "amountVnd": 200000 }
+  ]
+}
+```
+
+`idempotencyKey` 8 đến 100 ký tự `A-Z a-z 0-9 _ -`. `payments`: mỗi phương thức tối đa một khoản; rỗng khi còn phải thu bằng 0 (BR-103.18). `tenderedVnd` chỉ ở `cash` (BR-103.21). Sau các bước chung:
+
+1. Gửi lại cùng `idempotencyKey`: cùng khoản thì 200 trả thân của lần đầu (ở trạng thái hiện tại của lần thu), khác khoản thì 409 `IDEMPOTENCY_KEY_REUSED` (BR-103.20).
+2. `version` khác: 409 `INVOICE_STALE`. Hóa đơn đang chờ tiền về hay đã thu: 409 `INVOICE_LOCKED`.
+3. Tổng các khoản khác `dueVnd`: 409 `COLLECTION_TOTAL_MISMATCH` kèm `dueVnd`.
+4. Không có chuyển khoản: mọi khoản `succeeded`, hóa đơn `paid`, nhật ký `payment.collected`, outbox `invoice.paid` (BR-103.23, BR-103.30). Có chuyển khoản: lần thu và mọi khoản `pending`, `provider.createPayment` cho khoản chuyển khoản, hóa đơn `awaiting_transfer` (BR-103.24).
+
+Trả về 200:
+
+```json
+{
+  "invoice": { "id": "0195…", "state": "awaiting_transfer", "version": 3 },
+  "collection": {
+    "id": "019a…",
+    "status": "pending",
+    "amountVnd": 520000,
+    "payments": [
+      { "id": "019b…", "method": "cash", "status": "pending", "amountVnd": 100000, "tenderedVnd": null, "changeVnd": null, "providerRef": null, "paidAt": null, "transfer": null },
+      {
+        "id": "019c…",
+        "method": "transfer",
+        "status": "pending",
+        "amountVnd": 420000,
+        "tenderedVnd": null,
+        "changeVnd": null,
+        "providerRef": "7K2Q9",
+        "paidAt": null,
+        "transfer": { "provider": "mock", "providerRef": "7K2Q9", "transferContent": "SP 7K2Q9", "payeeName": "SAPIO PAY · TOC MAY", "qrPayload": "00020101021238…6304ABCD" }
+      }
+    ]
+  }
+}
+```
+
+`invoice` là hình dạng đầy đủ, rút gọn ở ví dụ; `collection` là phần tử của `invoice.collections`.
+
+## 10. Hủy lần thu (đổi phương thức)
+
+`POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/cancel`
+
+Thân `{ "version": 3 }`. Lần thu phải `pending`, không thì 409 `COLLECTION_NOT_PENDING` kèm `collectionStatus` (BR-103.26). Lần thu và mọi khoản thành `cancelled`, `cancelled_at`, `cancelled_by`, hóa đơn trở lại `draft` sửa được, `version` + 1. Trả về 200 `{ "invoice": { … } }`.
+
+## 11. Giả lập chuyển khoản
+
+`POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/simulate`
+
+```json
+{ "repeat": 10 }
+```
+
+`repeat` là tùy chọn, nguyên từ 1 đến 10, mặc định 1: số lần gửi lặp cùng một webhook. Thân rỗng hay không có thân là `repeat = 1`. Sau các bước chung:
+
+1. `PAYMENT_SIMULATOR` tắt: **404** `NOT_FOUND`, thân như route không tồn tại. Route không có trong OpenAPI khi tắt.
+2. `repeat` ngoài 1 đến 10: 400 `OUT_OF_RANGE` ở `repeat`.
+3. Khoản chuyển khoản của lần thu đã `succeeded`: **409** `PAYMENT_ALREADY_PAID`. Lần thu `pending` hay `cancelled` đều giả lập được: `cancelled` là cách thử tiền về cho lần thu đã hủy (BR-103.28).
+4. `MockPaymentProvider` đưa `repeat` việc `payment-webhook` vào hàng đợi BullMQ; mỗi việc dựng thân `{ eventId, providerRef, amountVnd }` của khoản chuyển khoản, ký HMAC-SHA256 và gửi tới `/v1/payments/webhooks/mock` của chính API ([Thanh toán cọc #2](./payments.md#2-giả-lập-chuyển-khoản)).
+
+Trả về 202 `{ "queued": 10 }`. Việc đưa vào hàng đợi không đổi hóa đơn; kết quả thấy ở #3.
+
+## Phần mở rộng của các nhóm khác
+
+| Nhóm | Thay đổi | Quy tắc |
+|---|---|---|
+| [Lịch lễ tân](./front-desk.md) hình dạng `appointment` | Thêm `can.complete` (`true` khi `checked_in` hoặc `in_service`) và `invoice` (`null` khi lịch chưa hoàn thành, không thì `{ "id", "number", "state" }`) | BR-103.1 |
+| [Thanh toán cọc](./payments.md) #3 | Webhook nhận cả khoản `purpose = 'invoice'`; `result` thêm `collected` (lần thu `pending` đã ghi) và dùng `refunded` cho khoản của lần thu đã hủy; thứ tự khóa lịch, hóa đơn, lần thu, khoản | BR-103.27 đến BR-103.29 |
+| [Nhật ký thao tác](../features/audit-log.md) | Mã `invoice.discount_applied`, `payment.collected`, `payment.refunded` vào `AUDIT_ACTIONS` | BR-103.15, BR-103.28, BR-103.30 |
+
+## Công việc nền
+
+| Hàng đợi (BullMQ) | Ghi khi | Việc làm |
+|---|---|---|
+| `payment-webhook` | #11 | Ký và gửi `repeat` webhook tới #3 của [Thanh toán cọc](./payments.md#3-webhook-thanh-toán); chỉ khi `PAYMENT_SIMULATOR=true` |
+| `refund-pay` | Outbox `refund.approved` sau commit | Hoàn đủ khoản chuyển khoản của lần thu đã hủy (BR-103.28), như hoàn cọc muộn |
+
+Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đường tắt bỏ qua RLS.
+
+## Sự kiện outbox của nhóm này
+
+| Sự kiện | Ghi khi | Xử lý |
+|---|---|---|
+| `appointment.changed` | #1 hoàn thành lịch | Phát socket sau commit (BR-100.58) |
+| `invoice.paid` | Thu xong ở #9 (không chuyển khoản) hay webhook về cho lần thu `pending` | Cho bước Sổ cái và Hoa hồng; trường ở BR-103.31 |
+| `payment.succeeded` | Webhook ghi nhận khoản chuyển khoản của lần thu đã hủy (BR-103.28) | Cho bước Sổ cái; mang thêm `purpose = 'invoice'` và `invoiceId` |
+| `refund.approved`, `refund.done` | Hoàn đủ khoản của lần thu đã hủy | Kích job `refund-pay`; cho bước Sổ cái |
+
+## Thử trong Scalar
+
+Dữ liệu mẫu do các bước H1 và H5a thêm vào `scripts/seed.ts` (id cố định, ngày theo ngày chạy seed N), đăng nhập bằng `chinh@tocmay.vn` (chủ cơ sở). #11 dùng được khi `PAYMENT_SIMULATOR=true`. Scalar không tính được HMAC, nên ví dụ webhook ở [Thanh toán cọc](./payments.md#thử-trong-scalar) mang chữ ký đã tính bằng khóa dev, trên thân thụt hai dấu cách như ô soạn thảo hiện.
+
+| Dữ liệu | Trạng thái | Ca thử | Kết quả |
+|---|---|---|---|
+| `lich-h1`: chị Hà, Nhuộm tóc ngắn, hôm nay | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
+| `lich-h2`: chị Quyên, Nhuộm tóc ngắn, hôm nay | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | `dueVnd` 400.000 ₫; 100%: 409 `INVOICE_TOTAL_BELOW_DEPOSIT`; 400.000: nhận |
+| `hd-h3`: nháp 620.000 ₫ (Nhuộm và dầu xả 120.000 ₫) | `draft` | #5, #6, #7; #9 với tiền mặt 620.000 và khóa lặp | 201; 200; 200; 200 cùng thân khi gửi lại khóa |
+| `hd-h4`: nháp có lần thu chuyển khoản 420.000 ₫ và tiền mặt 100.000 ₫, mã `4HJ7K` | `awaiting_transfer` | #3; #11; webhook `4HJ7K`; webhook lần hai | #3 có `transfer`; 202; 200 `collected`; 200 `duplicate` |
+| `hd-h5`: như `hd-h4`, mã `8PM3X`, rồi #10 | `draft` sau khi hủy | #10; webhook `8PM3X` | 200 `cancelled`; 200 `refunded`, hóa đơn vẫn `draft` |
+| (không có) | | #9 với tổng sai, khóa khác khoản; #2 với `status=paid&method=cash` | 409 `COLLECTION_TOTAL_MISMATCH`; 409 `IDEMPOTENCY_KEY_REUSED`; danh sách lọc |
