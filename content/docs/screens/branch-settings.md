@@ -88,12 +88,12 @@ Một biểu mẫu, một thanh lưu cho cả ba thẻ (BR-93.8).
 | 4 | Dải chỉ đọc | `Notice` loại note | | Ẩn | Chi nhánh đã ngừng dùng: "Chi nhánh đã ngừng dùng. Bạn chỉ xem được." Mọi ô của biểu mẫu bị khóa, không có thanh lưu |
 | | **Thẻ "Thông tin"** | | | | |
 | 5 | Tên chi nhánh | Ô nhập | Có | Tên hiện tại | |
-| 6 | Số điện thoại | Ô nhập `type="tel"` | Có | Số hiện tại, hiện dạng `028 3930 1234` | Gợi ý "Khách thấy số này khi không tự đổi, hủy được lịch (BR-08)." |
+| 6 | Số điện thoại | Ô nhập `type="tel"` | Có | Số hiện tại, hiện dạng `028 3930 1234` | Gợi ý "Khách thấy số này khi không tự đổi, hủy được lịch." |
 | 7 | Địa chỉ | Ô nhập | Có | Địa chỉ hiện tại | |
 | 8 | Múi giờ | Ô chữ bị khóa (`disabled`, nền xám `--fill-tonal`, chữ mờ, con trỏ cấm), không có mũi tên chọn | | `Asia/Ho_Chi_Minh (GMT+7)` | Gợi ý "Mọi giờ trên trang khách và lịch theo múi giờ này." Không đổi được (BR-93.6) |
 | | **Thẻ "Giờ mở cửa"** | | | | |
 | 9 | Bảy dòng ngày, Thứ Hai đến Chủ Nhật | Bảng | Ít nhất một ngày mở | Giờ hiện tại | Mỗi dòng: tên ngày, các khung (hai ô giờ `HH:mm` và nút bỏ khung), ô tích "Nghỉ", nút "Thêm khung". Ngày nghỉ hiện "Nghỉ cả ngày". Tối đa 4 khung mỗi ngày: đủ 4 thì nút "Thêm khung" ẩn. Khung cuối của ngày đóng từ 23:00, hoặc giờ đóng chưa phải giờ hợp lệ, thì nút "Thêm khung" tắt, vì không còn chỗ cho khung sau; mục 13 và hộp "Thêm ngày đặc biệt" cũng vậy |
-| 10 | Ghi chú thẻ | Chữ | | | "Mỗi ngày nhiều khung được, khung không chồng nhau (BR-02). Ca nhân viên có thể bắt đầu trước giờ mở cửa (BR-35)." |
+| 10 | Ghi chú thẻ | Chữ | | | "Mỗi ngày nhiều khung được, khung không chồng nhau. Ca nhân viên có thể bắt đầu trước giờ mở cửa." |
 | 11 | Dải lịch ngoài giờ | `Banner` loại warning | | Ẩn | **Áp dụng khi có lịch hẹn.** "{lý do} thì {n} lịch đã đặt nằm ngoài giờ mở cửa. Lưu thì {n} lịch này vào "Cần xếp lại" (BR-35). Lịch đã đặt giữ giá cũ." |
 | | **Thẻ "Ngày đặc biệt"** | | | | |
 | 12 | Thêm ngày | Nút nhỏ | | | Mở hộp "Thêm ngày đặc biệt" |
@@ -113,7 +113,7 @@ Giá riêng của chi nhánh không có ở màn này; làm cùng Dịch vụ (M
 | 3 | Ghi chú | Ô nhập, không bắt buộc | |
 | 4 | Hủy, Thêm ngày | Hai nút | "Thêm ngày" không bấm được khi còn lỗi |
 
-Lỗi của mục 1 hiện ngay dưới ô: "Chọn ngày." / "Chọn ngày từ hôm nay trở đi." / "Ngày này đã có trong danh sách." Lỗi khung: "Nhập giờ dạng 09:00." / "Giờ đóng phải sau giờ mở." / "Các khung giờ không được chồng nhau (BR-02)." / "Thêm ít nhất một khung giờ."
+Lỗi của mục 1 hiện ngay dưới ô: "Chọn ngày." / "Chọn ngày từ hôm nay trở đi." / "Ngày này đã có trong danh sách." Lỗi khung: "Nhập giờ dạng 09:00." / "Giờ đóng phải sau giờ mở." / "Các khung giờ không được chồng nhau." / "Thêm ít nhất một khung giờ."
 
 ### Xử lý
 
@@ -121,7 +121,7 @@ Lỗi của mục 1 hiện ngay dưới ô: "Chọn ngày." / "Chọn ngày từ
 |---|---|
 | Sửa mục 5 đến 7, 9, 12, 13 | Chưa gọi API; thanh lưu hiện và đếm thay đổi. Rời trang khi còn thay đổi hỏi "Rời trang này?" |
 | Rời mục 5, 6, 7 | Hiện lỗi của mục: mục 5 trống "Nhập tên chi nhánh."; mục 6 sai "Số điện thoại chưa đúng. Ví dụ: 028 3930 1234."; mục 7 trống "Nhập địa chỉ." |
-| Mục 9 | Lỗi dòng hiện dưới dòng đó khi có hơn một khung hoặc khi đã bấm Lưu: "Nhập giờ dạng 09:00." / "Giờ đóng phải sau giờ mở." / "Các khung giờ không được chồng nhau (BR-02)." Không ngày nào mở: dưới bảng "Chọn ít nhất một ngày mở cửa." Khung nối liền (đóng 12:00, mở 12:00) hợp lệ |
+| Mục 9 | Lỗi dòng hiện dưới dòng đó khi có hơn một khung hoặc khi đã bấm Lưu: "Nhập giờ dạng 09:00." / "Giờ đóng phải sau giờ mở." / "Các khung giờ không được chồng nhau." Không ngày nào mở: dưới bảng "Chọn ít nhất một ngày mở cửa." Khung nối liền (đóng 12:00, mở 12:00) hợp lệ |
 | Bấm "Lưu" (mục 16) | Còn lỗi thì không gọi API, con trỏ tới mục lỗi đầu tiên. Hết lỗi thì gọi API #4 với cả thông tin, giờ mở cửa và ngày đặc biệt |
 | API trả 200 | Thanh lưu ẩn, hộp thông báo "Đã lưu chi nhánh. Thay đổi áp từ lúc này." (có `requeued` thì thêm "{n} lịch vào "Cần xếp lại"."). Hiện lại dữ liệu từ phản hồi |
 | API trả 400 `VALIDATION_FAILED` | Mỗi phần tử của `errors` báo dưới mục có `field`: `name` là mục 5, `phone` là mục 6, `address` là mục 7, `openingHours` là dưới bảng mục 9, `openingHours.{i}.*` là dưới dòng ngày của khung `i`, `specialDays.{i}.*` là dưới dòng ngày đặc biệt thứ `i` |

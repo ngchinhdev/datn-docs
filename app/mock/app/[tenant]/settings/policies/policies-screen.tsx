@@ -32,10 +32,16 @@ const POLICY_ROWS: {
     key: 'minNoticeHours',
     label: 'Đặt trước ít nhất',
     unit: 'giờ',
-    rule: 'BR-06. Lễ tân đặt tại quầy không bị giới hạn này (BR-30).',
+    rule: 'Lễ tân đặt tại quầy không bị giới hạn này.',
     min: 0,
   },
-  { key: 'maxAdvanceDays', label: 'Đặt xa nhất', unit: 'ngày', rule: 'BR-06.', min: 1 },
+  {
+    key: 'maxAdvanceDays',
+    label: 'Đặt xa nhất',
+    unit: 'ngày',
+    rule: 'Ngày xa hơn mốc này không đặt online được.',
+    min: 1,
+  },
   {
     key: 'cancelBeforeHours',
     label: 'Tự đổi, hủy trước',
@@ -61,7 +67,7 @@ const POLICY_ROWS: {
     key: 'depositAfterNoShows',
     label: 'Bắt buộc cọc sau',
     unit: 'lần không đến',
-    rule: 'BR-10, trong 6 tháng gần nhất.',
+    rule: 'Tính trong 6 tháng gần nhất.',
     min: 1,
   },
 ];
@@ -269,9 +275,7 @@ export function PoliciesScreen({ tenantSlug }: { tenantSlug: string }) {
             </h2>
             {section.keys.map(row)}
             {section.id === 'po-1' && (
-              <p className="sp-panel__note">
-                Giữ chỗ 10 phút khi khách đang đặt là cố định (BR-07).
-              </p>
+              <p className="sp-panel__note">Giữ chỗ 10 phút khi khách đang đặt là cố định.</p>
             )}
           </section>
         ))}

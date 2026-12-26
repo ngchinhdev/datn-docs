@@ -37,7 +37,7 @@ Chủ cơ sở và quản lý thấy mục "Xếp ca" ở nhóm Nhân sự của
 | 3 | Chi nhánh | Ô chọn | Chỉ khi người dùng có từ hai chi nhánh đang dùng trong phạm vi (BR-96.3). Lưu ở `?branch=`; đổi chi nhánh giữ tuần. Thiếu `branch` thì chi nhánh đầu tiên trong phạm vi |
 | 4 | Chép tuần trước | Nút phụ, biểu tượng sao chép | Tạo bản nháp (BR-96.14). Khóa khi tuần đang xem không có ngày sửa được |
 | 5 | Lưu ca tuần | Nút chính | Chỉ bấm được khi có bản nháp |
-| 6 | Dòng dẫn | Chữ | "{tên chi nhánh}. Bấm một ô để sửa; một ngày có thể có nhiều khung. Ca có thể bắt đầu trước giờ mở cửa để chuẩn bị (BR-54)." |
+| 6 | Dòng dẫn | Chữ | "{tên chi nhánh}. Bấm một ô để sửa; một ngày có thể có nhiều khung. Ca có thể bắt đầu trước giờ mở cửa để chuẩn bị." |
 | 7 | Dải bản nháp | `Notice` loại note | Chỉ khi có bản nháp: "Bản nháp chép từ tuần {dd/mm}–{dd/mm}, chưa lưu. Bấm "Lưu ca tuần" để áp dụng." kèm nút "Bỏ bản nháp" |
 | 8 | Dải "Cần xếp lại" | `Notice` loại warning | Chỉ ở mock, khi có lịch chờ xếp lại: "{n} lịch cần xếp lại sau khi bớt ca." kèm nút "Xử lý" |
 | 9 | Lưới ca | Bảng theo tuần | Bên dưới |

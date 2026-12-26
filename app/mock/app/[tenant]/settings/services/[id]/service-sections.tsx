@@ -136,7 +136,7 @@ export function VariantsSection({ ed }: { ed: ServiceEditor }) {
       <StackHead
         id="sv-s2"
         title="Biến thể"
-        desc={`Khách tự chọn một biến thể khi đặt; mỗi biến thể có thời gian và giá riêng (BR-13).${
+        desc={`Khách tự chọn một biến thể khi đặt; mỗi biến thể có thời gian và giá riêng.${
           ed.canAddVariant ? '' : ` Tối đa ${LIMITS.variants} biến thể.`
         }`}
         action={
@@ -416,7 +416,7 @@ export function PricingSection({ ed }: { ed: ServiceEditor }) {
       <StackHead
         id="sv-s4"
         title={`Giá · ${variant.name}`}
-        desc="Chi nhánh không đặt giá riêng thì dùng giá gốc (BR-02)."
+        desc="Chi nhánh không đặt giá riêng thì dùng giá gốc."
       />
       <div className="flex items-start justify-between gap-3">
         <span className="pt-2 text-sm font-medium">Giá gốc</span>
@@ -619,7 +619,7 @@ export function WhoSection({ ed }: { ed: ServiceEditor }) {
       <StackHead
         id="sv-s5"
         title="Ai làm được"
-        desc="Chỉ người được tick mới được xếp cho dịch vụ này (BR-03). Sửa ở đây hay trong hồ sơ nhân viên đều như nhau."
+        desc="Chỉ người được tick mới được xếp cho dịch vụ này. Sửa ở đây hay trong hồ sơ nhân viên đều như nhau."
       />
       {staff.length === 0 ? (
         <p className="sp-panel__note m-0">

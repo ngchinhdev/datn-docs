@@ -108,7 +108,7 @@ Rỗng:
 |---|---|---|---|
 | 1 | Danh sách cấp | Danh sách | Mỗi dòng: "Cấp {n} · {tên}", "{k} người" (thành viên đang làm, kể cả người ngừng nhận khách), nút "Đổi tên". Dòng cuối có thêm nút "Xóa". Cấp không có nút nào khác: không đổi thứ tự (BR-95.16) |
 | 2 | Thêm cấp | Ô nhập và nút "Thêm cấp" | Tối đa 40 ký tự; gợi ý trong ô "Ví dụ: Thợ chính". Đủ 5 cấp thì ô và nút khóa, dòng gợi ý "Tối đa 5 cấp." |
-| 3 | Ghi chú | Chữ | "Cấp 1 là cấp thấp nhất: khách chọn "Bất kỳ ai" trả giá của cấp thấp nhất làm được dịch vụ (BR-56). Phụ thu theo cấp đặt ở từng dịch vụ." |
+| 3 | Ghi chú | Chữ | "Cấp 1 là cấp thấp nhất: khách chọn "Bất kỳ ai" trả giá của cấp thấp nhất làm được dịch vụ. Phụ thu theo cấp đặt ở từng dịch vụ." |
 | 4 | Đóng | Nút | |
 
 | Khi | Xử lý |
@@ -263,7 +263,7 @@ Dòng cơ sở ở danh sách hiện chi nhánh của thành viên ("{vai trò} 
 | 2 | Phụ thu theo cấp | Bảng, trong thẻ "Giá · {biến thể}" | Chỉ hiện khi cơ sở có từ hai cấp (BR-95.18). Cột: Cấp ("Cấp {n} · {tên}"), Phụ thu (ô nhập số, tiền tố "+", hậu tố ₫, gợi ý "0"), Người ở cấp này (tên hiển thị của nhân viên đang nhận khách ở cấp, hoặc "Chưa có ai"). Ô trống là 0. Gợi ý trên bảng: "Giá của một người = giá chi nhánh (hoặc giá gốc) cộng phụ thu của cấp người đó. Cấp đặt trong hồ sơ nhân viên." Không có công tắc |
 | 3 | Dòng giải thích dưới bảng | Chữ | "Khách chọn "Bất kỳ ai" trả giá của cấp thấp nhất làm được dịch vụ ({giá}), hệ thống xếp ai cũng giữ giá đó. Khách chọn đích danh {tên} thì trả {giá}." Chỉ khi có phụ thu khác 0 và có người làm được |
 | | **Thẻ "Ai làm được"** | | |
-| 4 | Danh sách nhân viên | Ô tick | Mỗi nhân viên đang nhận khách của cơ sở một ô: "{tên hiển thị} · {chức danh}". Dòng phụ: "{chi nhánh} · {Nhận đặt online / Không nhận đặt online}" và, khi có phụ thu và có từ hai cấp, " · trả {giá} khi khách chọn {tên}"; **áp dụng khi có lịch hẹn:** bỏ tick khi còn lịch thì " · còn {n} lịch sắp tới của {tên}, cần đổi người". Mô tả thẻ: "Chỉ người được tick mới được xếp cho dịch vụ này (BR-03). Sửa ở đây hay trong hồ sơ nhân viên đều như nhau." |
+| 4 | Danh sách nhân viên | Ô tick | Mỗi nhân viên đang nhận khách của cơ sở một ô: "{tên hiển thị} · {chức danh}". Dòng phụ: "{chi nhánh} · {Nhận đặt online / Không nhận đặt online}" và, khi có phụ thu và có từ hai cấp, " · trả {giá} khi khách chọn {tên}"; **áp dụng khi có lịch hẹn:** bỏ tick khi còn lịch thì " · còn {n} lịch sắp tới của {tên}, cần đổi người". Mô tả thẻ: "Chỉ người được tick mới được xếp cho dịch vụ này. Sửa ở đây hay trong hồ sơ nhân viên đều như nhau." |
 | 5 | Chưa có nhân viên nhận khách | Chữ, link | "Chưa có nhân viên nào nhận khách trên lịch. Thêm ở Nhân sự." link tới MH-47 |
 | 6 | Khối "Khách thấy" | Khối bên phải | Giá của mỗi biến thể theo BR-95.28 |
 | 7 | Giá ở bảng biến thể | Chữ | Một số khi giá thấp nhất bằng cao nhất; không thì "{thấp nhất} – {cao nhất}". Thấp nhất theo BR-95.28; cao nhất là giá lớn nhất ở mọi chi nhánh đang dùng với mọi cấp của người làm được ở chi nhánh đó (chưa ai làm được thì bằng thấp nhất) |

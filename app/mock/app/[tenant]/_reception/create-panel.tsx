@@ -284,7 +284,7 @@ export function CreatePanel({
       <Field
         id={`${uid}-find`}
         label="Khách"
-        help="Tìm theo số điện thoại hoặc tên. Số được chuẩn hóa trước khi tìm (BR-61)."
+        help="Tìm theo số điện thoại hoặc tên. Số được chuẩn hóa trước khi tìm."
       >
         <Search size={16} aria-hidden="true" className="ms-3 flex-none text-(--ink-muted)" />
         <input
@@ -461,7 +461,7 @@ export function CreatePanel({
         <Field
           id={`${uid}-time`}
           label="Giờ bắt đầu"
-          help={`${formatDay(date)}. Gõ được giờ lẻ như 14:05 (BR-58).`}
+          help={`${formatDay(date)}. Gõ được giờ lẻ như 14:05.`}
           error={minute === null ? 'Giờ chưa đúng. Ví dụ: 14:05.' : undefined}
         >
           <input
@@ -479,7 +479,7 @@ export function CreatePanel({
           <span>
             Khách yêu cầu đích danh {staffName}
             <span className="sp-check__hint">
-              Đổi người sau này sẽ phải hỏi ý khách (BR-31). Giá theo cấp của {staffName}.
+              Đổi người sau này sẽ phải hỏi ý khách. Giá theo cấp của {staffName}.
             </span>
           </span>
         </label>

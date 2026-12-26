@@ -139,7 +139,7 @@ Hộp thoại:
 | Hộp | Nội dung | Nút |
 |---|---|---|
 | Không đến | "Đánh dấu {khách} không đến?" "Lịch {HH:mm} với {Người}. Không hoàn tác được." | "Đánh dấu không đến" (danger), "Đóng" |
-| Hủy lịch | "Hủy lịch {HH:mm} của {khách}?" "Cơ sở hủy nên hoàn 100% cọc đã trả: {tiền} (BR-24)." (cọc đã trả lớn hơn 0) hoặc "Lịch này chưa có cọc đã trả." Ô "Lý do hủy" bắt buộc, tối đa 200 ký tự, lỗi "Nhập lý do hủy.", chữ phụ "Chỉ nhân viên thấy lý do." Khách có email: "Khách sẽ nhận email báo hủy." | "Hủy lịch" (danger), "Đóng" |
+| Hủy lịch | "Hủy lịch {HH:mm} của {khách}?" "Cơ sở hủy nên hoàn 100% cọc đã trả: {tiền}." (cọc đã trả lớn hơn 0) hoặc "Lịch này chưa có cọc đã trả." Ô "Lý do hủy" bắt buộc, tối đa 200 ký tự, lỗi "Nhập lý do hủy.", chữ phụ "Chỉ nhân viên thấy lý do." Khách có email: "Khách sẽ nhận email báo hủy." | "Hủy lịch" (danger), "Đóng" |
 | Ghi nhận khách đồng ý | "Ghi nhận {khách} đồng ý?" Ô "Ghi chú" bắt buộc, tối đa 200 ký tự, gợi ý "Ví dụ: khách đồng ý qua điện thoại lúc 10:15", lỗi "Nhập ghi chú để ghi lại cuộc gọi." | "Ghi nhận", "Đóng" |
 
 ### Trạng thái của MH-24
@@ -170,12 +170,12 @@ Ngăn trượt rộng 480 (trên điện thoại là trang riêng một cột). 
 
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
-| 1 | Khách | Ô tìm kiếm và danh sách chọn một | "Tìm theo số điện thoại hoặc tên. Số được chuẩn hóa trước khi tìm (BR-61)." Mỗi kết quả: tên, số điện thoại, "có email" khi có. Gọi API #3 sau 250 ms |
+| 1 | Khách | Ô tìm kiếm và danh sách chọn một | "Tìm theo số điện thoại hoặc tên. Số được chuẩn hóa trước khi tìm." Mỗi kết quả: tên, số điện thoại, "có email" khi có. Gọi API #3 sau 250 ms |
 | 2 | Khách mới | Biểu mẫu | Hiện khi bấm "Khách mới với số {số}": "Tên" (bắt buộc), "Số điện thoại" (điền sẵn), "Email" (không bắt buộc) |
 | 3 | Khách vãng lai | Nút chọn | "Khách vãng lai. Không cần số điện thoại, ghi là "Khách lẻ"." |
 | 4 | Dịch vụ | Nhóm các mục, 1 đến 4 | Mỗi mục: "Dịch vụ", "Biến thể" ("Tóc ngắn · 45 phút"), "Thợ" ("Bất kỳ ai", rồi nhân viên có kỹ năng; điền sẵn từ cột bấm), ô tick "Khách yêu cầu đích danh {Tên}" (chỉ khi chọn người) kèm chữ "Đổi người sau này sẽ phải hỏi ý khách (BR-31). Giá theo cấp của {Tên}."; khi có từ hai mục: "Gỡ" và hai nút "Đưa dịch vụ {n} lên", "Đưa dịch vụ {n} xuống" (thứ tự là thứ tự làm). Danh sách dịch vụ, biến thể và người lấy từ API #15, đọc một lần khi mở hộp |
 | 5 | Thêm dịch vụ | Nút phụ | "Thêm dịch vụ" (khóa ở mục thứ 4); chữ "Làm lần lượt theo thứ tự trên." |
-| 6 | Giờ bắt đầu | Ngày, ô giờ | Ngày "{Thứ dd/mm}" của lịch đang xem; ô giờ nhận `14:05`, `1405`, `14h05`; chữ "Gõ được giờ lẻ như 14:05 (BR-58)." |
+| 6 | Giờ bắt đầu | Ngày, ô giờ | Ngày "{Thứ dd/mm}" của lịch đang xem; ô giờ nhận `14:05`, `1405`, `14h05`; chữ "Gõ được giờ lẻ như 14:05." |
 | 7 | Kênh | `sp-segmented` | "Tại quầy" (mặc định), "Điện thoại" |
 | 8 | Kết quả kiểm | `role="status"` | Gọi API #4 sau 300 ms, hủy request cũ bằng `signal`. Được: "Trống: {Người}, {Ghế}. Xong lúc {HH:mm}." (nhiều mục: người và ghế của từng mục, ngăn bằng dấu chấm phẩy). Không được: theo bảng "Lý do không xếp được". Trong lúc chờ kết quả: "Đang kiểm tra…" |
 | 9 | Tiền | Danh sách | Mỗi mục "{Dịch vụ} · {Biến thể}  {giá}", "Tổng  {tiền}"; "Trạng thái: Đã xác nhận ngay" |

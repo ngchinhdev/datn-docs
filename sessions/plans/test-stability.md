@@ -93,17 +93,25 @@ Xong khi: pnpm lint && pnpm format:check && pnpm typecheck && pnpm test xanh; pn
 
 - **Ca trượt:** `audit-log.spec.ts` "BR-63.13, BR-63.15 (AC-464)…", một lần ở `pnpm verify` ngày 23/12/2026: chip nhận "Đổi giá dịch vụ" thay vì "2 thao tác".
 - **Nguyên nhân:** chọn một mã thì địa chỉ đổi và menu vẽ lại; lần bấm thứ hai trước lúc đó bị mất.
-- **Sửa:** đợi địa chỉ có `action=member.disabled` rồi mới bấm mã thứ hai, ở `audit-log.spec.ts` và `audit-log-shots.spec.ts` (datn-saas #59).
+- **Sửa ở test:** đợi địa chỉ có `action=member.disabled` rồi mới bấm mã thứ hai, ở `audit-log.spec.ts` và `audit-log-shots.spec.ts` (datn-saas #59).
 - **Sau khi sửa:** `audit-log.spec.ts` lặp 3 lần (`--repeat-each=3`): 48/48 xanh.
+- **Sửa ở sản phẩm:** lần bấm thứ hai mất vì `MultiChipMenu` tính lựa chọn từ prop `values` cũ. Thành phần giữ một ref tới lựa chọn mới nhất, nên lần bấm sau cộng vào lựa chọn mới nhất, không vào địa chỉ cũ. Test thành phần hoãn việc đổi địa chỉ rồi bấm hai mã liền nhau; test hỏng khi gỡ bản sửa (datn-saas #72).
 
-### AC-545: link của lần hỏi lại (chưa sửa)
+### AC-545: link của lần hỏi lại
 
 - **Ca trượt:** `leave-staff.spec.ts:383` "AC-545, BR-99.28: asked again…": link mới lấy từ thư hiện "Link không còn dùng được" (`REPLY_LINK_INVALID`).
 - **Tái hiện:** 23/12/2026 trượt 2 lần (cả bộ e2e, rồi riêng file), sau đó qua 4 lần liền (riêng file ở `4dc3d98`, `e6815cb`, `044d6e3` và trên `main`; cả bộ ở `pnpm verify`). Không gắn được với commit nào.
-- **Hướng tìm:** chữ ký của link gồm `asked_at` (BR-99.27); xem thư mới nhất mà `waitForReplyToken` đọc có đúng là thư của lần hỏi lại, và `asked_at` ghi vào DB có trùng mốc đã ký trong thư.
+- **Nguyên nhân:** lỗi ở helper của test, không ở API. `waitForReplyToken(lamEmail, lamToken)` loại trừ `lamToken`, nhưng `world.expireQuestions()` tính lại token đó bằng `asked_at` đã dời, nên `lamToken` không phải token trong thư gốc. Mailpit còn thư gốc với token khác; thư hỏi lại gửi qua outbox bất đồng bộ, nếu chưa tới ở lần thăm dò đầu thì helper trả luôn token của thư gốc, đã mất hiệu lực vì `asked_at` đổi, và trang báo `REPLY_LINK_INVALID`.
+- **Sửa:** `waitForReplyToken` nhận một mảng token cần loại trừ; spec loại trừ cả token thư gốc và `lamToken` (datn-saas #72). Chưa lặp lại lần trượt cũ để đối chứng trước và sau; nguyên nhân suy ra từ đọc code và từ thư còn trong Mailpit.
 
-### BR-100.60 (AC-565): quét 448 file nguồn hết giờ 5 giây (chưa sửa)
+### BR-100.60 (AC-565): quét các file nguồn hết giờ 5 giây
 
 - **Ca trượt:** `apps/api/src/outbox/appointment-writes.spec.ts` "every file that writes appointments, items or bookings calls `recordAppointmentChanged`": `Test timed out in 5000ms`, không phải sai kết quả quét. Trượt ở bước `test` của `pnpm verify` trên `d58f4ea` (25/12/2026), rồi trượt lần chạy riêng ngay sau đó.
 - **Tái hiện:** trượt ở `pnpm verify` và ở lần chạy riêng đầu tiên, sau đó qua hai lần liền (một lần với `--testTimeout=60000`, một lần với giới hạn mặc định). Cả ba ca của file qua trong dưới 1 giây khi máy rảnh.
-- **Hướng tìm:** ca đọc đồng bộ mọi file `.ts` dưới `apps/api/src` (448 file) bằng `readFileSync`; nghi lần đọc đầu chậm khi bộ nhớ đệm đĩa nguội, ngay sau khi `test:e2e` và Testcontainers chạy xong. Đo xem thời gian nằm ở `readdirSync` hay `readFileSync`, rồi quyết định có đọc song song, hoặc đặt giới hạn giờ riêng cho ca này.
+- **Đo:** quét 368 file hiện có ở máy rảnh: `readdirSync` 11 đến 31 ms, `readFileSync` 30 ms khi đĩa nóng và 193 ms ở lần đọc đầu; thời gian nằm ở đọc file, không ở liệt kê thư mục. Chưa tái hiện được lần hết giờ lúc máy bận.
+- **Sửa:** ca đọc và quét cả cây `src/` một lần trong `beforeAll`, đọc song song bằng `readFile`, hạn 60 giây; ba ca của file dùng chung dữ liệu đó. Chạy 3 lần liền: 3/3 ca xanh mỗi lần (datn-saas #72).
+
+### `site-shots.spec.ts`: ca chụp tối ở 390 của MH-12 có cọc (chưa tái hiện)
+
+- **Ca trượt:** "booking with a deposit at 390px, dark", một lần khi chạy `site-shots.spec.ts` cùng `deposit-shots.spec.ts` với `SHOTS_DIR`: không thấy tiêu đề "Chọn ngày giờ" sau 5 giây, ảnh lúc hỏng là trang tối trống. Hai ca sáng cùng luồng qua.
+- **Tái hiện:** chạy lại riêng ca đó một lần: qua. Chưa có lần trượt thứ hai, nên chưa tìm nguyên nhân; nghi trang chưa vẽ kịp khi máy bận.

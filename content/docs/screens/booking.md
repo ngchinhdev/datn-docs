@@ -81,7 +81,7 @@ Khi tải danh mục, vùng nội dung hiện khung xám (skeleton) đúng hình
 
 ## MH-12 Luồng đặt lịch
 
-Bốn bước, lưu ở `?step=`: **Dịch vụ** (`service`), **Thợ và giờ** (`datetime`), **Thông tin** (`info`), **Xác nhận** (`confirm`). Màn "Đã đặt" là trạng thái sau khi #9 thành công, không có `?step=` riêng: tải lại trang thì về bước Dịch vụ. Link tới bước mà lựa chọn của nó còn thiếu (chưa chọn dịch vụ, chưa giữ chỗ) về bước Dịch vụ. `?variant=<id>` (lặp 1 đến 4 lần, theo thứ tự) chọn sẵn các biến thể ở bước Dịch vụ khi mở từ "Đặt lại" ở Lịch của tôi (BR-101.12): biến thể không dùng được ở chi nhánh thì bỏ, không còn biến thể nào thì bước Dịch vụ để trống; không mang người làm, giờ hay giá.
+Bốn bước, lưu ở `?step=`: **Dịch vụ** (`service`), **Thợ và giờ** (`datetime`), **Thông tin** (`info`), **Xác nhận** (`confirm`). Màn "Đã đặt" là trạng thái sau khi #9 thành công, không có `?step=` riêng: tải lại trang thì về bước Dịch vụ. Link tới bước mà lựa chọn của nó còn thiếu (chưa chọn dịch vụ, chưa giữ chỗ) về bước Dịch vụ. `?variant=<id>` (lặp 1 đến 4 lần, theo thứ tự) chọn sẵn các biến thể ở bước Dịch vụ khi mở từ "Đặt lại" ở Lịch của tôi (BR-101.12) hay từ giờ gợi ý và "Chọn giờ khác" ở MH-15, cùng một hàm dựng địa chỉ: biến thể không dùng được ở chi nhánh thì bỏ, không còn biến thể nào thì bước Dịch vụ để trống; không mang người làm, giờ hay giá.
 
 Đầu trang có nút "Quay lại", "Bước {n}/4" và thanh tiến độ. Điện thoại: thanh dưới cố định có tổng giá, giờ đã chọn và nút "Tiếp tục". Máy tính (từ 900px): hai cột, cột trái là tóm tắt dính (dịch vụ, người làm, giờ, nút "Tiếp tục"), cột phải là nội dung bước. Mỗi bước có đúng một `h1`; khi chuyển bước, tiêu điểm về `h1` của bước đó.
 

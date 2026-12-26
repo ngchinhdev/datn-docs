@@ -229,17 +229,17 @@ Một trang trong khu quản trị, nhóm Cài đặt; bốn nhóm: đặt lịc
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
 | 1 | Tiêu đề | `h1` | "Chính sách"; dòng phụ "Các con số này áp cho mọi chi nhánh" |
-| 2 | "Đặt trước ít nhất … giờ" | Ô số nguyên | `minLeadMinutes` chia 60, từ 1 đến 168. Chú thích: "BR-06. Lễ tân đặt tại quầy không bị giới hạn này (BR-30)." Ví dụ: "bây giờ là 10:20 thì khách đặt được từ {10:20 cộng số giờ, làm tròn lên lưới 15 phút}" |
-| 3 | "Đặt xa nhất … ngày" | Ô số nguyên | `maxDaysAhead`, từ 1 đến 365. Ví dụ: "hôm nay 07/11 thì xa nhất là {07/11 cộng số ngày}" |
-| 4 | Giữ chỗ | Chữ | "Giữ chỗ {holdMinutes} phút khi khách đang đặt là cố định (BR-07)." Không có ô |
+| 2 | "Đặt trước ít nhất … giờ" | Ô số nguyên | `minLeadMinutes` chia 60, từ 1 đến 168. Chú thích: "Lễ tân đặt tại quầy không bị giới hạn này." Ví dụ: "bây giờ là 10:20 thì khách đặt được từ {10:20 cộng số giờ, làm tròn lên lưới 15 phút}" |
+| 3 | "Đặt xa nhất … ngày" | Ô số nguyên | `maxDaysAhead`, từ 1 đến 365. Chú thích: "Ngày xa hơn mốc này không đặt online được." Ví dụ: "hôm nay 07/11 thì xa nhất là {07/11 cộng số ngày}" |
+| 4 | Giữ chỗ | Chữ | "Giữ chỗ {holdMinutes} phút khi khách đang đặt là cố định." Không có ô |
 | 5 | "Tự đổi, hủy trước … giờ" | Ô số nguyên | `changeCutoffMinutes` chia 60, từ 0 đến 168. Chú thích: "Muộn hơn thì trang khách hiện số điện thoại của tiệm." Ví dụ: "lịch 14:00 thì khách tự đổi được tới {14:00 trừ số giờ}" (BR-101.16) |
 | 6 | "Tự đổi tối đa … lần mỗi lịch" | Ô số nguyên | `maxReschedules`, từ 0 đến 10. Chú thích: "Đổi theo đề nghị của tiệm không tính." Ví dụ: "đổi lần thứ {N + 1} thì khách phải gọi tiệm"; N bằng 0: "khách không tự đổi giờ, chỉ hủy được" |
 | 7 | "Đánh dấu không đến sau … phút" | Ô số nguyên | `noShowAfterMinutes`, từ 5 đến 240. Chú thích: "Sau mốc này lịch chưa check-in tự chuyển sang Không đến, lễ tân không check-in được nữa." Ví dụ: "lịch 14:00 thì từ {14:00 cộng số phút} lịch tự chuyển sang Không đến" |
-| 8 | "Bắt buộc cọc sau … lần không đến" | Ô số nguyên | `depositAfterNoShows`, từ 0 đến 10; 0 là tắt. Chú thích "BR-10, trong 6 tháng gần nhất. 0 là không bắt buộc." Ví dụ: "không đến lần thứ {K} thì lần đặt sau phải cọc"; 0: "không bắt buộc cọc" |
+| 8 | "Bắt buộc cọc sau … lần không đến" | Ô số nguyên | `depositAfterNoShows`, từ 0 đến 10; 0 là tắt. Chú thích "Tính trong 6 tháng gần nhất. 0 là không bắt buộc." Ví dụ: "không đến lần thứ {K} thì lần đặt sau phải cọc"; 0: "không bắt buộc cọc" |
 | 9 | "Cọc bắt buộc … ₫" | Ô số nguyên, hậu tố ₫ | `forcedDepositVnd`, từ 1.000 đến 100.000.000, bội của 1.000; là mức cọc tối thiểu của khách bị bắt buộc cọc: cọc của lịch là số lớn hơn trong cọc dịch vụ và mức này (BR-102.9). Chú thích "Không vượt tổng giá của lịch." Ví dụ: "lịch 80.000 ₫ thì cọc {min(mức, 80.000)}; dịch vụ cọc nhiều hơn mức này thì giữ cọc của dịch vụ"; ô khóa khi K bằng 0 |
 | 10 | "Hủy từ … giờ trước giờ hẹn hoàn … %" | Hai ô số nguyên | Bậc 1 của `refundRules`: giờ từ 1 đến 720, phần trăm từ 0 đến 100; mặc định 24 giờ, 100% |
 | 11 | "Từ … giờ đến dưới {giờ bậc 1} giờ hoàn … %" | Hai ô số nguyên | Bậc 2 (nhãn ghi giờ của bậc 1 đang gõ): giờ nhỏ hơn giờ của bậc 1, phần trăm không lớn hơn bậc 1; mặc định 4 giờ, 50% |
-| 12 | "Dưới … giờ hoàn … %" | Chữ cho giờ, một ô số nguyên | Bậc 3: giờ lấy từ bậc 2 (không có ô riêng), phần trăm không lớn hơn bậc 2; mặc định 0%. Chú thích "Tiệm hủy thì luôn hoàn 100% (BR-24). Không đến thì giữ cọc." Ví dụ: "cọc 100.000 ₫, khách hủy khi còn 10 giờ tới giờ hẹn thì được hoàn {số tiền}" theo giá trị gõ (BR-23) |
+| 12 | "Dưới … giờ hoàn … %" | Chữ cho giờ, một ô số nguyên | Bậc 3: giờ lấy từ bậc 2 (không có ô riêng), phần trăm không lớn hơn bậc 2; mặc định 0%. Chú thích "Tiệm hủy thì luôn hoàn 100%. Không đến thì giữ cọc." Ví dụ: "cọc 100.000 ₫, khách hủy khi còn 10 giờ tới giờ hẹn thì được hoàn {số tiền}" theo giá trị gõ (BR-23) |
 | 13 | Thanh lưu | Thanh dưới dính | "Chưa lưu: {trường} {trước} → {sau}…. Áp cho lịch đặt từ lúc lưu." kèm "Hủy" và "Lưu thay đổi"; chỉ hiện khi có thay đổi |
 
 Giá trị của `minLeadMinutes` hay `changeCutoffMinutes` trong DB không phải bội của 60 hiện làm tròn lên số giờ; lưu gửi số giờ đã làm tròn, nên mở rồi lưu không đổi gì thì giá trị đó thành bội của 60. Nút bỏ thay đổi ở thanh lưu ghi "Hủy". Ô "Đặt xa nhất" có chú thích "BR-06.".
