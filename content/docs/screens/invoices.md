@@ -50,6 +50,8 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Ô giảm giá | Ba ô không có nút | Thêm nút "Áp dụng giảm giá" và "Gỡ giảm giá" | Mỗi lần đổi là một lần ghi có `version` và nhật ký (BR-103.15) |
 | Bảng dòng của chi tiết hóa đơn | Có dòng "Trừ cọc online 05/11" | Không có; cọc ở khối "Tổng" | Dòng hóa đơn chỉ gồm dịch vụ và bán lẻ (BR-103.13) |
 | Cột "Mã" của bảng thanh toán | Mã cho cả ví, tiền mặt, cổng | Chỉ khoản chuyển khoản có mã (mã chuyển khoản); phương thức khác ghi "—" | Khoản tiền mặt và thẻ không có mã (BR-103.22) |
+| Dòng phụ của dòng dịch vụ ở MH-29 | "… · khách để "Bất kỳ ai"" | Chỉ "Lịch {HH:mm}–{HH:mm}" | Hóa đơn không mang lựa chọn "Bất kỳ ai" hay "Chọn đích danh" |
+| Tên khách ở bảng danh sách | Liên kết tới hồ sơ | Chữ thường | Chưa có trang hồ sơ khách; cả hàng bấm được |
 | Nút "Yêu cầu hoàn tiền" | Có | Không có | Hoàn tiền để sau |
 | Dòng lịch sử "Hoa hồng của Mai ghi vào kỳ 11/2026" | Có | Không có | Hoa hồng để sau |
 | Nút "Xuất CSV" ở danh sách | Có | Không có | Để sau |
@@ -64,7 +66,7 @@ Hai cột: bên trái các dòng và giảm giá, bên phải khối "Thanh toá
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
 | 1 | Đầu trang | Đường dẫn "Lịch / {khách}", `h1` "Thu tiền · {khách}", dòng phụ | Dòng phụ "{điện thoại} · Lịch {HH:mm}, {Thứ dd/mm} · Đã hoàn thành"; khách lẻ không có số |
-| 2 | Khối "Hóa đơn nháp {số}" | Bảng | Cột Dòng, Người làm, SL, Đơn giá, Thành tiền, Thao tác. Dòng dịch vụ: dòng phụ "Lịch {HH:mm}–{HH:mm} · khách để "Bất kỳ ai"" hay "Chọn đích danh", lịch nhóm có tên khách; không có nút sửa. Dòng bán lẻ: dòng phụ "Bán lẻ, nhập tay", ô chọn người bán, nút xóa "Xóa {tên dòng}" |
+| 2 | Khối "Hóa đơn nháp {số}" | Bảng | Cột Dòng, Người làm, SL, Đơn giá, Thành tiền, Thao tác. Dòng dịch vụ: dòng phụ "Lịch {HH:mm}–{HH:mm}" (giờ của cả lịch), lịch nhóm thêm " · {tên khách}"; không có nút sửa. Dòng bán lẻ: dòng phụ "Bán lẻ, nhập tay", ô chọn người bán (nhân viên nhận khách của chi nhánh lấy từ #15 của [Lịch lễ tân](../api/front-desk.md), cộng người đang đứng trên dòng và "Không ai"; server nhận mọi nhân viên của chi nhánh, BR-103.11), nút "Sửa {tên dòng}" mở lại biểu mẫu của hàng 3 ở chế độ sửa, nút xóa "Xóa {tên dòng}" |
 | 3 | "Thêm dòng bán lẻ" | Nút phụ, mở biểu mẫu tại chỗ | Ô "Tên hàng" (1 đến 100 ký tự), "Số lượng" (1 đến 99), "Đơn giá" (1.000 đến 100.000.000 ₫), "Người bán" (mặc định người làm dịch vụ đầu tiên, có "Không ai"), nút "Thêm" và "Hủy"; lỗi dưới ô |
 | 4 | Dòng chú dưới bảng | Chữ nhỏ | "Giá dịch vụ giữ như lúc đặt." |
 | 5 | Khối "Giảm giá" | Biểu mẫu | "Kiểu" (Phần trăm, Số tiền), "Mức" (hậu tố % hay ₫), "Lý do" (tối đa 200 ký tự), nút "Áp dụng giảm giá"; khi có giảm giá còn nút "Gỡ giảm giá". Chú thích "Giảm giá cần quyền quản lý và lý do; ghi vào nhật ký. Tính trước khi trừ cọc." Lễ tân: ô khóa, chú thích "Cần quản lý: giảm giá do quản lý hoặc chủ cơ sở nhập." |
@@ -156,7 +158,7 @@ Bảng chi tiết lịch ([Lịch lễ tân](./front-desk.md#bảng-chi-tiết))
 | 2 | Chip ngày | Chip mở menu | "Hôm nay" (mặc định), "Hôm qua", "7 ngày", "30 ngày", "Chọn ngày…" (hai ô ngày, tối đa 92 ngày). Chọn "Hôm nay" ghi `from`, `to` của hôm nay vào địa chỉ. Chip hiện "Mọi ngày" khi địa chỉ không có `from`, `to` và trạng thái là "Chưa thu" hay "Chờ tiền về"; chọn trạng thái khác thì chip về "Hôm nay" |
 | 3 | Chip "Phương thức" | Chip mở menu | "Tất cả", "Tiền mặt", "Thẻ", "Chuyển khoản" |
 | 4 | Chip "Trạng thái" | Chip mở menu | "Tất cả", "Chưa thu", "Chờ tiền về", "Đã thu" |
-| 5 | Bảng | `DataTable` | Cột Số (liên kết `sp-num`), Giờ (HH:mm; ngày khác hôm nay thì "dd/mm HH:mm"), Khách (tên liên kết tới hồ sơ; dòng phụ là `lineNames`, thêm ", +{n}" khi `moreLines`), Tổng thu (số), Phương thức ("Tiền mặt, Thẻ"; "—" khi chưa có), Trạng thái (badge) |
+| 5 | Bảng | `DataTable` | Cột Số (liên kết `sp-num`), Giờ (HH:mm; ngày khác hôm nay thì "dd/mm HH:mm"), Khách (tên; dòng phụ là `lineNames`, thêm ", +{n}" khi `moreLines`), Tổng thu (số), Phương thức ("Tiền mặt, Thẻ"; "—" khi chưa có), Trạng thái (badge) |
 | 6 | Badge | `sp-badge` | "Chưa thu" (`hold`), "Chờ tiền về" (`pending`), "Đã thu" (`completed`) |
 | 7 | Chân bảng | `sp-table-foot` | "Hiển thị {n} hóa đơn"; có `nextCursor` thì nút "Xem thêm" |
 

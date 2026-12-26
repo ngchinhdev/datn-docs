@@ -73,7 +73,7 @@ Một hóa đơn (`invoice`, trả ở #1, #3 đến #10):
     "startsAt": "2026-11-07T02:00:00.000Z",
     "endsAt": "2026-11-07T03:45:00.000Z"
   },
-  "customer": { "id": "0197…", "name": "Lê Thu Hà", "phone": "+84934567890" },
+  "customer": { "id": "0197…", "name": "Bùi Khánh Vy", "phone": "+84935678901" },
   "createdAt": "2026-11-07T03:45:00.000Z",
   "paidAt": "2026-11-07T03:48:00.000Z",
   "lines": [
@@ -182,7 +182,7 @@ Một dòng của danh sách (`item`, phần tử của `items` ở #2):
   "number": "HĐ-0187",
   "at": "2026-11-07T03:48:00.000Z",
   "state": "paid",
-  "customer": { "id": "0197…", "name": "Lê Thu Hà" },
+  "customer": { "id": "0197…", "name": "Bùi Khánh Vy" },
   "lineNames": ["Nhuộm tóc", "Dầu xả giữ màu 250 ml"],
   "moreLines": 0,
   "amountVnd": 520000,
@@ -275,13 +275,13 @@ Cùng thân với #3. Lịch chưa có hóa đơn (chưa hoàn thành), ngoài p
 
 `PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}`
 
-Cùng thân như #5 (thay toàn bộ, `staffResourceId` bắt buộc ở đây: id hay `null`). Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Sửa làm tạm tính thấp hơn giảm giá là số tiền đang đặt: 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` kèm `discountVnd`, kiểm trước `INVOICE_TOTAL_BELOW_DEPOSIT`, không ghi gì. Trả về 200 `{ "invoice": { … } }`.
+Cùng thân như #5 (thay toàn bộ, `staffResourceId` bắt buộc ở đây: id hay `null`). Thứ tự kiểm: dòng không có (404), `version`, khóa sửa, dòng dịch vụ (409 `INVOICE_LINE_FIXED`), người bán. Sửa làm tạm tính thấp hơn giảm giá là số tiền đang đặt: 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` kèm `discountVnd`, kiểm trước `INVOICE_TOTAL_BELOW_DEPOSIT`, không ghi gì. Trả về 200 `{ "invoice": { … } }`.
 
 ## 7. Xóa dòng bán lẻ
 
 `DELETE /v1/tenants/{slug}/invoices/{id}/lines/{lineId}?version=1`
 
-`version` ở tham số truy vấn (nguyên, bắt buộc). Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Xóa làm tạm tính thấp hơn giảm giá là số tiền đang đặt: 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` kèm `discountVnd`. Xóa làm tổng sau giảm thấp hơn cọc đã trả (giảm giá là số tiền): 409 `INVOICE_TOTAL_BELOW_DEPOSIT`, kiểm sau mã trên. Cả hai: dòng còn nguyên, không ghi gì. Trả về 200 `{ "invoice": { … } }`.
+`version` ở tham số truy vấn (nguyên, bắt buộc). Thứ tự kiểm như #6. Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Xóa làm tạm tính thấp hơn giảm giá là số tiền đang đặt: 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` kèm `discountVnd`. Xóa làm tổng sau giảm thấp hơn cọc đã trả (giảm giá là số tiền): 409 `INVOICE_TOTAL_BELOW_DEPOSIT`, kiểm sau mã trên. Cả hai: dòng còn nguyên, không ghi gì. Trả về 200 `{ "invoice": { … } }`.
 
 ## 8. Đặt giảm giá
 
@@ -395,13 +395,13 @@ Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đ
 
 ## Thử trong Scalar
 
-Dữ liệu mẫu do các bước H1 và H5a thêm vào `scripts/seed.ts` (id cố định, ngày theo ngày chạy seed N), đăng nhập bằng `chinh@tocmay.vn` (chủ cơ sở). #11 dùng được khi `PAYMENT_SIMULATOR=true`. Scalar không tính được HMAC, nên ví dụ webhook ở [Thanh toán cọc](./payments.md#thử-trong-scalar) mang chữ ký đã tính bằng khóa dev, trên thân thụt hai dấu cách như ô soạn thảo hiện.
+Hóa đơn mẫu mang số từ `HĐ-9000` (`numberSeq` từ 9000: `hd-h3` là 9003, `hd-h4` 9004, `hd-h5` 9005) để số của hóa đơn do test tạo không đổi. Dữ liệu mẫu do các bước H1, H2 và H5a thêm vào `scripts/seed.ts` (id cố định, ngày theo ngày chạy seed N), đăng nhập bằng `chinh@tocmay.vn` (chủ cơ sở). #11 dùng được khi `PAYMENT_SIMULATOR=true`. Scalar không tính được HMAC, nên ví dụ webhook ở [Thanh toán cọc](./payments.md#thử-trong-scalar) mang chữ ký đã tính bằng khóa dev, trên thân thụt hai dấu cách như ô soạn thảo hiện.
 
 | Dữ liệu | Trạng thái | Ca thử | Kết quả |
 |---|---|---|---|
-| `lich-h1`: Lê Thu Hà, Nhuộm tóc ngắn, N + 40, 10:00 | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
-| `lich-h2`: Chị Ngọc Quyên, Nhuộm tóc ngắn, N + 40, 14:00 | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | `dueVnd` 400.000 ₫; 100%: 409 `INVOICE_TOTAL_BELOW_DEPOSIT`; 400.000: nhận |
-| `hd-h3`: nháp 620.000 ₫ (Nhuộm và dầu xả 120.000 ₫) | `draft` | #5, #6, #7; #9 với tiền mặt 620.000 và khóa lặp | 201; 200; 200; 200 cùng thân khi gửi lại khóa |
+| `lich-h1`: Bùi Khánh Vy, Nhuộm tóc ngắn, N + 40, 10:00 | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
+| `lich-h2`: Chị Hồng Nhung, Nhuộm tóc ngắn, N + 40, 14:00 | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | #1: `dueVnd` 400.000 ₫; #8 100%: 409 `INVOICE_TOTAL_BELOW_DEPOSIT`; #8 400.000: nhận, `totalVnd` 100.000 ₫, `dueVnd` 0 |
+| `hd-h3` (`HĐ-9003`): nháp 620.000 ₫ (Nhuộm và dầu xả 120.000 ₫), lịch `completed` ở N + 41, Chị Diệu Linh | `draft` | #5 thêm "Lược gỡ rối"; #6 sửa dòng dầu xả; #7 xóa dòng vừa thêm; #9 với tiền mặt 620.000 (khách đưa 700.000) và khóa lặp | 201; 200; 200; 200 thối 80.000 ₫; 200 cùng thân khi gửi lại khóa |
 | `hd-h4`: nháp có lần thu chuyển khoản 420.000 ₫ và tiền mặt 100.000 ₫, mã `4HJ7K` | `awaiting_transfer` | #3; #11; webhook `4HJ7K`; webhook lần hai | #3 có `transfer`; 202; 200 `collected`; 200 `duplicate` |
 | `hd-h5`: như `hd-h4`, mã `8PM3X`, rồi #10 | `draft` sau khi hủy | #10; webhook `8PM3X` | 200 `cancelled`; 200 `refunded`, hóa đơn vẫn `draft` |
 | `lich-ha` (`checked_in`) và `lich-thu` (`confirmed`) của [Lịch lễ tân](./front-desk.md#thử-trong-scalar) | | #1 với `version` 9; #1 ở lịch chưa check-in | 409 `DESK_STALE` kèm `currentVersion` 1; 409 `DESK_BAD_STATUS` kèm `appointmentStatus` `confirmed` |

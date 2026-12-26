@@ -55,7 +55,7 @@ Mỗi file nguồn chỉ do một phần của cùng đợt sửa. Phần của 
 Ngoại lệ của luật "mỗi file một phần" (phiên điều phối giải xung đột khi merge, vì chỉ là dòng thêm cạnh nhau):
 
 - `apps/api/test/support/isolation-routes.ts` (`ROUTES`): mỗi phần API thêm dòng của route mình (BR-103.34).
-- `apps/api/scripts/seed.ts`: mỗi phần thêm dữ liệu mẫu của mình (H1: `lich-h1`, `lich-h2`; H2: `hd-h3`; H5a: `hd-h4`, `hd-h5`).
+- `apps/api/scripts/seed.ts`: mỗi phần thêm dữ liệu mẫu của mình, hóa đơn mẫu mang số từ `HĐ-9000` (`numberSeq` ≥ 9000) và test đếm hóa đơn của cơ sở dùng `madeByTest` ở `test/support/invoices-world.ts` để bỏ chúng (H1: `lich-h1`, `lich-h2`; H2: `hd-h3`; H5a: `hd-h4`, `hd-h5`).
 - `apps/web/messages/vi.json` và `en.json`: mỗi phần web thêm khóa dưới namespace riêng (`checkout`, `invoices`, `checkoutTransfer`, `desk`).
 - `apps/api/openapi.json` do phiên điều phối sinh lại, không sửa tay.
 
