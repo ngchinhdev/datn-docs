@@ -214,9 +214,9 @@ chờ thanh toán ──► đã xác nhận ──► đã đến ──► đa
 
 **Kỳ hoa hồng:** `mở → đã chốt`
 
-### 8.3. Sự kiện khi lịch hoàn thành (outbox pattern)
+### 8.3. Hoàn thành lịch và sự kiện thu tiền (outbox pattern)
 
-Trong cùng transaction chuyển lịch sang "hoàn thành", ghi một dòng vào `outbox_events`. Worker (BullMQ) đọc outbox và lần lượt: tạo hóa đơn → ghi bút toán hoa hồng → trừ buổi gói và ghi doanh thu thực hiện → gửi email cảm ơn. Server sập giữa chừng thì sự kiện không mất.
+Trong cùng transaction chuyển lịch sang "hoàn thành", tạo hóa đơn nháp và ghi `appointment.changed` vào `outbox_events`: màn thu tiền mở ngay sau đó nên hóa đơn phải có khi thao tác trả về ([Hóa đơn và thu tiền](../features/invoices.md), BR-103.2). Thu xong thì trong cùng transaction ghi sự kiện `invoice.paid`. Worker (BullMQ) đọc outbox và lần lượt: ghi bút toán → ghi bút toán hoa hồng → trừ buổi gói và ghi doanh thu thực hiện → gửi email cảm ơn. Server sập giữa chừng thì sự kiện không mất.
 
 ---
 

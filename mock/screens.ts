@@ -72,6 +72,16 @@ const firstStaffId = (slug: string) => {
 const checkedInId = (slug: string) =>
   fixtureBySlug(slug)?.appointments.find((a) => a.status === 'checked_in')?.id ?? '';
 
+/** A completed appointment waiting for its payment: only a completed one has an invoice to collect (BR-103.1). */
+const awaitingPaymentId = (slug: string) => {
+  const appointments = fixtureBySlug(slug)?.appointments ?? [];
+  return (
+    appointments.find((a) => a.status === 'completed' && !a.settled)?.id ??
+    appointments.find((a) => a.status === 'completed')?.id ??
+    ''
+  );
+};
+
 /** An invoice that is collected, so its detail has payments and a history. */
 const firstInvoiceId = (slug: string) =>
   fixtureBySlug(slug)?.money.invoices.find((i) => i.paidAt)?.id ?? '';
@@ -174,7 +184,9 @@ const built: Record<string, ScreenLink[]> = {
   'MH-28': [
     { label: 'Chi tiết lịch hẹn', href: (slug) => app(`appointments/${checkedInId(slug)}`)(slug) },
   ],
-  'MH-29': [{ label: 'Thu tiền', href: (slug) => app(`checkout/${checkedInId(slug)}`)(slug) }],
+  'MH-29': [
+    { label: 'Thu tiền', href: (slug) => app(`checkout/${awaitingPaymentId(slug)}`)(slug) },
+  ],
   'MH-30': [
     { label: 'Bán gói', href: app('sales/new?type=package') },
     { label: 'Nạp ví', href: app('sales/new?type=wallet') },
@@ -554,11 +566,11 @@ const rows: Row[] = [
     code: 'MH-29',
     title: 'Thu tiền',
     zone: 'D',
-    roles: ['receptionist'],
+    roles: ['receptionist', 'manager', 'owner'],
     wave: 2,
     level: 'Vẽ',
     routes: ['/app/[tenant]/checkout/[appointmentId]'],
-    note: 'Hóa đơn từ lịch hẹn, thêm bán lẻ, trừ cọc, trừ buổi gói, dùng ví, giảm giá (BR-22), nhiều phương thức, QR; bấm hai lần chỉ ghi một lần (BR-21)',
+    note: 'Hóa đơn nháp của lịch đã hoàn thành, dòng bán lẻ, giảm tay một lần (quản lý, chủ cơ sở), trừ cọc đã trả, tiền mặt, thẻ, chuyển khoản QR, kết hợp; bấm hai lần chỉ ghi một lần; ví và buổi gói để sau',
   },
   {
     code: 'MH-30',
@@ -574,11 +586,11 @@ const rows: Row[] = [
     code: 'MH-31',
     title: 'Hóa đơn',
     zone: 'D',
-    roles: ['receptionist', 'owner'],
+    roles: ['receptionist', 'manager', 'owner'],
     wave: 2,
     level: 'DS',
     routes: ['/app/[tenant]/invoices', '/invoices/[id]'],
-    note: 'Cột: số, giờ, khách, tổng, phương thức, trạng thái; chi tiết có in và "Yêu cầu hoàn tiền"',
+    note: 'Lọc theo ngày, phương thức, trạng thái, tìm; dòng tổng; cột: số, giờ, khách, tổng thu, phương thức, trạng thái; chi tiết có các khoản, lịch sử và in; "Yêu cầu hoàn tiền" để sau',
   },
   {
     code: 'MH-32',
@@ -905,6 +917,8 @@ const APPROVED = new Set([
   'MH-26',
   'MH-27',
   'MH-28',
+  'MH-29',
+  'MH-31',
   'MH-36',
   'MH-38',
   'MH-39',

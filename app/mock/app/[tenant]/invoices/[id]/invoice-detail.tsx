@@ -201,7 +201,7 @@ export function InvoiceDetail({ tenantSlug, id }: { tenantSlug: string; id: stri
                             {[
                               l.detail,
                               l.sessionRevenueVnd
-                                ? `doanh thu buổi gói ${formatVnd(l.sessionRevenueVnd)} (BR-26)`
+                                ? `doanh thu buổi gói ${formatVnd(l.sessionRevenueVnd)}`
                                 : null,
                             ]
                               .filter(Boolean)
@@ -294,7 +294,7 @@ export function InvoiceDetail({ tenantSlug, id }: { tenantSlug: string; id: stri
               </div>
             )}
             <p className="sp-panel__note">
-              Mỗi khoản có mã riêng; cổng báo hai lần vẫn chỉ ghi một khoản (BR-21).
+              Mỗi khoản có mã riêng; cổng báo hai lần vẫn chỉ ghi một khoản.
             </p>
           </section>
         </div>

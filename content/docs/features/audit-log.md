@@ -17,8 +17,6 @@ Mỗi thao tác dưới đây có mã riêng. Tính năng nào làm sau thì ghi
 
 | Mã | Khi nào ghi | Tính năng |
 |---|---|---|
-| `payment.collected` | Thu tiền một hóa đơn | Thu tiền (MH-29), giai đoạn 4 |
-| `invoice.discount_applied` | Giảm giá tay (BR-22) | Thu tiền (MH-29), giai đoạn 4 |
 | `refund.requested` | Tạo yêu cầu hoàn tiền (BR-28) | Hoàn tiền (MH-34), giai đoạn 4 |
 | `refund.approved` | Duyệt yêu cầu hoàn tiền (BR-28) | Hoàn tiền (MH-34), giai đoạn 4 |
 | `wallet.withdrawn` | Rút ví của khách | Gói và ví (MH-30), giai đoạn 4 |
@@ -61,6 +59,9 @@ Mã ghi ngay:
 | `leave.rejected` | Từ chối đơn nghỉ ([Nghỉ phép #12](../api/leave.md#12-từ-chối), BR-99.34) | Người từ chối | `leave_request`, tên hiển thị của người nghỉ | `staffName`, `firstDate`, `lastDate`, `from`, `to`, `reason` |
 | `policy.updated` | `PUT` chính sách đặt lịch ([Khách tự đổi, hủy và không đến #10](../api/customer-changes.md#10-sửa-chính-sách-đặt-lịch)) làm đổi ít nhất một trường (BR-101.45) | Chủ cơ sở | `booking_policies`, "Chính sách đặt lịch" | Mỗi trường đổi dạng trước → sau: `minLeadMinutes`, `maxDaysAhead`, `changeCutoffMinutes`, `maxReschedules`, `noShowAfterMinutes`, `depositAfterNoShows`, `forcedDepositVnd`, `refundRules` |
 | `deposit.refunded` | Tạo khoản hoàn cọc tự động: khách hủy, cơ sở hủy, hoặc tiền cọc về muộn (hết chỗ hay lịch đã hủy) ([Đặt cọc và hoàn cọc](./deposit.md), BR-102.36, BR-102.43), cùng transaction với việc đó | Người hủy khi là nhân sự (lễ tân, người duyệt nghỉ phép); **Hệ thống** khi khách tự hủy hay hoàn muộn | `appointment`, "{HH:mm dd/MM} · {khách}" | `amountVnd`, `percent`, `trigger` (`customer_cancel`, `tenant_cancel`, `late_payment`) |
+| `invoice.discount_applied` | Đặt, đổi hay gỡ giảm giá của hóa đơn nháp ([Hóa đơn #8](../api/invoices.md#8-đặt-giảm-giá), BR-103.15); không ghi khi đặt y nguyên | Người đặt (chủ cơ sở, quản lý) | `invoice`, "{số} · {khách}" | `invoiceNumber`, `before`, `after` (mỗi giá trị là `null` hay `{ kind, value, amountVnd, reason }`; `after` rỗng là gỡ) |
+| `payment.collected` | Thu xong một hóa đơn, cùng transaction với việc hóa đơn thành `paid` ([Hóa đơn và thu tiền](./invoices.md), BR-103.30) | Người tạo lần thu (lễ tân, quản lý, chủ cơ sở), kể cả khi chuyển khoản về sau | `invoice`, "{số} · {khách}" | `invoiceNumber`, `dueVnd`, `payments` (mỗi khoản `method`, `amountVnd`; rỗng khi còn phải thu bằng 0) |
+| `payment.refunded` | Hoàn đủ tự động khoản chuyển khoản của hóa đơn về cho lần thu đã hủy (BR-103.28), cùng transaction với việc ghi nhận khoản | **Hệ thống** | `invoice`, "{số} · {khách}" | `invoiceNumber`, `amountVnd`, `percent` (100), `trigger` (`late_payment`) |
 
 **Trường quyết định giá.** Giá khách trả của một biến thể là giá gốc, hoặc giá riêng của chi nhánh nếu có, cộng phụ thu theo cấp của người làm (BR-95.27). Vì vậy `service.price_changed` ghi khi đổi một trong ba trường:
 
@@ -178,6 +179,9 @@ Nhãn và ví dụ câu "Chi tiết":
 | `leave.approved` | Duyệt đơn nghỉ | `Lan · Thứ Ba 10/11, cả ngày · đổi người 2, dời giờ 1, hủy 1` ([câu đầy đủ](./leave.md#nhật-ký-br-9937)) |
 | `leave.rejected` | Từ chối đơn nghỉ | `Hùng · Thứ Bảy 14/11, 14:00–17:00 · Lý do: Cuối tuần đông khách` |
 | `deposit.refunded` | Hoàn cọc | `Hoàn 50.000 ₫ (50%) · Khách hủy` (khách và giờ ở cột đối tượng; hậu tố theo `trigger`: "Khách hủy", "Cơ sở hủy", "Tiền về muộn") |
+| `invoice.discount_applied` | Giảm giá hóa đơn | `Giảm 10% (62.000 ₫) · Lý do: Khách quen`; đổi: `10% → 20% (124.000 ₫) · Lý do: Khách thân thiết`; gỡ: `Gỡ giảm giá 10% (62.000 ₫)`; số tiền viết `Giảm 50.000 ₫` (số hóa đơn và khách ở cột đối tượng) |
+| `payment.collected` | Thu tiền hóa đơn | `Thu 520.000 ₫: tiền mặt 320.000 ₫, thẻ 200.000 ₫`; còn phải thu bằng 0: `Hoàn tất, không thu thêm` (phương thức viết "tiền mặt", "thẻ", "chuyển khoản" theo thứ tự đó) |
+| `payment.refunded` | Hoàn tiền tự động | `Hoàn 420.000 ₫ (100%) · Tiền về cho lần thu đã hủy` |
 | `policy.updated` | Sửa chính sách đặt lịch | `Tự đổi, hủy trước: 24 giờ → 12 giờ; Không đến sau: 15 phút → 30 phút` (nhãn: "Đặt trước ít nhất" giờ, "Đặt xa nhất" ngày, "Tự đổi, hủy trước" giờ, "Tự đổi tối đa" lần, "Không đến sau" phút, "Bắt buộc cọc sau" lần, "Cọc bắt buộc" tiền, "Hoàn cọc" ba bậc viết `24 giờ 100% · 4 giờ 50% · dưới 4 giờ 0%`; theo thứ tự đó, ngăn nhau bằng `; `; `data` lưu phút, câu hiển thị đổi "Đặt trước ít nhất" và "Tự đổi, hủy trước" sang giờ) |
 
 Tiền viết `520.000 ₫`; "không đặt" viết "chưa đặt" khi là giá trước, "bỏ" khi là giá sau; vai trò viết "Chủ cơ sở", "Quản lý", "Lễ tân", "Kỹ thuật viên". Phạm vi rỗng viết "mọi chi nhánh" ở câu của lời mời và của việc gỡ, và "Mọi chi nhánh" sau "Chi nhánh:" của `member.updated`; chi nhánh có cột lịch viết `Chi nhánh có cột lịch: Tóc Mây Quận 3 → Tóc Mây Quận 7`. Câu của `member.updated` nối các trường đổi bằng `; ` theo thứ tự vai trò, chi nhánh, chi nhánh có cột lịch, cấp.

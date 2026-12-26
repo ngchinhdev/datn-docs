@@ -74,7 +74,7 @@ Một dòng nhật ký:
 
 - `at` là UTC (quy ước thời gian của [Quy ước API](./index.md#thời-gian-tiền-id)); giao diện đổi sang giờ chi nhánh.
 - `actor` là `null` khi do Hệ thống làm. `actor.name` và `actor.role` là giá trị chụp lúc làm (BR-63.4), không phải tên và vai trò hiện tại. `role` là `owner`, `manager`, `receptionist` hoặc `technician`.
-- `target.id` là `null` khi đối tượng không có id; `target.label` là nhãn chụp lúc làm (BR-63.5). `target.type` là `invitation`, `member`, `service` hoặc `leave_request`.
+- `target.id` là `null` khi đối tượng không có id; `target.label` là nhãn chụp lúc làm (BR-63.5). `target.type` là `invitation`, `member`, `service`, `leave_request`, `booking_policies`, `appointment` hoặc `invoice`.
 - `data` theo schema của từng mã (BR-63.6); hình dạng hai mã đổi giá trị ở [Nội dung một dòng](../features/audit-log.md#nội-dung-một-dòng-br-633-đến-br-636).
 - `requestId` là `null` khi thao tác không đến từ request.
 - API không trả câu "Chi tiết" đã ghép; client dùng `auditActionLabel` và `auditDetail` của `packages/shared` (BR-63.17).

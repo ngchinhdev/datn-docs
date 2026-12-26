@@ -140,7 +140,7 @@ Trả về 202 `{ "queued": 10 }`.
 
 | Status | `code` | Khi nào |
 |---|---|---|
-| 409 | `PAYMENT_ALREADY_PAID` | Khoản đã `succeeded`. `detail`: "Khoản cọc đã được thanh toán." |
+| 409 | `PAYMENT_ALREADY_PAID` | Khoản đã `succeeded`; cũng dùng ở giả lập của [Hóa đơn #11](./invoices.md#11-giả-lập-chuyển-khoản). `detail`: "Khoản thanh toán đã được ghi nhận." |
 
 ## 3. Webhook thanh toán
 
@@ -165,11 +165,11 @@ Xử lý theo [BR-102.22 đến BR-102.30](../features/deposit.md#webhook-idempo
 1. Chữ ký so bằng `timingSafeEqual` trên thân thô, trước khi đọc DB. Sai: 401 `WEBHOOK_SIGNATURE_INVALID`, không ghi gì.
 2. Schema của thân: 400 `VALIDATION_FAILED`. `provider` lạ: 404 `NOT_FOUND`.
 3. `withPaymentRef(provider, providerRef, …)` đọc `tenant_id` và `appointment_id`; không có: 404 `PAYMENT_NOT_FOUND`.
-4. Một transaction `withTenant(tenant_id)`: khóa lịch (`FOR UPDATE`), rồi khóa `payments` (`FOR UPDATE`).
+4. Một transaction `withTenant(tenant_id)`: khóa lịch (`FOR UPDATE`), rồi khóa hóa đơn của lịch nếu có, rồi khóa lần thu của khoản (khoản của hóa đơn), rồi khóa `payments` (`FOR UPDATE`) ([Hóa đơn và thu tiền](../features/invoices.md), BR-103.29).
    1. Khoản `succeeded`: kết thúc, `duplicate`.
    2. `amountVnd` khác số tiền: 409 `PAYMENT_AMOUNT_MISMATCH`.
-   3. Khoản `succeeded` và `paid_at = Clock.now()`; rẽ nhánh theo lịch (BR-102.27 đến BR-102.29): `confirmed`, `confirmed_late` hay `refunded`.
-   4. Ghi outbox `payment.succeeded`, `appointment.changed` (nhánh đổi lịch), `refund.approved` và nhật ký `deposit.refunded` (nhánh hoàn).
+   3. Khoản cọc: khoản `succeeded` và `paid_at = Clock.now()`; rẽ nhánh theo lịch (BR-102.27 đến BR-102.29): `confirmed`, `confirmed_late` hay `refunded`. Khoản của hóa đơn: rẽ nhánh theo lần thu (BR-103.27, BR-103.28): lần thu `pending` thì mọi khoản của nó `succeeded` và hóa đơn `paid` (`collected`); lần thu `cancelled` (hay hóa đơn đã `paid` bằng lần thu khác) thì chỉ khoản này `succeeded` rồi hoàn đủ (`refunded`).
+   4. Ghi outbox `payment.succeeded`, `appointment.changed` (nhánh đổi lịch), `refund.approved` và nhật ký `deposit.refunded` (nhánh hoàn cọc); nhánh `collected` ghi `invoice.paid` và nhật ký `payment.collected`; nhánh hoàn của hóa đơn ghi `refund.approved` và nhật ký `payment.refunded`.
 5. Sau commit: nudge outbox (BR-100.60). Thư "Đã đặt lịch" hay "Hoàn cọc" gửi từ hàng đợi mail (BR-102.16, BR-102.39).
 
 Trả về 200:
@@ -178,7 +178,7 @@ Trả về 200:
 { "result": "confirmed" }
 ```
 
-`result` là `confirmed`, `confirmed_late`, `refunded` hay `duplicate`. Gọi cùng thân nhiều lần cho cùng khoản chỉ có lần đầu đổi dữ liệu (E3).
+`result` là `confirmed`, `confirmed_late`, `refunded`, `collected` (lần thu của hóa đơn đã ghi) hay `duplicate`. Gọi cùng thân nhiều lần cho cùng khoản chỉ có lần đầu đổi dữ liệu (E3).
 
 Thân lỗi 401:
 
@@ -203,6 +203,7 @@ Thân lỗi 401:
 | [Khách tự đổi, hủy và không đến](./customer-changes.md) #9, #10 | Thêm `depositAfterNoShows`, `forcedDepositVnd`, `refundRules` | BR-102.6, BR-102.31 |
 | [Lịch lễ tân](./front-desk.md) #2, #12 | Chi tiết trả `depositPaidVnd`; hủy hoàn 100% cọc đã trả | BR-102.34 |
 | [Nghỉ phép](./leave.md) #7 | Lịch bị ảnh hưởng trả `depositPaidVnd`; hủy do nghỉ hoàn 100% cọc đã trả | BR-102.34 |
+| [Hóa đơn](./invoices.md) | Khoản chuyển khoản của hóa đơn dùng chung webhook #3 và mã chuyển khoản; `result` thêm `collected`; thứ tự khóa lịch, hóa đơn, lần thu, khoản | BR-103.27 đến BR-103.29 |
 
 ## Công việc nền
 
@@ -217,7 +218,7 @@ Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đ
 
 | Sự kiện | Ghi khi | Xử lý |
 |---|---|---|
-| `payment.succeeded` | #3 chuyển khoản sang `succeeded` (cả ba nhánh `confirmed`, `confirmed_late`, `refunded`) | Cho bước Sổ cái (BT4); mang `paymentId`, `appointmentId`, `amountVnd`, `paidAt`. Nhánh `confirmed` và `confirmed_late` còn kích thư "Đã đặt lịch" |
+| `payment.succeeded` | #3 chuyển khoản cọc sang `succeeded` (cả ba nhánh `confirmed`, `confirmed_late`, `refunded`); khoản chuyển khoản của hóa đơn về cho lần thu đã hủy | Cho bước Sổ cái (BT4); mang `paymentId`, `appointmentId`, `amountVnd`, `paidAt`; khoản của hóa đơn mang thêm `purpose = 'invoice'` và `invoiceId`. Nhánh `confirmed` và `confirmed_late` còn kích thư "Đã đặt lịch" |
 | `appointment.changed` | #3 nhánh `confirmed`, `confirmed_late` | Phát socket sau commit (BR-100.58) |
 | `refund.approved` | Khoản hoàn tự động được tạo (#3 nhánh `refunded`; hủy ở #8, #12, nghỉ phép) | Kích job `refund-pay` |
 | `refund.done` | `refund-pay` đặt `done` | Cho bước Sổ cái; mang `refundId`, `paymentId`, `amountVnd`; kích thư "Hoàn cọc" |

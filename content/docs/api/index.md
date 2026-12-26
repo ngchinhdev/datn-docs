@@ -145,3 +145,4 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Trang khách: danh mục công khai, tìm giờ, giữ chỗ, gửi mã và xác nhận lịch, hồ sơ để điền sẵn | [Đặt lịch (trang khách)](./booking.md) |
 | Khách tự đổi, hủy và không đến: đăng nhập và đăng xuất khách, lịch của tôi, giờ trống để đổi, đổi giờ, hủy, đọc và sửa chính sách đặt lịch (hạn X, số lần N, số phút M, K, cọc bắt buộc, mức hoàn cọc), job đánh dấu không đến | [Khách tự đổi, hủy và không đến](./customer-changes.md) |
 | Thanh toán cọc: đọc trạng thái khoản cọc của một lịch, giả lập chuyển khoản, webhook thanh toán có chữ ký HMAC, hoàn cọc tự động | [Thanh toán cọc](./payments.md) |
+| Hóa đơn: hoàn thành lịch tạo hóa đơn nháp, danh sách và chi tiết, dòng bán lẻ, giảm giá, thu tiền, hủy lần thu, giả lập chuyển khoản | [Hóa đơn](./invoices.md) |
