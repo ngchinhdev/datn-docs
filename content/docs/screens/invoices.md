@@ -31,7 +31,7 @@ Cả hai màn nằm trong khung quản trị (thanh bên, chọn cơ sở và ch
 | Chờ tiền về | Trạng thái trong bộ nhớ | MH-29 hỏi #3 mỗi 3 giây, tạm dừng khi thẻ trình duyệt ẩn và hỏi ngay một lần khi hiện lại |
 | Nội dung chuyển khoản | Mã dạng `TF0188` suy từ số hóa đơn | `SP {mã 5 ký tự}` của `transfer.transferContent` |
 | Đường dẫn đầu trang, nút "In tạm tính", ô giảm giá áp dụng ngay khi gõ | Như bản vẽ (bảng "Bản vẽ và đặc tả") | Theo đặc tả |
-| Bộ lọc ngày ở MH-31 | Chip "Hôm nay" tắt mặc định, không có menu khoảng ngày | Menu khoảng ngày, mặc định "Hôm nay" |
+| Bộ lọc ngày ở MH-31 | Chip "Hôm nay" tắt mặc định, không có menu khoảng ngày | Menu khoảng ngày, mặc định "Hôm nay", hay "Mọi ngày" khi lọc "Chưa thu" hay "Chờ tiền về" mà chưa chọn ngày |
 | Trạng thái hoàn ở MH-31 (chờ duyệt hoàn, đã hoàn), nút "Bán gói, nạp ví", "Xuất CSV" | Có | Không có |
 
 ## Bản vẽ và đặc tả
@@ -53,7 +53,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Nút "Yêu cầu hoàn tiền" | Có | Không có | Hoàn tiền để sau |
 | Dòng lịch sử "Hoa hồng của Mai ghi vào kỳ 11/2026" | Có | Không có | Hoa hồng để sau |
 | Nút "Xuất CSV" ở danh sách | Có | Không có | Để sau |
-| Chip ngày ở danh sách | Một chip "Hôm nay" | Chip mở menu khoảng ngày, mặc định "Hôm nay" luôn bật | BR-103.36 |
+| Chip ngày ở danh sách | Một chip "Hôm nay" | Chip mở menu khoảng ngày, mặc định "Hôm nay", hay "Mọi ngày" khi lọc "Chưa thu" hay "Chờ tiền về" mà chưa chọn ngày | BR-103.36 |
 | Chip "Phương thức" ở danh sách | Có "Ví" | Tiền mặt, thẻ, chuyển khoản | Ví để sau |
 | Trạng thái ở danh sách | Thêm các trạng thái hoàn | Chỉ "Chưa thu", "Chờ tiền về", "Đã thu" | BR-103.37 |
 
@@ -117,6 +117,7 @@ Sau khi hủy (#10) hóa đơn mở lại, các hàng khoản trống để ch�
 | 409 `INVOICE_STALE` | Tải lại hóa đơn, toast "Hóa đơn vừa được thay đổi. Đã tải lại."; thấy `paid` thì chuyển sang chi tiết |
 | 409 `INVOICE_LOCKED` | `awaiting_transfer`: "Hóa đơn đang chờ tiền về." và mở hộp QR; `paid`: chuyển sang chi tiết |
 | 409 `INVOICE_TOTAL_BELOW_DEPOSIT` | Dưới ô giảm giá: "Tổng sau giảm không được thấp hơn tiền cọc đã trả ({minTotalVnd})." |
+| 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` | Dưới biểu mẫu dòng bán lẻ (sửa) hay toast (xóa): "Mức giảm giá lớn hơn tạm tính. Sửa hoặc gỡ giảm giá trước."; dòng giữ nguyên |
 | 409 `COLLECTION_TOTAL_MISMATCH` | "Tổng các khoản chưa đúng. Còn phải thu {dueVnd}." và tải lại hóa đơn |
 | 409 `INVOICE_LINE_LIMIT` | "Hóa đơn đã đủ 30 dòng bán lẻ." |
 | 409 `COLLECTION_NOT_PENDING` | Tải lại hóa đơn (tiền đã về hay lần thu đã hủy) |
@@ -147,12 +148,12 @@ Bảng chi tiết lịch ([Lịch lễ tân](./front-desk.md#bảng-chi-tiết))
 
 ### Danh sách
 
-`h1` "Hóa đơn", dòng phụ là dòng tổng (BR-103.38): "{Hôm nay | dd/mm | dd/mm–dd/mm}: {n} hóa đơn, đã thu {tiền}, chờ tiền về {tiền}"; phần "chờ tiền về" ẩn khi bằng 0.
+`h1` "Hóa đơn", dòng phụ là dòng tổng (BR-103.38): "{Hôm nay | Mọi ngày | dd/mm | dd/mm–dd/mm}: {n} hóa đơn, đã thu {tiền}, chờ tiền về {tiền}"; phần "chờ tiền về" ẩn khi bằng 0.
 
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
 | 1 | Ô tìm | `sp-search` | Nhãn "Tìm hóa đơn", gợi ý "Số hóa đơn, tên hoặc số điện thoại"; gõ xong 300 ms thì hỏi |
-| 2 | Chip ngày | Chip mở menu | "Hôm nay" (mặc định), "Hôm qua", "7 ngày", "30 ngày", "Chọn ngày…" (hai ô ngày, tối đa 92 ngày) |
+| 2 | Chip ngày | Chip mở menu | "Hôm nay" (mặc định), "Hôm qua", "7 ngày", "30 ngày", "Chọn ngày…" (hai ô ngày, tối đa 92 ngày). Chọn "Hôm nay" ghi `from`, `to` của hôm nay vào địa chỉ. Chip hiện "Mọi ngày" khi địa chỉ không có `from`, `to` và trạng thái là "Chưa thu" hay "Chờ tiền về"; chọn trạng thái khác thì chip về "Hôm nay" |
 | 3 | Chip "Phương thức" | Chip mở menu | "Tất cả", "Tiền mặt", "Thẻ", "Chuyển khoản" |
 | 4 | Chip "Trạng thái" | Chip mở menu | "Tất cả", "Chưa thu", "Chờ tiền về", "Đã thu" |
 | 5 | Bảng | `DataTable` | Cột Số (liên kết `sp-num`), Giờ (HH:mm; ngày khác hôm nay thì "dd/mm HH:mm"), Khách (tên liên kết tới hồ sơ; dòng phụ là `lineNames`, thêm ", +{n}" khi `moreLines`), Tổng thu (số), Phương thức ("Tiền mặt, Thẻ"; "—" khi chưa có), Trạng thái (badge) |
