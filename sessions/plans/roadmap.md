@@ -88,8 +88,9 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 ### Giai đoạn 4 — Tiền: thanh toán, ví, gói (Tuần 17–20: 22/02 – 21/03)
 
 - [ ] Hóa đơn tự tạo khi hoàn thành (outbox + BullMQ)
-- [ ] Đặt cọc; QR + webhook idempotent (BT3); xử lý thanh toán sau khi giữ chỗ hết hạn (BR-10, BR-29; MH-15; [kế hoạch](./deposit.md), bước D1 đến D8, D10, D12; đặc tả ở D0)
-- [ ] Chính sách hoàn cọc (BR-23, BR-24; [kế hoạch](./deposit.md), bước D3, D8, D9, D11, D12); hoàn tiền có lý do và phê duyệt (BR-28, MH-34; chưa có kế hoạch)
+- [x] Đặt cọc; QR + webhook idempotent (BT3); xử lý thanh toán sau khi giữ chỗ hết hạn (BR-10, BR-29; MH-15; 26/12, [kế hoạch](./deposit.md), bước D1 đến D8, D10, D12; đặc tả ở D0; E3 đạt)
+- [x] Chính sách hoàn cọc (BR-23, BR-24; 26/12, [kế hoạch](./deposit.md), bước D3, D8, D9, D11, D12)
+- [ ] Hoàn tiền có lý do và phê duyệt (BR-28, MH-34; chưa có kế hoạch)
 - [ ] Sổ cái chỉ ghi thêm (BT4); ví tiền thật/tiền tặng; nạp ví (sổ cái đọc `payment.succeeded`, `refund.done` của [đặt cọc](./deposit.md))
 - [ ] Gói liệu trình: bán, trừ buổi, ghi doanh thu thực hiện, hết hạn, hoàn gói
 - [ ] Thanh toán kết hợp nhiều phương thức

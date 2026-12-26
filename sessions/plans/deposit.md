@@ -11,6 +11,8 @@
 
 Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạch thì làm theo trang đó, và báo lại.
 
+Các bước D0 đến D12 đã xong. Việc chưa làm nằm ở mục "Việc ngoài kế hoạch, chờ quyết định".
+
 ## Chia bước
 
 | Bước | Repo, nhánh                                                                  | Nội dung                                                                                                                                                                               | AC                                                                                                   |
