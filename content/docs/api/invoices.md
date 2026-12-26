@@ -16,8 +16,8 @@ Mười một endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/.
 | 3 | `GET /v1/tenants/{slug}/invoices/{id}` | 200 | | BR-103.40 |
 | 4 | `GET /v1/tenants/{slug}/appointments/{appointmentId}/invoice` | 200 | | BR-103.40 |
 | 5 | `POST /v1/tenants/{slug}/invoices/{id}/lines` | 201 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_LIMIT`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.10 đến 103.12 |
-| 6 | `PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_FIXED`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.10 đến 103.12 |
-| 7 | `DELETE /v1/tenants/{slug}/invoices/{id}/lines/{lineId}` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_FIXED`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.12 |
+| 6 | `PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_FIXED`, `INVOICE_DISCOUNT_ABOVE_SUBTOTAL`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.10 đến 103.12, BR-103.16 |
+| 7 | `DELETE /v1/tenants/{slug}/invoices/{id}/lines/{lineId}` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_FIXED`, `INVOICE_DISCOUNT_ABOVE_SUBTOTAL`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.12, BR-103.16 |
 | 8 | `PUT /v1/tenants/{slug}/invoices/{id}/discount` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.15, BR-103.16 |
 | 9 | `POST /v1/tenants/{slug}/invoices/{id}/collections` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `COLLECTION_TOTAL_MISMATCH`, `IDEMPOTENCY_KEY_REUSED` | BR-103.18 đến 103.24 |
 | 10 | `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/cancel` | 200 | `INVOICE_STALE`, `COLLECTION_NOT_PENDING` | BR-103.26 |
@@ -47,10 +47,11 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 | 409 | `INVOICE_LOCKED` | `reason` (`awaiting_transfer` hay `paid`) | Hóa đơn đang chờ tiền về hay đã thu, không sửa được (BR-103.9). `detail`: "Hóa đơn đang khóa, không sửa được." |
 | 409 | `INVOICE_LINE_FIXED` | | Sửa hay xóa dòng dịch vụ (BR-103.5). `detail`: "Dòng dịch vụ không sửa được." |
 | 409 | `INVOICE_LINE_LIMIT` | `max` (30) | Thêm dòng bán lẻ thứ 31 (BR-103.10). `detail`: "Hóa đơn đã đủ số dòng bán lẻ." |
+| 409 | `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` | `discountVnd` | Sửa hay xóa dòng bán lẻ làm tạm tính thấp hơn giảm giá là số tiền đang đặt (BR-103.16); kiểm trước `INVOICE_TOTAL_BELOW_DEPOSIT`. `detail`: "Mức giảm giá lớn hơn tạm tính. Sửa hoặc gỡ giảm giá trước." |
 | 409 | `INVOICE_TOTAL_BELOW_DEPOSIT` | `minTotalVnd` | Tổng sau giảm sẽ thấp hơn cọc đã trả (BR-103.16). `detail`: "Tổng sau giảm không được thấp hơn tiền cọc đã trả." |
 | 409 | `COLLECTION_TOTAL_MISMATCH` | `dueVnd` | Tổng các khoản khác số còn phải thu (BR-103.19). `detail`: "Tổng các khoản chưa đúng số còn phải thu." |
 | 409 | `COLLECTION_NOT_PENDING` | `collectionStatus` | Hủy lần thu không còn `pending` (BR-103.26). `detail`: "Lần thu này không còn chờ tiền." |
-| 409 | `IDEMPOTENCY_KEY_REUSED` | | Cùng `idempotencyKey` với các khoản khác (BR-103.20). `detail`: "Khóa này đã dùng cho một lần thu khác." |
+| 409 | `IDEMPOTENCY_KEY_REUSED` | | Cùng `idempotencyKey` với các khoản khác, hay đã dùng cho một hóa đơn khác; không trả dữ liệu của hóa đơn kia (BR-103.20). `detail`: "Khóa này đã dùng cho một lần thu khác." |
 
 Dùng lại: `DESK_STALE`, `DESK_BAD_STATUS`, `DESK_RETRY` ([Lịch lễ tân](./front-desk.md#mã-lỗi-của-nhóm-này)); `PAYMENT_ALREADY_PAID`, `PAYMENT_AMOUNT_MISMATCH`, `PAYMENT_NOT_FOUND`, `WEBHOOK_SIGNATURE_INVALID` ([Thanh toán cọc](./payments.md#mã-lỗi-của-nhóm-này)); `BRANCH_ARCHIVED`.
 
@@ -193,6 +194,8 @@ Một dòng của danh sách (`item`, phần tử của `items` ở #2):
 
 ## 1. Hoàn thành lịch
 
+Tham chiếu: [Hoàn thành lịch và tạo hóa đơn nháp](./reference/invoices/invoiceCompleteComplete.mdx)
+
 `POST /v1/tenants/{slug}/appointments/{id}/complete`
 
 Thân `{ "version": 3 }`, `version` của lịch. Các bước chung 1 đến 3 như [Lịch lễ tân](./front-desk.md#thứ-tự-chung). Trong một transaction (BR-103.2):
@@ -220,7 +223,7 @@ Trả về 200:
 | Tham số | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
 | `branch` | uuid | Không | Chi nhánh; mặc định như BR-100.3 |
-| `from`, `to` | `YYYY-MM-DD` | Không | Ngày địa phương của chi nhánh, mặc định cả hai là hôm nay; `from` sau `to` hay quá 92 ngày: 400 `OUT_OF_RANGE` ở `to` |
+| `from`, `to` | `YYYY-MM-DD` | Không | Ngày địa phương của chi nhánh, mặc định mỗi tham số là hôm nay; không gửi cả hai mà `status` là `draft` hay `awaiting_transfer` thì không giới hạn ngày; `from` sau `to` hay quá 92 ngày: 400 `OUT_OF_RANGE` ở `to` |
 | `status` | chuỗi | Không | `draft`, `awaiting_transfer` hay `paid`; giá trị khác: 400 `INVALID_VALUE` |
 | `method` | chuỗi | Không | `cash`, `card` hay `transfer` |
 | `q` | chuỗi | Không | Tối đa 100 ký tự; số hóa đơn, tên khách hay số điện thoại (BR-103.36) |
@@ -238,7 +241,7 @@ Sắp theo `at` rồi `id` giảm dần; 50 hóa đơn một trang. Trả về 2
 }
 ```
 
-`summary` tính trên mọi hóa đơn khớp bộ lọc, không chỉ trang này (BR-103.38). `range` là khoảng đã dùng, kể cả khi lấy mặc định.
+`summary` tính trên mọi hóa đơn khớp bộ lọc, không chỉ trang này (BR-103.38). `range` là khoảng đã dùng, kể cả khi lấy mặc định, và là `null` khi không giới hạn ngày (BR-103.36).
 
 ## 3. Chi tiết hóa đơn
 
@@ -272,13 +275,13 @@ Cùng thân với #3. Lịch chưa có hóa đơn (chưa hoàn thành), ngoài p
 
 `PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}`
 
-Cùng thân như #5 (thay toàn bộ, `staffResourceId` bắt buộc ở đây: id hay `null`). Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Trả về 200 `{ "invoice": { … } }`.
+Cùng thân như #5 (thay toàn bộ, `staffResourceId` bắt buộc ở đây: id hay `null`). Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Sửa làm tạm tính thấp hơn giảm giá là số tiền đang đặt: 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` kèm `discountVnd`, kiểm trước `INVOICE_TOTAL_BELOW_DEPOSIT`, không ghi gì. Trả về 200 `{ "invoice": { … } }`.
 
 ## 7. Xóa dòng bán lẻ
 
 `DELETE /v1/tenants/{slug}/invoices/{id}/lines/{lineId}?version=1`
 
-`version` ở tham số truy vấn (nguyên, bắt buộc). Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Xóa làm tổng sau giảm thấp hơn cọc đã trả (giảm giá là số tiền): 409 `INVOICE_TOTAL_BELOW_DEPOSIT`, dòng còn nguyên. Trả về 200 `{ "invoice": { … } }`.
+`version` ở tham số truy vấn (nguyên, bắt buộc). Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Xóa làm tạm tính thấp hơn giảm giá là số tiền đang đặt: 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` kèm `discountVnd`. Xóa làm tổng sau giảm thấp hơn cọc đã trả (giảm giá là số tiền): 409 `INVOICE_TOTAL_BELOW_DEPOSIT`, kiểm sau mã trên. Cả hai: dòng còn nguyên, không ghi gì. Trả về 200 `{ "invoice": { … } }`.
 
 ## 8. Đặt giảm giá
 
@@ -307,7 +310,7 @@ Cùng thân như #5 (thay toàn bộ, `staffResourceId` bắt buộc ở đây: 
 
 `idempotencyKey` 8 đến 100 ký tự `A-Z a-z 0-9 _ -`. `payments`: mỗi phương thức tối đa một khoản; rỗng khi còn phải thu bằng 0 (BR-103.18). `tenderedVnd` chỉ ở `cash` (BR-103.21). Sau các bước chung:
 
-1. Gửi lại cùng `idempotencyKey`: cùng khoản thì 200 trả thân của lần đầu (ở trạng thái hiện tại của lần thu), khác khoản thì 409 `IDEMPOTENCY_KEY_REUSED` (BR-103.20).
+1. Gửi lại cùng `idempotencyKey`: cùng hóa đơn và cùng khoản thì 200 trả thân của lần đầu (ở trạng thái hiện tại của lần thu); khác khoản, hay khóa đã dùng cho hóa đơn khác, thì 409 `IDEMPOTENCY_KEY_REUSED` và không trả dữ liệu của hóa đơn kia (BR-103.20).
 2. `version` khác: 409 `INVOICE_STALE`. Hóa đơn đang chờ tiền về hay đã thu: 409 `INVOICE_LOCKED`.
 3. Tổng các khoản khác `dueVnd`: 409 `COLLECTION_TOTAL_MISMATCH` kèm `dueVnd`.
 4. Không có chuyển khoản: mọi khoản `succeeded`, hóa đơn `paid`, nhật ký `payment.collected`, outbox `invoice.paid` (BR-103.23, BR-103.30). Có chuyển khoản: lần thu và mọi khoản `pending`, `provider.createPayment` cho khoản chuyển khoản, hóa đơn `awaiting_transfer` (BR-103.24).
@@ -396,9 +399,10 @@ Dữ liệu mẫu do các bước H1 và H5a thêm vào `scripts/seed.ts` (id c�
 
 | Dữ liệu | Trạng thái | Ca thử | Kết quả |
 |---|---|---|---|
-| `lich-h1`: chị Hà, Nhuộm tóc ngắn, hôm nay | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
-| `lich-h2`: chị Quyên, Nhuộm tóc ngắn, hôm nay | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | `dueVnd` 400.000 ₫; 100%: 409 `INVOICE_TOTAL_BELOW_DEPOSIT`; 400.000: nhận |
+| `lich-h1`: Lê Thu Hà, Nhuộm tóc ngắn, N + 40, 10:00 | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
+| `lich-h2`: Chị Ngọc Quyên, Nhuộm tóc ngắn, N + 40, 14:00 | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | `dueVnd` 400.000 ₫; 100%: 409 `INVOICE_TOTAL_BELOW_DEPOSIT`; 400.000: nhận |
 | `hd-h3`: nháp 620.000 ₫ (Nhuộm và dầu xả 120.000 ₫) | `draft` | #5, #6, #7; #9 với tiền mặt 620.000 và khóa lặp | 201; 200; 200; 200 cùng thân khi gửi lại khóa |
 | `hd-h4`: nháp có lần thu chuyển khoản 420.000 ₫ và tiền mặt 100.000 ₫, mã `4HJ7K` | `awaiting_transfer` | #3; #11; webhook `4HJ7K`; webhook lần hai | #3 có `transfer`; 202; 200 `collected`; 200 `duplicate` |
 | `hd-h5`: như `hd-h4`, mã `8PM3X`, rồi #10 | `draft` sau khi hủy | #10; webhook `8PM3X` | 200 `cancelled`; 200 `refunded`, hóa đơn vẫn `draft` |
+| `lich-ha` (`checked_in`) và `lich-thu` (`confirmed`) của [Lịch lễ tân](./front-desk.md#thử-trong-scalar) | | #1 với `version` 9; #1 ở lịch chưa check-in | 409 `DESK_STALE` kèm `currentVersion` 1; 409 `DESK_BAD_STATUS` kèm `appointmentStatus` `confirmed` |
 | (không có) | | #9 với tổng sai, khóa khác khoản; #2 với `status=paid&method=cash` | 409 `COLLECTION_TOTAL_MISMATCH`; 409 `IDEMPOTENCY_KEY_REUSED`; danh sách lọc |

@@ -2,7 +2,7 @@
 
 Đặc tả chính thức:
 
-- Quy tắc BR-103.1 đến 103.41, tiêu chí AC-769 đến AC-819: `content/docs/features/invoices.md`
+- Quy tắc BR-103.1 đến 103.41, tiêu chí AC-769 đến AC-820: `content/docs/features/invoices.md`
 - API: `content/docs/api/invoices.md`; phần mở rộng ở `content/docs/api/front-desk.md` (hình dạng lịch hẹn), `api/payments.md` (#3 webhook)
 - Màn hình: `content/docs/screens/invoices.md` (MH-29, MH-31; bản vẽ `design/screens/ThuTien.dc.html`, `ThuTienQR.dc.html`, `HoaDonDanhSach.dc.html`, `HoaDonChiTiet.dc.html`); nút hoàn thành ở MH-24 và MH-28 trong `screens/front-desk.md`
 - Bảng, ràng buộc, vòng đời: `content/docs/architecture/erd.md` (`invoices`, `invoice_lines`, `invoice_counters`, `payment_collections`, `payments`, mục 11)
@@ -19,7 +19,7 @@ Mỗi phần việc khoảng một giờ. Mỗi đợt tối đa ba phần, ch�
 | ---- | --- | ------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | H0   |     | `datn-docs`, `docs/invoices-h0`                                    |                           | Đặc tả: trang tính năng, API, màn hình; ERD, quy tắc, thuật ngữ, nhật ký; kế hoạch này; `parallel.md`; roadmap                      |                                                           |
 | H1   | 1   | `datn-saas`, `feat/invoices-core`; `datn-docs`, `docs/invoices-h1` | H0                        | Hợp đồng Zod của mọi endpoint, hàm tính tiền, bốn bảng, hoàn thành lịch và tạo hóa đơn nháp, `can.complete` và `invoice` ở lịch hẹn | AC-769 đến AC-777; phần bảng của AC-804 đến AC-806        |
-| H2   | 2   | `datn-saas`, `feat/invoices-edit-collect-api`                      | H1                        | API dòng bán lẻ, giảm giá, thu tiền mặt và thẻ, hoàn tất khi còn phải thu 0, idempotent                                             | AC-778 đến AC-792; AC-804, AC-806                         |
+| H2   | 2   | `datn-saas`, `feat/invoices-edit-collect-api`                      | H1                        | API dòng bán lẻ, giảm giá, thu tiền mặt và thẻ, hoàn tất khi còn phải thu 0, idempotent                                             | AC-778 đến AC-792, AC-820; AC-804, AC-806                 |
 | H3   | 2   | `datn-saas`, `feat/invoices-checkout-web`                          | H1                        | Web MH-29 theo hợp đồng của H1 (MSW), chưa có chuyển khoản                                                                          | AC-812 đến AC-814                                         |
 | H4   | 2   | `datn-saas`, `feat/invoices-list-detail`                           | H1                        | API danh sách, chi tiết, theo lịch; web MH-31 danh sách, chi tiết, in                                                               | AC-807 đến AC-811, AC-816, AC-817; AC-804, AC-805, AC-806 |
 | H5a  | 3   | `datn-saas`, `feat/invoices-transfer-api`                          | H2                        | Chuyển khoản trong lần thu, webhook cho hóa đơn, hủy lần thu, giả lập, tiền về cho lần thu đã hủy                                   | AC-793 đến AC-803; AC-804 đến AC-806                      |
@@ -33,7 +33,7 @@ H5 tách thành H5a và H5b, và e2e (H6b) thành một đợt riêng, vì API c
 
 Mỗi phần làm khoảng một giờ. Phần nào vượt thì dừng ở chỗ đã xong, ghi phần còn lại vào mục "Vướng" của tiến độ và hỏi, không gộp thêm việc của phần sau.
 
-**Chạy trên máy** theo mục "Test budget" của `datn-saas/CLAUDE.md`, ở mọi phần: lint, format:check, typecheck, test đơn vị của package đã đổi, và đúng file hay đúng ca integration hay e2e đã đổi (`--grep`). Không phần nào chạy cả bộ `pnpm test:e2e` hay `pnpm test:integration` trên máy: CI chạy cả bộ. Hết bộ nhớ thì dừng và báo, không tự chạy lại. `pnpm verify` chạy một lần khi cả tính năng xong, ở bước 8 của quy trình đợt song song.
+**Chạy trên máy** theo mục "Test budget" của `datn-saas/CLAUDE.md`, ở mọi phần: lint, format:check, typecheck, test đơn vị của package đã đổi, và đúng file hay đúng ca integration hay e2e đã đổi (`--grep`). Trước lần chạy integration đầu tiên, làm các bước chuẩn bị máy ở mục đó (kiểm Docker, `docker compose stop`, kiểm RAM). Không phần nào chạy cả bộ `pnpm test:e2e` hay `pnpm test:integration` trên máy. Hết bộ nhớ thì dừng và báo, không tự chạy lại. Cả bộ chỉ chạy bằng `pnpm verify` khi cả tính năng xong, ở bước 8 của quy trình đợt song song.
 
 ## Đợt song song: file mỗi phần được sửa
 
@@ -96,7 +96,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 - Gọi lại "hoàn thành" trên lịch đã hoàn thành trả 200 cùng hóa đơn và bỏ qua `version`, không trả 409.
 - Số hóa đơn tối thiểu 4 chữ số, cấp bằng bảng bộ đếm khóa dòng; quá 9999 thì 5 chữ số.
 - Tối đa 30 dòng bán lẻ mỗi hóa đơn; người bán chọn trong nhân viên của chi nhánh hóa đơn.
-- Giảm giá đặt, đặt lại và gỡ ở một endpoint (`discount: null` là gỡ); mọi lần đổi ghi `invoice.discount_applied`, lần gỡ có `after` rỗng; không thêm mã nhật ký riêng cho việc gỡ. Phần dư khi phân bổ giảm giá cho dòng vào dòng lớn nhất.
+- Giảm giá đặt, đặt lại và gỡ ở một endpoint (`discount: null` là gỡ); mọi lần đổi ghi `invoice.discount_applied`, lần gỡ có `after` rỗng; không thêm mã nhật ký riêng cho việc gỡ. Phần dư khi phân bổ giảm giá cho dòng cộng từng đồng cho các dòng có phần lẻ lớn nhất, bằng nhau thì dòng đứng trước.
 - Giới hạn "tổng sau giảm không thấp hơn cọc đã trả" áp sau mọi thao tác ghi, kể cả xóa dòng bán lẻ (`INVOICE_TOTAL_BELOW_DEPOSIT`).
 - Còn phải thu 0: gửi lần thu với `payments` rỗng; vẫn có một lần thu `succeeded` tổng 0 và một dòng `payment.collected`.
 - `idempotencyKey` 8 đến 100 ký tự; gửi lại cùng khóa cùng khoản trả 200 cùng thân, khác khoản trả `IDEMPOTENCY_KEY_REUSED`; thứ tự kiểm: khóa, `version`, khóa sửa, tổng.
@@ -127,7 +127,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] CI của PR xanh.
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [ ] Trên máy chỉ chạy theo mục "Test budget" của `datn-saas/CLAUDE.md`: riêng AC-772 (20 lịch song song) chạy đúng ca đó bằng `-t`.
 - [ ] AC của phần có test; test cũ của lịch hẹn, nhật ký, webhook chỉ thêm kiểm trường mới.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
@@ -141,15 +141,15 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Việc
 
-- #5, #6, #7 (BR-103.10 đến 103.12): kiểm giá trị, người bán, tối đa 30 dòng, `INVOICE_LINE_FIXED`, tính lại tổng và kiểm `INVOICE_TOTAL_BELOW_DEPOSIT`; khóa lịch, hóa đơn bằng `invoice-locks.ts`; `version` + 1.
+- #5, #6, #7 (BR-103.10 đến 103.12, BR-103.16): kiểm giá trị, người bán, tối đa 30 dòng, `INVOICE_LINE_FIXED`, tính lại tổng, kiểm `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` (#6, #7) rồi `INVOICE_TOTAL_BELOW_DEPOSIT`, không để `RangeError` của `invoiceTotals` thành 500; khóa lịch, hóa đơn bằng `invoice-locks.ts`; `version` + 1.
 - #8 (BR-103.15, BR-103.16): `@Roles('owner', 'manager')`, giá trị và lý do, đặt lại, gỡ bằng `null`, y nguyên thì không ghi; nhật ký `invoice.discount_applied` cùng transaction.
 - #9 (BR-103.18 đến 103.23, BR-103.30, BR-103.31): `idempotencyKey`, thứ tự kiểm khóa, `version`, khóa sửa, tổng; khoản `cash` và `card`, `tenderedVnd`; hóa đơn `paid` trong một transaction; `payment.collected`, `invoice.paid`; `payments` rỗng khi còn phải thu 0. Phương thức `transfer` ở bước này trả 400 `INVALID_VALUE`; H5a mở nó.
 - `invoice-edit.module.ts` điền nội dung; route vào `ROUTES`; dữ liệu mẫu `hd-h3`; ví dụ Scalar cho #5 đến #9; `pnpm sync:openapi` và link "Tham chiếu".
-- Test AC-778 đến AC-792; phần route của AC-804, AC-806. AC-788 đến AC-790 là integration trên PostgreSQL thật, nhiều kết nối, ép thứ tự bằng điểm dừng; không mock database.
+- Test AC-778 đến AC-792, AC-820; phần route của AC-804, AC-806. AC-788 đến AC-790 là integration trên PostgreSQL thật, nhiều kết nối, ép thứ tự bằng điểm dừng; không mock database.
 
 ### Xong khi
 
-- [ ] CI của PR xanh.
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [ ] Trên máy chỉ chạy theo mục "Test budget": riêng AC-788 đến AC-790 chạy đúng các ca đó bằng `-t`.
 - [ ] AC của phần có test; `invoice.paid` có đúng các trường của BR-103.31; không có dòng `ledger_*`.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
@@ -170,8 +170,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] CI của PR xanh.
-- [ ] Trên máy chỉ chạy theo mục "Test budget" của `datn-saas/CLAUDE.md`.
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [ ] AC-812 đến AC-814 có test.
 - [ ] Ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
@@ -192,8 +191,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] CI của PR xanh.
-- [ ] Trên máy chỉ chạy theo mục "Test budget" của `datn-saas/CLAUDE.md`.
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [ ] AC của phần có test; danh sách 120 hóa đơn phân trang đủ, không trùng, không sót.
 - [ ] Ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
@@ -215,7 +213,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] CI của PR xanh.
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [ ] Trên máy chỉ chạy theo mục "Test budget": AC-796 và AC-801 chạy đúng hai ca đó bằng `-t`; test AC-737, AC-738 của đặt cọc vẫn xanh.
 - [ ] AC của phần có test; webhook lặp 10 lần tuần tự và song song cho đúng một bộ khoản `succeeded`, một `invoice.paid`, `version` + 1.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
@@ -235,8 +233,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] CI của PR xanh.
-- [ ] Trên máy chỉ chạy theo mục "Test budget" của `datn-saas/CLAUDE.md`.
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [ ] AC-815 có test; ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
 
@@ -254,8 +251,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] CI của PR xanh.
-- [ ] Trên máy chỉ chạy theo mục "Test budget" của `datn-saas/CLAUDE.md`.
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [ ] AC-818 có test; ảnh chụp đã so với bản vẽ.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
@@ -273,7 +269,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] CI của PR xanh.
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [ ] Trên máy: `invoices.spec.ts` là e2e dựng stack nên chỉ chạy đúng file đó khi người dùng cho phép.
 - [ ] AC-819 có test.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
