@@ -16,7 +16,7 @@ import { termsOfAppointment } from '@/mock/terms';
 import { formatTime } from '@/mock/time';
 import type { RefundTiers } from '@/mock/fixtures';
 
-type Pending = { kind: 'no-show' | 'cancel'; id: string } | null;
+type Pending = { kind: 'no-show' | 'cancel' | 'complete'; id: string } | null;
 type Canceller = 'customer' | 'business';
 
 /** "Chị Hà" inside a sentence reads "chị Hà". */
@@ -117,7 +117,23 @@ export function useAppointmentActions(
     const d = appointmentDetail(fixture, target);
     const staff = [...new Set(target.items.map((i) => L.name(i.staffResourceId)))].join(', ');
     const time = formatTime(target.startAt);
-    if (pending.kind === 'no-show') {
+    if (pending.kind === 'complete') {
+      // BR-103.1: the appointment is completed first, with a draft invoice; it does not go back.
+      dialog = (
+        <ConfirmDialog
+          open
+          title={`Hoàn thành lịch ${time} của ${who}?`}
+          body="Hóa đơn nháp được tạo ngay. Lịch không quay lại trạng thái trước được."
+          confirmLabel="Hoàn thành và thu tiền"
+          onClose={close}
+          onConfirm={() => {
+            replace({ ...target, status: 'completed' });
+            close();
+            router.push(appHref(`checkout/${target.id}`));
+          }}
+        />
+      );
+    } else if (pending.kind === 'no-show') {
       dialog = (
         <ConfirmDialog
           open
@@ -190,8 +206,9 @@ export function useAppointmentActions(
     /** `false` while the plan does not take bookings. */
     bookingOpen: canBook,
     checkIn,
-    /** MH-29: the invoice of the appointment is collected on its own page. */
-    collect: (a: Appointment) => router.push(appHref(`checkout/${a.id}`)),
+    /** MH-29: a checked-in appointment is completed first (asks); a completed one goes to its invoice. */
+    collect: (a: Appointment) =>
+      a.status === 'checked_in' ? ask('complete', a) : router.push(appHref(`checkout/${a.id}`)),
     noShow: (a: Appointment) => ask('no-show', a),
     cancel: (a: Appointment) => ask('cancel', a),
     dialog,

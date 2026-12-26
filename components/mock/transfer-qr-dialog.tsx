@@ -1,21 +1,20 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/sapio/button';
 import { StaticQr } from '@/components/sapio/static-qr';
 import { formatVnd } from '@/mock/format';
-import { addMinutes, formatTime } from '@/mock/time';
 
-/** The transfer waits for the bank for this long; closing the box does not cancel the code (BR-21). */
-const VALID_MINUTES = 15;
-
-/** The QR of a transfer (MH-29): waits for the bank to report; the mock has a button for it. */
+/**
+ * The QR of a transfer (MH-29): waits for the bank to report; the mock has a button for it. The code does not expire and
+ * closing the box does not cancel it; "Đổi phương thức" asks first, because it drops the code and what was not recorded.
+ */
 export function TransferQrDialog({
   open,
   amountVnd,
   code,
-  createdAt,
   receiver,
+  held,
   onSimulate,
   onChangeMethod,
   onClose,
@@ -25,9 +24,9 @@ export function TransferQrDialog({
   amountVnd: bigint;
   /** `TF-0188`. */
   code: string;
-  /** ISO 8601, UTC. */
-  createdAt: string;
   receiver: string;
+  /** What was taken by cash or card in the same collection, "Tiền mặt 100.000 ₫"; empty when the transfer is alone. */
+  held: string;
   /** Mock only: the money arrives. */
   onSimulate: () => void;
   onChangeMethod: () => void;
@@ -37,12 +36,14 @@ export function TransferQrDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
+    if (!open) setAsking(false);
   }, [open]);
 
   const content = code.replace('-', '');
@@ -53,40 +54,74 @@ export function TransferQrDialog({
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (asking) setAsking(false);
+        else onClose();
       }}
     >
-      <h2 id={titleId} className="sp-dialog__title">
-        Chuyển khoản {formatVnd(amountVnd)}
-      </h2>
-      <div className="flex items-center gap-(--space-4)">
-        <StaticQr
-          value={`${content}|${amountVnd}`}
-          label={`Mã QR chuyển ${formatVnd(amountVnd)}`}
-        />
-        <dl className="sp-kv m-0">
-          <dt>Nội dung</dt>
-          <dd className="sp-num">{content}</dd>
-          <dt>Người nhận</dt>
-          <dd>{receiver}</dd>
-          <dt>Hết hạn</dt>
-          <dd className="sp-num">sau {formatTime(addMinutes(createdAt, VALID_MINUTES))}</dd>
-        </dl>
-      </div>
-      <p role="status" className="sp-num m-0 flex items-center gap-2 text-sm leading-5 font-medium">
-        <span aria-hidden="true" className="size-2 rounded-full bg-(--brand)" />
-        Đang chờ ngân hàng báo. Tiền về thì tự đóng và ghi hóa đơn.
-      </p>
-      <p className="m-0 text-[13px] leading-[18px] text-(--ink-muted)">
-        Đóng hộp này không hủy mã: tiền về sau vẫn được ghi đúng hóa đơn này, một lần (BR-21).
-      </p>
-      <div className="sp-dialog__actions">
-        <Button onClick={onChangeMethod}>Đổi phương thức</Button>
-        <Button onClick={onWaitInList}>Đóng, chờ ở danh sách</Button>
-        <Button variant="primary" onClick={onSimulate}>
-          Giả lập: tiền về
-        </Button>
-      </div>
+      {asking ? (
+        <>
+          <h2 id={titleId} className="sp-dialog__title">
+            Đổi phương thức thu?
+          </h2>
+          <p className="m-0 text-sm leading-5">
+            Mã chuyển khoản {content} sẽ bị hủy cùng các khoản chưa ghi sổ. Nếu khách vẫn chuyển,
+            tiền về sẽ được hoàn đủ.
+          </p>
+          <div className="sp-dialog__actions">
+            <Button onClick={() => setAsking(false)}>Đóng</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setAsking(false);
+                onChangeMethod();
+              }}
+            >
+              Hủy lần thu
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2 id={titleId} className="sp-dialog__title">
+            Chuyển khoản {formatVnd(amountVnd)}
+          </h2>
+          <div className="flex items-center gap-(--space-4)">
+            <StaticQr
+              value={`${content}|${amountVnd}`}
+              label={`Mã QR chuyển ${formatVnd(amountVnd)}`}
+            />
+            <dl className="sp-kv m-0">
+              <dt>Nội dung</dt>
+              <dd className="sp-num">{content}</dd>
+              <dt>Người nhận</dt>
+              <dd>{receiver}</dd>
+            </dl>
+          </div>
+          <p
+            role="status"
+            className="sp-num m-0 flex items-center gap-2 text-sm leading-5 font-medium"
+          >
+            <span aria-hidden="true" className="size-2 rounded-full bg-(--brand)" />
+            Đang chờ ngân hàng báo. Tiền về thì tự đóng và ghi hóa đơn.
+          </p>
+          <p className="m-0 text-[13px] leading-[18px] text-(--ink-muted)">
+            Đóng hộp này không hủy mã: tiền về sau vẫn được ghi đúng hóa đơn này, một lần. Mã không
+            hết hạn.
+          </p>
+          {held !== '' && (
+            <p className="sp-num m-0 text-[13px] leading-[18px] text-(--ink-muted)">
+              {held} đã nhận thì giữ lại, chưa ghi sổ cho tới khi chuyển khoản về.
+            </p>
+          )}
+          <div className="sp-dialog__actions">
+            <Button onClick={() => setAsking(true)}>Đổi phương thức</Button>
+            <Button onClick={onWaitInList}>Đóng, chờ ở danh sách</Button>
+            <Button variant="primary" onClick={onSimulate}>
+              Giả lập: tiền về
+            </Button>
+          </div>
+        </>
+      )}
     </dialog>
   );
 }

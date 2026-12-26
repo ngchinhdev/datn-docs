@@ -72,7 +72,8 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
   const invoice = world.money.invoices.find((i) =>
     byInvoice ? i.id === target : i.appointmentId === target,
   );
-  const collectible = appt && (appt.status === 'checked_in' || appt.status === 'completed');
+  // BR-103.1: only a completed appointment has an invoice; "Hoàn thành và thu tiền" completes it first.
+  const collectible = appt && appt.status === 'completed';
 
   // A done appointment has a draft; make it the first time its checkout opens.
   useEffect(() => {
@@ -128,10 +129,10 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
       <div className="sp-shell__content">
         <p className="sp-empty m-0">
           {appt && !collectible
-            ? 'Lịch này chưa thu tiền được: chỉ lịch đã check-in hoặc hoàn thành mới có hóa đơn.'
+            ? 'Lịch này chưa hoàn thành, chưa có hóa đơn.'
             : 'Không tìm thấy hóa đơn này.'}{' '}
-          <Link href={appHref('today')} className="font-medium">
-            Về Hôm nay
+          <Link href={appHref('calendar')} className="font-medium">
+            Về lịch
           </Link>
         </p>
       </div>
@@ -422,13 +423,13 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                         sessionRevenue(pkg.priceVnd, pkg.totalSessions, pkg.usedSessions + 1),
                       )}{' '}
                       ({formatVnd(pkg.priceVnd)} ÷ {pkg.totalSessions} buổi); hoa hồng của{' '}
-                      {l.staffResourceId ? L.name(l.staffResourceId) : 'người làm'} tính trên số này
-                      (BR-26, BR-40).
+                      {l.staffResourceId ? L.name(l.staffResourceId) : 'người làm'} tính trên số
+                      này.
                     </p>
                   ) : null;
                 })}
               <p className="sp-panel__note">
-                Giá dịch vụ giữ như lúc đặt (BR-12).
+                Giá dịch vụ giữ như lúc đặt.
                 {customer && !lines.some((l) => l.packageId) && !customer.packages?.length
                   ? ' Khách không có gói áp dụng.'
                   : ''}
@@ -603,7 +604,9 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                     );
                   })}
 
-                  <div className="flex flex-wrap gap-2 border-t border-(--line) py-3">
+                  <div
+                    className={`flex flex-wrap gap-2 border-t border-(--line) py-3${totals.due > 0n ? '' : ' hidden'}`}
+                  >
                     {METHODS.filter((m) => !rows.some((r) => r.method === m))
                       // Cài đặt › Thanh toán: cash is always on; the others can be turned off.
                       .filter((m) => m === 'cash' || fixture.config.counterMethods[m])
@@ -643,13 +646,16 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                     disabled={!ready}
                     onClick={submit}
                   >
-                    {withTransfer ? 'Hiện mã QR' : `Thu ${formatVnd(totals.due)}`}
+                    {totals.due === 0n
+                      ? 'Hoàn tất'
+                      : withTransfer
+                        ? 'Hiện mã QR'
+                        : `Thu ${formatVnd(totals.due)}`}
                   </Button>
                 </>
               )}
               <p className="sp-panel__note">
-                Bấm hai lần vẫn chỉ ghi một khoản (BR-21). Thu xong, hóa đơn khóa; sửa bằng hoàn
-                tiền.
+                Bấm hai lần vẫn chỉ ghi một khoản. Thu xong, hóa đơn khóa; sửa bằng hoàn tiền.
               </p>
             </section>
           </aside>
@@ -661,7 +667,12 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
           open={qrOpen}
           amountVnd={pending.amountVnd}
           code={pending.code}
-          createdAt={pending.at}
+          held={(invoice.held ?? [])
+            .map((p, i) => {
+              const label = METHOD_LABEL[p.method] ?? p.method;
+              return `${i === 0 ? label : label.toLowerCase()} ${formatVnd(p.amountVnd)}`;
+            })
+            .join(' và ')}
           receiver={`SAPIO PAY · ${fixture.tenant.name
             .normalize('NFD')
             .replace(/[̀-ͯ]/g, '')
@@ -692,8 +703,15 @@ function RetailForm({
   const [qty, setQty] = useState('1');
   const [price, setPrice] = useState('');
   const unit = parseVnd(price);
-  const quantity = /^\d{1,3}$/.test(qty) ? Number(qty) : 0;
-  const valid = name.trim() !== '' && unit !== null && unit > 0n && quantity > 0;
+  // BR-103.10: name 1 to 100 characters, quantity 1 to 99, unit price 1.000 to 100.000.000.
+  const quantity = /^\d{1,2}$/.test(qty) ? Number(qty) : 0;
+  const valid =
+    name.trim() !== '' &&
+    name.trim().length <= 100 &&
+    unit !== null &&
+    unit >= 1_000n &&
+    unit <= 100_000_000n &&
+    quantity > 0;
 
   if (!open) {
     return (
@@ -707,13 +725,19 @@ function RetailForm({
   return (
     <div className="flex flex-wrap items-end gap-3">
       <Field id="rt-name" label="Tên hàng">
-        <input id="rt-name" value={name} onChange={(e) => setName(e.target.value)} />
+        <input
+          id="rt-name"
+          maxLength={100}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </Field>
       <div className="w-20">
         <Field id="rt-qty" label="Số lượng">
           <input
             id="rt-qty"
             inputMode="numeric"
+            maxLength={2}
             value={qty}
             onChange={(e) => setQty(e.target.value.replace(/\D/g, ''))}
           />
@@ -843,6 +867,7 @@ function DiscountPanel({
             <input
               id="ck-dr"
               disabled={off}
+              maxLength={200}
               value={reason}
               onChange={(e) => {
                 setReason(e.target.value);
@@ -854,8 +879,8 @@ function DiscountPanel({
       </div>
       <p className="sp-panel__note">
         {canManage
-          ? 'Giảm giá cần quyền quản lý và lý do; ghi vào nhật ký (BR-63). Tính trước khi trừ cọc.'
-          : 'Cần quản lý: giảm giá do quản lý hoặc chủ cơ sở nhập (BR-22).'}
+          ? 'Giảm giá cần quyền quản lý và lý do; ghi vào nhật ký. Tính trước khi trừ cọc.'
+          : 'Cần quản lý: giảm giá do quản lý hoặc chủ cơ sở nhập.'}
       </p>
     </section>
   );
