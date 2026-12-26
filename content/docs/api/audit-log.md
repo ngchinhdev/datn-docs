@@ -40,7 +40,7 @@ Dùng chung ở #1 và #3; schema `auditLogQuerySchema` (#1, thêm `cursor`) và
 | Tham số | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
 | `actor` | uuid hoặc `system` | Không | Một tài khoản, hoặc `system` là dòng do Hệ thống làm (không có người). Bỏ trống là mọi người. Id của cơ sở khác hay không tồn tại trả danh sách rỗng |
-| `action` | mã thao tác, lặp được | Không | `?action=invitation.sent&action=member.disabled`: khớp một trong các mã. Chỉ nhận mã trong `AUDIT_ACTIONS` (mã giữ chỗ chưa làm, như `payment.collected`, là `INVALID_VALUE`). Bỏ trống là mọi mã |
+| `action` | mã thao tác, lặp được | Không | `?action=invitation.sent&action=member.disabled`: khớp một trong các mã. Chỉ nhận mã trong `AUDIT_ACTIONS` (mã giữ chỗ chưa làm, như `wallet.withdrawn`, là `INVALID_VALUE`). Bỏ trống là mọi mã |
 | `from` | `YYYY-MM-DD` | Không | Ngày đầu, gồm cả ngày đó |
 | `to` | `YYYY-MM-DD` | Không | Ngày cuối, gồm cả ngày đó. Sau `from` hoặc bằng `from`, không thì `INVALID_VALUE` ở `to` |
 | `cursor` | string | Không | Chỉ ở #1. Giá trị `nextCursor` của trang trước; chuỗi đục, không đoán, không tự dựng |
@@ -168,7 +168,7 @@ Mọi tài khoản mẫu có mật khẩu `123456`. Dữ liệu mẫu có `toc-m
 | Lọc người | #1 | `chinh@tocmay.vn` | `actor` là id của chủ cơ sở (lấy ở "Danh sách người"), `from` mười tháng trước | 200, 40 dòng, chỉ dòng của chủ cơ sở |
 | Trang đầu | #1 | `chinh@tocmay.vn` | `from` mười tháng trước | 200 với 50 dòng và `nextCursor` |
 | Trang kế | #1 | `chinh@tocmay.vn` | `from` như trên và `cursor` là `nextCursor` của "Trang đầu" | 200 với 10 dòng còn lại và `nextCursor` là `null` |
-| Mã chưa làm | #1 | `chinh@tocmay.vn` | `action = payment.collected` | 400 `VALIDATION_FAILED`, `action` |
+| Mã chưa làm | #1 | `chinh@tocmay.vn` | `action = wallet.withdrawn` | 400 `VALIDATION_FAILED`, `action` |
 | Ngày ngược | #1 | `chinh@tocmay.vn` | `from = 2026-12-10`, `to = 2026-12-01` | 400 `VALIDATION_FAILED`, `to` |
 | Xuất CSV | #3 | `chinh@tocmay.vn` | `from` mười tháng trước | 200, file có BOM, dòng tiêu đề và 60 dòng |
 | Quản lý | #1 | `hung@tocmay.vn` | `slug = toc-may` | 403 `FORBIDDEN` |

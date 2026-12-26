@@ -194,6 +194,8 @@ Một dòng của danh sách (`item`, phần tử của `items` ở #2):
 
 ## 1. Hoàn thành lịch
 
+Tham chiếu: [Hoàn thành lịch và tạo hóa đơn nháp](./reference/invoices/invoiceCompleteComplete.mdx)
+
 `POST /v1/tenants/{slug}/appointments/{id}/complete`
 
 Thân `{ "version": 3 }`, `version` của lịch. Các bước chung 1 đến 3 như [Lịch lễ tân](./front-desk.md#thứ-tự-chung). Trong một transaction (BR-103.2):
@@ -397,9 +399,10 @@ Dữ liệu mẫu do các bước H1 và H5a thêm vào `scripts/seed.ts` (id c�
 
 | Dữ liệu | Trạng thái | Ca thử | Kết quả |
 |---|---|---|---|
-| `lich-h1`: chị Hà, Nhuộm tóc ngắn, hôm nay | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
-| `lich-h2`: chị Quyên, Nhuộm tóc ngắn, hôm nay | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | `dueVnd` 400.000 ₫; 100%: 409 `INVOICE_TOTAL_BELOW_DEPOSIT`; 400.000: nhận |
+| `lich-h1`: Lê Thu Hà, Nhuộm tóc ngắn, N + 40, 10:00 | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
+| `lich-h2`: Chị Ngọc Quyên, Nhuộm tóc ngắn, N + 40, 14:00 | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | `dueVnd` 400.000 ₫; 100%: 409 `INVOICE_TOTAL_BELOW_DEPOSIT`; 400.000: nhận |
 | `hd-h3`: nháp 620.000 ₫ (Nhuộm và dầu xả 120.000 ₫) | `draft` | #5, #6, #7; #9 với tiền mặt 620.000 và khóa lặp | 201; 200; 200; 200 cùng thân khi gửi lại khóa |
 | `hd-h4`: nháp có lần thu chuyển khoản 420.000 ₫ và tiền mặt 100.000 ₫, mã `4HJ7K` | `awaiting_transfer` | #3; #11; webhook `4HJ7K`; webhook lần hai | #3 có `transfer`; 202; 200 `collected`; 200 `duplicate` |
 | `hd-h5`: như `hd-h4`, mã `8PM3X`, rồi #10 | `draft` sau khi hủy | #10; webhook `8PM3X` | 200 `cancelled`; 200 `refunded`, hóa đơn vẫn `draft` |
+| `lich-ha` (`checked_in`) và `lich-thu` (`confirmed`) của [Lịch lễ tân](./front-desk.md#thử-trong-scalar) | | #1 với `version` 9; #1 ở lịch chưa check-in | 409 `DESK_STALE` kèm `currentVersion` 1; 409 `DESK_BAD_STATUS` kèm `appointmentStatus` `confirmed` |
 | (không có) | | #9 với tổng sai, khóa khác khoản; #2 với `status=paid&method=cash` | 409 `COLLECTION_TOTAL_MISMATCH`; 409 `IDEMPOTENCY_KEY_REUSED`; danh sách lọc |
