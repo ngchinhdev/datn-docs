@@ -88,7 +88,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 - [x] `prettier --check` file đã sửa, `pnpm typecheck` và `pnpm check:availability` xanh; link giữa các trang đúng quy ước `.md`.
 - [x] Mọi BR-103.x có ít nhất một dòng AC; mọi quyết định của BA nằm trong đặc tả.
 - [x] Chỗ đặc tả cũ hay bản vẽ mâu thuẫn với quyết định mới được sửa, ghi ở mục "Tự quyết" của PR; chỗ bản vẽ khác đặc tả nằm ở bảng "Bản vẽ và đặc tả" của `screens/invoices.md`.
-- [ ] PR có mục "Tự quyết" và mục "Câu hỏi", không tự merge.
+- [x] PR có mục "Tự quyết" và mục "Câu hỏi", không tự merge.
 
 ### Tự quyết (ghi vào PR)
 
@@ -127,10 +127,10 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] Trên máy chỉ chạy theo mục "Test budget" của `datn-saas/CLAUDE.md`: riêng AC-772 (20 lịch song song) chạy đúng ca đó bằng `-t`.
-- [ ] AC của phần có test; test cũ của lịch hẹn, nhật ký, webhook chỉ thêm kiểm trường mới.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] Trên máy chỉ chạy theo mục "Test budget" của `datn-saas/CLAUDE.md`: riêng AC-772 (20 lịch song song) chạy đúng ca đó bằng `-t`.
+- [x] AC của phần có test; test cũ của lịch hẹn, nhật ký, webhook chỉ thêm kiểm trường mới.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -149,10 +149,10 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] Trên máy chỉ chạy theo mục "Test budget": riêng AC-788 đến AC-790 chạy đúng các ca đó bằng `-t`.
-- [ ] AC của phần có test; `invoice.paid` có đúng các trường của BR-103.31; không có dòng `ledger_*`.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] Trên máy chỉ chạy theo mục "Test budget": riêng AC-788 đến AC-790 chạy đúng các ca đó bằng `-t`.
+- [x] AC của phần có test; `invoice.paid` có đúng các trường của BR-103.31; không có dòng `ledger_*`.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -170,10 +170,10 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-812 đến AC-814 có test.
-- [ ] Ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-812 đến AC-814 có test.
+- [x] Ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
 
 ### Tự quyết (ghi vào PR)
 
@@ -191,10 +191,10 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC của phần có test; danh sách 120 hóa đơn phân trang đủ, không trùng, không sót.
-- [ ] Ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC của phần có test; danh sách 120 hóa đơn phân trang đủ, không trùng, không sót.
+- [x] Ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -213,10 +213,10 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] Trên máy chỉ chạy theo mục "Test budget": AC-796 và AC-801 chạy đúng hai ca đó bằng `-t`; test AC-737, AC-738 của đặt cọc vẫn xanh.
-- [ ] AC của phần có test; webhook lặp 10 lần tuần tự và song song cho đúng một bộ khoản `succeeded`, một `invoice.paid`, `version` + 1.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] Trên máy chỉ chạy theo mục "Test budget": AC-796 và AC-801 chạy đúng hai ca đó bằng `-t`; test AC-737, AC-738 của đặt cọc vẫn xanh.
+- [x] AC của phần có test; webhook lặp 10 lần tuần tự và song song cho đúng một bộ khoản `succeeded`, một `invoice.paid`, `version` + 1.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -233,9 +233,9 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-815 có test; ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-815 có test; ảnh chụp đã so với bản vẽ ở hai khổ, hai theme.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
 
 ### Tự quyết (ghi vào PR)
 
@@ -251,9 +251,9 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-818 có test; ảnh chụp đã so với bản vẽ.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-818 có test; ảnh chụp đã so với bản vẽ.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
@@ -272,7 +272,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 - [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
 - [x] Trên máy: `invoices.spec.ts` là e2e dựng stack nên chỉ chạy đúng file đó khi người dùng cho phép.
 - [x] AC-819 có test.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
 
