@@ -81,11 +81,22 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Hóa đơn | `invoice` | Tạo nháp cùng transaction khi lịch hoàn thành; `draft` rồi `paid`, mỗi lịch một hóa đơn (BR-103.2, BR-103.30) |
 | Số hóa đơn | `invoices.number` | `HĐ-0001`, tăng theo từng chi nhánh (BR-103.4) |
 | Dòng bán lẻ | `invoice_lines.kind = 'retail'` | Hàng bán thêm nhập tay trên hóa đơn: tên, số lượng, đơn giá, không quản lý kho (BR-103.10) |
-| Còn phải thu | `due_vnd`, `dueVnd` | Tạm tính trừ giảm giá trừ cọc đã trả (BR-103.13) |
+| Còn phải thu | `due_vnd`, `dueVnd` | Tạm tính trừ giảm giá trừ cọc trừ vào hóa đơn (BR-103.13) |
 | Lần thu | `payment_collections` | Các khoản có tổng đúng bằng còn phải thu, gửi cùng một `idempotencyKey` (BR-103.19) |
 | Chờ tiền về | `state = 'awaiting_transfer'` | Hóa đơn có lần thu chờ chuyển khoản; suy ra khi đọc (BR-103.37) |
-| Bút toán | `ledgerEntry` | Một dòng ghi sổ cái chỉ được thêm, không sửa, không xóa |
-| Tài khoản sổ cái | `ledgerAccount` | Ví khách (tiền thật, tiền tặng), gói liệu trình, hoa hồng nhân viên... |
+| Bút toán | `ledgerEntry` | Một dòng ghi sổ cái chỉ được thêm, không sửa, không xóa; nợ dương, có âm (BR-104.1) |
+| Giao dịch sổ cái | `ledgerTransaction` | Một việc nghiệp vụ có tổng bút toán bằng 0 và khóa idempotency suy từ nghiệp vụ (BR-104.11) |
+| Tài khoản sổ cái | `ledgerAccount` | `cash`, ví khách (tiền thật, tiền tặng), `customer_deposit`, `deposit_forfeited`, `promotion`, `revenue`, `refund_payable`; gói liệu trình và hoa hồng nhân viên để sau (BR-104.3) |
+| Hàm ghi sổ | `LedgerService.post` | Nơi duy nhất ghi `ledger_*`, gọi trong transaction của nghiệp vụ (BR-104.2, T-25) |
+| Số dư tự nhiên | `naturalBalance` | Số dư đọc theo bản chất tài khoản: `cash` và `promotion` là tổng bút toán, loại còn lại là số đối của tổng (BR-104.1) |
+| Cọc của khách | `customer_deposit` | Tiền khách đã trả mà cơ sở chưa dùng, chưa hoàn, chưa giữ (BR-104.3) |
+| Cọc bị giữ | `deposit_forfeited` | Tiền cọc cơ sở giữ khi khách không đến hay hủy muộn (BR-104.8) |
+| Ví | `customer_wallet_real`, `customer_wallet_bonus` | Hai tài khoản sổ cái của một khách ở một cơ sở: tiền thật và tiền tặng; số dư là số đối của tổng bút toán (BR-105.1) |
+| Tiền tặng | `bonusVnd` | Tiền cơ sở tặng khi nạp ví theo mức "nạp từ X tặng Y%"; trả hóa đơn dùng được, rút không được (BR-105.3) |
+| Đang giữ, khả dụng | `reserved`, `available` | Phần ví dành cho lần thu chờ chuyển khoản, và số dư trừ phần đó (BR-105.1, BR-105.10) |
+| Lần nạp | `wallet_topups` | Một lần khách đưa tiền để nạp ví; không phải hóa đơn (BR-105.4) |
+| Lần rút | `wallet_withdrawals` | Một lần cơ sở trả lại tiền thật trong ví cho khách (BR-105.12) |
+| Cọc thừa | `deposit_excess_vnd` | Phần cọc đã trả vượt tổng sau giảm của hóa đơn, vào ví thật khi thu xong (BR-105.13) |
 | Gói liệu trình | `package`, `customerPackage` | Nhiều buổi bán trước, dùng dần |
 | Doanh thu thực hiện | `recognizedRevenue` | Doanh thu ghi nhận khi dịch vụ thực sự được làm, khác tiền đã thu trước |
 | Quy tắc hoa hồng | `commissionRule` | Có `effectiveFrom`; không ảnh hưởng kỳ đã chốt |
