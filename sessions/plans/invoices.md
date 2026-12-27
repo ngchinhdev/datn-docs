@@ -13,7 +13,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 
 ## Chia bước
 
-Mỗi phần việc khoảng một giờ. Mỗi đợt tối đa ba phần, chạy song song theo [quy trình đợt song song](./parallel.md); phần nào chờ phần nào ghi ở cột "Chờ".
+Mỗi phần việc khoảng một giờ. Mỗi đợt có tối đa hai agent viết code (một API, một web) và một agent soát, chạy theo [quy trình đợt song song](./parallel.md); phần nào chờ phần nào ghi ở cột "Chờ".
 
 | Bước | Đợt | Repo, nhánh                                                        | Chờ                       | Nội dung                                                                                                                            | AC                                                        |
 | ---- | --- | ------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
