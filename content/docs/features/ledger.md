@@ -1,0 +1,211 @@
+---
+title: Sổ cái
+description: Sổ cái kép chỉ thêm, gồm dấu, tài khoản, bút toán của cọc, hoàn, thu hóa đơn, cọc thừa, cọc bị giữ, nạp và rút ví; ghi cùng transaction với nghiệp vụ, chống ghi hai lần, bất biến E4.
+---
+
+## Phạm vi
+
+| Có trong tính năng này | Ở tính năng khác |
+|---|---|
+| Bảng `ledger_accounts`, `ledger_transactions`, `ledger_entries`; trigger chỉ thêm, tổng bằng 0 lúc commit | Gói liệu trình, doanh thu theo buổi, `deferred_revenue` (BR-26): Gói liệu trình |
+| Hàm ghi sổ chung, ghi cùng transaction với nghiệp vụ ([T-25](../decisions/t25-ledger-in-transaction.md)) | Hoa hồng, `commission_payable` (BR-40 đến BR-42): Hoa hồng |
+| Bút toán của cọc, hoàn cọc, tiền về muộn, thu xong hóa đơn, cọc thừa, cọc bị giữ, nạp ví, rút ví | Hoàn tiền thủ công và bút toán đảo của nó (BR-28, MH-34) |
+| Chống ghi hai lần theo khóa idempotency suy từ nghiệp vụ | Báo cáo doanh thu, tiền thu vào, tiền trả trước còn giữ (BR-45, BR-46): Báo cáo |
+| Bất biến E4: 5.000 thao tác ngẫu nhiên | API đọc sổ chung: sổ ví của một khách ở [API Ví](../api/wallet.md#4-sổ-ví) |
+
+Sổ cái là việc của mọi cơ sở, mọi gói Sapio: bút toán luôn được ghi (BR-87 chỉ khóa các thao tác của ví, [Ví](./wallet.md)).
+
+## Để sau
+
+| Việc | Vì sao để sau | Làm cùng |
+|---|---|---|
+| Bút toán đảo của hoàn tiền thủ công (BR-28) | Chưa có yêu cầu, duyệt hoàn | Hoàn tiền (MH-34) |
+| `deferred_revenue` và doanh thu theo buổi gói (BR-26) | Chưa có gói liệu trình | Gói liệu trình |
+| `commission_payable` và `commission_period_id` (BR-42) | Chưa có hoa hồng; cột có sẵn, để rỗng | Hoa hồng (MH-56) |
+| Tách `cash` theo phương thức hay chi nhánh | Phương thức đọc từ `payments`, chi nhánh từ hóa đơn và lần nạp | Báo cáo |
+| Bảng số dư tổng hợp | Số dư tính bằng tổng bút toán là đủ cho quy mô đồ án | |
+
+## Hạn chế
+
+| Hạn chế | Hệ quả |
+|---|---|
+| "Không đến" không hoàn tác được (BR-100.49, BR-101.50) | Cọc bị giữ không có bút toán đảo; cột `reverses_entry_id` dành cho hoàn tiền thủ công |
+| Không có bút toán cho tiền đã ghi trước khi có sổ | Migration dừng khi còn khoản `succeeded` chưa có sổ (BR-104.18); dữ liệu dev dựng lại bằng `db:seed -- --reset` |
+| Một tài khoản `cash` cho cả cơ sở | Tiền mặt, thẻ, chuyển khoản không tách trong sổ; đọc `payments` |
+| Khoản hoàn `done` do job `refund-pay` ghi, sau commit của lúc tạo (BR-102.37) | Giữa `approved` và `done` tiền nằm ở `refund_payable`, chưa rời `cash` (BR-104.5) |
+
+## Khái niệm
+
+| Tên | Trong code | Nghĩa |
+|---|---|---|
+| Sổ cái | `ledger_*` | Ba bảng chỉ thêm: tài khoản, giao dịch, bút toán |
+| Tài khoản | `ledger_accounts` | Một dòng cho mỗi `(kind, khách, nhân viên, gói)`; ví của khách có hai tài khoản |
+| Giao dịch | `ledger_transactions` | Một việc nghiệp vụ, có `kind`, nguồn (`ref_type`, `ref_id`) và khóa idempotency |
+| Bút toán | `ledger_entries` | Một dòng của giao dịch: tài khoản và số tiền có dấu (nợ dương, có âm) |
+| Số dư tự nhiên | `naturalBalance(kind, sum)` | Số dư đọc theo bản chất của tài khoản: `cash`, `promotion` là tổng; tài khoản còn lại là số đối của tổng (BR-104.1) |
+| Hàm ghi sổ | `LedgerService.post` | Nơi duy nhất ghi `ledger_*`; nhận bút toán đã dựng bằng hàm thuần (BR-104.2) |
+| Cọc của khách | `customer_deposit` | Tiền khách đã trả mà cơ sở chưa dùng, chưa hoàn, chưa giữ (BR-104.3) |
+| Cọc bị giữ | `deposit_forfeited` | Tiền cọc cơ sở giữ vì khách không đến hay hủy muộn (BR-104.8) |
+| Tiền tặng | `promotion` | Chi phí của phần tiền tặng khi nạp ví (BR-105.3) |
+
+## Quy tắc
+
+### Dấu, tài khoản, nơi ghi (BR-104.1 đến BR-104.3)
+
+| Mã | Quy tắc |
+|---|---|
+| BR-104.1 | **Dấu.** Nợ là số dương, có là số âm; tổng các bút toán của một giao dịch bằng 0. Số dư tự nhiên của `cash` và `promotion` là tổng bút toán; của mọi tài khoản còn lại là số đối của tổng. **Số dư ví bằng số đối của tổng bút toán** của tài khoản ví, nên nạp ví ghi số âm vào tài khoản ví và số dư ví tăng. Không có cột số dư; không thao tác nào sửa số dư (BR-20) |
+| BR-104.2 | **Ghi cùng transaction.** Mọi đường đổi tiền ở BR-104.10 gọi `LedgerService.post` trong `tx` của chính nghiệp vụ, không ghi từ handler outbox. Ghi sổ lỗi thì cả nghiệp vụ lùi (500 `INTERNAL_ERROR`, như BR-63.8). Sự kiện outbox `payment.succeeded`, `refund.done`, `invoice.paid` giữ nguyên cho hoa hồng và thư; handler của chúng không ghi sổ ([T-25](../decisions/t25-ledger-in-transaction.md)). Domain dựng bút toán bằng hàm thuần (không import Nest hay Drizzle); `post` chỉ kiểm, tìm hay tạo tài khoản và `INSERT` |
+| BR-104.3 | **Tài khoản.** `kind` thuộc: `cash` (mọi tiền thật vào và ra, mọi phương thức), `customer_wallet_real`, `customer_wallet_bonus` (ví của khách, tiền thật và tiền tặng), `customer_deposit` (tiền khách đã trả, chưa dùng), `deposit_forfeited` (cọc bị giữ), `promotion` (tiền tặng), `revenue`, `refund_payable` (khoản hoàn đã tạo, chưa chi), `deferred_revenue` và `commission_payable` (chưa dùng ở bước này). Tài khoản hệ thống (`cash`, `customer_deposit`, `deposit_forfeited`, `promotion`, `revenue`, `refund_payable`) mỗi cơ sở một dòng; tài khoản ví mỗi khách hai dòng, có `customer_id`. Dòng tài khoản được tạo khi cần bằng `INSERT … ON CONFLICT DO NOTHING` và không bao giờ sửa hay xóa |
+
+### Bút toán theo nghiệp vụ (BR-104.4 đến BR-104.9)
+
+| Mã | Quy tắc |
+|---|---|
+| BR-104.4 | **Tiền về chưa dùng** (`kind = payment_received`, khóa `payment_received\|{payment_id}`): nợ `cash`, có `customer_deposit`, bằng `payments.amount_vnd`, cùng transaction với việc khoản thành `succeeded`. Áp cho: cọc về đúng hạn và muộn, kể cả khi hoàn đủ (BR-102.27 đến BR-102.29); khoản chuyển khoản của hóa đơn về cho lần thu đã hủy hay khi hóa đơn đã `paid` (BR-103.28); khoản chuyển khoản của lần nạp ví đã hủy (BR-105.6). Khoản của lần thu hóa đơn và của lần nạp còn hiệu lực không đi qua đây: chúng ghi ở BR-104.6 và BR-105.5 |
+| BR-104.5 | **Hoàn.** Khoản hoàn tạo ở `approved` (BR-102.36, BR-102.38, BR-103.28): `refund_approved`, nợ `customer_deposit`, có `refund_payable`, bằng `refunds.amount_vnd`, khóa `refund_approved\|{refund_id}`, cùng transaction với việc tạo khoản hoàn. Hoàn xong (`done`, BR-102.37): `refund_paid`, nợ `refund_payable`, có `cash`, khóa `refund_paid\|{refund_id}`, cùng transaction với việc đặt `done`. Giữa hai bước tiền nằm ở `refund_payable`: không còn là cọc của khách, chưa rời `cash` |
+| BR-104.6 | **Thu xong hóa đơn** (`invoice_paid`, khóa `invoice_paid\|{invoice_id}`), trong transaction của BR-103.30: nợ `cash` bằng tổng các khoản tiền mặt, thẻ và chuyển khoản; nợ `customer_wallet_real` và `customer_wallet_bonus` bằng phần ví thật và tặng của khoản `wallet` (BR-105.9); nợ `customer_deposit` bằng `deposit_vnd` của hóa đơn (cọc đã trừ vào hóa đơn); có `revenue` bằng tổng sau giảm (`total_vnd`). Hàm dựng đòi `cash + ví thật + ví tặng + cọc = tổng sau giảm`, không thì lỗi lập trình (không ghi). Dòng bằng 0 bỏ đi; hóa đơn không có dòng nào khác 0 (tổng 0 và không cọc) thì không có giao dịch. Phần ví tính bằng khoản `wallet` lúc ghi, kể cả khi lần thu chờ chuyển khoản (BR-105.10) |
+| BR-104.7 | **Cọc thừa** (`deposit_excess`, khóa `deposit_excess\|{invoice_id}`), cùng transaction với BR-104.6 khi `invoices.deposit_excess_vnd` lớn hơn 0 (BR-105.13): nợ `customer_deposit`, có `customer_wallet_real`, bằng phần thừa. Sau BR-104.6 và BR-104.7, `customer_deposit` của lịch đó đã trả hết số cọc đã nhận |
+| BR-104.8 | **Cọc bị giữ** (`deposit_forfeited`, khóa `deposit_forfeited\|{payment_id}`): nợ `customer_deposit`, có `deposit_forfeited`. Hai đường: (a) lịch thành `no_show` bằng tay (BR-100.49) hay bằng job (BR-101.49): toàn bộ cọc đã trả (BR-102.35); (b) khách tự hủy (BR-102.34): phần cọc không hoàn, `cọc đã trả − khoản hoàn` (BR-102.33), khi lớn hơn 0, cùng transaction với `refund_approved` của lần hủy đó (nếu có). Cơ sở hủy hoàn 100% nên không có phần giữ. Lịch chưa trả cọc không có bút toán nào. Mỗi khoản cọc có tối đa một giao dịch giữ |
+| BR-104.9 | **Ví.** Nạp ví (`wallet_topup`): nợ `cash` bằng số nạp và nợ `promotion` bằng tiền tặng, có `customer_wallet_real` và `customer_wallet_bonus`; rút ví (`wallet_withdrawal`): nợ `customer_wallet_real`, có `cash`. Chi tiết, khóa và điều kiện ở BR-105.5 và BR-105.12 |
+
+Bảng tóm tắt (nợ dương, có âm; mỗi dòng có ví dụ số ở mục sau):
+
+| Nghiệp vụ | `kind` | Nợ (+) | Có (−) |
+|---|---|---|---|
+| Cọc về; tiền về cho lần thu hay lần nạp đã hủy | `payment_received` | `cash` | `customer_deposit` |
+| Khoản hoàn được tạo (`approved`) | `refund_approved` | `customer_deposit` | `refund_payable` |
+| Hoàn xong (`done`) | `refund_paid` | `refund_payable` | `cash` |
+| Thu xong hóa đơn | `invoice_paid` | `cash`, `customer_wallet_real`, `customer_wallet_bonus`, `customer_deposit` (cọc đã trừ) | `revenue` (tổng sau giảm) |
+| Cọc thừa của hóa đơn | `deposit_excess` | `customer_deposit` | `customer_wallet_real` |
+| Cọc bị giữ (không đến, hủy muộn: phần không hoàn) | `deposit_forfeited` | `customer_deposit` | `deposit_forfeited` |
+| Nạp ví; tiền tặng kèm | `wallet_topup` | `cash`; `promotion` | `customer_wallet_real`; `customer_wallet_bonus` |
+| Rút ví | `wallet_withdrawal` | `customer_wallet_real` | `cash` |
+
+### Mọi đường đổi tiền, chống ghi hai lần (BR-104.10, BR-104.11)
+
+| Mã | Quy tắc |
+|---|---|
+| BR-104.10 | **Các đường ghi sổ**, và không đường nào khác: webhook cọc (`confirmed`, `confirmed_late`, `refunded`); webhook khoản hóa đơn (`collected` ghi BR-104.6, `refunded` ghi BR-104.4); thu hóa đơn không chuyển khoản và "Hoàn tất" khi còn phải thu 0; webhook lần nạp (`collected` ghi BR-105.5, `refunded` ghi BR-104.4); `RefundService.createAuto` (BR-104.5); `RefundPayService` khi đặt `done` (BR-104.5); `AppointmentChanges.cancel` (phần giữ, BR-104.8); đánh dấu "không đến" của lễ tân và của job (BR-104.8); nạp ví bằng tiền mặt và thẻ; rút ví. Không ghi sổ: khoản `pending`; hủy lần thu hay lần nạp (khoản `pending` thành `cancelled`); hết hạn giữ chỗ (khoản cọc giữ `pending`); `appointments.deposit_vnd` (số phải trả, chưa là tiền). Không có bút toán đảo nào ở bước này: không đường nào trong danh sách đảo lại một bút toán đã ghi |
+| BR-104.11 | **Chống ghi hai lần.** Mỗi giao dịch có `idempotency_key` suy từ loại nghiệp vụ và id nguồn, duy nhất theo cơ sở: `payment_received\|{payment_id}`, `refund_approved\|{refund_id}`, `refund_paid\|{refund_id}`, `invoice_paid\|{invoice_id}`, `deposit_excess\|{invoice_id}`, `deposit_forfeited\|{payment_id}`, `wallet_topup\|{topup_id}`, `wallet_withdrawal\|{withdrawal_id}`. `post` gặp khóa đã có thì không ghi gì và báo `written = false`; khóa đã có mà bút toán khác thì lỗi lập trình. Lớp thứ nhất là trạng thái nghiệp vụ (khoản đã `succeeded` thì `duplicate`, BR-102.25): khóa idempotency là lớp thứ hai |
+
+### Chỉ thêm, tổng bằng 0, cô lập (BR-104.12 đến BR-104.15)
+
+| Mã | Quy tắc |
+|---|---|
+| BR-104.12 | **Chỉ thêm** (quy tắc 6). `app_user` có `SELECT` và `INSERT` trên ba bảng, không có `UPDATE`, `DELETE`, `TRUNCATE`. Trigger chặn `UPDATE` với mọi role (SQLSTATE `LG001`) và `DELETE` trừ khi `current_user = 'datn_owner'` (dọn dữ liệu mẫu, xóa cơ sở). Cột `reverses_entry_id` trỏ bút toán bị đảo: bút toán đảo có số tiền đối của bút toán gốc, mỗi bút toán bị đảo tối đa một lần (chỉ mục duy nhất) và cùng cơ sở. Điều chỉnh luôn bằng bút toán đảo, không sửa |
+| BR-104.13 | **Kiểm lúc commit** bằng constraint trigger hoãn: tổng `amount_vnd` của mỗi giao dịch bằng 0 (`LG002`); mỗi giao dịch có ít nhất hai bút toán (`LG003`); tổng bút toán của một tài khoản ví không dương, tức số dư không âm (`LG004`). Cả ba tính trên các dòng đã commit cộng dòng của chính transaction. `check (amount_vnd <> 0)` chặn bút toán 0 |
+| BR-104.14 | **Số nguyên.** `amount_vnd` là `bigint` đồng (quy tắc 1). Hàm dựng bỏ bút toán bằng 0 trước khi ghi; giao dịch không còn bút toán nào thì không ghi và không dùng khóa idempotency |
+| BR-104.15 | **Cô lập.** Ba bảng có `tenant_id`, RLS ENABLE và FORCE, khóa ngoại kèm `tenant_id` (tài khoản, giao dịch, bút toán, khách, nhân viên); `isolation-world.ts` có dòng của hai cơ sở; `ledger_accounts` có chỉ mục duy nhất `(tenant_id, kind, customer_id, staff_resource_id, customer_package_id)` coi `NULL` là bằng nhau |
+
+### Khóa, đọc, dữ liệu có trước, E4 (BR-104.16 đến BR-104.19)
+
+| Mã | Quy tắc |
+|---|---|
+| BR-104.16 | **Khóa.** Tài khoản hệ thống không bị khóa: ghi sổ chỉ thêm dòng, nên hai transaction ghi cùng lúc không chờ nhau. Chỉ dòng tài khoản ví bị khóa (`FOR UPDATE`), sau lịch, hóa đơn, lần thu và khoản (BR-105.14) |
+| BR-104.17 | **Đọc.** Bước này không có endpoint đọc sổ chung. Số dư và sổ của một khách đọc qua [API Ví](../api/wallet.md) (#3, #4); báo cáo (BR-45, BR-46) đọc sổ ở bước Báo cáo |
+| BR-104.18 | **Dữ liệu có trước.** Migration tạo ba bảng dừng (có test) khi còn dòng `payments` `succeeded`, `refunds` hay `invoices` `paid` mà chưa có bút toán, vì sổ không dựng lại được từ chúng một cách an toàn. Dữ liệu dev dựng lại bằng `db:seed -- --reset`; dữ liệu mẫu ở `seed.ts` và test đi qua đúng các đường của BR-104.10 |
+| BR-104.19 | **E4.** Test thuộc tính chạy 5.000 thao tác ngẫu nhiên trên PostgreSQL thật (bản 300 thao tác ở `pnpm test:integration`, bản đủ bằng `pnpm --filter @datn/api e4`, kết quả ở `experiments/e4/result.json`). Thao tác: cọc về đúng hạn, muộn và hết chỗ; khách hủy và cơ sở hủy; không đến; hoàn xong; thu hóa đơn (tiền mặt, thẻ, ví, kết hợp, chuyển khoản, đổi phương thức, tiền về muộn); cọc thừa; nạp ví (ba phương thức, hủy, tiền về muộn); rút ví. Sau **mỗi** thao tác phải đúng chín điều ở bảng dưới; số lần sai bằng 0 |
+
+Chín điều của E4 (`σ(x)` là tổng bút toán của tài khoản `x`):
+
+| # | Bất biến |
+|---|---|
+| 1 | Tổng mọi bút toán của cơ sở bằng 0, và tổng của từng giao dịch bằng 0 |
+| 2 | Không ví nào âm: `σ(customer_wallet_real) ≤ 0` và `σ(customer_wallet_bonus) ≤ 0` của mọi khách; số dư khả dụng (trừ phần đang giữ, BR-105.1) không âm |
+| 3 | `cash` = tổng khoản `succeeded` không phải `wallet` − tổng khoản hoàn `done` − tổng khoản rút ví |
+| 4 | `refund_payable` (số dư tự nhiên) = tổng khoản hoàn `approved` chưa `done` |
+| 5 | `customer_deposit` (số dư tự nhiên) = tổng, qua mọi khoản cọc `succeeded` và khoản của lần thu hay lần nạp đã hủy, của (số tiền − khoản hoàn − phần cọc bị giữ − cọc trừ vào hóa đơn `paid` − cọc thừa đã vào ví) |
+| 6 | `revenue` (số dư tự nhiên) = tổng `total_vnd` của hóa đơn `paid`; `deposit_forfeited` = tổng phần cọc giữ |
+| 7 | Ví thật của một khách = tổng nạp + tổng cọc thừa − phần thật đã trả bằng ví − tổng rút; ví tặng = tổng tiền tặng − phần tặng đã trả |
+| 8 | `promotion` = tổng tiền tặng của lần nạp `succeeded` |
+| 9 | Mỗi hóa đơn `paid` có đúng một `invoice_paid` (trừ hóa đơn tổng 0 không cọc), mỗi khoản cọc hay khoản của lần thu hay lần nạp đã hủy `succeeded` đúng một `payment_received`, mỗi lần nạp `succeeded` đúng một `wallet_topup`, mỗi khoản hoàn `approved` đúng một `refund_approved`, mỗi khoản hoàn `done` đúng một `refund_paid` |
+
+## Ví dụ chạy tay
+
+Chị Lê Thu Hà ở `toc-may`. Bốn giao dịch theo thứ tự, ghi tổng bút toán của từng tài khoản (nợ +, có −) và số dư tự nhiên sau mỗi giao dịch. Cột "Ví thật" và "Ví tặng" là số dư ví (số đối của tổng).
+
+| # | Ngày | Nghiệp vụ | Bút toán | Số dư tự nhiên sau |
+|---|---|---|---|---|
+| T1 | 01/10 | Nạp ví 1.000.000 ₫ tiền mặt, tặng 10% (BR-105.3) | `cash` +1.000.000; `promotion` +100.000; `customer_wallet_real` −1.000.000; `customer_wallet_bonus` −100.000 | `cash` 1.000.000; `promotion` 100.000; ví thật 1.000.000; ví tặng 100.000 |
+| T2 | 12/10 | HĐ-0121 tạm tính 850.000 ₫, không cọc, trả hết bằng ví (phần thật) | `customer_wallet_real` +850.000; `revenue` −850.000 | ví thật 150.000; `revenue` 850.000 |
+| T3 | 05/11 | Cọc 100.000 ₫ của lịch 07/11 về | `cash` +100.000; `customer_deposit` −100.000 | `cash` 1.100.000; `customer_deposit` 100.000 |
+| T4 | 07/11 | HĐ-0187 tạm tính 620.000 ₫, cọc 100.000 ₫, còn phải thu 520.000 ₫: ví 200.000 ₫ (150.000 ₫ thật, 50.000 ₫ tặng) và tiền mặt 320.000 ₫ | `cash` +320.000; `customer_wallet_real` +150.000; `customer_wallet_bonus` +50.000; `customer_deposit` +100.000; `revenue` −620.000 | `cash` 1.420.000; ví thật 0; ví tặng 50.000; `customer_deposit` 0; `revenue` 1.470.000 |
+
+Tổng theo tài khoản sau T4: `cash` +1.420.000, `promotion` +100.000, ví thật −1.000.000 + 850.000 + 150.000 = 0, ví tặng −100.000 + 50.000 = −50.000, `customer_deposit` −100.000 + 100.000 = 0, `revenue` −850.000 − 620.000 = −1.470.000; cộng lại 1.420.000 + 100.000 + 0 − 50.000 + 0 − 1.470.000 = 0. `cash` bằng tiền nạp 1.000.000 + cọc 100.000 + tiền mặt 320.000 (bất biến 3).
+
+Cọc 100.000 ₫ của một lịch khác, khách hủy khi còn 10 giờ (hoàn 50%):
+
+| # | Nghiệp vụ | Bút toán | Số dư tự nhiên sau |
+|---|---|---|---|
+| C1 | Cọc về | `cash` +100.000; `customer_deposit` −100.000 | `cash` 100.000; `customer_deposit` 100.000 |
+| C2 | Hủy: hoàn 50.000 ₫ `approved`, phần giữ 50.000 ₫ | `customer_deposit` +50.000, `refund_payable` −50.000; `customer_deposit` +50.000, `deposit_forfeited` −50.000 | `customer_deposit` 0; `refund_payable` 50.000; `deposit_forfeited` 50.000 |
+| C3 | Hoàn xong | `refund_payable` +50.000; `cash` −50.000 | `refund_payable` 0; `cash` 50.000 |
+
+Cọc thừa: lịch có cọc 100.000 ₫, tạm tính 500.000 ₫, giảm giá số tiền 450.000 ₫, tổng sau giảm 50.000 ₫, khách có hồ sơ, cơ sở có ví. Cọc trừ vào hóa đơn 50.000 ₫, thừa 50.000 ₫, còn phải thu 0:
+
+| # | Nghiệp vụ | Bút toán | Số dư tự nhiên sau |
+|---|---|---|---|
+| E1 | Cọc về | `cash` +100.000; `customer_deposit` −100.000 | `cash` 100.000; `customer_deposit` 100.000 |
+| E2 | "Hoàn tất": thu xong | `customer_deposit` +50.000; `revenue` −50.000 | `customer_deposit` 50.000; `revenue` 50.000 |
+| E3 | Cọc thừa vào ví | `customer_deposit` +50.000; `customer_wallet_real` −50.000 | `customer_deposit` 0; ví thật 50.000 |
+
+## Luồng
+
+```mermaid
+sequenceDiagram
+  participant S as Service nghiệp vụ
+  participant D as Domain (hàm thuần)
+  participant L as LedgerService.post
+  participant DB as PostgreSQL
+  S->>DB: BEGIN, khóa lịch, hóa đơn, lần thu, khoản, (dòng ví)
+  S->>DB: đổi payments, refunds, hóa đơn
+  S->>D: dựng bút toán (tổng bằng 0)
+  D-->>S: danh sách bút toán
+  S->>L: post(tx, kind, ref, khóa, bút toán)
+  L->>DB: tìm hay tạo tài khoản, INSERT giao dịch (ON CONFLICT DO NOTHING), INSERT bút toán
+  S->>DB: nhật ký, sự kiện outbox, COMMIT (kiểm tổng 0, số dư ví không âm)
+```
+
+## Tiêu chí chấp nhận
+
+Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy tắc (`it('BR-104.6: ...')`). Cột "Bước" là bước làm ra dòng đó ([kế hoạch](../../../sessions/plans/ledger-wallet.md)). Số thứ tự tiếp từ AC-823. Đồng hồ giả dùng `Clock`.
+
+**Dữ liệu:** `toc-may` và `la-sen` như ở [Nhân sự](./staff.md#tiêu-chí-chấp-nhận); `Clock` là Thứ Bảy 07/11/2026 10:45 giờ Việt Nam; chi nhánh Quận 3. Chị Lê Thu Hà là khách có hồ sơ; lịch mẫu của chị như ở [Hóa đơn và thu tiền](./invoices.md#tiêu-chí-chấp-nhận): Nhuộm tóc (Tóc ngắn 500.000 ₫) với Mai, cọc đã trả 100.000 ₫ khi nói có cọc. Số dư tài khoản nói ở dạng tự nhiên (BR-104.1) trừ khi ghi "tổng".
+
+### Bảng, hàm thuần, ràng buộc (L1a)
+
+| # | Cho | Khi | Thì | Quy tắc | Bước |
+|---|---|---|---|---|---|
+| AC-823 | Ba bảng; hai cơ sở; `app_user` và `datn_owner` | Kiểm cột, ràng buộc, quyền; chèn thẳng: bút toán 0; giao dịch một bút toán; giao dịch tổng 100; ví thành dương (tổng bút toán ví lớn hơn 0); `UPDATE` và `DELETE` bằng `app_user`; `UPDATE` và `DELETE` bằng `datn_owner`; hai khóa idempotency giống nhau; tài khoản `kind` ngoài danh sách; tài khoản ví không có `customer_id`; tài khoản trùng `(kind, khách)`; hai yêu cầu cùng lúc tạo tài khoản ví của một khách; bút toán trỏ giao dịch của cơ sở khác | `check` chặn bút toán 0; lúc commit: một bút toán `LG003`, tổng lệch `LG002`, ví dương `LG004`; `app_user` chỉ có `SELECT`, `INSERT` (mọi lệnh kia `42501`); `UPDATE` bằng mọi role `LG001`; `DELETE` bằng `datn_owner` được, bằng `app_user` `42501`; `kind` lạ và ví thiếu `customer_id` bị `check` chặn; khóa trùng và tài khoản trùng bị chỉ mục duy nhất chặn (kể cả `customer_id` rỗng ở tài khoản hệ thống), hai yêu cầu song song ra đúng một dòng tài khoản; khóa ngoại kèm `tenant_id` và RLS chặn dòng của cơ sở khác (`42501`); RLS ENABLE và FORCE | BR-104.3, BR-104.12, BR-104.13, BR-104.14, BR-104.15 | L1a |
+| AC-824 | Hàm thuần dựng bút toán và `naturalBalance` ở `packages/shared`; mỗi dòng ở "Bảng tóm tắt" | Gọi với ví dụ của mục "Ví dụ chạy tay"; đầu vào bằng 0; đầu vào không cân; test thuộc tính (fast-check): cọc, tiền mặt, ví thật, ví tặng, tổng sau giảm bất kỳ cân nhau | Đúng từng số của T1 đến T4, C1 đến C3, E1 đến E3; dòng bằng 0 bị bỏ; giao dịch rỗng trả danh sách rỗng; đầu vào không cân (`cash + ví + cọc` khác tổng) ném lỗi, không bao giờ ra giao dịch lệch; với mọi đầu vào hợp lệ tổng bút toán bằng 0, không bút toán 0, mọi số nguyên; `naturalBalance` đúng dấu cho từng `kind`; hàm không đọc `Clock`, không import Nest hay Drizzle | BR-104.1, BR-104.6, BR-104.9, BR-104.14 | L1a |
+
+### Bút toán theo nghiệp vụ (L1b đến L3b)
+
+| # | Cho | Khi | Thì | Quy tắc | Bước |
+|---|---|---|---|---|---|
+| AC-825 | Lịch `awaiting_deposit` cọc 100.000 ₫, khoản `pending`, `Clock` 08:05 còn hạn | `POST` webhook đúng | 200 `confirmed`; một giao dịch `payment_received` với `ref_id` là khoản, khóa `payment_received\|{id}`, hai bút toán `cash` +100.000 và `customer_deposit` −100.000, tạo cùng `tx` với việc khoản `succeeded` (đọc trong cùng transaction trước commit thấy cả hai); `cash` 100.000, `customer_deposit` 100.000; không bút toán nào do handler outbox ghi | BR-104.2, BR-104.4 | L1b |
+| AC-826 | Cọc về muộn: lịch `expired` còn giờ trống; lịch `expired` hết chỗ; lịch đã tự hủy; khoản hoàn `approved` rồi `done` qua `refund-pay` | Webhook; chạy job `refund-pay` | Còn giờ trống (`confirmed_late`): một `payment_received`, không bút toán hoàn. Hết chỗ và lịch đã hủy (`refunded`): `payment_received`, rồi `refund_approved` (`customer_deposit` +100.000, `refund_payable` −100.000) cùng transaction với webhook, rồi `refund_paid` (`refund_payable` +100.000, `cash` −100.000) khi job đặt `done`; sau cùng `cash` 0, `customer_deposit` 0, `refund_payable` 0; trong lúc `approved` `refund_payable` là 100.000; gọi lại job không thêm giao dịch | BR-104.4, BR-104.5 | L1b |
+| AC-827 | Bốn lịch có cọc 100.000 ₫ đã trả: khách hủy còn 30 giờ, khách hủy còn 10 giờ, khách hủy còn 2 giờ, lễ tân hủy; một lịch `awaiting_deposit` chưa trả bị hủy; khách có phần hoàn lẻ (cọc 100.000 ₫, mức 33%) | Hủy từng lịch; chạy `refund-pay` | Còn 30 giờ: `refund_approved` 100.000, không phần giữ. Còn 10 giờ: `refund_approved` 50.000 và `deposit_forfeited` 50.000. Còn 2 giờ (0%): không `refund_approved`, `deposit_forfeited` 100.000. Lễ tân hủy: hoàn 100.000, không phần giữ. Lịch chưa trả: không giao dịch nào. 33%: hoàn 33.000, giữ 67.000. Sau `refund-pay`: `cash` còn đúng số cọc bị giữ; `customer_deposit` của mỗi lịch về 0; hai giao dịch của một lần hủy cùng `tx` với việc đặt `cancelled` | BR-104.5, BR-104.8 | L1b |
+| AC-828 | Lịch `confirmed` cọc đã trả 100.000 ₫ quá M phút; lịch khác lễ tân bấm "Không đến"; lịch không cọc; lịch `awaiting_deposit` | Job `no-show-sweep` chạy; lễ tân bấm "Không đến"; chạy job lần hai | Mỗi lịch có cọc một giao dịch `deposit_forfeited` (`customer_deposit` +100.000, `deposit_forfeited` −100.000, khóa theo `payment_id`) cùng `tx` với việc đặt `no_show`; `customer_deposit` về 0, `cash` giữ 100.000; lịch không cọc không giao dịch; job chạy hai bản cùng lúc: một giao dịch; không có bút toán đảo (lịch `no_show` không quay lại) | BR-104.8, BR-104.10 | L1b |
+| AC-829 | HĐ-0187 tạm tính 620.000 ₫, cọc 100.000 ₫; hóa đơn không cọc 500.000 ₫ giảm 10%; hóa đơn khách lẻ 300.000 ₫; hóa đơn tổng sau giảm 0 ₫ và không cọc | Thu: tiền mặt 320.000 ₫ và thẻ 200.000 ₫ (khách đưa 500.000 ₫); tiền mặt 450.000 ₫; thẻ 300.000 ₫; "Hoàn tất" | `invoice_paid` với `cash` +520.000, `customer_deposit` +100.000, `revenue` −620.000 (tiền khách đưa và tiền thối không vào sổ); hóa đơn giảm 10%: `cash` +450.000, `revenue` −450.000; khách lẻ: `cash` +300.000, `revenue` −300.000; tổng 0 và không cọc: không giao dịch; mỗi giao dịch cùng `tx` với việc hóa đơn `paid`; `revenue` bằng tổng `total_vnd` của hóa đơn `paid` | BR-104.6, BR-104.14 | L1c |
+| AC-830 | Lần thu `pending` của hóa đơn có cọc 100.000 ₫ và tạm tính 620.000 ₫ (AC-793): tiền mặt 100.000 ₫ và chuyển khoản 420.000 ₫ | Tạo lần thu; webhook; webhook lặp 10 lần tuần tự rồi 10 lần song song trên một hóa đơn mới | Lúc tạo: không giao dịch, `cash` không đổi; webhook: một `invoice_paid` với `cash` +520.000 (cả khoản tiền mặt), `customer_deposit` +100.000 và `revenue` −620.000, cùng `tx` với hóa đơn `paid`; mười lần lặp: đúng một giao dịch, chín `duplicate` không ghi gì, không 500, không khóa chết | BR-104.6, BR-104.11 | L1c |
+| AC-831 | Lần thu đã `cancelled` với khoản chuyển khoản 420.000 ₫ | Webhook; chạy `refund-pay` | `payment_received` (`cash` +420.000, `customer_deposit` −420.000), `refund_approved`, rồi `refund_paid`; hóa đơn, lần thu và khoản tiền mặt của nó không có bút toán; `cash` 0 sau cùng; hóa đơn vẫn `draft` | BR-104.4, BR-104.5 | L1c |
+| AC-832 | Lịch có cọc 100.000 ₫ đã trả, tạm tính 500.000 ₫, giảm giá số tiền 450.000 ₫ (tổng sau giảm 50.000 ₫); khách có hồ sơ; cơ sở có ví | "Hoàn tất" | `invoice_paid`: `customer_deposit` +50.000, `revenue` −50.000; `deposit_excess`: `customer_deposit` +50.000, `customer_wallet_real` −50.000; hai giao dịch cùng `tx`; `customer_deposit` của lịch về 0, ví thật 50.000 | BR-104.7 | L3b |
+| AC-833 | Mã nguồn `apps/api/src`; test quét mã | Tìm mọi chỗ đặt `payments.status` thành `succeeded`, tạo hay đặt `done` cho `refunds`, đặt `invoices.status` thành `paid`, đặt `appointments.status` thành `no_show`, đặt `cancelled` kèm hoàn cọc, nạp và rút ví | Mỗi chỗ nằm trong hàm gọi `LedgerService.post` (hay hàm dựng của nó) bằng cùng `tx`; không file nào ngoài `ledger/` `INSERT` vào `ledger_*`; handler `payment.succeeded`, `refund.done`, `invoice.paid` không import `LedgerService`; thêm một đường đổi tiền không ghi sổ làm test đỏ | BR-104.2, BR-104.10 | L1d, L3b |
+| AC-834 | Một giao dịch đã ghi | Gọi lại `post` cùng khóa và cùng bút toán; cùng khóa khác bút toán; 10 lời gọi song song cùng khóa | Lần hai: `written = false`, số dòng `ledger_*` không đổi; khác bút toán: lỗi, không ghi; song song: một giao dịch, các lời gọi còn lại `written = false`, không vi phạm ràng buộc lọt ra ngoài; webhook cọc lặp 10 lần (E3, AC-736 đến AC-748) vẫn một giao dịch | BR-104.11 | L1a |
+| AC-835 | Một bút toán của cơ sở A; một bút toán của cơ sở B | Chèn bút toán đảo (số tiền đối, `reverses_entry_id`) trong giao dịch cân; đảo lần hai; đảo bút toán của B từ A; đảo với số tiền khác | Lần đầu được, giao dịch cân; lần hai bị chỉ mục duy nhất chặn; cơ sở khác bị khóa ngoại và RLS chặn; số tiền không đối bị chặn; mọi cách sửa hay xóa bút toán gốc vẫn bị `LG001` | BR-104.12 | L1a |
+| AC-836 | PostgreSQL thật, `Clock` giả, hạt giống ghi lại; 5.000 thao tác ngẫu nhiên ở BR-104.19 trên nhiều khách và lịch | Chạy `pnpm --filter @datn/api e4` (bản 300 thao tác ở integration) | Sau **mỗi** thao tác đúng chín điều của E4; số lần sai bằng 0; thao tác không hợp lệ (ví thiếu tiền, lần thu đã khóa) bị từ chối và không đổi gì; `result.json` ghi hạt giống, số thao tác từng loại và số lần kiểm | BR-104.19 | L1d, L3b |
+| AC-837 | Bảng `ledger_transactions` có trigger tạm báo lỗi mọi `INSERT` (xóa sau test) | Webhook cọc; `RefundService.createAuto`; `refund-pay`; thu hóa đơn; hủy lịch có cọc; không đến; nạp ví | Mỗi thao tác 500 `INTERNAL_ERROR` hay job lỗi; dữ liệu nghiệp vụ y nguyên (khoản còn `pending`, khoản hoàn không có, hóa đơn còn `draft`, lịch còn trạng thái cũ, không nhật ký, không sự kiện outbox); không giao dịch nào | BR-104.2 | L1d, L3a |
+| AC-838 | Hai cơ sở có tài khoản, giao dịch, bút toán; mọi nhãn của B mang `MARK_B` | Bộ ca cô lập (AC-400 đến AC-409); sổ ví của khách A bằng phiên chủ A; id khách B bằng phiên A | `ledger_accounts`, `ledger_transactions`, `ledger_entries` có `ENABLE` và `FORCE` và policy đúng BR-68.6; thân của A không có `MARK_B`; khách B ở A: 404; `isolation-world.ts` có dòng của cả hai cơ sở | BR-104.15 | L1a |
+| AC-839 | CSDL có khoản `payments` `succeeded` không có bút toán; CSDL rỗng | Chạy migration của sổ cái | Có dữ liệu: migration dừng với thông báo nêu số khoản, không tạo bảng; CSDL rỗng (và CSDL sau `db:seed -- --reset`): chạy qua | BR-104.18 | L1a |
+| AC-840 | Chuỗi T1 đến T4 của "Ví dụ chạy tay", dựng bằng đường thật (nạp ví, thu hóa đơn bằng ví, webhook cọc); chuỗi C1 đến C3; chuỗi E1 đến E3 | Đọc tổng bút toán và số dư tự nhiên từng tài khoản sau mỗi bước | Đúng từng số ở bảng: sau T4 `cash` 1.420.000, ví thật 0, ví tặng 50.000, `customer_deposit` 0, `revenue` 1.470.000, tổng mọi bút toán 0; sau C3 `cash` 50.000 và `deposit_forfeited` 50.000; sau E3 ví thật 50.000 | BR-104.1 | L3b |
+| AC-841 | 20 hóa đơn của 20 khách khác nhau, thu tiền mặt cùng lúc bằng 20 kết nối | Thu song song | Mỗi hóa đơn một `invoice_paid`; không có câu `FOR UPDATE` nào trên dòng `cash` hay `revenue` (kiểm bằng `pg_locks` hay `pg_stat_activity` lúc chạy: không giao dịch nào chờ khóa tài khoản hệ thống); `cash` bằng tổng các khoản; không 500, không `40P01` | BR-104.16 | L1c |
+| AC-842 | Mọi route của API | Duyệt `ROUTES` và OpenAPI | Không route nào đọc sổ chung (`/ledger`, `/accounts`); sổ ví chỉ ở #3 và #4 của API Ví; thêm route đọc sổ làm test báo | BR-104.17 | L2a |
+
+## Liên quan
+
+- Ví: [Ví của khách](./wallet.md); API: [Ví](../api/wallet.md)
+- Bảng: `ledger_accounts`, `ledger_transactions`, `ledger_entries` ở [ERD mục 8.2](../architecture/erd.md#82-sổ-cái)
+- Nguồn tiền: [Đặt cọc và hoàn cọc](./deposit.md), [Hóa đơn và thu tiền](./invoices.md), [Khách tự đổi, hủy và không đến](./customer-changes.md), [Lịch lễ tân](./front-desk.md)
+- Quy tắc gốc: BR-20, BR-21, BR-22, BR-23, BR-24, BR-25, BR-45, BR-46, BR-63 trong [Quy tắc nghiệp vụ](./business-rules.md); quyết định: [T-25](../decisions/t25-ledger-in-transaction.md), [T-04](../decisions/t04-backend-nestjs.md), [T-09](../decisions/t09-queue-outbox-realtime.md)
