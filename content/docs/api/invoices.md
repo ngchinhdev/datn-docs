@@ -362,11 +362,15 @@ Trả về 200:
 
 ## 10. Hủy lần thu (đổi phương thức)
 
+Tham chiếu: [Hủy lần thu](./reference/invoices/collectionCancelCancel.mdx)
+
 `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/cancel`
 
 Thân `{ "version": 3 }`. Lần thu phải `pending`, không thì 409 `COLLECTION_NOT_PENDING` kèm `collectionStatus` (BR-103.26). Lần thu và mọi khoản thành `cancelled`, `cancelled_at`, `cancelled_by`, hóa đơn trở lại `draft` sửa được, `version` + 1. Trả về 200 `{ "invoice": { … } }`.
 
 ## 11. Giả lập chuyển khoản
+
+Tham chiếu: [Giả lập chuyển khoản](./reference/invoices/collectionSimulateSimulate.mdx)
 
 `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/simulate`
 
@@ -378,7 +382,7 @@ Thân `{ "version": 3 }`. Lần thu phải `pending`, không thì 409 `COLLECTIO
 
 1. `PAYMENT_SIMULATOR` tắt: **404** `NOT_FOUND`, thân như route không tồn tại. Route không có trong OpenAPI khi tắt.
 2. `repeat` ngoài 1 đến 10: 400 `OUT_OF_RANGE` ở `repeat`.
-3. Khoản chuyển khoản của lần thu đã `succeeded`: **409** `PAYMENT_ALREADY_PAID`. Lần thu `pending` hay `cancelled` đều giả lập được: `cancelled` là cách thử tiền về cho lần thu đã hủy (BR-103.28).
+3. Lần thu đã `succeeded` (kể cả lần thu chỉ có tiền mặt hay thẻ): **409** `PAYMENT_ALREADY_PAID`. Lần thu chưa `succeeded` mà không có khoản chuyển khoản: 404 `NOT_FOUND`. Lần thu `pending` hay `cancelled` có khoản chuyển khoản đều giả lập được: `cancelled` là cách thử tiền về cho lần thu đã hủy (BR-103.28).
 4. `MockPaymentProvider` đưa `repeat` việc `payment-webhook` vào hàng đợi BullMQ; mỗi việc dựng thân `{ eventId, providerRef, amountVnd }` của khoản chuyển khoản, ký HMAC-SHA256 và gửi tới `/v1/payments/webhooks/mock` của chính API ([Thanh toán cọc #2](./payments.md#2-giả-lập-chuyển-khoản)).
 
 Trả về 202 `{ "queued": 10 }`. Việc đưa vào hàng đợi không đổi hóa đơn; kết quả thấy ở #3.
