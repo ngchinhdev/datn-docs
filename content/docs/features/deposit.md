@@ -12,7 +12,7 @@ description: Cọc theo dịch vụ, bắt buộc cọc sau K lần không đế
 | Trạng thái `awaiting_deposit`, bảng `payments` và `refunds`, `PaymentProvider`, `MockPaymentProvider` ([T-10](../decisions/t10-payment-provider.md)) | Provider thật: mục "Để sau" |
 | Webhook idempotent có chữ ký HMAC (BT3, E3), tiền về sau khi hết giữ chỗ (BR-29) | Thu tiền hóa đơn, nhiều phương thức: [Hóa đơn và thu tiền](./invoices.md) (MH-29); webhook và mã chuyển khoản dùng chung (BR-103.29) |
 | Hoàn cọc tự động theo `refund_rules` đã chốt trên lịch (BR-23, BR-24) | Hoàn tiền thủ công có lý do và quản lý duyệt (BR-28, MH-34) |
-| Sự kiện outbox `payment.succeeded`, `refund.done` cho bước Sổ cái | Ghi bút toán, số dư, đối soát: Sổ cái (BT4), giai đoạn 4 |
+| Sự kiện outbox `payment.succeeded`, `refund.done`; bút toán cọc về, hoàn, hoàn xong, cọc bị giữ ghi cùng transaction (BR-102.42) | Quy tắc bút toán, số dư, E4: [Sổ cái](./ledger.md) |
 | MH-15 trả cọc; cọc ở MH-12, MH-45, MH-49, MH-18 | Hiển thị cọc đã trả ở lịch lễ tân (MH-28) và hộp hủy do nghỉ phép (MH-40): cùng tính năng, bước web cuối của [kế hoạch](../../../sessions/plans/deposit.md) |
 
 ## Để sau
@@ -22,8 +22,6 @@ description: Cọc theo dịch vụ, bắt buộc cọc sau K lần không đế
 | Provider thật (payOS, VietQR có callback) | Không có sandbox ([D-09](../decisions/d09-mock-payment-provider.md)); interface đã sẵn | Tùy chọn sau M5 |
 | Khách chuyển sai số tiền (thiếu, thừa) | Webhook báo `amountVnd` khác cọc: bước này chỉ từ chối bằng 409 `PAYMENT_AMOUNT_MISMATCH` và không ghi gì | Đối soát, giai đoạn 4 |
 | Cọc cho lịch lễ tân tạo ở quầy; lễ tân thu cọc tại quầy | Lịch ở quầy không giữ chỗ, xác nhận ngay (BR-100.22) | Thu tiền (MH-29) |
-| Cọc thừa vào ví (BR-22) | Cần ví; trừ cọc đã trả vào hóa đơn làm ở [Hóa đơn và thu tiền](./invoices.md) (BR-103.14) | Gói và ví (MH-30), giai đoạn 4 |
-| Ghi sổ cái từ `payment.succeeded` và `refund.done` | Cần sổ cái kép | Sổ cái (BT4) |
 | Hoàn thủ công có lý do, quản lý duyệt, hoàn khi provider lỗi hết lần thử (BR-28) | `refunds` ở `approved` chờ xử lý tay | Hoàn tiền (MH-34) |
 | Nút "Trả cọc" ở MH-17 và MH-18 cho lịch chờ cọc | Lịch chờ cọc chỉ sống tối đa 10 phút; MH-15 mở lại được bằng đúng link | Khi giữ chỗ trả cọc dài hơn |
 | Thư nhắc trả cọc sắp hết giữ chỗ | Cần job nhắc theo lịch | Thông báo, giai đoạn 5 |
@@ -131,7 +129,7 @@ description: Cọc theo dịch vụ, bắt buộc cọc sau K lần không đế
 
 | Mã | Quy tắc |
 |---|---|
-| BR-102.42 | `payments` và `refunds` là nguồn dữ liệu. Bước này không ghi `ledger_*`; sự kiện outbox `payment.succeeded` (`paymentId`, `appointmentId`, `amountVnd`, `paidAt`) ghi cùng transaction với `succeeded`, và `refund.done` (`refundId`, `paymentId`, `amountVnd`) khi hoàn xong, để bước Sổ cái (BT4) ghi bút toán từ đó |
+| BR-102.42 | `payments` và `refunds` là nguồn dữ liệu; mọi thay đổi của chúng ghi bút toán cùng transaction qua `LedgerService.post`, không từ handler outbox ([T-25](../decisions/t25-ledger-in-transaction.md)): cọc về `payment_received` (BR-104.4), khoản hoàn `approved` `refund_approved` và `done` `refund_paid` (BR-104.5), phần cọc bị giữ khi khách hủy muộn hay không đến `deposit_forfeited` (BR-104.8). Cọc thừa của hóa đơn vào ví ở [Hóa đơn và thu tiền](./invoices.md) (BR-105.13). Sự kiện outbox `payment.succeeded` (`paymentId`, `appointmentId`, `amountVnd`, `paidAt`) ghi cùng transaction với `succeeded`, và `refund.done` (`refundId`, `paymentId`, `amountVnd`) khi hoàn xong, cho hoa hồng và thư; sổ cái không đọc chúng |
 | BR-102.43 | Nhật ký `deposit.refunded` (BR-63) ghi một dòng cho mỗi khoản `refunds` được tạo, cùng transaction: đối tượng là lịch hẹn; `data` có `amountVnd`, `percent`, `trigger`. Người thao tác là nhân sự khi họ hủy (lễ tân, người duyệt nghỉ phép), là "Hệ thống" khi khách tự hủy hay hoàn muộn. Mã này thay `deposit.required_enabled` và `deposit.auto_refunded` ở mục "Để sau" của [Nhật ký thao tác](./audit-log.md) |
 | BR-102.44 | Mọi đường ghi mới (xác nhận có cọc, webhook đúng hạn và muộn) gọi `recordAppointmentChanged` trong transaction và nudge sau commit (BR-100.60): đúng một `appointment.changed` mỗi lần đổi trạng thái; webhook trùng và hoàn muộn khi lịch không đổi thì không có sự kiện |
 | BR-102.45 | **Cô lập:** #1 và `simulate` là route khách có `slug`, nằm trong bảng ca cô lập (BR-68.11); webhook không có `slug`, nằm trong danh sách miễn kèm lý do và có ca riêng: mã của cơ sở khác chỉ tra được qua `withPaymentRef` và chữ ký. `payments` và `refunds` có RLS ENABLE và FORCE, `isolation-world.ts` có dòng của hai cơ sở (BR-68) |
@@ -290,7 +288,7 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 | AC-756 | Lịch có cọc đã trả 100.000 ₫ ở 12/11 14:00, đổi sang 15/11 14:00; rồi hủy khi còn 10 giờ tới giờ mới | Đổi giờ (#7); hủy | Đổi giờ: `deposit_vnd`, `payments`, `refund_rules` không đổi; hủy tính theo `starts_at` mới (50%) | BR-102.41 | D9 |
 | AC-757 | Lịch có cọc đã trả; `GET` chi tiết (#5); lịch `awaiting_deposit` chưa trả; lịch không cọc | Đọc chi tiết, hủy | Có cọc đã trả: `depositVnd` 100.000, `depositPaidVnd` 100.000, `cancelPreview { depositPaidVnd, refundPercent, refundVnd }` theo `refund_rules` đã chốt; chưa trả: `depositPaidVnd = 0`, `cancelPreview = null`; sau hủy, `appointment.cancelled` có `depositPaidVnd`, `refundPercent`, `refundVnd`; lịch có cọc chưa trả không có dòng "đã cọc" ở danh sách (#4) | BR-102.35, BR-102.40 | D9 |
 | AC-758 | `payments` và `refunds` ở hai cơ sở; test quét mã | Chạy bộ ca cô lập (AC-417) và kiểm điều kiện (AC-427) | Webhook trong `EXEMPT` kèm lý do; #1 và simulate trong `ROUTES`; `payments`, `refunds` trong `isolation-world.ts` với `MARK_B`; ghi sai cơ sở bị `42501`; mã chuyển khoản của B dùng trong webhook chỉ tra được qua `withPaymentRef`; thêm route thanh toán mà không có ca thì AC-417 đỏ | BR-102.45 | D4, D7 |
-| AC-759 | Hai sự kiện outbox; test quét mã | Chạy webhook thành công và hoàn xong; đọc `ledger_*` | `payment.succeeded` và `refund.done` có đúng các trường của BR-102.42, ghi cùng transaction với `succeeded` hay chuyển `done`; không bảng `ledger_*` nào bị ghi; `deposit.refunded` có trong `AUDIT_ACTIONS` kèm nhãn và câu "Chi tiết"; hai mã cũ không còn ở mục "Để sau" của nhật ký | BR-102.42, BR-102.43 | D6, D8 |
+| AC-759 | Hai sự kiện outbox; test quét mã | Chạy webhook thành công và hoàn xong; đọc `ledger_*` | `payment.succeeded` và `refund.done` có đúng các trường của BR-102.42, ghi cùng transaction với `succeeded` hay chuyển `done`; bút toán `payment_received`, `refund_approved`, `refund_paid` ghi cùng transaction đó, không từ handler của hai sự kiện (AC-825, AC-826, AC-833); `deposit.refunded` có trong `AUDIT_ACTIONS` kèm nhãn và câu "Chi tiết"; hai mã cũ không còn ở mục "Để sau" của nhật ký | BR-102.42, BR-102.43 | D6, D8 |
 
 ### Màn hình (D9, D10, D11)
 
