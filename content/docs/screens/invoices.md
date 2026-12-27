@@ -27,12 +27,14 @@ Cả hai màn nằm trong khung quản trị (thanh bên, chọn cơ sở và ch
 | Ghi dòng, giảm giá, thu | Đổi tại chỗ | #5 đến #9; mỗi lần gửi `version`, `INVOICE_STALE` tải lại |
 | Nút "Giả lập: tiền về" | Luôn có | Chỉ khi `simulator = true` ở #3; gọi #11 |
 | Tiền về sau khi đã hủy lần thu | Không có | Khoản được ghi và hoàn đủ ở máy chủ (BR-103.28); màn không có gì để hiện, chỉ nhật ký của chủ cơ sở |
-| Ví, gói, hoàn tiền, bán gói và nạp ví (MH-30, MH-34) | Có | Chưa có; không có nút hay khối nào của chúng |
+| Ví (phương thức Ví, cọc thừa vào ví) | Có | Có, theo [Ví của khách](./wallet.md#mh-29-phương-thức-ví); gói Cơ bản thấy ổ khóa |
+| Gói, hoàn tiền, bán gói (MH-30, MH-34) | Có | Chưa có; không có nút hay khối nào của chúng |
 | Chờ tiền về | Trạng thái trong bộ nhớ | MH-29 hỏi #3 mỗi 3 giây, tạm dừng khi thẻ trình duyệt ẩn và hỏi ngay một lần khi hiện lại |
 | Nội dung chuyển khoản | Mã dạng `TF0188` suy từ số hóa đơn | `SP {mã 5 ký tự}` của `transfer.transferContent` |
 | Đường dẫn đầu trang, nút "In tạm tính", ô giảm giá áp dụng ngay khi gõ | Như bản vẽ (bảng "Bản vẽ và đặc tả") | Theo đặc tả |
 | Bộ lọc ngày ở MH-31 | Chip "Hôm nay" tắt mặc định, không có menu khoảng ngày | Menu khoảng ngày, mặc định "Hôm nay", hay "Mọi ngày" khi lọc "Chưa thu" hay "Chờ tiền về" mà chưa chọn ngày |
-| Trạng thái hoàn ở MH-31 (chờ duyệt hoàn, đã hoàn), nút "Bán gói, nạp ví", "Xuất CSV" | Có | Không có |
+| Trạng thái hoàn ở MH-31 (chờ duyệt hoàn, đã hoàn), nút "Bán gói", "Xuất CSV" | Có | Không có |
+| Nút "Nạp ví" ở đầu danh sách MH-31 | Nút "Bán gói, nạp ví" | Nút "Nạp ví" tới MH-30 ([Ví của khách](./wallet.md#mock-và-web)) |
 
 ## Bản vẽ và đặc tả
 
@@ -42,7 +44,8 @@ Chỗ nào khác nhau thì theo đặc tả:
 |---|---|---|---|
 | Đường dẫn đầu trang MH-29 | "Hôm nay / {khách}" | "Lịch / {khách}", "Lịch" về MH-24 | "Hôm nay" (MH-25) để sau |
 | Nút "In tạm tính" ở MH-29 | Có | Không có | Bản in chỉ ở chi tiết hóa đơn (BR-103.41) |
-| Dòng "Dùng buổi gói", khối "Ví của khách", phương thức "Ví" | Có | Không có | Gói và ví để sau |
+| Dòng "Dùng buổi gói" | Có | Không có | Gói để sau |
+| Dòng "Ví của khách", phương thức "Ví" | Số tiền ví cố định | Theo [Ví của khách](./wallet.md#bản-vẽ-và-đặc-tả) | Số tiền ví sửa được, BR-105.9 |
 | Hộp QR: dòng "Hết hạn sau 14:32" | Có | Không có | Mã không hết hạn (BR-103.25) |
 | Hộp QR: "Nội dung" | `HD0188` | `SP {mã 5 ký tự}` | Dùng chung mã chuyển khoản và webhook của đặt cọc (BR-103.29) |
 | Hộp QR: nói về tiền mặt đã nhận | Không có | Câu "Tiền mặt {tiền} đã nhận thì giữ lại, chưa ghi sổ cho tới khi chuyển khoản về." khi lần thu có khoản khác | BR-103.24 |
@@ -56,7 +59,6 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Dòng lịch sử "Hoa hồng của Mai ghi vào kỳ 11/2026" | Có | Không có | Hoa hồng để sau |
 | Nút "Xuất CSV" ở danh sách | Có | Không có | Để sau |
 | Chip ngày ở danh sách | Một chip "Hôm nay" | Chip mở menu khoảng ngày, mặc định "Hôm nay", hay "Mọi ngày" khi lọc "Chưa thu" hay "Chờ tiền về" mà chưa chọn ngày | BR-103.36 |
-| Chip "Phương thức" ở danh sách | Có "Ví" | Tiền mặt, thẻ, chuyển khoản | Ví để sau |
 | Trạng thái ở danh sách | Thêm các trạng thái hoàn | Chỉ "Chưa thu", "Chờ tiền về", "Đã thu" | BR-103.37 |
 
 ## MH-29 Thu tiền
@@ -70,9 +72,9 @@ Hai cột: bên trái các dòng và giảm giá, bên phải khối "Thanh toá
 | 3 | "Thêm dòng bán lẻ" | Nút phụ, mở biểu mẫu tại chỗ | Ô "Tên hàng" (1 đến 100 ký tự), "Số lượng" (1 đến 99), "Đơn giá" (1.000 đến 100.000.000 ₫), "Người bán" (mặc định người làm dịch vụ đầu tiên, có "Không ai"), nút "Thêm" và "Hủy"; lỗi dưới ô |
 | 4 | Dòng chú dưới bảng | Chữ nhỏ | "Giá dịch vụ giữ như lúc đặt." |
 | 5 | Khối "Giảm giá" | Biểu mẫu | "Kiểu" (Phần trăm, Số tiền), "Mức" (hậu tố % hay ₫), "Lý do" (tối đa 200 ký tự), nút "Áp dụng giảm giá"; khi có giảm giá còn nút "Gỡ giảm giá". Chú thích "Giảm giá cần quyền quản lý và lý do; ghi vào nhật ký. Tính trước khi trừ cọc." Lễ tân: ô khóa, chú thích "Cần quản lý: giảm giá do quản lý hoặc chủ cơ sở nhập." |
-| 6 | Khối "Thanh toán" | `dl` | "Tạm tính", "Giảm giá" (khi có), "Đã cọc" (−{tiền}, khi cọc đã trả lớn hơn 0), "Còn phải thu" (đậm) |
-| 7 | Dòng khoản | Biểu tượng, tên, ô số tiền, nút bỏ | Mỗi phương thức đã chọn một dòng: "Tiền mặt" (kèm ô "Khách đưa" và "Thối lại {tiền}" khi khách đưa không ít hơn khoản), "Thẻ" (chữ phụ "Chỉ ghi tay, không nối máy quẹt"), "Chuyển khoản" (chữ phụ "QR có xác nhận tự động"). Khoản cuối tự lấy phần còn lại; nhiều khoản thì mỗi khoản có ô số tiền, nút "Bỏ {phương thức}" |
-| 8 | Nút thêm phương thức | Nút nhỏ | "Tiền mặt", "Thẻ", "Chuyển khoản", chỉ phương thức chưa chọn |
+| 6 | Khối "Thanh toán" | `dl` | "Tạm tính", "Giảm giá" (khi có), "Đã cọc" (−{tiền trừ vào hóa đơn}, khi cọc đã trả lớn hơn 0), "Cọc thừa vào ví" (+{tiền}, khi có, [Ví của khách](./wallet.md#mh-29-phương-thức-ví)), "Còn phải thu" (đậm) |
+| 7 | Dòng khoản | Biểu tượng, tên, ô số tiền, nút bỏ | Mỗi phương thức đã chọn một dòng: "Tiền mặt" (kèm ô "Khách đưa" và "Thối lại {tiền}" khi khách đưa không ít hơn khoản), "Thẻ" (chữ phụ "Chỉ ghi tay, không nối máy quẹt"), "Chuyển khoản" (chữ phụ "QR có xác nhận tự động"), "Ví" ([Ví của khách](./wallet.md#mh-29-phương-thức-ví)). Khoản cuối tự lấy phần còn lại; nhiều khoản thì mỗi khoản có ô số tiền, nút "Bỏ {phương thức}" |
+| 8 | Nút thêm phương thức | Nút nhỏ | "Tiền mặt", "Thẻ", "Chuyển khoản", "Ví", chỉ phương thức chưa chọn |
 | 9 | Dòng trạng thái | `role="status"` | "Đủ {tiền} từ {n} phương thức." (xanh), "Còn thiếu {tiền}.", "Thừa {tiền}." hay lý do chặn: "Khách đưa chưa đủ tiền mặt.", "Mỗi khoản phải lớn hơn 0.", "Hóa đơn chưa có dòng nào." |
 | 10 | Nút chính | Nút lớn, rộng hết khung | "Thu {tiền}"; có chuyển khoản thì "Hiện mã QR"; còn phải thu 0 thì "Hoàn tất" và không có khối phương thức |
 | 11 | Chú thích dưới nút | Chữ nhỏ | "Bấm hai lần vẫn chỉ ghi một khoản. Thu xong, hóa đơn khóa; sửa bằng hoàn tiền." |

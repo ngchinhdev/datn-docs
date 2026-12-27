@@ -357,7 +357,7 @@ Prompt của từng bước D1 đến D12 viết ở PR của bước liền tr�
 
 - Provider thật (payOS, VietQR có callback); khách chuyển sai số tiền; webhook báo thiếu hay thừa.
 - Cọc cho lịch tạo ở quầy; lễ tân thu cọc tại quầy; hóa đơn trừ cọc (BR-22), cọc thừa vào ví.
-- Ghi sổ cái từ `payment.succeeded` và `refund.done` (BT4).
+- Ghi sổ cái (BT4): [Sổ cái và ví](./ledger-wallet.md).
 - Hoàn thủ công có lý do và quản lý duyệt (BR-28, MH-34); xử lý khoản hoàn lỗi hết lần thử.
 - Nút "Trả cọc" ở MH-17 và MH-18 cho lịch chờ cọc; thư nhắc trả cọc.
 - Mức hoàn cọc ở MH-11 và bước Xác nhận của MH-12 (cần `refundRules` ở #5 của trang đặt lịch).

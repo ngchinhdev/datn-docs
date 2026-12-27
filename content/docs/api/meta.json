@@ -15,6 +15,7 @@
     "customer-changes",
     "payments",
     "invoices",
+    "wallet",
     "reference"
   ]
 }

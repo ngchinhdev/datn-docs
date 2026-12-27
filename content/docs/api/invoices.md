@@ -7,7 +7,7 @@ Nghiệp vụ ở [Hóa đơn và thu tiền](../features/invoices.md). Quy ư�
 
 ## Danh sách
 
-Mười một endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`), `@Roles('owner', 'manager', 'receptionist')`. Không có `@RequiresFeature`: cả hai gói Sapio dùng được.
+Mười một endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`), `@Roles('owner', 'manager', 'receptionist')`. Không có `@RequiresFeature` ở cấp route: cả hai gói Sapio dùng được; chỉ khoản `wallet` ở #9 đòi tính năng `packages_wallet` (403 `PLAN_FEATURE_REQUIRED`, [Ví](./wallet.md)).
 
 | # | Endpoint | Thành công | Lỗi nghiệp vụ | Quy tắc |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Mười một endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/.
 | 6 | `PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_FIXED`, `INVOICE_DISCOUNT_ABOVE_SUBTOTAL`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.10 đến 103.12, BR-103.16 |
 | 7 | `DELETE /v1/tenants/{slug}/invoices/{id}/lines/{lineId}` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_LINE_FIXED`, `INVOICE_DISCOUNT_ABOVE_SUBTOTAL`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.12, BR-103.16 |
 | 8 | `PUT /v1/tenants/{slug}/invoices/{id}/discount` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `INVOICE_TOTAL_BELOW_DEPOSIT` | BR-103.15, BR-103.16 |
-| 9 | `POST /v1/tenants/{slug}/invoices/{id}/collections` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `COLLECTION_TOTAL_MISMATCH`, `IDEMPOTENCY_KEY_REUSED` | BR-103.18 đến 103.24 |
+| 9 | `POST /v1/tenants/{slug}/invoices/{id}/collections` | 200 | `INVOICE_STALE`, `INVOICE_LOCKED`, `COLLECTION_TOTAL_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `WALLET_INSUFFICIENT`, `WALLET_NEEDS_CUSTOMER` | BR-103.18 đến 103.24, BR-105.9, BR-105.10 |
 | 10 | `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/cancel` | 200 | `INVOICE_STALE`, `COLLECTION_NOT_PENDING` | BR-103.26 |
 | 11 | `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/simulate` | 202 | `PAYMENT_ALREADY_PAID` | BR-103.25 |
 
@@ -53,7 +53,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 | 409 | `COLLECTION_NOT_PENDING` | `collectionStatus` | Hủy lần thu không còn `pending` (BR-103.26). `detail`: "Lần thu này không còn chờ tiền." |
 | 409 | `IDEMPOTENCY_KEY_REUSED` | | Cùng `idempotencyKey` với các khoản khác, hay đã dùng cho một hóa đơn khác; không trả dữ liệu của hóa đơn kia (BR-103.20). `detail`: "Khóa này đã dùng cho một lần thu khác." |
 
-Dùng lại: `DESK_STALE`, `DESK_BAD_STATUS`, `DESK_RETRY` ([Lịch lễ tân](./front-desk.md#mã-lỗi-của-nhóm-này)); `PAYMENT_ALREADY_PAID`, `PAYMENT_AMOUNT_MISMATCH`, `PAYMENT_NOT_FOUND`, `WEBHOOK_SIGNATURE_INVALID` ([Thanh toán cọc](./payments.md#mã-lỗi-của-nhóm-này)); `BRANCH_ARCHIVED`.
+Dùng lại: `DESK_STALE`, `DESK_BAD_STATUS`, `DESK_RETRY` ([Lịch lễ tân](./front-desk.md#mã-lỗi-của-nhóm-này)); `WALLET_INSUFFICIENT`, `WALLET_NEEDS_CUSTOMER` ([Ví](./wallet.md#mã-lỗi-của-nhóm-này)); `PAYMENT_ALREADY_PAID`, `PAYMENT_AMOUNT_MISMATCH`, `PAYMENT_NOT_FOUND`, `WEBHOOK_SIGNATURE_INVALID` ([Thanh toán cọc](./payments.md#mã-lỗi-của-nhóm-này)); `BRANCH_ARCHIVED`.
 
 ## Hình dạng dùng chung
 
@@ -156,8 +156,8 @@ Một hóa đơn (`invoice`, trả ở #1, #3 đến #10):
 - `customer` là `null` với khách lẻ; `phone` là E.164 (BR-100.12). `appointment.status` luôn `completed` ở bước này.
 - `lines`: `kind` là `service` hay `retail`; `guestName` rỗng là người đặt (BR-103.5); `staff` là người làm hay người bán, `null` khi không ai (BR-103.11); `netVnd` là thành tiền sau phần giảm giá được phân bổ (BR-103.17). Sắp theo thứ tự hiển thị (dòng dịch vụ theo `position` của mục, rồi dòng bán lẻ theo thứ tự thêm).
 - `discount` là `null` hay `{ "kind": "percent" | "amount", "value": 10, "amountVnd": 62000, "reason": "Khách quen", "by": { "id": "…", "name": "Hùng" }, "at": "…" }`; `value` là phần trăm hay số tiền.
-- `totals`: BR-103.13; `totalVnd` là tổng sau giảm; `depositPaidVnd` là cọc đã trả trừ vào hóa đơn (BR-103.14).
-- `collections` gồm mọi lần thu của hóa đơn, mới nhất trước. `payments[].status` là `pending`, `succeeded` hay `cancelled`. `tenderedVnd` và `changeVnd` chỉ có ở khoản tiền mặt (BR-103.21). `providerRef` là mã chuyển khoản 5 ký tự của khoản chuyển khoản, `null` ở phương thức khác. `transfer` có giá trị chỉ khi khoản chuyển khoản `pending` thuộc lần thu `pending`:
+- `totals`: BR-103.13; `totalVnd` là tổng sau giảm; `depositPaidVnd` là cọc đã trả (BR-103.14); `depositAppliedVnd` là cọc trừ vào hóa đơn (bằng `depositPaidVnd`, hay phần không vượt `totalVnd` khi cọc thừa vào ví); `depositExcessVnd` là cọc thừa vào ví khi thu xong, 0 khi không có (BR-105.13); `dueVnd = totalVnd − depositAppliedVnd`.
+- `collections` gồm mọi lần thu của hóa đơn, mới nhất trước. `payments[].status` là `pending`, `succeeded` hay `cancelled`. `tenderedVnd` và `changeVnd` chỉ có ở khoản tiền mặt (BR-103.21). `providerRef` là mã chuyển khoản 5 ký tự của khoản chuyển khoản, `null` ở phương thức khác. Mỗi khoản có `wallet`: `null`, trừ khoản `wallet` có `{ "realVnd": 150000, "bonusVnd": 50000 }` (BR-105.11). `transfer` có giá trị chỉ khi khoản chuyển khoản `pending` thuộc lần thu `pending`:
 
   ```json
   {
@@ -190,7 +190,7 @@ Một dòng của danh sách (`item`, phần tử của `items` ở #2):
 }
 ```
 
-`at` là `paid_at` khi `paid`, không thì `created_at` (BR-103.36). `customer` là `null` với khách lẻ. `lineNames` là tên tối đa ba dòng đầu (dòng dịch vụ lấy tên dịch vụ, không kèm biến thể), `moreLines` là số dòng còn lại. `amountVnd` theo BR-103.39. `methods` là phương thức của lần thu không `cancelled`, theo thứ tự `cash`, `card`, `transfer`.
+`at` là `paid_at` khi `paid`, không thì `created_at` (BR-103.36). `customer` là `null` với khách lẻ. `lineNames` là tên tối đa ba dòng đầu (dòng dịch vụ lấy tên dịch vụ, không kèm biến thể), `moreLines` là số dòng còn lại. `amountVnd` theo BR-103.39. `methods` là phương thức của lần thu không `cancelled`, theo thứ tự `cash`, `card`, `transfer`, `wallet`.
 
 ## 1. Hoàn thành lịch
 
@@ -324,12 +324,12 @@ Tham chiếu: [Thu tiền](./reference/invoices/invoiceCollectCollect.mdx)
 }
 ```
 
-`idempotencyKey` 8 đến 100 ký tự `A-Z a-z 0-9 _ -`. `payments`: mỗi phương thức tối đa một khoản; rỗng khi còn phải thu bằng 0 (BR-103.18). `tenderedVnd` chỉ ở `cash` (BR-103.21). Sau các bước chung:
+`idempotencyKey` 8 đến 100 ký tự `A-Z a-z 0-9 _ -`. `payments`: mỗi phương thức tối đa một khoản; rỗng khi còn phải thu bằng 0 (BR-103.18). `tenderedVnd` chỉ ở `cash` (BR-103.21). `method` còn nhận `wallet`, ví dụ `{ "method": "wallet", "amountVnd": 200000 }` kết hợp với khoản tiền mặt 320.000 (BR-105.9); khoản `wallet` không có `tenderedVnd`. Sau các bước chung:
 
 1. Gửi lại cùng `idempotencyKey`: cùng hóa đơn và cùng khoản thì 200 trả thân của lần đầu (ở trạng thái hiện tại của lần thu); khác khoản, hay khóa đã dùng cho hóa đơn khác, thì 409 `IDEMPOTENCY_KEY_REUSED` và không trả dữ liệu của hóa đơn kia (BR-103.20).
 2. `version` khác: 409 `INVOICE_STALE`. Hóa đơn đang chờ tiền về hay đã thu: 409 `INVOICE_LOCKED`.
-3. Tổng các khoản khác `dueVnd`: 409 `COLLECTION_TOTAL_MISMATCH` kèm `dueVnd`.
-4. Không có chuyển khoản: mọi khoản `succeeded`, hóa đơn `paid`, nhật ký `payment.collected`, outbox `invoice.paid` (BR-103.23, BR-103.30). Có chuyển khoản: lần thu và mọi khoản `pending`, `provider.createPayment` cho khoản chuyển khoản, hóa đơn `awaiting_transfer` (BR-103.24).
+3. Có khoản `wallet` mà cơ sở không có `packages_wallet`: 403 `PLAN_FEATURE_REQUIRED`. Tổng các khoản khác `dueVnd`: 409 `COLLECTION_TOTAL_MISMATCH` kèm `dueVnd`. Rồi, khi có khoản `wallet` (khóa dòng ví, BR-105.14): hóa đơn không có hồ sơ khách: 409 `WALLET_NEEDS_CUSTOMER`; số tiền vượt khả dụng: 409 `WALLET_INSUFFICIENT` kèm `availableRealVnd`, `availableBonusVnd`. Không ghi gì ở mọi lỗi này.
+4. Không có chuyển khoản: mọi khoản `succeeded`, hóa đơn `paid`, bút toán `invoice_paid` (và `deposit_excess`), nhật ký `payment.collected`, outbox `invoice.paid` (BR-103.23, BR-103.30, BR-104.6). Có chuyển khoản: lần thu và mọi khoản `pending`, `provider.createPayment` cho khoản chuyển khoản, hóa đơn `awaiting_transfer` (BR-103.24); khoản `wallet` `pending` giữ tiền ví với phần thật và phần tặng đã chốt, chưa ghi sổ (BR-105.10).
 
 Trả về 200:
 
@@ -366,7 +366,7 @@ Tham chiếu: [Hủy lần thu](./reference/invoices/collectionCancelCancel.mdx)
 
 `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/cancel`
 
-Thân `{ "version": 3 }`. Lần thu phải `pending`, không thì 409 `COLLECTION_NOT_PENDING` kèm `collectionStatus`, kể cả khi `version` đã cũ: trạng thái lần thu được kiểm trước `version` (BR-103.8, BR-103.26). Lần thu còn `pending` mà `version` cũ: 409 `INVOICE_STALE`. Lần thu và mọi khoản thành `cancelled`, `cancelled_at`, `cancelled_by`, hóa đơn trở lại `draft` sửa được, `version` + 1. Trả về 200 `{ "invoice": { … } }`.
+Thân `{ "version": 3 }`. Lần thu phải `pending`, không thì 409 `COLLECTION_NOT_PENDING` kèm `collectionStatus`, kể cả khi `version` đã cũ: trạng thái lần thu được kiểm trước `version` (BR-103.8, BR-103.26). Lần thu còn `pending` mà `version` cũ: 409 `INVOICE_STALE`. Lần thu và mọi khoản thành `cancelled`, `cancelled_at`, `cancelled_by`, hóa đơn trở lại `draft` sửa được, `version` + 1; khoản `wallet` của lần thu thành `cancelled` và phần ví đã giữ nhả lại (BR-105.10). Trả về 200 `{ "invoice": { … } }`.
 
 ## 11. Giả lập chuyển khoản
 
@@ -409,9 +409,9 @@ Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đ
 | Sự kiện | Ghi khi | Xử lý |
 |---|---|---|
 | `appointment.changed` | #1 hoàn thành lịch | Phát socket sau commit (BR-100.58) |
-| `invoice.paid` | Thu xong ở #9 (không chuyển khoản) hay webhook về cho lần thu `pending` | Cho bước Sổ cái và Hoa hồng; trường ở BR-103.31 |
-| `payment.succeeded` | Webhook ghi nhận khoản chuyển khoản của lần thu đã hủy (BR-103.28) | Cho bước Sổ cái; mang thêm `purpose = 'invoice'` và `invoiceId` |
-| `refund.approved`, `refund.done` | Hoàn đủ khoản của lần thu đã hủy | Kích job `refund-pay`; cho bước Sổ cái |
+| `invoice.paid` | Thu xong ở #9 (không chuyển khoản) hay webhook về cho lần thu `pending` | Cho Hoa hồng; trường ở BR-103.31. Sổ cái không đọc sự kiện: bút toán ghi cùng transaction (BR-104.6) |
+| `payment.succeeded` | Webhook ghi nhận khoản chuyển khoản của lần thu đã hủy (BR-103.28) | Không ghi sổ từ sự kiện (bút toán `payment_received` ghi cùng transaction, BR-104.4); mang thêm `purpose = 'invoice'` và `invoiceId` |
+| `refund.approved`, `refund.done` | Hoàn đủ khoản của lần thu đã hủy | Kích job `refund-pay`; bút toán `refund_approved` và `refund_paid` ghi cùng transaction (BR-104.5) |
 
 ## Thử trong Scalar
 

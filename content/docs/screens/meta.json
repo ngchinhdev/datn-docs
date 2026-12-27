@@ -16,6 +16,7 @@
     "booking",
     "customer-changes",
     "deposit",
-    "invoices"
+    "invoices",
+    "wallet"
   ]
 }

@@ -53,6 +53,7 @@ Mỗi quyết định một trang: bối cảnh, lựa chọn, lý do, hệ qu�
 | [T-22](./t22-signup-email-exposure.md) | Đăng ký: để lộ email đã có tài khoản, và cho đăng ký lại tài khoản chưa xác thực |
 | [T-23](./t23-customer-site-api.md) | API của trang khách: `/v1/sites/{slug}`, giữ chỗ gắn với trình duyệt bằng cookie |
 | [T-24](./t24-customer-otp-and-session.md) | Mã xác nhận và phiên của khách gộp một luồng |
+| [T-25](./t25-ledger-in-transaction.md) | Sổ cái ghi cùng transaction với nghiệp vụ, không đọc từ outbox |
 
 ## Nguồn
 
