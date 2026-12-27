@@ -218,6 +218,8 @@ Trả về 200:
 
 ## 2. Danh sách hóa đơn
 
+Tham chiếu: [Danh sách hóa đơn](./reference/invoices/invoiceReadList.mdx)
+
 `GET /v1/tenants/{slug}/invoices?branch=&from=&to=&status=&method=&q=&cursor=`
 
 | Tham số | Kiểu | Bắt buộc | Ghi chú |
@@ -245,17 +247,23 @@ Sắp theo `at` rồi `id` giảm dần; 50 hóa đơn một trang. Trả về 2
 
 ## 3. Chi tiết hóa đơn
 
+Tham chiếu: [Chi tiết hóa đơn](./reference/invoices/invoiceReadDetail.mdx)
+
 `GET /v1/tenants/{slug}/invoices/{id}`
 
 Trả 200 `{ "invoice": { … } }` theo hình dạng ở trên. MH-29 hỏi endpoint này mỗi 3 giây khi `state = 'awaiting_transfer'` (BR-103.25).
 
 ## 4. Hóa đơn của một lịch
 
+Tham chiếu: [Hóa đơn của một lịch](./reference/invoices/invoiceReadOfAppointment.mdx)
+
 `GET /v1/tenants/{slug}/appointments/{appointmentId}/invoice`
 
 Cùng thân với #3. Lịch chưa có hóa đơn (chưa hoàn thành), ngoài phạm vi hay của cơ sở khác: 404 `NOT_FOUND`. MH-29 mở theo id của lịch.
 
 ## 5. Thêm dòng bán lẻ
+
+Tham chiếu: [Thêm dòng bán lẻ](./reference/invoices/invoiceLinesAdd.mdx)
 
 `POST /v1/tenants/{slug}/invoices/{id}/lines`
 
@@ -273,17 +281,23 @@ Cùng thân với #3. Lịch chưa có hóa đơn (chưa hoàn thành), ngoài p
 
 ## 6. Sửa dòng bán lẻ
 
+Tham chiếu: [Sửa dòng bán lẻ](./reference/invoices/invoiceLinesUpdate.mdx)
+
 `PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}`
 
 Cùng thân như #5 (thay toàn bộ, `staffResourceId` bắt buộc ở đây: id hay `null`). Thứ tự kiểm: dòng không có (404), `version`, khóa sửa, dòng dịch vụ (409 `INVOICE_LINE_FIXED`), người bán. Sửa làm tạm tính thấp hơn giảm giá là số tiền đang đặt: 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` kèm `discountVnd`, kiểm trước `INVOICE_TOTAL_BELOW_DEPOSIT`, không ghi gì. Trả về 200 `{ "invoice": { … } }`.
 
 ## 7. Xóa dòng bán lẻ
 
+Tham chiếu: [Xóa dòng bán lẻ](./reference/invoices/invoiceLinesRemove.mdx)
+
 `DELETE /v1/tenants/{slug}/invoices/{id}/lines/{lineId}?version=1`
 
 `version` ở tham số truy vấn (nguyên, bắt buộc). Thứ tự kiểm như #6. Dòng dịch vụ: 409 `INVOICE_LINE_FIXED`. Xóa làm tạm tính thấp hơn giảm giá là số tiền đang đặt: 409 `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` kèm `discountVnd`. Xóa làm tổng sau giảm thấp hơn cọc đã trả (giảm giá là số tiền): 409 `INVOICE_TOTAL_BELOW_DEPOSIT`, kiểm sau mã trên. Cả hai: dòng còn nguyên, không ghi gì. Trả về 200 `{ "invoice": { … } }`.
 
 ## 8. Đặt giảm giá
+
+Tham chiếu: [Đặt giảm giá](./reference/invoices/invoiceDiscountSet.mdx)
 
 `PUT /v1/tenants/{slug}/invoices/{id}/discount`
 
@@ -294,6 +308,8 @@ Cùng thân như #5 (thay toàn bộ, `staffResourceId` bắt buộc ở đây: 
 `discount` là `null` để gỡ. `kind` là `percent` (`value` nguyên 1 đến 100) hay `amount` (`value` nguyên 1 đến tạm tính); `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (BR-103.15). `@Roles('owner', 'manager')` cho riêng endpoint này: lễ tân 403 `FORBIDDEN`. Đặt y nguyên giá trị hiện tại: 200, không ghi gì, không đổi `version`. Còn lại: tính lại tổng, kiểm BR-103.16, ghi `invoice.discount_applied` (`before`, `after`) cùng transaction. Trả về 200 `{ "invoice": { … } }`.
 
 ## 9. Thu tiền
+
+Tham chiếu: [Thu tiền](./reference/invoices/invoiceCollectCollect.mdx)
 
 `POST /v1/tenants/{slug}/invoices/{id}/collections`
 

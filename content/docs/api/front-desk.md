@@ -15,7 +15,7 @@ Mười ba endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`
 | 2 | `GET /v1/tenants/{slug}/appointments/{id}` | 200 | | BR-100.12, 100.13 |
 | 3 | `GET /v1/tenants/{slug}/customers/search` | 200 | | BR-100.14 |
 | 4 | `POST /v1/tenants/{slug}/appointments/check` | 200 | `BOOKING_NOT_OPEN` | BR-100.24 |
-| 5 | `POST /v1/tenants/{slug}/appointments` | 201 | `BOOKING_NOT_OPEN`, `DESK_DATE_PAST`, `DESK_NOT_FREE`, `DESK_UNSKILLED`, `DESK_CUSTOMER_EXISTS`, `BRANCH_ARCHIVED` | BR-100.14 đến 100.23 |
+| 5 | `POST /v1/tenants/{slug}/appointments` | 201 | `BOOKING_NOT_OPEN`, `DESK_DATE_PAST`, `DESK_NOT_FREE`, `DESK_UNSKILLED`, `DESK_CUSTOMER_EXISTS`, `BRANCH_ARCHIVED`, `DESK_RETRY` | BR-100.14 đến 100.23, 100.55 |
 | 6 | `GET /v1/tenants/{slug}/appointments/{id}/drop-ranges` | 200 | `DESK_BAD_STATUS` | BR-100.31 |
 | 7 | `POST /v1/tenants/{slug}/appointments/{id}/move` | 200 | `DESK_STALE`, `DESK_BAD_STATUS`, `DESK_NOT_FREE`, `DESK_UNSKILLED`, `DESK_RETRY` | BR-100.26 đến 100.39 |
 | 8 | `POST /v1/tenants/{slug}/appointments/{id}/consent` | 200 | `DESK_STALE`, `DESK_QUESTION_NOT_OPEN` | BR-100.44 |
@@ -55,7 +55,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 | 409 | `DESK_TOO_EARLY` | `startsAt` | Không đến trước giờ hẹn (BR-100.49). `detail`: "Chưa đến giờ hẹn." |
 | 409 | `DESK_QUESTION_NOT_OPEN` | | Ghi nhận khách đồng ý khi lịch không có câu hỏi mở (BR-100.44). `detail`: "Lịch này không có đề nghị nào đang chờ khách." |
 | 409 | `DESK_CUSTOMER_EXISTS` | `customerId`, `field` | Hồ sơ khách mới trùng số điện thoại (`field = 'phone'`) hoặc email (`'email'`) của hồ sơ khác trong cơ sở (BR-100.15). `detail`: "Đã có khách với số hoặc email này." |
-| 409 | `DESK_RETRY` | | Postgres hủy giao dịch để gỡ khóa chéo (`40P01`, BR-100.55). Không ghi gì; gửi lại được. `detail`: "Có thao tác khác đang xử lý cùng lúc. Thử lại sau giây lát." |
+| 409 | `DESK_RETRY` | | Postgres hủy giao dịch để gỡ khóa chéo (`40P01`, BR-100.55); ở #5 sau khi đã chạy lại một lần. Không ghi gì; gửi lại được. `detail`: "Có thao tác khác đang xử lý cùng lúc. Thử lại sau giây lát." |
 | 403 | `BOOKING_NOT_OPEN` | | Cơ sở đang dùng thử (BR-81, BR-100.2); mã của [Đặt lịch](./booking.md). `detail`: "Cơ sở đang dùng thử, chưa nhận đặt lịch." |
 | 409 | `BRANCH_ARCHIVED` | | Chi nhánh đã ngừng dùng (BR-100.3), mã của [Nhân sự](./staff.md) |
 
@@ -306,7 +306,7 @@ Xử lý, sau các bước chung:
 1. Schema: `items` (`REQUIRED`, `INVALID_VALUE`, ngoài 1 đến 4 mục), `items.n.named`, `customer` (`REQUIRED`, `INVALID_VALUE`; `customer.phone` sai dạng; `customer.name` `REQUIRED`), `note` (`TOO_LONG`), `channel`, `startsAt`.
 2. `startsAt` trước hôm nay theo giờ chi nhánh: **409** `DESK_DATE_PAST` kèm `date`.
 3. `customer.id`, `items[].variantId`, `items[].staffId` phải thuộc cơ sở (nhân viên thuộc chi nhánh của lịch, biến thể đang dùng); không thì **404** `NOT_FOUND`.
-4. Trong một transaction: hồ sơ mới trùng số hoặc email: **409** `DESK_CUSTOMER_EXISTS`; kiểm `checkChainStart` kênh `desk` trên dữ liệu của ngày (BR-100.20), không xếp được **409** `DESK_NOT_FREE` hoặc `DESK_UNSKILLED` kèm `position`; ghi `appointments` (kèm chốt `change_cutoff_minutes` và `max_reschedules` theo chính sách hiện hành, BR-101.15), `appointment_items`, `resource_bookings` `active` (BR-100.21); vi phạm `resource_bookings_no_overlap` là **409** `DESK_NOT_FREE`, mọi thay đổi (kể cả hồ sơ mới) bị bỏ.
+4. Trong một transaction: hồ sơ mới trùng số hoặc email: **409** `DESK_CUSTOMER_EXISTS`; kiểm `checkChainStart` kênh `desk` trên dữ liệu của ngày (BR-100.20), không xếp được **409** `DESK_NOT_FREE` hoặc `DESK_UNSKILLED` kèm `position`; ghi `appointments` (kèm chốt `change_cutoff_minutes` và `max_reschedules` theo chính sách hiện hành, BR-101.15), `appointment_items`, `resource_bookings` `active` (BR-100.21); vi phạm `resource_bookings_no_overlap` là **409** `DESK_NOT_FREE`, mọi thay đổi (kể cả hồ sơ mới) bị bỏ. Postgres hủy giao dịch để gỡ khóa chéo (`40P01`) thì chạy lại cả transaction một lần: lần hai thấy lịch của yêu cầu kia và ra **409** `DESK_NOT_FREE`; vẫn khóa chéo thì **409** `DESK_RETRY`, không ghi gì (BR-100.55).
 5. Ghi sự kiện outbox `appointment.changed` và, khi hồ sơ có email, `desk.appointment_created` (thư "Đã đặt lịch", BR-100.64), gửi xong thì đặt `notified_starts_at` (BR-100.66).
 
 Trả về 201 `{ "appointment": { … }, "mail": "queued" }`; `mail` là `queued` khi có thư, `none` khi khách lẻ hoặc hồ sơ không email.

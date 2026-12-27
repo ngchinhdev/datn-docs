@@ -167,7 +167,7 @@ Khoảng chồng nhau lấy theo thứ tự `leave`, `off_shift`, `closed`, `pau
 |---|---|
 | BR-100.53 | `appointments.version` bắt đầu bằng 1 và tăng 1 trong mỗi transaction làm đổi lịch hẹn, mục, đặt chỗ hay câu hỏi của nó. Mọi nơi ghi lịch đều tăng, kể cả trang khách (giữ chỗ, xác nhận, trả lời link), job dọn giữ chỗ và duyệt nghỉ |
 | BR-100.54 | Mọi thao tác ghi của lễ tân gửi `version` đã đọc. Khác số hiện tại: 409 `DESK_STALE` kèm `currentVersion`, không ghi gì; web tải lại bảng chi tiết và lịch, như `staleAfter` của nghỉ phép |
-| BR-100.55 | Thứ tự: khóa dòng lịch hẹn (`FOR UPDATE`), kiểm `version`, rồi khóa tài nguyên liên quan theo `id` (như BR-99.30). Hai lễ tân thả hai lịch khác nhau vào cùng một chỗ: đúng một thành công, người kia 409 `DESK_NOT_FREE`. Postgres hủy giao dịch để gỡ khóa chéo (`40P01`): 409 `DESK_RETRY`, không ghi gì |
+| BR-100.55 | Thứ tự: khóa dòng lịch hẹn (`FOR UPDATE`), kiểm `version`, rồi khóa tài nguyên liên quan theo `id` (như BR-99.30). Hai lễ tân thả hai lịch khác nhau vào cùng một chỗ: đúng một thành công, người kia 409 `DESK_NOT_FREE`. Postgres hủy giao dịch để gỡ khóa chéo (`40P01`): 409 `DESK_RETRY`, không ghi gì. Riêng tạo lịch (#5) chạy lại cả transaction một lần trước khi trả `DESK_RETRY`; lần hai thấy lịch của yêu cầu kia nên ra `DESK_NOT_FREE` |
 
 ### Realtime (BR-100.56 đến BR-100.63)
 
