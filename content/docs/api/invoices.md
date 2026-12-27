@@ -366,7 +366,7 @@ Tham chiếu: [Hủy lần thu](./reference/invoices/collectionCancelCancel.mdx)
 
 `POST /v1/tenants/{slug}/invoices/{id}/collections/{collectionId}/cancel`
 
-Thân `{ "version": 3 }`. Lần thu phải `pending`, không thì 409 `COLLECTION_NOT_PENDING` kèm `collectionStatus` (BR-103.26). Lần thu và mọi khoản thành `cancelled`, `cancelled_at`, `cancelled_by`, hóa đơn trở lại `draft` sửa được, `version` + 1. Trả về 200 `{ "invoice": { … } }`.
+Thân `{ "version": 3 }`. Lần thu phải `pending`, không thì 409 `COLLECTION_NOT_PENDING` kèm `collectionStatus`, kể cả khi `version` đã cũ: trạng thái lần thu được kiểm trước `version` (BR-103.8, BR-103.26). Lần thu còn `pending` mà `version` cũ: 409 `INVOICE_STALE`. Lần thu và mọi khoản thành `cancelled`, `cancelled_at`, `cancelled_by`, hóa đơn trở lại `draft` sửa được, `version` + 1. Trả về 200 `{ "invoice": { … } }`.
 
 ## 11. Giả lập chuyển khoản
 

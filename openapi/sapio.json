@@ -102248,7 +102248,150 @@
                   ],
                   "additionalProperties": false
                 },
-                "examples": {}
+                "examples": {
+                  "huy-lan-thu": {
+                    "summary": "Đổi phương thức",
+                    "value": {
+                      "invoice": {
+                        "id": "01930000-0000-7000-8000-000000000992",
+                        "number": "HĐ-9005",
+                        "version": 3,
+                        "status": "draft",
+                        "state": "draft",
+                        "branch": {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3",
+                          "timeZone": "Asia/Ho_Chi_Minh"
+                        },
+                        "appointment": {
+                          "id": "01930000-0000-7000-8000-000000000990",
+                          "status": "completed",
+                          "startsAt": "2026-12-20T03:00:00.000Z",
+                          "endsAt": "2026-12-20T04:45:00.000Z"
+                        },
+                        "customer": {
+                          "id": "01930000-0000-7000-8000-000000000981",
+                          "name": "Chị Phương Thảo",
+                          "phone": "+84938901234"
+                        },
+                        "createdAt": "2026-11-04T01:00:00.000Z",
+                        "paidAt": null,
+                        "lines": [
+                          {
+                            "id": "01930000-0000-7000-8000-000000000993",
+                            "kind": "service",
+                            "description": "Nhuộm tóc · Tóc ngắn",
+                            "guestName": null,
+                            "quantity": 1,
+                            "unitPriceVnd": 500000,
+                            "amountVnd": 500000,
+                            "netVnd": 500000,
+                            "staff": {
+                              "id": "01930000-0000-7000-8000-000000000121",
+                              "name": "Mai"
+                            }
+                          },
+                          {
+                            "id": "01930000-0000-7000-8000-000000000994",
+                            "kind": "retail",
+                            "description": "Lược gỡ rối",
+                            "guestName": null,
+                            "quantity": 1,
+                            "unitPriceVnd": 20000,
+                            "amountVnd": 20000,
+                            "netVnd": 20000,
+                            "staff": {
+                              "id": "01930000-0000-7000-8000-000000000121",
+                              "name": "Mai"
+                            }
+                          }
+                        ],
+                        "discount": null,
+                        "totals": {
+                          "subtotalVnd": 520000,
+                          "discountVnd": 0,
+                          "totalVnd": 520000,
+                          "depositPaidVnd": 0,
+                          "dueVnd": 520000
+                        },
+                        "collections": [
+                          {
+                            "id": "01930000-0000-7000-8000-000000000995",
+                            "status": "cancelled",
+                            "amountVnd": 520000,
+                            "createdAt": "2026-11-04T01:00:00.000Z",
+                            "createdBy": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            },
+                            "completedAt": null,
+                            "cancelledAt": "2026-11-07T01:00:00.000Z",
+                            "payments": [
+                              {
+                                "id": "01930000-0000-7000-8000-000000000996",
+                                "method": "cash",
+                                "status": "cancelled",
+                                "amountVnd": 100000,
+                                "tenderedVnd": 100000,
+                                "changeVnd": 0,
+                                "providerRef": null,
+                                "paidAt": null,
+                                "transfer": null
+                              },
+                              {
+                                "id": "01930000-0000-7000-8000-000000000997",
+                                "method": "transfer",
+                                "status": "cancelled",
+                                "amountVnd": 420000,
+                                "tenderedVnd": null,
+                                "changeVnd": null,
+                                "providerRef": "8PM3X",
+                                "paidAt": null,
+                                "transfer": null
+                              }
+                            ]
+                          }
+                        ],
+                        "history": [
+                          {
+                            "at": "2026-11-04T01:00:00.000Z",
+                            "kind": "created",
+                            "actor": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            }
+                          },
+                          {
+                            "at": "2026-11-04T01:00:00.000Z",
+                            "kind": "collection_started",
+                            "actor": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            },
+                            "data": {
+                              "amountVnd": 520000
+                            }
+                          },
+                          {
+                            "at": "2026-11-07T01:00:00.000Z",
+                            "kind": "collection_cancelled",
+                            "actor": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            }
+                          }
+                        ],
+                        "can": {
+                          "edit": true,
+                          "discount": true,
+                          "collect": true,
+                          "cancelCollection": false
+                        },
+                        "simulator": false
+                      }
+                    }
+                  }
+                }
               }
             }
           },
