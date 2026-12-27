@@ -269,9 +269,9 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] Trên máy: `invoices.spec.ts` là e2e dựng stack nên chỉ chạy đúng file đó khi người dùng cho phép.
-- [ ] AC-819 có test.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] Trên máy: `invoices.spec.ts` là e2e dựng stack nên chỉ chạy đúng file đó khi người dùng cho phép.
+- [x] AC-819 có test.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ### Tự quyết (ghi vào PR)
