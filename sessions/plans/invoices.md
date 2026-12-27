@@ -247,7 +247,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 ### Việc
 
 - Bảng chi tiết lịch của MH-24 và MH-28: nút "Hoàn thành và thu tiền" theo `can.complete`, hộp "Hoàn thành lịch", gọi #1 rồi tới MH-29; "Thu tiền" và "Mở hóa đơn" theo `invoice.state`; dòng "Hóa đơn {số} · {trạng thái}" ở khối tiền; `DESK_STALE` tải lại như các thao tác khác; sự kiện `appointment.changed` làm mới bảng.
-- Chữ ở `messages/*.json`, namespace `desk`; test thành phần (AC-818); ca chụp và axe vào `front-desk-shots.spec.ts` có sẵn; so với bản vẽ `LeTanChiTiet` ở hai khổ, hai theme.
+- Chữ ở `messages/*.json`, namespace `FrontDesk`; test thành phần (AC-818); ca chụp và axe vào `front-desk-shots.spec.ts` có sẵn; so với bản vẽ `LeTanChiTiet` ở hai khổ, hai theme.
 
 ### Xong khi
 
