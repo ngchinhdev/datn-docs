@@ -177,7 +177,7 @@ Integration, từng file: `ledger-invoice.int-spec.ts` (AC-829 đến AC-831, AC
 - Hợp đồng Zod ở `packages/shared` (`wallet.ts`): thân và thân trả về của #1 đến #9, mã lỗi `WALLET_*`, bốn mã nhật ký kèm nhãn và câu "Chi tiết" (AC-458 xanh, sửa AC-449 dùng `customers.exported`).
 - Endpoint #1, #2, #3, #4, #5 (chỉ `cash` và `card`; `transfer` trả `INVALID_VALUE` ở bước này), `WalletRepository` (khóa dòng ví, số dư và phần giữ trong một câu lệnh, BR-105.14), `@RequiresFeature('packages_wallet')` ở các route ghi.
 - Ghi sổ `wallet_topup` và nhật ký `wallet.topped_up`, `wallet.bonus_updated`.
-- Dữ liệu mẫu ở `seed.ts` (ví chị Hà 150.000 ₫ thật và 100.000 ₫ tặng dựng bằng `LedgerService.post`) và ví dụ Scalar; route vào `ROUTES` của bảng ca cô lập; `pnpm sync:openapi` ở `datn-docs`, link "Tham chiếu".
+- Dữ liệu mẫu ở `seed.ts` (ví chị Hà 150.000 ₫ thật và 100.000 ₫ tặng: một lần nạp tiền mặt 1.000.000 ₫ rồi một lần rút 850.000 ₫, ghi bằng hàm dựng của `shared` vì `seed.ts` không nạp được service của Nest) và ví dụ Scalar; route vào `ROUTES` của bảng ca cô lập; `pnpm sync:openapi` ở `datn-docs`, link "Tham chiếu".
 
 ### File
 
@@ -189,9 +189,9 @@ Unit: `shared` (audit-log, wallet). Integration, từng file: `wallet-topup.int-
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-842, AC-843, AC-845, AC-849, AC-862 có test; AC-458 xanh.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-842, AC-843, AC-845, AC-849, AC-862 có test; AC-458 xanh.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## L2b. Nạp chuyển khoản, webhook, hủy, giả lập, rút ví
 

@@ -108,6 +108,8 @@ Một lần rút (`withdrawal`, trả ở #9):
 
 ## 1. Đọc mức tặng
 
+Tham chiếu: [Đọc mức tặng khi nạp ví](./reference/wallet/walletSettingsGet.mdx)
+
 `GET /v1/tenants/{slug}/wallet/settings`
 
 ```json
@@ -117,6 +119,8 @@ Một lần rút (`withdrawal`, trả ở #9):
 Cơ sở mới và cơ sở có sẵn có dòng mặc định (BR-105.3). `updatedAt` là `null` khi chưa ai sửa.
 
 ## 2. Đặt mức tặng
+
+Tham chiếu: [Đặt mức tặng khi nạp ví](./reference/wallet/walletSettingsUpdate.mdx)
 
 `PUT /v1/tenants/{slug}/wallet/settings`
 
@@ -133,11 +137,15 @@ Trả 200 như #1. Lần nạp đã tạo giữ mức đã chốt.
 
 ## 3. Ví của một khách
 
+Tham chiếu: [Ví của một khách](./reference/wallet/walletReadWallet.mdx)
+
 `GET /v1/tenants/{slug}/customers/{customerId}/wallet`
 
 Trả 200 `wallet` ([Hình dạng dùng chung](#hình-dạng-dùng-chung)). Khách của cơ sở khác hay không có: 404 `NOT_FOUND`. Đọc `balance` và `reserved` trong một câu lệnh (BR-105.14).
 
 ## 4. Sổ ví
+
+Tham chiếu: [Sổ ví](./reference/wallet/walletReadEntries.mdx)
 
 `GET /v1/tenants/{slug}/customers/{customerId}/wallet/entries?cursor=`
 
@@ -175,6 +183,8 @@ Mỗi giao dịch sổ cái chạm tài khoản ví của khách là một phầ
 
 ## 5. Nạp ví
 
+Tham chiếu: [Nạp ví](./reference/wallet/walletTopupCreate.mdx)
+
 `POST /v1/tenants/{slug}/wallet/topups`
 
 ```json
@@ -204,6 +214,8 @@ Trả 201:
 `topup` là hình dạng đầy đủ, `wallet` là hình dạng đầy đủ, rút gọn ở ví dụ. Lần nạp `transfer` trả `status = 'pending'`, `transfer` đủ bốn trường và `wallet` chưa đổi.
 
 ## 6. Một lần nạp
+
+Tham chiếu: [Một lần nạp](./reference/wallet/walletTopupGet.mdx)
 
 `GET /v1/tenants/{slug}/wallet/topups/{id}`
 
@@ -275,17 +287,17 @@ Nạp ví và rút ví thành công không ghi sự kiện: sổ ghi cùng trans
 
 ## Thử trong Scalar
 
-Dữ liệu mẫu do bước L2 thêm vào `scripts/seed.ts` (id cố định): khách Lê Thu Hà của `toc-may` có ví 150.000 ₫ tiền thật và 100.000 ₫ tiền tặng (dựng bằng bút toán, không sửa số dư), Chị Quyên (`quyen@example.com`) chưa có ví; mức tặng mặc định. Mọi tài khoản nhân sự mẫu có mật khẩu `123456`: Chính (chủ), Hùng (quản lý Quận 3), Thu (lễ tân Quận 3). Các ca đổi dữ liệu; `db:seed -- --reset` đưa về như ban đầu. Webhook của ca chuyển khoản ký bằng khóa dev như ở [Thanh toán cọc](./payments.md#thử-trong-scalar).
+Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): khách Lê Thu Hà của `toc-may` có ví 150.000 ₫ tiền thật và 100.000 ₫ tiền tặng, dựng như nghiệp vụ ghi: một lần nạp tiền mặt 1.000.000 ₫ (tặng 100.000 ₫) rồi một lần rút 850.000 ₫, mỗi lần có khoản, bút toán và dòng nguồn của nó. Chị Quyên (`quyen@example.com`) chưa có ví; mỗi cơ sở có mức tặng mặc định. Mọi tài khoản nhân sự mẫu có mật khẩu `123456`: Chính (`chinh@tocmay.vn`, chủ), Hùng (`hung@tocmay.vn`, quản lý Quận 3), Thu (`linh.pham@email.vn`, lễ tân Quận 3). Các ca đổi dữ liệu; `db:seed -- --reset` đưa về như ban đầu. Webhook của ca chuyển khoản ký bằng khóa dev như ở [Thanh toán cọc](./payments.md#thử-trong-scalar).
 
 | Ca | Gọi bằng | Thân | Kết quả |
 |---|---|---|---|
-| Đọc ví | `thu@tocmay.vn` | #3 của Lê Thu Hà | 200 `balance` 150.000 thật và 100.000 tặng |
-| Chưa có ví | `thu@tocmay.vn` | #3 của Chị Quyên | 200 toàn số 0 |
-| Nạp tiền mặt | `thu@tocmay.vn` | #5 `cash` 1.000.000, `tenderedVnd` 1.200.000 | 201, `bonusVnd` 100.000, `changeVnd` 200.000, ví 1.150.000 thật và 200.000 tặng |
-| Nạp chuyển khoản | `thu@tocmay.vn` | #5 `transfer` 2.000.000 rồi webhook của mã trả về | 201 `pending` kèm QR; webhook 200 `collected`; #6 `succeeded` |
-| Hủy rồi tiền về | `thu@tocmay.vn` | #5 `transfer`, #7, webhook | 200 `cancelled`; webhook `refunded`, ví không đổi |
-| Số tiền sai | `thu@tocmay.vn` | #5 `amountVnd` 9.999 | 400 `OUT_OF_RANGE` ở `amountVnd` |
+| Đọc ví | `linh.pham@email.vn` | #3 của Lê Thu Hà | 200 `balance` 150.000 thật và 100.000 tặng |
+| Chưa có ví | `linh.pham@email.vn` | #3 của Chị Quyên | 200 toàn số 0 |
+| Nạp tiền mặt | `linh.pham@email.vn` | #5 `cash` 1.000.000, `tenderedVnd` 1.200.000 | 201, `bonusVnd` 100.000, `changeVnd` 200.000, ví 1.150.000 thật và 200.000 tặng |
+| Nạp chuyển khoản | `linh.pham@email.vn` | #5 `transfer` 2.000.000 rồi webhook của mã trả về | 201 `pending` kèm QR; webhook 200 `collected`; #6 `succeeded` |
+| Hủy rồi tiền về | `linh.pham@email.vn` | #5 `transfer`, #7, webhook | 200 `cancelled`; webhook `refunded`, ví không đổi |
+| Số tiền sai | `linh.pham@email.vn` | #5 `amountVnd` 9.999 | 400 `OUT_OF_RANGE` ở `amountVnd` |
 | Rút | `hung@tocmay.vn` | #9 300.000, lý do | 201, ví thật giảm 300.000 |
 | Rút quá | `hung@tocmay.vn` | #9 vượt tiền thật | 409 `WALLET_INSUFFICIENT` kèm `availableRealVnd` |
-| Lễ tân rút | `thu@tocmay.vn` | #9 | 403 `FORBIDDEN` |
+| Lễ tân rút | `linh.pham@email.vn` | #9 | 403 `FORBIDDEN` |
 | Đổi mức tặng | `chinh@tocmay.vn` | #2 `bonusPercent` 15 | 200; nhật ký có `wallet.bonus_updated` |
