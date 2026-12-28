@@ -7,7 +7,7 @@ Nghiệp vụ ở [Ví của khách](../features/wallet.md) và [Sổ cái](../f
 
 ## Danh sách
 
-Chín endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`). Đọc (#1, #3, #4, #6) không cần tính năng `packages_wallet`; ghi (#2, #5, #7, #8, #9) có `@RequiresFeature('packages_wallet')`: gói thiếu tính năng nhận 403 `PLAN_FEATURE_REQUIRED` kèm `feature` (BR-87, BR-105.2).
+Chín endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`). Đọc (#1, #3, #4, #6) không cần tính năng `packages_wallet`; ghi (#2, #5, #7, #8) có `@RequiresFeature('packages_wallet')`: gói thiếu tính năng nhận 403 `PLAN_FEATURE_REQUIRED` kèm `feature` (BR-87, BR-105.2). Rút tiền thật (#9) không có `@RequiresFeature`: tiền của khách, gói nào cũng rút được.
 
 | # | Endpoint | Vai trò | Thành công | Lỗi nghiệp vụ | Quy tắc |
 |---|---|---|---|---|---|
@@ -27,7 +27,7 @@ Chín endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`). Đ
 
 Với #1 đến #9:
 
-1. Guard theo cơ sở và vai trò ([Quy ước API](./index.md#quyền-theo-cơ-sở-và-vai-trò)): 401 `UNAUTHENTICATED`, 403 `EMAIL_NOT_VERIFIED`, 404 `NOT_FOUND`, 403 `FORBIDDEN` (kỹ thuật viên ở mọi endpoint; lễ tân ở #2 và #9; quản lý ở #2), 403 `TENANT_LOCKED`, 402 `SUBSCRIPTION_EXPIRED` (BR-105.16). Với #2, #5, #7, #8, #9: 403 `PLAN_FEATURE_REQUIRED`.
+1. Guard theo cơ sở và vai trò ([Quy ước API](./index.md#quyền-theo-cơ-sở-và-vai-trò)): 401 `UNAUTHENTICATED`, 403 `EMAIL_NOT_VERIFIED`, 404 `NOT_FOUND`, 403 `FORBIDDEN` (kỹ thuật viên ở mọi endpoint; lễ tân ở #2 và #9; quản lý ở #2), 403 `TENANT_LOCKED`, 402 `SUBSCRIPTION_EXPIRED` (BR-105.16). Với #2, #5, #7, #8: 403 `PLAN_FEATURE_REQUIRED`.
 2. Tham số hoặc thân sai schema: 400 `VALIDATION_FAILED`. Schema không nhận trường lạ: trường thừa báo `INVALID_VALUE` ở chính trường đó.
 3. Khách, lần nạp, chi nhánh: tìm theo `tenant_id` (RLS, T-07); không có hay của cơ sở khác: 404 `NOT_FOUND` như id không có (BR-68.5). `branchId` của #5 phải trong phạm vi người gọi (404 nếu ngoài), chưa ngừng dùng (409 `BRANCH_ARCHIVED`).
 4. Thao tác ghi, trong một transaction qua `withTenant()`: khóa lần nạp và khoản (#7, #8) rồi dòng ví (BR-105.14); gửi lại cùng `idempotencyKey` (#5, #9) được xét sau khi khóa. `40P01` trả 409 `DESK_RETRY` ([Lịch lễ tân](./front-desk.md#mã-lỗi-của-nhóm-này)).
