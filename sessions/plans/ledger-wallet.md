@@ -142,32 +142,32 @@ Integration, từng file: `ledger-invoice.int-spec.ts` (AC-829 đến AC-831, AC
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-829 đến AC-831, AC-841 có test; AC-788 đến AC-790, AC-796, AC-801 vẫn xanh.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-829 đến AC-831, AC-841 có test; AC-788 đến AC-790, AC-796, AC-801 vẫn xanh.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## L1d. E4 chưa có ví, quét mã, lỗi ghi sổ
 
 ### Việc
 
 - Bộ sinh thao tác ngẫu nhiên có hạt giống (cọc về đúng hạn, muộn, hết chỗ; khách hủy, cơ sở hủy; không đến; hoàn xong; thu hóa đơn tiền mặt, thẻ, chuyển khoản, đổi phương thức, tiền về muộn) trên PostgreSQL thật, và hàm kiểm chín bất biến của BR-104.19 (những bất biến liên quan ví chưa có dữ liệu).
-- Script `pnpm --filter @datn/api e4` (5.000 thao tác, ghi `experiments/e4/result.json` và `README.md`), và bản 300 thao tác ở integration.
+- Script `pnpm --filter @datn/api e4` (mặc định 5.000 thao tác, ghi `experiments/e4/result.json` và `README.md`), và bản 300 thao tác ở integration. Bước này không chạy bản 5.000: chỉ chạy bản 300 và thử script với 50 thao tác; bản đủ chạy một lần ở L3b, khi đã có ví.
 - Test quét mã (AC-833): mọi đường đổi tiền gọi `LedgerService.post`; handler outbox không import nó.
 - Test lỗi ghi sổ làm nghiệp vụ lùi (AC-837) cho các đường đã có.
 
 ### File
 
-`apps/api/test/support/e4/` (bộ sinh, bất biến), `apps/api/test/integration/ledger-e4.int-spec.ts`, `ledger-scan.int-spec.ts` hay spec quét mã, `ledger-rollback.int-spec.ts`; `apps/api/scripts/e4.ts`; `apps/api/package.json` (script `e4`); `experiments/e4/`.
+`apps/api/test/support/e4/` (bộ sinh, bất biến), `apps/api/test/integration/ledger-e4.int-spec.ts`, `ledger-rollback.int-spec.ts`; `apps/api/src/ledger/ledger-scan.spec.ts` (đơn vị, không cần Docker); `experiments/e4/` (`run.ts`, `parts/e4.ts`, `README.md`), `apps/api/vitest.config.e4.ts`, `apps/api/package.json` (script `e4`).
 
 ### Chạy trên máy
 
-Integration, từng file: `ledger-e4` (300 thao tác), `ledger-rollback`, `ledger-scan`. Bản 5.000 thao tác chạy một lần bằng `heavy.mjs --min-gb 1.5 -- pnpm --filter @datn/api e4` khi người dùng cho phép (có thể mất vài phút), kết quả ghi ở tiến độ.
+Đơn vị: `ledger-scan` (không cần Docker). Integration, từng file: `ledger-e4` (300 thao tác), `ledger-rollback`. Bản 5.000 thao tác không chạy ở bước này: chạy một lần ở L3b, khi đã có ví.
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-833, AC-836 (phần chưa ví), AC-837 (phần chưa ví) có test; E4 chạy 300 thao tác xanh, số lần sai bằng 0.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-833, AC-836 (phần chưa ví), AC-837 (phần chưa ví) có test; E4 chạy 300 thao tác xanh, số lần sai bằng 0.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## L2a. Bảng ví, mức tặng, nạp tiền mặt và thẻ, đọc
 
