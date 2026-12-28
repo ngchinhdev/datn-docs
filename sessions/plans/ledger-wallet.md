@@ -96,9 +96,9 @@ Unit: `pnpm --filter @datn/shared test` cho hai file spec. Integration: `ledger-
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-823, AC-824, AC-834, AC-835, AC-838, AC-839, AC-844 có test; không đường nghiệp vụ nào gọi `post` ở bước này.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn (tên constraint, trigger, SQLSTATE, hình dạng `post`).
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-823, AC-824, AC-834, AC-835, AC-838 (phần bảng; phần route ở L2a), AC-839, AC-844 có test; không đường nghiệp vụ nào gọi `post` ở bước này (L1b là bước sau).
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn (tên constraint, trigger, SQLSTATE, hình dạng `post`).
 
 ## L1b. Ghi sổ: cọc, hoàn, cọc bị giữ
 
@@ -120,9 +120,9 @@ Integration, từng file: `ledger-deposit.int-spec.ts` (AC-825 đến AC-828), `
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-825 đến AC-828 có test; test cũ chỉ đổi chữ ở chỗ AC-613, AC-682, AC-759 buộc.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-825 đến AC-828 có test; test cũ chỉ đổi chữ ở chỗ AC-613, AC-682, AC-759 buộc.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## L1c. Ghi sổ: thu hóa đơn
 
