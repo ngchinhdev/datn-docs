@@ -151,7 +151,7 @@ Integration, từng file: `ledger-invoice.int-spec.ts` (AC-829 đến AC-831, AC
 ### Việc
 
 - Bộ sinh thao tác ngẫu nhiên có hạt giống (cọc về đúng hạn, muộn, hết chỗ; khách hủy, cơ sở hủy; không đến; hoàn xong; thu hóa đơn tiền mặt, thẻ, chuyển khoản, đổi phương thức, tiền về muộn) trên PostgreSQL thật, và hàm kiểm chín bất biến của BR-104.19 (những bất biến liên quan ví chưa có dữ liệu).
-- Script `pnpm --filter @datn/api e4` (5.000 thao tác, ghi `experiments/e4/result.json` và `README.md`), và bản 300 thao tác ở integration.
+- Script `pnpm --filter @datn/api e4` (mặc định 5.000 thao tác, ghi `experiments/e4/result.json` và `README.md`), và bản 300 thao tác ở integration. Bước này không chạy bản 5.000: chỉ chạy bản 300 và thử script với 50 thao tác; bản đủ chạy một lần ở L3b, khi đã có ví.
 - Test quét mã (AC-833): mọi đường đổi tiền gọi `LedgerService.post`; handler outbox không import nó.
 - Test lỗi ghi sổ làm nghiệp vụ lùi (AC-837) cho các đường đã có.
 
@@ -161,7 +161,7 @@ Integration, từng file: `ledger-invoice.int-spec.ts` (AC-829 đến AC-831, AC
 
 ### Chạy trên máy
 
-Integration, từng file: `ledger-e4` (300 thao tác), `ledger-rollback`, `ledger-scan`. Bản 5.000 thao tác chạy một lần bằng `heavy.mjs --min-gb 1.5 -- pnpm --filter @datn/api e4` khi người dùng cho phép (có thể mất vài phút), kết quả ghi ở tiến độ.
+Integration, từng file: `ledger-e4` (300 thao tác), `ledger-rollback`, `ledger-scan`. Bản 5.000 thao tác không chạy ở bước này: chạy một lần ở L3b, khi đã có ví.
 
 ### Xong khi
 
