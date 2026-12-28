@@ -49,6 +49,19 @@ Mỗi bước dưới đây ghi file được sửa (đường dẫn từ gốc 
 
 Vì sao tách L1 thành bốn, L2 và L3 thành hai: mỗi phần chạm ba đến sáu đường ghi tiền và một đến bốn file integration nặng; gộp lại vượt một giờ.
 
+## Gộp thành 6 prompt
+
+Mỗi prompt là một phiên, một PR mỗi repo, commit tách theo bước. Phiên quá một giờ hay ngữ cảnh gần đầy thì mở PR với bước đã xong và ghi bước còn lại ở "Vướng".
+
+| Prompt | Bước gộp  |
+| ------ | --------- |
+| 1      | L1a + L1b |
+| 2      | L1c + L1d |
+| 3      | L2a + L2b |
+| 4      | L3a + L3b |
+| 5      | L4a + L4b |
+| 6      | L5        |
+
 ## Ca đồng thời
 
 Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừng, mỗi ca hai thứ tự.
@@ -71,7 +84,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 Hai commit:
 
 1. **Hàm thuần** (`packages/shared`): `ledger.ts` có mã `LEDGER_ACCOUNT_KINDS`, `LEDGER_TRANSACTION_KINDS`, `naturalBalance`, `assertBalanced`, và các hàm dựng bút toán `paymentReceivedEntries`, `refundApprovedEntries`, `refundPaidEntries`, `invoicePaidEntries`, `depositExcessEntries`, `depositForfeitedEntries`, `walletTopupEntries`, `walletWithdrawalEntries` (BR-104.4 đến BR-104.9, bỏ bút toán 0, ném lỗi khi không cân); `wallet.ts` có `walletBonus` và `walletSpend` (BR-105.3, BR-105.9). Test đơn vị theo các ví dụ T1 đến T4, C1 đến C3, E1 đến E3 của `ledger.md` và test thuộc tính (fast-check) cho AC-824, AC-844.
-2. **Bảng và hàm ghi sổ** (`apps/api`): migration mới cho `ledger_accounts`, `ledger_transactions`, `ledger_entries` (ERD 8.2): `check`, chỉ mục duy nhất, trigger `*_append_only` (`LG001`), constraint trigger hoãn (`LG002`, `LG003`, `LG004`), `GRANT` đúng BR-104.12, RLS ENABLE và FORCE; migration dừng (có test) khi còn `payments` `succeeded`, `refunds` hay `invoices` `paid` mà chưa có bút toán (BR-104.18). `LedgerService.post(tx, input)` (tìm hay tạo tài khoản bằng `ON CONFLICT DO NOTHING`, chèn giao dịch `ON CONFLICT (tenant_id, idempotency_key) DO NOTHING`, chèn bút toán, trả `written`), kèm repository. `isolation-world.ts` có dòng của hai cơ sở (`MARK_B`).
+2. **Bảng và hàm ghi sổ** (`apps/api`): migration mới cho `ledger_accounts`, `ledger_transactions`, `ledger_entries` (ERD 8.2): `check`, chỉ mục duy nhất, trigger `*_append_only` (`LG001`), constraint trigger hoãn (`LG002`, `LG003`, `LG004`), `GRANT` đúng BR-104.12 (kể cả `UPDATE (kind)` của `ledger_accounts` để khóa dòng ví), RLS ENABLE và FORCE; migration chỉ tạo bảng, không kiểm dữ liệu cũ (BR-104.18, AC-839). `LedgerService.post(tx, input)` (tìm hay tạo tài khoản bằng `ON CONFLICT DO NOTHING`, chèn giao dịch `ON CONFLICT (tenant_id, idempotency_key) DO NOTHING`, chèn bút toán, trả `written`), kèm repository. `isolation-world.ts` có dòng của hai cơ sở (`MARK_B`).
 
 ### File
 
@@ -83,9 +96,9 @@ Unit: `pnpm --filter @datn/shared test` cho hai file spec. Integration: `ledger-
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-823, AC-824, AC-834, AC-835, AC-838, AC-839, AC-844 có test; không đường nghiệp vụ nào gọi `post` ở bước này.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn (tên constraint, trigger, SQLSTATE, hình dạng `post`).
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-823, AC-824, AC-834, AC-835, AC-838 (phần bảng; phần route ở L2a), AC-839, AC-844 có test; không đường nghiệp vụ nào gọi `post` ở bước này (L1b là bước sau).
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn (tên constraint, trigger, SQLSTATE, hình dạng `post`).
 
 ## L1b. Ghi sổ: cọc, hoàn, cọc bị giữ
 
@@ -107,9 +120,9 @@ Integration, từng file: `ledger-deposit.int-spec.ts` (AC-825 đến AC-828), `
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-825 đến AC-828 có test; test cũ chỉ đổi chữ ở chỗ AC-613, AC-682, AC-759 buộc.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-825 đến AC-828 có test; test cũ chỉ đổi chữ ở chỗ AC-613, AC-682, AC-759 buộc.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## L1c. Ghi sổ: thu hóa đơn
 
@@ -231,7 +244,7 @@ Integration, từng file: `wallet-pay.int-spec.ts` (AC-851, AC-853), `wallet-pay
 ### Việc
 
 - `invoiceTotals` nhận `excessToWallet`; `invoices.deposit_excess_vnd` tính lại ở mọi lần ghi hóa đơn; hết `INVOICE_TOTAL_BELOW_DEPOSIT` khi hóa đơn có khách và cơ sở có ví (BR-105.13); "Hoàn tất" ghi `deposit_excess` cùng `invoice_paid`.
-- Hạ gói: đọc được, ghi 403, webhook và "Hoàn tất" vẫn ghi (AC-863).
+- Hạ gói: đọc được và rút tiền thật được, các thao tác ghi còn lại 403, webhook và "Hoàn tất" vẫn ghi (AC-863).
 - Chi tiết hóa đơn, danh sách (`method=wallet`), sự kiện `invoice.paid` có `realVnd`, `bonusVnd`, `depositExcessVnd` (AC-858).
 - Test quét thứ tự khóa ví (AC-859); E4 mở rộng thao tác ví (nạp ba phương thức, hủy, tiền về muộn, trả bằng ví, giữ, rút, cọc thừa) và bản 5.000 thao tác.
 
@@ -314,9 +327,12 @@ e2e: đúng `wallet.spec.ts` qua `heavy.mjs --min-gb 2.5`, khi người dùng ch
 - Giữ tiền ví khi chờ chuyển khoản bằng khoản `wallet` `pending` (không thêm tài khoản "đang giữ" vào sổ); ghi sổ lúc tiền về.
 - `wallet_withdrawals` là bảng riêng; nạp ví không ghi sự kiện outbox.
 - Không có bút toán đảo ở bước này vì "không đến" không hoàn tác được; cột `reverses_entry_id` dành cho BR-28.
-- Migration của sổ cái dừng khi còn tiền chưa có bút toán, thay cho việc dựng lại sổ từ dữ liệu cũ.
+- Migration của sổ cái chỉ tạo bảng; tiền ghi trước khi có sổ không có bút toán, dữ liệu dev dựng lại bằng `db:seed -- --reset` (BR-104.18).
+- `app_user` có `UPDATE (kind)` trên `ledger_accounts` chỉ để khóa dòng ví; trigger `LG001` chặn mọi `UPDATE` thật (BR-104.12).
+- Rút ví không cần `packages_wallet`; các thao tác ghi còn lại của ví vẫn 403 (BR-105.2).
+- Ví không giới hạn theo chi nhánh; không thêm mục ở thanh bên.
 - Số nạp từ 10.000 đến 50.000.000 ₫; phần trăm tặng từ 1 đến 100; làm tròn xuống tới đồng.
 - Quản lý ở mọi chi nhánh rút được ví (ví không theo chi nhánh); lần nạp ghi chi nhánh của người thu.
 - Rút ví không đổi `payments` hay `refunds`: là một chiều riêng của sổ.
-- Hạ gói giữ số dư chỉ đọc, không chặn việc hạ gói.
+- Hạ gói giữ số dư, chỉ đọc và rút tiền thật được, không chặn việc hạ gói.
 - Bản vẽ khác quyết định ở bảng "Bản vẽ và đặc tả" của `screens/wallet.md`; mock chỉ sửa ở L4a.

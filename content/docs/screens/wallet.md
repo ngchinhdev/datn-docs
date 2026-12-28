@@ -14,7 +14,7 @@ description: Đặc tả nạp ví (MH-30), bảng ví và rút tiền thật, p
 
 Nghiệp vụ: [Ví của khách](../features/wallet.md), [Sổ cái](../features/ledger.md). API: [Ví](../api/wallet.md), [Hóa đơn #9](../api/invoices.md#9-thu-tiền). Màn thu tiền và hóa đơn: [Hóa đơn (MH-29, MH-31)](./invoices.md). Chính sách đặt lịch: [Khách tự đổi, hủy và không đến](./customer-changes.md#mh-49-chính-sách).
 
-Cả ba màn nằm trong khung quản trị. Ví cần tính năng `packages_wallet`: gói Cơ bản thấy ổ khóa và trang giải thích kèm nút nâng cấp, không ẩn hẳn (BR-87); số dư vẫn đọc được (BR-105.2). Hồ sơ khách đầy đủ (MH-33) và trang ví của khách (MH-20) để sau; bảng "Ví của khách" dưới đây là phần MH-33 sẽ dùng lại.
+Cả ba màn nằm trong khung quản trị. Ví cần tính năng `packages_wallet`: gói Cơ bản thấy ổ khóa và trang giải thích kèm nút nâng cấp, không ẩn hẳn (BR-87); số dư vẫn đọc được và "Rút tiền thật" vẫn dùng được (BR-105.2). Hồ sơ khách đầy đủ (MH-33) và trang ví của khách (MH-20) để sau; bảng "Ví của khách" dưới đây là phần MH-33 sẽ dùng lại.
 
 ## Mock và web
 
@@ -117,10 +117,10 @@ Gửi #9 với `idempotencyKey` sinh lúc mở hộp; thành công: toast "Đã 
 | Tình huống | Hiển thị |
 |---|---|
 | Đang tải | Khung xám cho "Tóm tắt" và bảng ví |
-| Gói Cơ bản | Ổ khóa và trang giải thích kèm nút nâng cấp; số dư đọc được, mọi nút ghi khóa (BR-105.2) |
+| Gói Cơ bản | Ổ khóa và trang giải thích kèm nút nâng cấp; số dư đọc được, mọi nút ghi khóa trừ "Rút tiền thật" (BR-105.2) |
 | Kỹ thuật viên | "Nạp ví do lễ tân, quản lý và chủ cơ sở làm." |
 | 409 `WALLET_INSUFFICIENT` ở rút | Dưới ô "Số tiền": "Ví chỉ còn {availableRealVnd} tiền thật." và tải lại ví |
-| 403 `PLAN_FEATURE_REQUIRED` | Trang giải thích ổ khóa |
+| 403 `PLAN_FEATURE_REQUIRED` (nạp, hủy, giả lập; không bao giờ ở rút) | Trang giải thích ổ khóa |
 | 404 `NOT_FOUND` | "Không tìm thấy khách này." |
 | 409 `WALLET_TOPUP_NOT_PENDING` | Tải lại lần nạp; thấy `succeeded` thì toast "Tiền đã về." |
 | 409 `IDEMPOTENCY_KEY_REUSED` | Sinh khóa mới, hỏi người dùng kiểm lại nội dung rồi gửi lại |
