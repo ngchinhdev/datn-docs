@@ -223,6 +223,8 @@ Trả 200 `topup`. MH-30 hỏi mỗi 3 giây khi lần nạp `pending`, tạm d�
 
 ## 7. Hủy lần nạp
 
+Tham chiếu: [Hủy lần nạp](./reference/wallet/walletTopupCancel.mdx)
+
 `POST /v1/tenants/{slug}/wallet/topups/{id}/cancel`
 
 Thân rỗng `{}`. Sau các bước chung, khóa lần nạp rồi khoản:
@@ -234,11 +236,15 @@ Trả 200 `topup`. Tiền chuyển khoản về sau khi đã hủy được ghi 
 
 ## 8. Giả lập chuyển khoản
 
+Tham chiếu: [Giả lập chuyển khoản nạp ví](./reference/wallet/walletSimulateSimulate.mdx)
+
 `POST /v1/tenants/{slug}/wallet/topups/{id}/simulate`
 
 Chỉ khi `PAYMENT_SIMULATOR=true`; tắt thì 404 `NOT_FOUND` như route không tồn tại. Thân `{ "repeat": 1 }` (`repeat` nguyên từ 1 đến 10, mặc định 1; ngoài khoảng `OUT_OF_RANGE`). Lần nạp `pending` hay `cancelled` (để thử tiền về muộn) đưa `repeat` việc `payment-webhook` vào hàng đợi như [Hóa đơn #11](./invoices.md#11-giả-lập-chuyển-khoản); khoản đã `succeeded`: 409 `PAYMENT_ALREADY_PAID`. Trả 202 `{ "queued": 1 }`.
 
 ## 9. Rút tiền thật
+
+Tham chiếu: [Rút tiền thật](./reference/wallet/walletWithdrawWithdraw.mdx)
 
 `POST /v1/tenants/{slug}/customers/{customerId}/wallet/withdrawals`
 
@@ -253,9 +259,10 @@ Chỉ khi `PAYMENT_SIMULATOR=true`; tắt thì 404 `NOT_FOUND` như route không
 Sau các bước chung:
 
 1. Schema (BR-105.12): `amountVnd` nguyên từ 1 (`OUT_OF_RANGE`; không nguyên `INVALID_VALUE`); `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`); `idempotencyKey` như #5.
-2. Gửi lại cùng khóa và cùng nội dung: 200 trả thân của lần đầu; khác nội dung: 409 `IDEMPOTENCY_KEY_REUSED`.
-3. Khóa dòng ví (BR-105.14); `amountVnd` lớn hơn tiền thật khả dụng: 409 `WALLET_INSUFFICIENT` kèm `availableRealVnd`, `availableBonusVnd`, không ghi gì. Tiền tặng không rút được.
-4. Ghi `wallet_withdrawals`, bút toán `wallet_withdrawal` (nợ ví thật, có `cash`), nhật ký `wallet.withdrawn`.
+2. Khóa dòng ví (BR-105.14). Các bước sau, và giờ của `Clock`, chỉ xét khi đã giữ khóa.
+3. Gửi lại cùng khóa và cùng nội dung (khách, số tiền, lý do đã cắt khoảng trắng): 200 trả thân của lần đầu; khác nội dung: 409 `IDEMPOTENCY_KEY_REUSED`, kể cả khi hai yêu cầu cùng lúc và khác khách.
+4. `amountVnd` lớn hơn tiền thật khả dụng: 409 `WALLET_INSUFFICIENT` kèm `availableRealVnd`, `availableBonusVnd`, không ghi gì. Tiền tặng không rút được.
+5. Ghi `wallet_withdrawals`, bút toán `wallet_withdrawal` (nợ ví thật, có `cash`), nhật ký `wallet.withdrawn`, cùng một transaction.
 
 Trả 201 `{ "withdrawal": { … }, "wallet": { … } }`.
 
