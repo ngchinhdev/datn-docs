@@ -40,7 +40,7 @@ Mỗi bước dưới đây ghi file được sửa (đường dẫn từ gốc 
 | L1c  | `datn-saas`, `feat/ledger-invoice`; `datn-docs`, `docs/ledger-l1c`             | L1b      | Ghi sổ: thu xong hóa đơn (tiền mặt, thẻ, "Hoàn tất", chuyển khoản về), tiền về cho lần thu đã hủy                 | AC-829 đến AC-831, AC-841                                                    |
 | L1d  | `datn-saas`, `feat/ledger-e4`; `datn-docs`, `docs/ledger-l1d`                  | L1c      | E4 (chưa có ví), test quét mã, lỗi ghi sổ làm nghiệp vụ lùi, sửa các AC cũ nói "không `ledger_*`"                 | AC-833, AC-836, AC-837 (phần chưa có ví)                                     |
 | L2a  | `datn-saas`, `feat/wallet-topup`; `datn-docs`, `docs/wallet-l2a`               | L1d      | Bảng ví, mức tặng, nạp tiền mặt và thẻ, số dư, sổ ví, route cô lập, nhật ký                                       | AC-842, AC-843, AC-845, AC-849, AC-862; phần của AC-864, AC-865, AC-866      |
-| L2b  | `datn-saas`, `feat/wallet-transfer`; `datn-docs`, `docs/wallet-l2b`            | L2a      | Nạp chuyển khoản, webhook của lần nạp, hủy lần nạp, giả lập, tiền về muộn, rút ví                                 | AC-846 đến AC-848, AC-850, AC-860, AC-861; phần của AC-864 đến AC-866        |
+| L2b  | `datn-saas`, `feat/wallet-transfer-withdraw`; `datn-docs`, `docs/wallet-l2b`   | L2a      | Nạp chuyển khoản, webhook của lần nạp, hủy lần nạp, giả lập, tiền về muộn, rút ví                                 | AC-846 đến AC-848, AC-850, AC-860, AC-861; phần của AC-864 đến AC-866        |
 | L3a  | `datn-saas`, `feat/wallet-pay`; `datn-docs`, `docs/wallet-l3a`                 | L2b      | Trả hóa đơn bằng ví, giữ tiền ví khi chờ chuyển khoản, hủy lần thu nhả ví, ba ca đồng thời                        | AC-851 đến AC-856; phần của AC-837, AC-866                                   |
 | L3b  | `datn-saas`, `feat/wallet-excess`; `datn-docs`, `docs/wallet-l3b`              | L3a      | Cọc thừa vào ví, hạ gói, chi tiết hóa đơn và sự kiện có ví, quét thứ tự khóa, E4 có ví đủ 5.000 thao tác          | AC-832, AC-833 (phần ví), AC-836, AC-840, AC-857 đến AC-859, AC-863          |
 | L4a  | `datn-saas`, `feat/wallet-web-topup`; `datn-docs`, `docs/wallet-l4a`           | L2b      | Web MH-30: nạp ví, hộp QR, bảng ví và sổ ví, rút tiền thật                                                        | AC-867, AC-868; ảnh của AC-871                                               |
@@ -49,7 +49,7 @@ Mỗi bước dưới đây ghi file được sửa (đường dẫn từ gốc 
 
 Vì sao tách L1 thành bốn, L2 và L3 thành hai: mỗi phần chạm ba đến sáu đường ghi tiền và một đến bốn file integration nặng; gộp lại vượt một giờ.
 
-## Gộp thành 6 prompt
+## Gộp thành 7 prompt
 
 Mỗi prompt là một phiên, một PR mỗi repo, commit tách theo bước. Phiên quá một giờ hay ngữ cảnh gần đầy thì mở PR với bước đã xong và ghi bước còn lại ở "Vướng".
 
@@ -57,10 +57,11 @@ Mỗi prompt là một phiên, một PR mỗi repo, commit tách theo bước. P
 | ------ | --------- |
 | 1      | L1a + L1b |
 | 2      | L1c + L1d |
-| 3      | L2a + L2b |
-| 4      | L3a + L3b |
-| 5      | L4a + L4b |
-| 6      | L5        |
+| 3      | L2a       |
+| 4      | L2b       |
+| 5      | L3a + L3b |
+| 6      | L4a + L4b |
+| 7      | L5        |
 
 ## Ca đồng thời
 
@@ -198,23 +199,23 @@ Unit: `shared` (audit-log, wallet). Integration, từng file: `wallet-topup.int-
 ### Việc
 
 - #5 mở `transfer` (mã chuyển khoản, QR), #6, #7, #8 (chỉ khi `PAYMENT_SIMULATOR=true`), #9 rút ví.
-- Webhook #3 của `payments`: `withPaymentRef` trả thêm `purpose` và `topup_id` (policy `payments_webhook_read`), nhánh `collected` và `refunded` cho lần nạp (BR-105.6); `RefundService.createAuto` nhận khoản của lần nạp (`late_payment`), nhật ký `wallet.topup_refunded`.
-- Ghi sổ `wallet_withdrawal`, nhật ký `wallet.withdrawn`; khóa theo thứ tự lần nạp, khoản, ví.
-- Dữ liệu mẫu và ví dụ Scalar của #5 đến #9; `pnpm sync:openapi`.
+- Webhook #3 của `payments`: `findTenantOfRef` trả thêm `topup_id` (policy `payments_webhook_read` đọc theo `(provider, provider_ref)`, nên không cần migration), nhánh `collected` và `refunded` cho lần nạp (BR-105.6); `RefundService.createAuto` nhận khoản của lần nạp (`late_payment`), nhật ký `wallet.topup_refunded`.
+- Ghi sổ `wallet_withdrawal`, nhật ký `wallet.withdrawn`; khóa theo thứ tự lần nạp, khoản, ví; rút ví lấy giờ sau khi giữ khóa ví (BR-105.14).
+- Ví dụ Scalar của #5 đến #9; `pnpm sync:openapi`.
 
 ### File
 
-`apps/api/src/wallet/` (thêm `wallet-withdraw.*`, `wallet-simulate.*`); `apps/api/src/payments/payment-webhook.service.ts`, `payment-webhook.repository.ts`, `payments.repository.ts`, `refund.service.ts`, `refunds.repository.ts`; migration (policy `payments_webhook_read` mở rộng); `packages/shared/src/payments.ts`; `apps/api/test/support/isolation-routes.ts`, `seed.ts`.
+`apps/api/src/wallet/` (thêm `wallet-withdraw.*`, `wallet-simulate.*`); `apps/api/src/payments/` (`payment-provider.module.ts`, `payment-webhook.service.ts`, `payments.repository.ts`, `refund.service.ts`, `refunds.repository.ts`, `refund-mail.handler.ts`, `domain/refund.ts`); `apps/api/src/outbox/domain/outbox-events.ts`; `apps/api/test/support/isolation-routes.ts`, `isolation-world.ts`, `e4/invariants.ts`.
 
 ### Chạy trên máy
 
-Integration, từng file: `wallet-topup-transfer.int-spec.ts` (AC-846, AC-847, AC-850), `wallet-topup-race.int-spec.ts` (AC-848: chạy đúng ca bằng `-t`), `wallet-withdraw.int-spec.ts` (AC-860, AC-861), `wallet-access.int-spec.ts` (AC-864, AC-865), `payments-webhook`, `payments-late`, `payments-schema`, `invoices-transfer`, `tenant-isolation-routes`.
+Integration, từng file: `wallet-topup-transfer.int-spec.ts` (AC-846, AC-847, AC-850), `wallet-topup-race.int-spec.ts` (AC-848), `wallet-simulate-off.int-spec.ts` (AC-850, simulator tắt), `wallet-withdraw.int-spec.ts` (AC-860, AC-861), `wallet-access.int-spec.ts` (AC-864 đến AC-866), `payments-webhook`, `payments-late`, `deposit-refunds`, `invoices-transfer`, `ledger-e4`, `tenant-isolation-routes`, `tenant-isolation-db`; `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-846 đến AC-848, AC-850, AC-860, AC-861 có test; AC-736 đến AC-748 và AC-796 vẫn xanh.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-846 đến AC-848, AC-850, AC-860, AC-861 có test; AC-736 đến AC-748 và AC-796 vẫn xanh.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## L3a. Trả bằng ví
 
