@@ -49,7 +49,7 @@ Mỗi bước dưới đây ghi file được sửa (đường dẫn từ gốc 
 
 Vì sao tách L1 thành bốn, L2 và L3 thành hai: mỗi phần chạm ba đến sáu đường ghi tiền và một đến bốn file integration nặng; gộp lại vượt một giờ.
 
-## Gộp thành 7 prompt
+## Gộp thành 8 prompt
 
 Mỗi prompt là một phiên, một PR mỗi repo, commit tách theo bước. Phiên quá một giờ hay ngữ cảnh gần đầy thì mở PR với bước đã xong và ghi bước còn lại ở "Vướng".
 
@@ -59,9 +59,10 @@ Mỗi prompt là một phiên, một PR mỗi repo, commit tách theo bước. P
 | 2      | L1c + L1d |
 | 3      | L2a       |
 | 4      | L2b       |
-| 5      | L3a + L3b |
-| 6      | L4a + L4b |
-| 7      | L5        |
+| 5      | L3a       |
+| 6      | L3b       |
+| 7      | L4a + L4b |
+| 8      | L5        |
 
 ## Ca đồng thời
 
@@ -223,22 +224,22 @@ Integration, từng file: `wallet-topup-transfer.int-spec.ts` (AC-846, AC-847, A
 
 - `payments` của #9 hóa đơn nhận `wallet`: kiểm tính năng, hồ sơ khách, khả dụng, tách thật và tặng, khoản `wallet` có `wallet_real_vnd` và `wallet_bonus_vnd` (BR-105.9). Lần thu không chuyển khoản: `succeeded` và `invoice_paid` có phần ví; có chuyển khoản: khoản `wallet` `pending` giữ tiền (BR-105.10).
 - Hủy lần thu nhả phần giữ; webhook `collected` ghi `invoice_paid` đủ phần ví; thứ tự khóa thêm dòng ví (BR-105.14), cả ở đường webhook.
-- Nhật ký `payment.collected` có khoản "ví"; `invoiceTotals`, hình dạng hóa đơn có `wallet` của khoản; schema `payments` của lần thu nhận `wallet`.
+- Nhật ký `payment.collected` có khoản "ví"; hình dạng hóa đơn có `wallet` của khoản; sự kiện `invoice.paid` có `realVnd`, `bonusVnd`; schema `payments` của lần thu nhận `wallet`. Hằng `MONEY_METHODS` (tiền mặt, thẻ, chuyển khoản) là phương thức của lần nạp và của bộ lọc danh sách; `INVOICE_PAYMENT_METHODS` thêm `wallet`.
 - Ba ca đồng thời (AC-854, AC-855, AC-856).
 
 ### File
 
-`packages/shared/src/invoices.ts`, `invoice-totals.ts` (nếu chạm), `audit-log-text.ts`; `apps/api/src/invoices/edit/collect.service.ts`, `collect.repository.ts`, `collect-payload.ts`, `invoice-locks.ts`; `apps/api/src/invoices/transfer/collection-cancel.service.ts`; `apps/api/src/invoices/invoice-view.ts`, `invoice-rows.ts`, `invoice-detail.repository.ts`; `apps/api/src/payments/payment-webhook.service.ts`; `apps/api/src/wallet/wallet.repository.ts`; test cũ `invoices-collect`, `invoices-transfer` chỉ thêm kiểm trường mới.
+`packages/shared/src/payments.ts`, `invoices.ts`, `wallet.ts`, `audit-log-text.ts`; `apps/api/src/invoices/edit/collect.service.ts`, `collect.repository.ts`, `collect-payload.ts`, `collect.controller.ts`; `apps/api/src/invoices/invoice-view.ts`, `invoice-rows.ts`, `read/invoice-list.repository.ts`; `apps/api/src/ledger/invoice-ledger.ts`; `apps/api/src/payments/payment-webhook.service.ts`, `payment-webhook.repository.ts`; `apps/api/src/wallet/wallet.errors.ts`; web: `messages/vi.json`, `messages/en.json`, `features/invoices/filters.ts`, `invoices-screen.tsx`. `collection-cancel.service.ts` không đổi: hủy lần thu đã hủy mọi khoản của nó, kể cả khoản `wallet`. Test cũ `invoices-collect`, `invoices-transfer` chỉ thêm kiểm trường mới.
 
 ### Chạy trên máy
 
-Integration, từng file: `wallet-pay.int-spec.ts` (AC-851, AC-853), `wallet-pay-transfer.int-spec.ts` (AC-852), `wallet-pay-race.int-spec.ts` (AC-854 đến AC-856: chạy đúng từng ca bằng `-t`), `invoices-collect`, `invoices-transfer`, `invoices-transfer-race`, `invoices-locks`, `invoices-detail`, `audit-log-write`.
+Integration, từng file: `wallet-pay.int-spec.ts` (AC-851, AC-853), `wallet-pay-transfer.int-spec.ts` (AC-852), `wallet-pay-race.int-spec.ts` (AC-854 đến AC-856: chạy đúng từng ca bằng `-t`), `invoices-collect`, `invoices-transfer`, `invoices-transfer-race`, `invoices-locks`, `invoices-detail`, `audit-log-write`, `wallet-withdraw`, `ledger-e4`, `auth-api -t "openapi.json is the document"`.
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-851 đến AC-856 có test; AC-787 sửa theo chữ mới; mọi AC của hóa đơn vẫn xanh.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-851 đến AC-856 có test; AC-787 sửa theo chữ mới; mọi AC của hóa đơn vẫn xanh.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## L3b. Cọc thừa, hạ gói, E4 có ví
 

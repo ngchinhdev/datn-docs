@@ -86269,7 +86269,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -86312,6 +86313,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -86361,6 +86385,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
@@ -88221,7 +88246,8 @@
                               "enum": [
                                 "cash",
                                 "card",
-                                "transfer"
+                                "transfer",
+                                "wallet"
                               ]
                             }
                           }
@@ -89436,7 +89462,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -89479,6 +89506,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -89528,6 +89578,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
@@ -90843,7 +90894,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -90886,6 +90938,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -90935,6 +91010,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
@@ -92320,7 +92396,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -92363,6 +92440,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -92412,6 +92512,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
@@ -94108,7 +94209,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -94151,6 +94253,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -94200,6 +94325,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
@@ -95911,7 +96037,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -95954,6 +96081,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -96003,6 +96153,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
@@ -97747,7 +97898,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -97790,6 +97942,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -97839,6 +98014,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
@@ -99047,7 +99223,7 @@
                     "example": "0195c8a2-3e1b-7d4a-9f20-6a1c5b0d9e77"
                   },
                   "payments": {
-                    "maxItems": 3,
+                    "maxItems": 4,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -99057,7 +99233,8 @@
                           "enum": [
                             "cash",
                             "card",
-                            "transfer"
+                            "transfer",
+                            "wallet"
                           ]
                         },
                         "amountVnd": {
@@ -99577,7 +99754,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -99620,6 +99798,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -99669,6 +99870,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
@@ -100134,7 +100336,8 @@
                                 "enum": [
                                   "cash",
                                   "card",
-                                  "transfer"
+                                  "transfer",
+                                  "wallet"
                                 ]
                               },
                               "status": {
@@ -100177,6 +100380,29 @@
                                 "format": "date-time",
                                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                 "example": "2026-11-07T03:48:00.000Z"
+                              },
+                              "wallet": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "realVnd": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "example": 150000
+                                  },
+                                  "bonusVnd": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991,
+                                    "example": 50000
+                                  }
+                                },
+                                "required": [
+                                  "realVnd",
+                                  "bonusVnd"
+                                ],
+                                "additionalProperties": false
                               },
                               "transfer": {
                                 "nullable": true,
@@ -100226,6 +100452,7 @@
                               "changeVnd",
                               "providerRef",
                               "paidAt",
+                              "wallet",
                               "transfer"
                             ],
                             "additionalProperties": false
@@ -100734,176 +100961,61 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN: kỹ thuật viên không được gọi; chủ cơ sở, quản lý và lễ tân được gọi trong chi nhánh của họ (BR-103.32); TENANT_LOCKED: cơ sở bị khóa (BR-75); EMAIL_NOT_VERIFIED: tài khoản chưa xác thực email; ORIGIN_NOT_ALLOWED: yêu cầu đến từ nguồn không được phép",
+            "description": "PLAN_FEATURE_REQUIRED: có khoản ví mà gói không có `packages_wallet`, kèm `feature`; gửi lại cùng khóa và cùng khoản vẫn 200 (BR-105.2, BR-105.9)",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "number",
-                          "enum": [
-                            403
-                          ]
-                        },
-                        "code": {
-                          "type": "string",
-                          "enum": [
-                            "FORBIDDEN"
-                          ]
-                        },
-                        "detail": {
-                          "type": "string",
-                          "enum": [
-                            "Bạn không có quyền làm việc này."
-                          ]
-                        },
-                        "requestId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        }
-                      },
-                      "required": [
-                        "status",
-                        "code",
-                        "detail",
-                        "requestId"
-                      ],
-                      "additionalProperties": false,
-                      "example": {
-                        "status": 403,
-                        "code": "FORBIDDEN",
-                        "detail": "Bạn không có quyền làm việc này.",
-                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
-                      }
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
                     },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "number",
-                          "enum": [
-                            403
-                          ]
-                        },
-                        "code": {
-                          "type": "string",
-                          "enum": [
-                            "TENANT_LOCKED"
-                          ]
-                        },
-                        "detail": {
-                          "type": "string",
-                          "enum": [
-                            "Cơ sở đang bị khóa."
-                          ]
-                        },
-                        "requestId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        }
-                      },
-                      "required": [
-                        "status",
-                        "code",
-                        "detail",
-                        "requestId"
-                      ],
-                      "additionalProperties": false,
-                      "example": {
-                        "status": 403,
-                        "code": "TENANT_LOCKED",
-                        "detail": "Cơ sở đang bị khóa.",
-                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
-                      }
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "PLAN_FEATURE_REQUIRED"
+                      ]
                     },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "number",
-                          "enum": [
-                            403
-                          ]
-                        },
-                        "code": {
-                          "type": "string",
-                          "enum": [
-                            "EMAIL_NOT_VERIFIED"
-                          ]
-                        },
-                        "detail": {
-                          "type": "string",
-                          "enum": [
-                            "Email chưa được xác thực."
-                          ]
-                        },
-                        "requestId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        }
-                      },
-                      "required": [
-                        "status",
-                        "code",
-                        "detail",
-                        "requestId"
-                      ],
-                      "additionalProperties": false,
-                      "example": {
-                        "status": 403,
-                        "code": "EMAIL_NOT_VERIFIED",
-                        "detail": "Email chưa được xác thực.",
-                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
-                      }
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói hiện tại không có tính năng này."
+                      ]
                     },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "number",
-                          "enum": [
-                            403
-                          ]
-                        },
-                        "code": {
-                          "type": "string",
-                          "enum": [
-                            "ORIGIN_NOT_ALLOWED"
-                          ]
-                        },
-                        "detail": {
-                          "type": "string",
-                          "enum": [
-                            "Yêu cầu không hợp lệ."
-                          ]
-                        },
-                        "requestId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        }
-                      },
-                      "required": [
-                        "status",
-                        "code",
-                        "detail",
-                        "requestId"
-                      ],
-                      "additionalProperties": false,
-                      "example": {
-                        "status": 403,
-                        "code": "ORIGIN_NOT_ALLOWED",
-                        "detail": "Yêu cầu không hợp lệ.",
-                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
-                      }
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "feature": {
+                      "type": "string",
+                      "enum": [
+                        "multi_branch",
+                        "packages_wallet",
+                        "commission",
+                        "full_reports",
+                        "chatbot"
+                      ]
                     }
-                  ]
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId",
+                    "feature"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 403,
+                    "code": "PLAN_FEATURE_REQUIRED",
+                    "detail": "Gói hiện tại không có tính năng này.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "feature": "chatbot"
+                  }
                 }
               }
             }
@@ -100957,58 +101069,202 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED: cùng khóa với khoản khác hay đã dùng cho hóa đơn khác; INVOICE_STALE; INVOICE_LOCKED; COLLECTION_TOTAL_MISMATCH: tổng các khoản khác số còn phải thu, kèm `dueVnd`; DESK_RETRY",
+            "description": "IDEMPOTENCY_KEY_REUSED: cùng khóa với khoản khác hay đã dùng cho hóa đơn khác; INVOICE_STALE; INVOICE_LOCKED; COLLECTION_TOTAL_MISMATCH: tổng các khoản khác số còn phải thu, kèm `dueVnd`; WALLET_NEEDS_CUSTOMER: khoản ví ở hóa đơn khách lẻ; WALLET_INSUFFICIENT: khoản ví vượt số khả dụng, kèm `availableRealVnd`, `availableBonusVnd` (BR-105.9); DESK_RETRY",
             "content": {
               "application/json": {
                 "schema": {
                   "anyOf": [
                     {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "number",
-                          "enum": [
-                            409
-                          ]
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "number",
+                              "enum": [
+                                409
+                              ]
+                            },
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INVOICE_STALE"
+                              ]
+                            },
+                            "detail": {
+                              "type": "string",
+                              "enum": [
+                                "Hóa đơn vừa được thay đổi. Đã tải lại."
+                              ]
+                            },
+                            "requestId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "currentVersion": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "detail",
+                            "requestId",
+                            "currentVersion"
+                          ],
+                          "additionalProperties": false,
+                          "example": {
+                            "status": 409,
+                            "code": "INVOICE_STALE",
+                            "detail": "Hóa đơn vừa được thay đổi. Đã tải lại.",
+                            "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                            "currentVersion": 5
+                          }
                         },
-                        "code": {
-                          "type": "string",
-                          "enum": [
-                            "INVOICE_STALE"
-                          ]
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "number",
+                              "enum": [
+                                409
+                              ]
+                            },
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "INVOICE_LOCKED"
+                              ]
+                            },
+                            "detail": {
+                              "type": "string",
+                              "enum": [
+                                "Hóa đơn đang khóa, không sửa được."
+                              ]
+                            },
+                            "requestId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "awaiting_transfer",
+                                "paid"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "detail",
+                            "requestId",
+                            "reason"
+                          ],
+                          "additionalProperties": false,
+                          "example": {
+                            "status": 409,
+                            "code": "INVOICE_LOCKED",
+                            "detail": "Hóa đơn đang khóa, không sửa được.",
+                            "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                            "reason": "awaiting_transfer"
+                          }
                         },
-                        "detail": {
-                          "type": "string",
-                          "enum": [
-                            "Hóa đơn vừa được thay đổi. Đã tải lại."
-                          ]
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "number",
+                              "enum": [
+                                409
+                              ]
+                            },
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "COLLECTION_TOTAL_MISMATCH"
+                              ]
+                            },
+                            "detail": {
+                              "type": "string",
+                              "enum": [
+                                "Tổng các khoản chưa đúng số còn phải thu."
+                              ]
+                            },
+                            "requestId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "dueVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 520000
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "detail",
+                            "requestId",
+                            "dueVnd"
+                          ],
+                          "additionalProperties": false,
+                          "example": {
+                            "status": 409,
+                            "code": "COLLECTION_TOTAL_MISMATCH",
+                            "detail": "Tổng các khoản chưa đúng số còn phải thu.",
+                            "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                            "dueVnd": 520000
+                          }
                         },
-                        "requestId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "currentVersion": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
+                        {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "number",
+                              "enum": [
+                                409
+                              ]
+                            },
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "IDEMPOTENCY_KEY_REUSED"
+                              ]
+                            },
+                            "detail": {
+                              "type": "string",
+                              "enum": [
+                                "Khóa này đã dùng cho một lần thu khác."
+                              ]
+                            },
+                            "requestId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "code",
+                            "detail",
+                            "requestId"
+                          ],
+                          "additionalProperties": false,
+                          "example": {
+                            "status": 409,
+                            "code": "IDEMPOTENCY_KEY_REUSED",
+                            "detail": "Khóa này đã dùng cho một lần thu khác.",
+                            "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                          }
                         }
-                      },
-                      "required": [
-                        "status",
-                        "code",
-                        "detail",
-                        "requestId",
-                        "currentVersion"
-                      ],
-                      "additionalProperties": false,
-                      "example": {
-                        "status": 409,
-                        "code": "INVOICE_STALE",
-                        "detail": "Hóa đơn vừa được thay đổi. Đã tải lại.",
-                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                        "currentVersion": 5
-                      }
+                      ]
                     },
                     {
                       "type": "object",
@@ -101022,13 +101278,13 @@
                         "code": {
                           "type": "string",
                           "enum": [
-                            "INVOICE_LOCKED"
+                            "WALLET_INSUFFICIENT"
                           ]
                         },
                         "detail": {
                           "type": "string",
                           "enum": [
-                            "Hóa đơn đang khóa, không sửa được."
+                            "Số dư ví không đủ."
                           ]
                         },
                         "requestId": {
@@ -101036,61 +101292,17 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
-                        "reason": {
-                          "type": "string",
-                          "enum": [
-                            "awaiting_transfer",
-                            "paid"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "status",
-                        "code",
-                        "detail",
-                        "requestId",
-                        "reason"
-                      ],
-                      "additionalProperties": false,
-                      "example": {
-                        "status": 409,
-                        "code": "INVOICE_LOCKED",
-                        "detail": "Hóa đơn đang khóa, không sửa được.",
-                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                        "reason": "awaiting_transfer"
-                      }
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "number",
-                          "enum": [
-                            409
-                          ]
-                        },
-                        "code": {
-                          "type": "string",
-                          "enum": [
-                            "COLLECTION_TOTAL_MISMATCH"
-                          ]
-                        },
-                        "detail": {
-                          "type": "string",
-                          "enum": [
-                            "Tổng các khoản chưa đúng số còn phải thu."
-                          ]
-                        },
-                        "requestId": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "dueVnd": {
+                        "availableRealVnd": {
                           "type": "integer",
                           "minimum": 0,
                           "maximum": 9007199254740991,
-                          "example": 520000
+                          "example": 0
+                        },
+                        "availableBonusVnd": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "example": 50000
                         }
                       },
                       "required": [
@@ -101098,15 +101310,17 @@
                         "code",
                         "detail",
                         "requestId",
-                        "dueVnd"
+                        "availableRealVnd",
+                        "availableBonusVnd"
                       ],
                       "additionalProperties": false,
                       "example": {
                         "status": 409,
-                        "code": "COLLECTION_TOTAL_MISMATCH",
-                        "detail": "Tổng các khoản chưa đúng số còn phải thu.",
+                        "code": "WALLET_INSUFFICIENT",
+                        "detail": "Số dư ví không đủ.",
                         "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                        "dueVnd": 520000
+                        "availableRealVnd": 0,
+                        "availableBonusVnd": 50000
                       }
                     },
                     {
@@ -101121,13 +101335,13 @@
                         "code": {
                           "type": "string",
                           "enum": [
-                            "IDEMPOTENCY_KEY_REUSED"
+                            "WALLET_NEEDS_CUSTOMER"
                           ]
                         },
                         "detail": {
                           "type": "string",
                           "enum": [
-                            "Khóa này đã dùng cho một lần thu khác."
+                            "Hóa đơn của khách lẻ không trả bằng ví được."
                           ]
                         },
                         "requestId": {
@@ -101145,8 +101359,8 @@
                       "additionalProperties": false,
                       "example": {
                         "status": 409,
-                        "code": "IDEMPOTENCY_KEY_REUSED",
-                        "detail": "Khóa này đã dùng cho một lần thu khác.",
+                        "code": "WALLET_NEEDS_CUSTOMER",
+                        "detail": "Hóa đơn của khách lẻ không trả bằng ví được.",
                         "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
                       }
                     }
@@ -101772,7 +101986,8 @@
                                       "enum": [
                                         "cash",
                                         "card",
-                                        "transfer"
+                                        "transfer",
+                                        "wallet"
                                       ]
                                     },
                                     "status": {
@@ -101815,6 +102030,29 @@
                                       "format": "date-time",
                                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                                       "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
                                     },
                                     "transfer": {
                                       "nullable": true,
@@ -101864,6 +102102,7 @@
                                     "changeVnd",
                                     "providerRef",
                                     "paidAt",
+                                    "wallet",
                                     "transfer"
                                   ],
                                   "additionalProperties": false
