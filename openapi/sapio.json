@@ -86172,6 +86172,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -86184,6 +86196,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -86940,6 +86954,8 @@
                           "discountVnd": 0,
                           "totalVnd": 500000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 500000
                         },
                         "collections": [],
@@ -87123,6 +87139,8 @@
                           "discountVnd": 0,
                           "totalVnd": 500000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 500000
                         },
                         "collections": [],
@@ -87306,6 +87324,8 @@
                           "discountVnd": 0,
                           "totalVnd": 500000,
                           "depositPaidVnd": 100000,
+                          "depositAppliedVnd": 100000,
+                          "depositExcessVnd": 0,
                           "dueVnd": 400000
                         },
                         "collections": [],
@@ -88031,10 +88051,11 @@
               "enum": [
                 "cash",
                 "card",
-                "transfer"
+                "transfer",
+                "wallet"
               ]
             },
-            "description": "`cash`, `card` hay `transfer`: hóa đơn có khoản của phương thức đó trong lần thu không bị hủy (BR-103.36)",
+            "description": "`cash`, `card`, `transfer` hay `wallet`: hóa đơn có khoản của phương thức đó trong lần thu không bị hủy (BR-103.36)",
             "examples": {
               "da-thu-tien-mat": {
                 "summary": "Đã thu bằng tiền mặt",
@@ -89365,6 +89386,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -89377,6 +89410,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -90021,6 +90056,8 @@
                           "discountVnd": 0,
                           "totalVnd": 500000,
                           "depositPaidVnd": 100000,
+                          "depositAppliedVnd": 100000,
+                          "depositExcessVnd": 0,
                           "dueVnd": 400000
                         },
                         "collections": [],
@@ -90797,6 +90834,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -90809,6 +90858,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -91453,6 +91504,8 @@
                           "discountVnd": 0,
                           "totalVnd": 500000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 500000
                         },
                         "collections": [],
@@ -92299,6 +92352,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -92311,6 +92376,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -92983,6 +93050,8 @@
                           "discountVnd": 0,
                           "totalVnd": 665000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 665000
                         },
                         "collections": [],
@@ -94112,6 +94181,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -94124,6 +94205,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -94793,6 +94876,8 @@
                           "discountVnd": 0,
                           "totalVnd": 665000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 665000
                         },
                         "collections": [],
@@ -95940,6 +96025,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -95952,6 +96049,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -96607,6 +96706,8 @@
                           "discountVnd": 0,
                           "totalVnd": 620000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 620000
                         },
                         "collections": [],
@@ -97460,7 +97561,7 @@
                 "giam-gia-so-tien": {
                   "summary": "Giảm một số tiền",
                   "value": {
-                    "version": 1,
+                    "version": 2,
                     "discount": {
                       "kind": "amount",
                       "value": 400000,
@@ -97801,6 +97902,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -97813,6 +97926,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -98408,13 +98523,116 @@
                   "additionalProperties": false
                 },
                 "examples": {
+                  "giam-gia-het-tien": {
+                    "summary": "Giảm giá thấp hơn cọc",
+                    "value": {
+                      "invoice": {
+                        "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                        "number": "HĐ-0001",
+                        "version": 2,
+                        "status": "draft",
+                        "state": "draft",
+                        "branch": {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3",
+                          "timeZone": "Asia/Ho_Chi_Minh"
+                        },
+                        "appointment": {
+                          "id": "01930000-0000-7000-8000-000000000944",
+                          "status": "completed",
+                          "startsAt": "2026-12-17T07:00:00.000Z",
+                          "endsAt": "2026-12-17T08:45:00.000Z"
+                        },
+                        "customer": {
+                          "id": "01930000-0000-7000-8000-000000000942",
+                          "name": "Chị Hồng Nhung",
+                          "phone": "+84935678902"
+                        },
+                        "createdAt": "2026-11-07T01:00:00.000Z",
+                        "paidAt": null,
+                        "lines": [
+                          {
+                            "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "kind": "service",
+                            "description": "Nhuộm tóc · Tóc ngắn",
+                            "guestName": null,
+                            "quantity": 1,
+                            "unitPriceVnd": 500000,
+                            "amountVnd": 500000,
+                            "netVnd": 0,
+                            "staff": {
+                              "id": "01930000-0000-7000-8000-000000000122",
+                              "name": "Lan"
+                            }
+                          }
+                        ],
+                        "discount": {
+                          "kind": "percent",
+                          "value": 100,
+                          "amountVnd": 500000,
+                          "reason": "Khách thân thiết",
+                          "by": {
+                            "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "name": "Nguyễn Ngọc Chính"
+                          },
+                          "at": "2026-11-07T01:00:00.000Z"
+                        },
+                        "totals": {
+                          "subtotalVnd": 500000,
+                          "discountVnd": 500000,
+                          "totalVnd": 0,
+                          "depositPaidVnd": 100000,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 100000,
+                          "dueVnd": 0
+                        },
+                        "collections": [],
+                        "history": [
+                          {
+                            "at": "2026-11-07T01:00:00.000Z",
+                            "kind": "created",
+                            "actor": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            }
+                          },
+                          {
+                            "at": "2026-11-07T01:00:00.000Z",
+                            "kind": "discount",
+                            "actor": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            },
+                            "data": {
+                              "kind": "percent",
+                              "value": 100,
+                              "amountVnd": 500000,
+                              "reason": "Khách thân thiết",
+                              "by": {
+                                "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                                "name": "Nguyễn Ngọc Chính"
+                              },
+                              "at": "2026-11-07T01:00:00.000Z"
+                            }
+                          }
+                        ],
+                        "can": {
+                          "edit": true,
+                          "discount": true,
+                          "collect": true,
+                          "cancelCollection": false
+                        },
+                        "simulator": false
+                      }
+                    }
+                  },
                   "giam-gia-so-tien": {
                     "summary": "Giảm một số tiền",
                     "value": {
                       "invoice": {
                         "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
                         "number": "HĐ-0001",
-                        "version": 2,
+                        "version": 3,
                         "status": "draft",
                         "state": "draft",
                         "branch": {
@@ -98467,6 +98685,8 @@
                           "discountVnd": 400000,
                           "totalVnd": 100000,
                           "depositPaidVnd": 100000,
+                          "depositAppliedVnd": 100000,
+                          "depositExcessVnd": 0,
                           "dueVnd": 0
                         },
                         "collections": [],
@@ -99078,18 +99298,7 @@
                     }
                   ]
                 },
-                "examples": {
-                  "giam-gia-het-tien": {
-                    "summary": "Giảm giá thấp hơn cọc",
-                    "value": {
-                      "status": 409,
-                      "code": "INVOICE_TOTAL_BELOW_DEPOSIT",
-                      "detail": "Tổng sau giảm không được thấp hơn tiền cọc đã trả.",
-                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
-                      "minTotalVnd": 100000
-                    }
-                  }
-                }
+                "examples": {}
               }
             }
           },
@@ -99186,6 +99395,14 @@
               "cung-khoa-khac-khoan": {
                 "summary": "Cùng khóa, khác khoản",
                 "value": "01930000-0000-7000-8000-000000000974"
+              },
+              "vi-khong-du-tien": {
+                "summary": "Ví không đủ tiền",
+                "value": "<id lấy từ phản hồi của ca trước (invoiceOfLichH1)>"
+              },
+              "thu-bang-vi": {
+                "summary": "Thu bằng ví và tiền mặt",
+                "value": "<id lấy từ phản hồi của ca trước (invoiceOfLichH1)>"
               }
             },
             "schema": {
@@ -99320,6 +99537,36 @@
                       {
                         "method": "card",
                         "amountVnd": 320000
+                      }
+                    ]
+                  }
+                },
+                "vi-khong-du-tien": {
+                  "summary": "Ví không đủ tiền",
+                  "value": {
+                    "version": 1,
+                    "idempotencyKey": "vi-du-thu-vi-0001",
+                    "payments": [
+                      {
+                        "method": "wallet",
+                        "amountVnd": 500000
+                      }
+                    ]
+                  }
+                },
+                "thu-bang-vi": {
+                  "summary": "Thu bằng ví và tiền mặt",
+                  "value": {
+                    "version": 1,
+                    "idempotencyKey": "vi-du-thu-vi-0002",
+                    "payments": [
+                      {
+                        "method": "cash",
+                        "amountVnd": 200000
+                      },
+                      {
+                        "method": "wallet",
+                        "amountVnd": 300000
                       }
                     ]
                   }
@@ -99657,6 +99904,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -99669,6 +99928,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -100539,6 +100800,8 @@
                           "discountVnd": 0,
                           "totalVnd": 620000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 620000
                         },
                         "collections": [
@@ -100563,6 +100826,7 @@
                                 "changeVnd": 80000,
                                 "providerRef": null,
                                 "paidAt": "2026-11-07T01:00:00.000Z",
+                                "wallet": null,
                                 "transfer": null
                               }
                             ]
@@ -100618,6 +100882,7 @@
                             "changeVnd": 80000,
                             "providerRef": null,
                             "paidAt": "2026-11-07T01:00:00.000Z",
+                            "wallet": null,
                             "transfer": null
                           }
                         ]
@@ -100684,6 +100949,8 @@
                           "discountVnd": 0,
                           "totalVnd": 620000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 620000
                         },
                         "collections": [
@@ -100708,6 +100975,7 @@
                                 "changeVnd": 80000,
                                 "providerRef": null,
                                 "paidAt": "2026-11-07T01:00:00.000Z",
+                                "wallet": null,
                                 "transfer": null
                               }
                             ]
@@ -100763,6 +101031,175 @@
                             "changeVnd": 80000,
                             "providerRef": null,
                             "paidAt": "2026-11-07T01:00:00.000Z",
+                            "wallet": null,
+                            "transfer": null
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "thu-bang-vi": {
+                    "summary": "Thu bằng ví và tiền mặt",
+                    "value": {
+                      "invoice": {
+                        "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                        "number": "HĐ-0002",
+                        "version": 2,
+                        "status": "paid",
+                        "state": "paid",
+                        "branch": {
+                          "id": "01930000-0000-7000-8000-000000000101",
+                          "name": "Tóc Mây Quận 3",
+                          "timeZone": "Asia/Ho_Chi_Minh"
+                        },
+                        "appointment": {
+                          "id": "01930000-0000-7000-8000-000000000943",
+                          "status": "completed",
+                          "startsAt": "2026-12-17T03:00:00.000Z",
+                          "endsAt": "2026-12-17T04:45:00.000Z"
+                        },
+                        "customer": {
+                          "id": "01930000-0000-7000-8000-000000000941",
+                          "name": "Bùi Khánh Vy",
+                          "phone": "+84935678901"
+                        },
+                        "createdAt": "2026-11-07T01:00:00.000Z",
+                        "paidAt": "2026-11-07T01:00:00.000Z",
+                        "lines": [
+                          {
+                            "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "kind": "service",
+                            "description": "Nhuộm tóc · Tóc ngắn",
+                            "guestName": null,
+                            "quantity": 1,
+                            "unitPriceVnd": 500000,
+                            "amountVnd": 500000,
+                            "netVnd": 500000,
+                            "staff": {
+                              "id": "01930000-0000-7000-8000-000000000121",
+                              "name": "Mai"
+                            }
+                          }
+                        ],
+                        "discount": null,
+                        "totals": {
+                          "subtotalVnd": 500000,
+                          "discountVnd": 0,
+                          "totalVnd": 500000,
+                          "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
+                          "dueVnd": 500000
+                        },
+                        "collections": [
+                          {
+                            "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "status": "succeeded",
+                            "amountVnd": 500000,
+                            "createdAt": "2026-11-07T01:00:00.000Z",
+                            "createdBy": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            },
+                            "completedAt": "2026-11-07T01:00:00.000Z",
+                            "cancelledAt": null,
+                            "payments": [
+                              {
+                                "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                                "method": "cash",
+                                "status": "succeeded",
+                                "amountVnd": 200000,
+                                "tenderedVnd": 200000,
+                                "changeVnd": 0,
+                                "providerRef": null,
+                                "paidAt": "2026-11-07T01:00:00.000Z",
+                                "wallet": null,
+                                "transfer": null
+                              },
+                              {
+                                "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                                "method": "wallet",
+                                "status": "succeeded",
+                                "amountVnd": 300000,
+                                "tenderedVnd": null,
+                                "changeVnd": null,
+                                "providerRef": null,
+                                "paidAt": "2026-11-07T01:00:00.000Z",
+                                "wallet": {
+                                  "realVnd": 300000,
+                                  "bonusVnd": 0
+                                },
+                                "transfer": null
+                              }
+                            ]
+                          }
+                        ],
+                        "history": [
+                          {
+                            "at": "2026-11-07T01:00:00.000Z",
+                            "kind": "created",
+                            "actor": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            }
+                          },
+                          {
+                            "at": "2026-11-07T01:00:00.000Z",
+                            "kind": "collected",
+                            "actor": {
+                              "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                              "name": "Nguyễn Ngọc Chính"
+                            },
+                            "data": {
+                              "amountVnd": 500000
+                            }
+                          }
+                        ],
+                        "can": {
+                          "edit": false,
+                          "discount": false,
+                          "collect": false,
+                          "cancelCollection": false
+                        },
+                        "simulator": false
+                      },
+                      "collection": {
+                        "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                        "status": "succeeded",
+                        "amountVnd": 500000,
+                        "createdAt": "2026-11-07T01:00:00.000Z",
+                        "createdBy": {
+                          "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                          "name": "Nguyễn Ngọc Chính"
+                        },
+                        "completedAt": "2026-11-07T01:00:00.000Z",
+                        "cancelledAt": null,
+                        "payments": [
+                          {
+                            "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "method": "cash",
+                            "status": "succeeded",
+                            "amountVnd": 200000,
+                            "tenderedVnd": 200000,
+                            "changeVnd": 0,
+                            "providerRef": null,
+                            "paidAt": "2026-11-07T01:00:00.000Z",
+                            "wallet": null,
+                            "transfer": null
+                          },
+                          {
+                            "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "method": "wallet",
+                            "status": "succeeded",
+                            "amountVnd": 300000,
+                            "tenderedVnd": null,
+                            "changeVnd": null,
+                            "providerRef": null,
+                            "paidAt": "2026-11-07T01:00:00.000Z",
+                            "wallet": {
+                              "realVnd": 300000,
+                              "bonusVnd": 0
+                            },
                             "transfer": null
                           }
                         ]
@@ -101385,6 +101822,17 @@
                       "detail": "Khóa này đã dùng cho một lần thu khác.",
                       "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
                     }
+                  },
+                  "vi-khong-du-tien": {
+                    "summary": "Ví không đủ tiền",
+                    "value": {
+                      "status": 409,
+                      "code": "WALLET_INSUFFICIENT",
+                      "detail": "Số dư ví không đủ.",
+                      "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                      "availableRealVnd": 300000,
+                      "availableBonusVnd": 0
+                    }
                   }
                 }
               }
@@ -101889,6 +102337,18 @@
                               "maximum": 9007199254740991,
                               "example": 100000
                             },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "dueVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -101901,6 +102361,8 @@
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
                             "dueVnd"
                           ],
                           "additionalProperties": false
@@ -102559,6 +103021,8 @@
                           "discountVnd": 0,
                           "totalVnd": 520000,
                           "depositPaidVnd": 0,
+                          "depositAppliedVnd": 0,
+                          "depositExcessVnd": 0,
                           "dueVnd": 520000
                         },
                         "collections": [
@@ -102583,6 +103047,7 @@
                                 "changeVnd": 0,
                                 "providerRef": null,
                                 "paidAt": null,
+                                "wallet": null,
                                 "transfer": null
                               },
                               {
@@ -102594,6 +103059,7 @@
                                 "changeVnd": null,
                                 "providerRef": "8PM3X",
                                 "paidAt": null,
+                                "wallet": null,
                                 "transfer": null
                               }
                             ]

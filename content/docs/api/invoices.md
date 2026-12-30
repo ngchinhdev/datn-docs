@@ -48,7 +48,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 | 409 | `INVOICE_LINE_FIXED` | | Sửa hay xóa dòng dịch vụ (BR-103.5). `detail`: "Dòng dịch vụ không sửa được." |
 | 409 | `INVOICE_LINE_LIMIT` | `max` (30) | Thêm dòng bán lẻ thứ 31 (BR-103.10). `detail`: "Hóa đơn đã đủ số dòng bán lẻ." |
 | 409 | `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` | `discountVnd` | Sửa hay xóa dòng bán lẻ làm tạm tính thấp hơn giảm giá là số tiền đang đặt (BR-103.16); kiểm trước `INVOICE_TOTAL_BELOW_DEPOSIT`. `detail`: "Mức giảm giá lớn hơn tạm tính. Sửa hoặc gỡ giảm giá trước." |
-| 409 | `INVOICE_TOTAL_BELOW_DEPOSIT` | `minTotalVnd` | Tổng sau giảm sẽ thấp hơn cọc đã trả (BR-103.16). `detail`: "Tổng sau giảm không được thấp hơn tiền cọc đã trả." |
+| 409 | `INVOICE_TOTAL_BELOW_DEPOSIT` | `minTotalVnd` | Tổng sau giảm sẽ thấp hơn cọc đã trả, ở hóa đơn của khách lẻ hay của cơ sở không có `packages_wallet` (BR-103.16, BR-105.13). `detail`: "Tổng sau giảm không được thấp hơn tiền cọc đã trả." |
 | 409 | `COLLECTION_TOTAL_MISMATCH` | `dueVnd` | Tổng các khoản khác số còn phải thu (BR-103.19). `detail`: "Tổng các khoản chưa đúng số còn phải thu." |
 | 409 | `COLLECTION_NOT_PENDING` | `collectionStatus` | Hủy lần thu không còn `pending` (BR-103.26). `detail`: "Lần thu này không còn chờ tiền." |
 | 409 | `IDEMPOTENCY_KEY_REUSED` | | Cùng `idempotencyKey` với các khoản khác, hay đã dùng cho một hóa đơn khác; không trả dữ liệu của hóa đơn kia (BR-103.20). `detail`: "Khóa này đã dùng cho một lần thu khác." |
@@ -106,6 +106,8 @@ Một hóa đơn (`invoice`, trả ở #1, #3 đến #10):
     "discountVnd": 0,
     "totalVnd": 620000,
     "depositPaidVnd": 100000,
+    "depositAppliedVnd": 100000,
+    "depositExcessVnd": 0,
     "dueVnd": 520000
   },
   "collections": [
@@ -227,7 +229,7 @@ Tham chiếu: [Danh sách hóa đơn](./reference/invoices/invoiceReadList.mdx)
 | `branch` | uuid | Không | Chi nhánh; mặc định như BR-100.3 |
 | `from`, `to` | `YYYY-MM-DD` | Không | Ngày địa phương của chi nhánh, mặc định mỗi tham số là hôm nay; không gửi cả hai mà `status` là `draft` hay `awaiting_transfer` thì không giới hạn ngày; `from` sau `to` hay quá 92 ngày: 400 `OUT_OF_RANGE` ở `to` |
 | `status` | chuỗi | Không | `draft`, `awaiting_transfer` hay `paid`; giá trị khác: 400 `INVALID_VALUE` |
-| `method` | chuỗi | Không | `cash`, `card` hay `transfer` |
+| `method` | chuỗi | Không | `cash`, `card`, `transfer` hay `wallet`: hóa đơn có khoản của phương thức đó trong lần thu không bị hủy (BR-103.36, BR-105.11); giá trị khác: 400 `INVALID_VALUE` |
 | `q` | chuỗi | Không | Tối đa 100 ký tự; số hóa đơn, tên khách hay số điện thoại (BR-103.36) |
 | `cursor` | chuỗi | Không | `nextCursor` của trang trước; chuỗi đục, không đoán, không tự dựng; sai dạng: 400 `VALIDATION_FAILED` ở `cursor` |
 
@@ -329,7 +331,7 @@ Tham chiếu: [Thu tiền](./reference/invoices/invoiceCollectCollect.mdx)
 1. Gửi lại cùng `idempotencyKey`: cùng hóa đơn và cùng khoản thì 200 trả thân của lần đầu (ở trạng thái hiện tại của lần thu); khác khoản, hay khóa đã dùng cho hóa đơn khác, thì 409 `IDEMPOTENCY_KEY_REUSED` và không trả dữ liệu của hóa đơn kia (BR-103.20).
 2. `version` khác: 409 `INVOICE_STALE`. Hóa đơn đang chờ tiền về hay đã thu: 409 `INVOICE_LOCKED`.
 3. Có khoản `wallet` mà cơ sở không có `packages_wallet`: 403 `PLAN_FEATURE_REQUIRED`. Tổng các khoản khác `dueVnd`: 409 `COLLECTION_TOTAL_MISMATCH` kèm `dueVnd`. Rồi, khi có khoản `wallet` (khóa dòng ví, BR-105.14): hóa đơn không có hồ sơ khách: 409 `WALLET_NEEDS_CUSTOMER`; số tiền vượt khả dụng: 409 `WALLET_INSUFFICIENT` kèm `availableRealVnd`, `availableBonusVnd`. Không ghi gì ở mọi lỗi này.
-4. Không có chuyển khoản: mọi khoản `succeeded`, hóa đơn `paid`, bút toán `invoice_paid` (và `deposit_excess`), nhật ký `payment.collected`, outbox `invoice.paid` (BR-103.23, BR-103.30, BR-104.6). Có chuyển khoản: lần thu và mọi khoản `pending`, `provider.createPayment` cho khoản chuyển khoản, hóa đơn `awaiting_transfer` (BR-103.24); khoản `wallet` `pending` giữ tiền ví với phần thật và phần tặng đã chốt, chưa ghi sổ (BR-105.10).
+4. Không có chuyển khoản: mọi khoản `succeeded`, hóa đơn `paid`, bút toán `invoice_paid` (và `deposit_excess` cùng giờ khi `totals.depositExcessVnd` lớn hơn 0, lúc `payments` rỗng; khóa dòng ví trước khi lấy giờ; không xét gói, BR-105.2, BR-105.13), nhật ký `payment.collected`, outbox `invoice.paid` (BR-103.23, BR-103.30, BR-104.6). Có chuyển khoản: lần thu và mọi khoản `pending`, `provider.createPayment` cho khoản chuyển khoản, hóa đơn `awaiting_transfer` (BR-103.24); khoản `wallet` `pending` giữ tiền ví với phần thật và phần tặng đã chốt, chưa ghi sổ (BR-105.10).
 
 Trả về 200:
 
@@ -415,12 +417,13 @@ Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đ
 
 ## Thử trong Scalar
 
-Hóa đơn mẫu mang số từ `HĐ-9000` (`numberSeq` từ 9000: `hd-h3` là 9003, `hd-h4` 9004, `hd-h5` 9005) để số của hóa đơn do test tạo không đổi. Dữ liệu mẫu do các bước H1, H2 và H5a thêm vào `scripts/seed.ts` (id cố định, ngày theo ngày chạy seed N), đăng nhập bằng `chinh@tocmay.vn` (chủ cơ sở). #11 dùng được khi `PAYMENT_SIMULATOR=true`. Scalar không tính được HMAC, nên ví dụ webhook ở [Thanh toán cọc](./payments.md#thử-trong-scalar) mang chữ ký đã tính bằng khóa dev, trên thân thụt hai dấu cách như ô soạn thảo hiện.
+Hóa đơn mẫu mang số từ `HĐ-9000` (`numberSeq` từ 9000: `hd-h3` là 9003, `hd-h4` 9004, `hd-h5` 9005) để số của hóa đơn do test tạo không đổi. Dữ liệu mẫu do các bước H1, H2 và H5a thêm vào `scripts/seed.ts` (id cố định, ngày theo ngày chạy seed N), đăng nhập bằng `chinh@tocmay.vn` (chủ cơ sở). Ví của chị Bùi Khánh Vy chưa có tiền: làm #1 của `lich-h1` rồi nạp tiền ở API Ví trước khi thử #9 bằng ví. #11 dùng được khi `PAYMENT_SIMULATOR=true`. Scalar không tính được HMAC, nên ví dụ webhook ở [Thanh toán cọc](./payments.md#thử-trong-scalar) mang chữ ký đã tính bằng khóa dev, trên thân thụt hai dấu cách như ô soạn thảo hiện.
 
 | Dữ liệu | Trạng thái | Ca thử | Kết quả |
 |---|---|---|---|
 | `lich-h1`: Bùi Khánh Vy, Nhuộm tóc ngắn, N + 40, 10:00 | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
-| `lich-h2`: Chị Hồng Nhung, Nhuộm tóc ngắn, N + 40, 14:00 | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | #1: `dueVnd` 400.000 ₫; #8 100%: 409 `INVOICE_TOTAL_BELOW_DEPOSIT`; #8 400.000: nhận, `totalVnd` 100.000 ₫, `dueVnd` 0 |
+| `lich-h2`: Chị Hồng Nhung, Nhuộm tóc ngắn, N + 40, 14:00 | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | #1: `dueVnd` 400.000 ₫; #8 100%: nhận, `totalVnd` 0, `depositAppliedVnd` 0, `depositExcessVnd` 100.000 ₫ (cọc thừa vào ví khi thu xong, BR-105.13); #8 400.000: nhận, `totalVnd` 100.000 ₫, `depositExcessVnd` 0, `dueVnd` 0 |
+| `lich-h1`: Bùi Khánh Vy, sau khi #1 làm hóa đơn 500.000 ₫ và [API Ví](./wallet.md) #5 nạp tiền mặt 300.000 ₫ cho chị | `draft` | #9 với ví 500.000; #9 với tiền mặt 200.000 và ví 300.000 | 409 `WALLET_INSUFFICIENT` kèm `availableRealVnd` 300.000, `availableBonusVnd` 0; 200 `paid`, khoản `wallet` kèm `wallet: { realVnd: 300000, bonusVnd: 0 }` |
 | `hd-h3` (`HĐ-9003`): nháp 620.000 ₫ (Nhuộm và dầu xả 120.000 ₫), lịch `completed` ở N + 41, Chị Diệu Linh | `draft` | #5 thêm "Lược gỡ rối"; #6 sửa dòng dầu xả; #7 xóa dòng vừa thêm; #9 với tiền mặt 620.000 (khách đưa 700.000) và khóa lặp | 201; 200; 200; 200 thối 80.000 ₫; 200 cùng thân khi gửi lại khóa |
 | `hd-h4`: nháp có lần thu chuyển khoản 420.000 ₫ và tiền mặt 100.000 ₫, mã `4HJ7K` | `awaiting_transfer` | #3; #11; webhook `4HJ7K`; webhook lần hai | #3 có `transfer`; 202; 200 `collected`; 200 `duplicate` |
 | `hd-h5`: như `hd-h4`, mã `8PM3X`, rồi #10 | `draft` sau khi hủy | #10; webhook `8PM3X` | 200 `cancelled`; 200 `refunded`, hóa đơn vẫn `draft` |
