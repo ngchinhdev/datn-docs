@@ -187,10 +187,7 @@ const built: Record<string, ScreenLink[]> = {
   'MH-29': [
     { label: 'Thu tiền', href: (slug) => app(`checkout/${awaitingPaymentId(slug)}`)(slug) },
   ],
-  'MH-30': [
-    { label: 'Bán gói', href: app('sales/new?type=package') },
-    { label: 'Nạp ví', href: app('sales/new?type=wallet') },
-  ],
+  'MH-30': [{ label: 'Nạp ví', href: app('sales/new?type=wallet') }],
   'MH-31': [
     { label: 'Danh sách hóa đơn', href: app('invoices') },
     {
@@ -574,13 +571,13 @@ const rows: Row[] = [
   },
   {
     code: 'MH-30',
-    title: 'Bán gói, nạp ví',
+    title: 'Nạp ví',
     zone: 'D',
     roles: ['receptionist'],
     wave: 2,
     level: 'Form',
     routes: ['/app/[tenant]/sales/new'],
-    note: 'Chọn khách, gói hoặc số tiền nạp, tiền tặng kèm; qua MH-29 để thu',
+    note: 'Chọn khách, số tiền nạp, tiền tặng kèm; thu tại chỗ, không qua MH-29; phương thức nạp, hộp QR, bảng ví và rút tiền thật chưa có ở mock',
   },
   {
     code: 'MH-31',

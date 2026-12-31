@@ -525,6 +525,45 @@ export function requestRefund(
 }
 
 /**
+ * BR-105.4: a top-up is not an invoice. The wallet takes the real money and the bonus at once; the entry is written like any
+ * other (BR-20) and the top-up goes to the log (BR-63).
+ */
+export function topupWallet(
+  world: World,
+  input: { customerId: string; amountVnd: bigint; bonusVnd: bigint },
+  ctx: Ctx,
+): World {
+  const { customerId, amountVnd, bonusVnd } = input;
+  const n = world.money.walletEntries.filter((e) =>
+    e.id.startsWith(`wl-${customerId}-topup-`),
+  ).length;
+  const entry: WalletEntry = {
+    id: `wl-${customerId}-topup-${n + 1}`,
+    customerId,
+    at: ctx.now,
+    realVnd: amountVnd,
+    bonusVnd,
+    kind: 'topup',
+    memo: bonusVnd > 0n ? `Nạp ví, tặng ${formatVnd(bonusVnd)}` : 'Nạp ví',
+    idempotencyKey: `topup:${customerId}:${n + 1}`,
+  };
+  const customer = world.customers.find((c) => c.id === customerId);
+  return {
+    ...world,
+    money: {
+      ...world.money,
+      walletEntries: [...world.money.walletEntries, entry],
+      audit: addAudit(world.money.audit, ctx.now, whoIs(ctx), {
+        action: 'Nạp ví',
+        object: customer?.name ?? customerId,
+        href: `customers/${customerId}`,
+        detail: `${formatVnd(amountVnd)}${bonusVnd > 0n ? `, tặng ${formatVnd(bonusVnd)}` : ''}`,
+      }),
+    },
+  };
+}
+
+/**
  * BR-25: taking money out of the wallet gives back the real money that is left, never the bonus.
  * The entry is written like any other (BR-20) and the action goes to the log (BR-63).
  */
