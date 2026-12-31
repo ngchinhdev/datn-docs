@@ -22,6 +22,7 @@ import {
   ensureDraft,
   newDraft,
   requestRefund,
+  topupWallet,
   usablePackage,
   type Ctx,
   type World,
@@ -877,6 +878,20 @@ for (const f of tenantFixtures) {
   } else report(false, 'Thu hóa đơn có cọc thừa', settled.kind);
   const noExcess = collect(start, idOf('HĐ-0186'), [], ctx);
   report(noExcess.kind !== 'paid', 'Hóa đơn đã thu không thu lại');
+  const toppedUp = topupWallet(
+    start,
+    { customerId: 'may-c-ha', amountVnd: 1_000_000n, bonusVnd: 100_000n },
+    ctx,
+  );
+  const toppedBalance = walletBalance(toppedUp.money.walletEntries, 'may-c-ha');
+  report(
+    toppedUp.money.invoices.length === start.money.invoices.length &&
+      toppedBalance.realVnd === 1_150_000n &&
+      toppedBalance.bonusVnd === 200_000n &&
+      toppedUp.money.walletEntries.at(-1)?.memo === 'Nạp ví, tặng 100.000 ₫',
+    'BR-105.4: nạp ví 1.000.000 ₫ tặng 100.000 ₫ vào ngay ví chị Hà, không có hóa đơn',
+    show(toppedBalance),
+  );
   const drafted = ensureDraft(
     start,
     salon.appointments.find((a) => a.id === 'may-a-ha')!,

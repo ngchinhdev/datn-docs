@@ -32,24 +32,24 @@ Mỗi bước dưới đây ghi file được sửa (đường dẫn từ gốc 
 
 ## Chia bước
 
-| Bước | Repo, nhánh                                                                    | Chờ      | Nội dung                                                                                                         | AC                                                                           |
-| ---- | ------------------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| L0   | `datn-docs`, `docs/ledger-wallet-l0`                                           |          | Đặc tả: sổ cái, ví, API, màn hình, T-25; sửa ERD, quy tắc, nhật ký, hóa đơn, cọc; kế hoạch này                   |                                                                              |
-| L1a  | `datn-saas`, `feat/ledger-core`; `datn-docs`, `docs/ledger-l1a`                | L0       | Ba bảng sổ cái, trigger, hàm dựng bút toán thuần, `LedgerService.post`, hàm thuần `walletBonus` và `walletSpend` | AC-823, AC-824, AC-834, AC-835, AC-838, AC-839, AC-844; phần bảng của AC-865 |
-| L1b  | `datn-saas`, `feat/ledger-deposit`; `datn-docs`, `docs/ledger-l1b`             | L1a      | Ghi sổ: cọc về (ba nhánh webhook), khoản hoàn, hoàn xong, cọc bị giữ (hủy muộn, không đến bằng tay và job)       | AC-825 đến AC-828                                                            |
-| L1c  | `datn-saas`, `feat/ledger-invoice`; `datn-docs`, `docs/ledger-l1c`             | L1b      | Ghi sổ: thu xong hóa đơn (tiền mặt, thẻ, "Hoàn tất", chuyển khoản về), tiền về cho lần thu đã hủy                | AC-829 đến AC-831, AC-841                                                    |
-| L1d  | `datn-saas`, `feat/ledger-e4`; `datn-docs`, `docs/ledger-l1d`                  | L1c      | E4 (chưa có ví), test quét mã, lỗi ghi sổ làm nghiệp vụ lùi, sửa các AC cũ nói "không `ledger_*`"                | AC-833, AC-836, AC-837 (phần chưa có ví)                                     |
-| L2a  | `datn-saas`, `feat/wallet-topup`; `datn-docs`, `docs/wallet-l2a`               | L1d      | Bảng ví, mức tặng, nạp tiền mặt và thẻ, số dư, sổ ví, route cô lập, nhật ký                                      | AC-842, AC-843, AC-845, AC-849, AC-862; phần của AC-864, AC-865, AC-866      |
-| L2b  | `datn-saas`, `feat/wallet-transfer-withdraw`; `datn-docs`, `docs/wallet-l2b`   | L2a      | Nạp chuyển khoản, webhook của lần nạp, hủy lần nạp, giả lập, tiền về muộn, rút ví                                | AC-846 đến AC-848, AC-850, AC-860, AC-861; phần của AC-864 đến AC-866        |
-| L3a  | `datn-saas`, `feat/wallet-pay`; `datn-docs`, `docs/wallet-l3a`                 | L2b      | Trả hóa đơn bằng ví, giữ tiền ví khi chờ chuyển khoản, hủy lần thu nhả ví, ba ca đồng thời                       | AC-851 đến AC-856; phần của AC-837, AC-866                                   |
-| L3b  | `datn-saas`, `feat/wallet-excess-e4`; `datn-docs`, `docs/wallet-l3b`           | L3a      | Cọc thừa vào ví, hạ gói, chi tiết hóa đơn và sự kiện có ví, quét thứ tự khóa, E4 có ví (bản 300 thao tác)        | AC-832, AC-833 (phần ví), AC-836, AC-840, AC-857 đến AC-859, AC-863          |
-| L4a  | `datn-saas`, `feat/wallet-web-topup`; `datn-docs`, `docs/wallet-l4a`           | L2b      | Web MH-30: nạp ví, hộp QR, bảng ví và sổ ví, rút tiền thật                                                       | AC-867, AC-868; ảnh của AC-871                                               |
-| L4b  | `datn-saas`, `feat/wallet-web-checkout`; `datn-docs`, `docs/wallet-l4b`        | L3b, L4a | Web MH-29 phương thức Ví và cọc thừa, MH-49 "Ví và tiền tặng", nút "Nạp ví" và chip "Ví" của MH-31; sửa mock     | AC-869, AC-870; ảnh của AC-871                                               |
-| L5   | `datn-saas`, `feat/wallet-e2e`; `datn-docs`, `docs/wallet-l5` (đóng tính năng) | L4b      | e2e `wallet.spec.ts`; E4 5.000 thao tác; rồi `pnpm verify` một lần cho cả tính năng sổ cái và ví                 | AC-872, AC-836 (bản 5.000)                                                   |
+| Bước | Repo, nhánh                                                                    | Chờ      | Nội dung                                                                                                            | AC                                                                           |
+| ---- | ------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| L0   | `datn-docs`, `docs/ledger-wallet-l0`                                           |          | Đặc tả: sổ cái, ví, API, màn hình, T-25; sửa ERD, quy tắc, nhật ký, hóa đơn, cọc; kế hoạch này                      |                                                                              |
+| L1a  | `datn-saas`, `feat/ledger-core`; `datn-docs`, `docs/ledger-l1a`                | L0       | Ba bảng sổ cái, trigger, hàm dựng bút toán thuần, `LedgerService.post`, hàm thuần `walletBonus` và `walletSpend`    | AC-823, AC-824, AC-834, AC-835, AC-838, AC-839, AC-844; phần bảng của AC-865 |
+| L1b  | `datn-saas`, `feat/ledger-deposit`; `datn-docs`, `docs/ledger-l1b`             | L1a      | Ghi sổ: cọc về (ba nhánh webhook), khoản hoàn, hoàn xong, cọc bị giữ (hủy muộn, không đến bằng tay và job)          | AC-825 đến AC-828                                                            |
+| L1c  | `datn-saas`, `feat/ledger-invoice`; `datn-docs`, `docs/ledger-l1c`             | L1b      | Ghi sổ: thu xong hóa đơn (tiền mặt, thẻ, "Hoàn tất", chuyển khoản về), tiền về cho lần thu đã hủy                   | AC-829 đến AC-831, AC-841                                                    |
+| L1d  | `datn-saas`, `feat/ledger-e4`; `datn-docs`, `docs/ledger-l1d`                  | L1c      | E4 (chưa có ví), test quét mã, lỗi ghi sổ làm nghiệp vụ lùi, sửa các AC cũ nói "không `ledger_*`"                   | AC-833, AC-836, AC-837 (phần chưa có ví)                                     |
+| L2a  | `datn-saas`, `feat/wallet-topup`; `datn-docs`, `docs/wallet-l2a`               | L1d      | Bảng ví, mức tặng, nạp tiền mặt và thẻ, số dư, sổ ví, route cô lập, nhật ký                                         | AC-842, AC-843, AC-845, AC-849, AC-862; phần của AC-864, AC-865, AC-866      |
+| L2b  | `datn-saas`, `feat/wallet-transfer-withdraw`; `datn-docs`, `docs/wallet-l2b`   | L2a      | Nạp chuyển khoản, webhook của lần nạp, hủy lần nạp, giả lập, tiền về muộn, rút ví                                   | AC-846 đến AC-848, AC-850, AC-860, AC-861; phần của AC-864 đến AC-866        |
+| L3a  | `datn-saas`, `feat/wallet-pay`; `datn-docs`, `docs/wallet-l3a`                 | L2b      | Trả hóa đơn bằng ví, giữ tiền ví khi chờ chuyển khoản, hủy lần thu nhả ví, ba ca đồng thời                          | AC-851 đến AC-856; phần của AC-837, AC-866                                   |
+| L3b  | `datn-saas`, `feat/wallet-excess-e4`; `datn-docs`, `docs/wallet-l3b`           | L3a      | Cọc thừa vào ví, hạ gói, chi tiết hóa đơn và sự kiện có ví, quét thứ tự khóa, E4 có ví (bản 300 thao tác)           | AC-832, AC-833 (phần ví), AC-836, AC-840, AC-857 đến AC-859, AC-863          |
+| L4a  | `datn-saas`, `feat/wallet-topup-web`; `datn-docs`, `docs/wallet-l4a`           | L2b      | Danh sách cơ sở trả `features`, trang ổ khóa dùng chung; web MH-30: nạp ví, hộp QR, bảng ví và sổ ví, rút tiền thật | AC-867, AC-868; ảnh của AC-871                                               |
+| L4b  | `datn-saas`, `feat/wallet-web-checkout`; `datn-docs`, `docs/wallet-l4b`        | L3b, L4a | Web MH-29 phương thức Ví và cọc thừa, MH-49 "Ví và tiền tặng", nút "Nạp ví" và chip "Ví" của MH-31; sửa mock        | AC-869, AC-870; ảnh của AC-871                                               |
+| L5   | `datn-saas`, `feat/wallet-e2e`; `datn-docs`, `docs/wallet-l5` (đóng tính năng) | L4b      | e2e `wallet.spec.ts`; E4 5.000 thao tác; rồi `pnpm verify` một lần cho cả tính năng sổ cái và ví                    | AC-872, AC-836 (bản 5.000)                                                   |
 
 Vì sao tách L1 thành bốn, L2 và L3 thành hai: mỗi phần chạm ba đến sáu đường ghi tiền và một đến bốn file integration nặng; gộp lại vượt một giờ.
 
-## Gộp thành 8 prompt
+## Gộp thành 9 prompt
 
 Mỗi prompt là một phiên, một PR mỗi repo, commit tách theo bước. Phiên quá một giờ hay ngữ cảnh gần đầy thì mở PR với bước đã xong và ghi bước còn lại ở "Vướng".
 
@@ -61,8 +61,9 @@ Mỗi prompt là một phiên, một PR mỗi repo, commit tách theo bước. P
 | 4      | L2b       |
 | 5      | L3a       |
 | 6      | L3b       |
-| 7      | L4a + L4b |
-| 8      | L5        |
+| 7      | L4a       |
+| 8      | L4b       |
+| 9      | L5        |
 
 ## Ca đồng thời
 
@@ -268,21 +269,21 @@ Integration, từng file: `wallet-pay.int-spec.ts` (AC-851, AC-853), `wallet-pay
 
 ### Việc
 
-MH-30 ở `/app/[slug]/sales/new?type=wallet` theo [screens/wallet.md](../../content/docs/screens/wallet.md): chọn khách, phương thức, số tiền, dòng mức tặng, "Tóm tắt", "Thu", hộp QR (hỏi `GET` lần nạp mỗi 3 giây), hủy lần nạp, giả lập; bảng "Ví của khách" với sổ ví và "Rút tiền thật" (hộp nhập rồi hộp xác nhận). Chữ ở `messages/*.json`, namespace `wallet`; ổ khóa cho gói Cơ bản; 403 cho kỹ thuật viên. **So với bản vẽ** `NapVi.dc.html`, `HoSoKhach.dc.html` bằng `pnpm shot` ở hai khổ, hai theme; chỗ khác bản vẽ ghi ở "Tự quyết" của PR và ở bảng "Bản vẽ và đặc tả".
+Danh sách cơ sở ([Xác thực #4](../../content/docs/api/auth.md#4-danh-sách-cơ-sở)) trả thêm `features` của gói, và web có một trang giải thích ổ khóa dùng chung (`FeatureLock`). MH-30 ở `/app/[slug]/sales/new?type=wallet` theo [screens/wallet.md](../../content/docs/screens/wallet.md): chọn khách, phương thức, số tiền, dòng mức tặng, "Tóm tắt", "Thu", hộp QR (hỏi `GET` lần nạp mỗi 3 giây), hủy lần nạp, giả lập, ô "Chi nhánh" khi phạm vi có nhiều chi nhánh; bảng "Ví của khách" với sổ ví và "Rút tiền thật" (hộp nhập rồi hộp xác nhận). Chữ ở `messages/*.json`, namespace `wallet`; ổ khóa cho gói Cơ bản; 403 cho kỹ thuật viên. **So với bản vẽ** `NapVi.dc.html`, `HoSoKhach.dc.html` bằng `pnpm shot` ở hai khổ, hai theme; chỗ khác bản vẽ ghi ở "Tự quyết" của PR và ở bảng "Bản vẽ và đặc tả".
 
 ### File
 
-`apps/web/src/features/wallet/`; `apps/web/src/app/app/[slug]/sales/new/page.tsx`; `apps/web/messages/vi.json`, `en.json`; `apps/web/e2e/wallet-shots.spec.ts`; `datn-docs`: `mock/` sửa chỗ trái đặc tả (nạp ví tại chỗ, bỏ "Bán gói", mức tặng ở MH-49), `app/mock`, `sessions/progress`.
+`packages/shared/src/auth.ts`, `apps/api/src/auth/` (danh sách cơ sở), `apps/api/openapi.json`; `apps/web/src/features/wallet/`, `features/workspace/feature-lock.tsx`, `components/sapio/modal.tsx`; `apps/web/src/app/app/[slug]/sales/new/page.tsx`; `apps/web/messages/vi.json`, `en.json`; `apps/web/e2e/wallet-shots.spec.ts`; `datn-docs`: `mock/` sửa chỗ trái đặc tả (nạp ví tại chỗ, bỏ "Bán gói", mức tặng ở MH-49), `app/mock`, `sessions/progress`.
 
 ### Chạy trên máy
 
-Unit web: `src/features/wallet` (test thành phần bằng MSW). Playwright: `wallet-shots.spec.ts` (axe và ảnh 1440×900 và 390×844, sáng và tối) qua `heavy.mjs --min-gb 2.5`, khi người dùng cho phép. Ở `datn-docs`: `pnpm check:money`, `pnpm typecheck`, `prettier --check`.
+Integration API: `auth-api -t "workspace"`, `signup-business`, `auth-api -t "openapi.json is the document"`. Unit web: `src/features/wallet` (test thành phần bằng MSW). Playwright: `wallet-shots.spec.ts` (axe và ảnh 1440×900 và 390×844, sáng và tối) qua `heavy.mjs --min-gb 2.5`, khi người dùng cho phép. Ở `datn-docs`: `pnpm check:money`, `pnpm typecheck`, `prettier --check`.
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-867, AC-868 có test; ảnh đã so với bản vẽ ở hai khổ, hai theme.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-867, AC-868 có test; ảnh đã so với bản vẽ ở hai khổ, hai theme.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
 
 ## L4b. Web phương thức Ví ở MH-29, MH-49
 
