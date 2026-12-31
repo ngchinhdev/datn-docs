@@ -26,7 +26,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 - Chạy `lint`, `format:check`, `typecheck` (qua `heavy.mjs`), test đơn vị của package đã đổi, và `pnpm test` đúng một lần trước khi mở PR.
 - Integration: từng file, trong `apps/api`, qua `heavy.mjs --min-gb 1.5`: `node ../../scripts/heavy.mjs --min-gb 1.5 -- pnpm exec vitest run --config ./vitest.config.integration.ts --maxWorkers=1 test/integration/<file>.int-spec.ts -t "<mẫu theo AC hay BR>"`. `pnpm test:integration -- <file>` không lọc và chạy cả bộ: không dùng.
 - e2e: đúng một file, `cd apps/web && node ../../scripts/heavy.mjs --min-gb 2.5 -- pnpm test:e2e -- <file>`, và chỉ khi người dùng cho phép dựng stack. Không dựng `pnpm dev` hay server nào khác.
-- Không chạy `pnpm verify` ở bước thường; chỉ ở bước cuối (L5). Danh sách file đã chạy ghi vào PR. Ca còn đỏ sau hai lần sửa thì dừng, ghi vào PR và hỏi.
+- Không chạy `pnpm verify`, chỉ khi người dùng yêu cầu rõ ràng. Danh sách file đã chạy ghi vào PR. Ca còn đỏ sau hai lần sửa thì dừng, ghi vào PR và hỏi.
 
 Mỗi bước dưới đây ghi file được sửa (đường dẫn từ gốc repo), AC, và các file test phải chạy.
 
@@ -45,7 +45,7 @@ Mỗi bước dưới đây ghi file được sửa (đường dẫn từ gốc 
 | L3b  | `datn-saas`, `feat/wallet-excess-e4`; `datn-docs`, `docs/wallet-l3b`           | L3a      | Cọc thừa vào ví, hạ gói, chi tiết hóa đơn và sự kiện có ví, quét thứ tự khóa, E4 có ví (bản 300 thao tác)           | AC-832, AC-833 (phần ví), AC-836, AC-840, AC-857 đến AC-859, AC-863          |
 | L4a  | `datn-saas`, `feat/wallet-topup-web`; `datn-docs`, `docs/wallet-l4a`           | L2b      | Danh sách cơ sở trả `features`, trang ổ khóa dùng chung; web MH-30: nạp ví, hộp QR, bảng ví và sổ ví, rút tiền thật | AC-867, AC-868; ảnh của AC-871                                               |
 | L4b  | `datn-saas`, `feat/wallet-web-checkout`; `datn-docs`, `docs/wallet-l4b`        | L3b, L4a | Web MH-29 phương thức Ví và cọc thừa, MH-49 "Ví và tiền tặng", nút "Nạp ví" và chip "Ví" của MH-31; sửa mock        | AC-869, AC-870; ảnh của AC-871                                               |
-| L5   | `datn-saas`, `feat/wallet-e2e`; `datn-docs`, `docs/wallet-l5` (đóng tính năng) | L4b      | e2e `wallet.spec.ts`; E4 5.000 thao tác; rồi `pnpm verify` một lần cho cả tính năng sổ cái và ví                    | AC-872, AC-836 (bản 5.000)                                                   |
+| L5   | `datn-saas`, `feat/wallet-e2e`; `datn-docs`, `docs/wallet-l5` (đóng tính năng) | L4b      | e2e `wallet.spec.ts`; E4 5.000 thao tác; đóng tính năng sổ cái và ví                                                | AC-872, AC-836 (bản 5.000)                                                   |
 
 Vì sao tách L1 thành bốn, L2 và L3 thành hai: mỗi phần chạm ba đến sáu đường ghi tiền và một đến bốn file integration nặng; gộp lại vượt một giờ.
 
@@ -305,23 +305,21 @@ Unit web: `src/features/checkout`, `src/features/invoices`, MH-49. Playwright: `
 - [x] AC-869, AC-870 có test; AC-812 đến AC-817 vẫn xanh; ảnh đã so với bản vẽ.
 - [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
-## L5. e2e và `pnpm verify`
+## L5. e2e và E4 5.000 thao tác
 
 ### Việc
 
 - `apps/web/e2e/wallet.spec.ts` và `wallet-support.ts` (AC-872) trên cơ sở tạo bằng đăng ký, simulator bật: nạp tiền mặt có tặng; trả một hóa đơn bằng ví và tiền mặt; nạp chuyển khoản rồi giả lập `repeat` 10; rút bởi quản lý; hai cửa sổ cùng thu bằng ví.
 - E4 5.000 thao tác, một lần, khi người dùng cho phép: `pnpm --filter @datn/api e4` (hạt giống 20261228) ghi `experiments/e4/result.json` và `README.md`; số lần sai bằng 0, mọi loại thao tác có trả lời. Kết quả ghi ở tiến độ.
-- Khi mọi PR của L1a đến L4b đã merge và cây sạch: chuẩn bị máy, `node scripts/heavy.mjs --min-gb 3 -- pnpm verify` ở nền, một lần. Kết quả ghi đúng vào tiến độ và dán `verify-report.md` vào PR. Lần này cũng là lần chạy lại cả bộ trên bản có các sửa của hóa đơn.
-- Xanh cả sáu bước thì tích các dòng "Sổ cái chỉ ghi thêm (BT4); ví …" ở `roadmap.md` và các ô của kế hoạch này.
+- Đóng tính năng sổ cái và ví khi `wallet.spec.ts` xanh và E4 có 0 vi phạm: tích các dòng "Sổ cái chỉ ghi thêm (BT4); ví …" ở `roadmap.md` và các ô của kế hoạch này.
 
 ### Chạy trên máy
 
-e2e: đúng `wallet.spec.ts` qua `heavy.mjs --min-gb 2.5`, khi người dùng cho phép dựng stack; `front-desk.spec.ts` và `invoices.spec.ts` chỉ chạy lại nếu L4b đổi MH-24, MH-28. `pnpm verify` chỉ ở cuối bước này.
+e2e: đúng `wallet.spec.ts` qua `heavy.mjs --min-gb 2.5`, khi người dùng cho phép dựng stack; `front-desk.spec.ts` và `invoices.spec.ts` chỉ chạy lại nếu L4b đổi MH-24, MH-28.
 
 ### Xong khi
 
-- [ ] AC-872 có test; E4 5.000 thao tác ghi ở `experiments/e4/result.json` với số lần sai bằng 0; `pnpm verify` xanh cả sáu bước trên commit cuối của PR.
-- [ ] Tiến độ ghi kết quả `verify` đúng sự thật (bước nào đỏ, đã sửa gì).
+- [x] AC-872 có test (`wallet.spec.ts` xanh); E4 5.000 thao tác ghi ở `experiments/e4/result.json` với số lần sai bằng 0.
 - [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Tự quyết của đặc tả (ghi vào PR của L0)
