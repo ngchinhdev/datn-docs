@@ -23,7 +23,10 @@ Cả ba màn nằm trong khung quản trị. Ví cần tính năng `packages_wal
 | Dữ liệu | Bộ nhớ, `MOCK_NOW` | [Ví](../api/wallet.md) #1 đến #9; MH-29 gọi thêm #3 |
 | Nạp ví | Thu tại chỗ: "Thu" ghi ngay vào sổ ví trong bộ nhớ, không qua MH-29 | Thu tại chỗ theo phương thức, không qua MH-29, không có hóa đơn (BR-105.4) |
 | Phương thức nạp | Không chọn, coi như tiền mặt | Tiền mặt, thẻ, chuyển khoản QR (BR-105.5) |
-| Mức tặng | Bậc đầu của dữ liệu mẫu; chú dẫn chủ cơ sở tới MH-49 | Mức của cơ sở ([Ví #1](../api/wallet.md#1-đọc-mức-tặng)), sửa ở MH-49, phần "Ví và tiền tặng" |
+| Mức tặng | Mức lưu ở MH-49, phần "Ví và tiền tặng" (bộ nhớ); công tắc tắt thì không tặng; chú dẫn chủ cơ sở tới MH-49 | Mức của cơ sở ([Ví #1](../api/wallet.md#1-đọc-mức-tặng)), sửa ở MH-49, phần "Ví và tiền tặng" |
+| Phần "Ví và tiền tặng" của MH-49 | Cuối trang Chính sách, form và nút lưu riêng, ghi một dòng nhật ký khi lưu; không còn ở MH-52 | Cuối trang Chính sách, form riêng ([Ví #1, #2](../api/wallet.md)); cảnh báo rời trang tính cả hai form |
+| Phương thức Ví ở MH-29 | Nút "Ví" luôn hiện (khóa kèm chú, ổ khóa ở gói Cơ bản mở hộp giải thích), số mặc định theo quy tắc dưới đây, liên kết "Nạp thêm ví"; ví lấy từ số dư trong bộ nhớ, không có "Đang giữ", hộp QR không có câu về ví | Đọc ví ở [Ví #3](../api/wallet.md#3-ví-của-một-khách) kể cả gói Cơ bản; "Đang giữ"; ba lỗi `WALLET_*`/`PLAN_FEATURE_REQUIRED`; câu về ví ở hộp QR và hộp "Đổi phương thức" |
+| MH-31 | Nút "Nạp ví" (không còn "Bán gói, nạp ví") ở danh sách hóa đơn và hồ sơ khách; chi tiết ghi "Ví ({x} thật, {y} tặng)" trong một ô | Nút "Nạp ví", chip "Phương thức" có "Ví"; chi tiết có chữ phụ "{x} thật, {y} tặng" và dòng "Cọc thừa vào ví" |
 | Hộp QR, "Giả lập: tiền về" | Không có | Hộp QR khi chuyển khoản; "Giả lập: tiền về" chỉ khi `simulator = true` ở #6, gọi #8 |
 | Bảng "Ví của khách", "Rút tiền thật" | Không có ở MH-30 (sổ ví ở hồ sơ khách) | Dưới "Tóm tắt", nhận `customerId` để MH-33 dùng lại |
 | Nơi vào MH-30 | Nút ở hồ sơ khách và danh sách hóa đơn | Nút "Nạp ví" ở đầu danh sách hóa đơn (MH-31) và liên kết "Nạp thêm ví" ở dòng Ví của MH-29 |
@@ -47,6 +50,9 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Sổ ví: diễn giải nạp ví | "Nạp ví HĐ-0098, tặng 10%" | "Nạp ví, tặng 100.000 ₫" | Lần nạp không có số hóa đơn |
 | Khối "Ví và gói" của hồ sơ khách | Có dòng "Gói", nút "Nạp ví" và "Rút tiền thật" | Chỉ phần ví: số dư, đang giữ, sổ ví, hai nút; ở MH-30 | Hồ sơ khách và gói để sau |
 | Dòng "Ví của khách" ở MH-29 | Số tiền ví cố định, nút bỏ | Số tiền sửa được, mặc định bằng số nhỏ hơn của khả dụng và còn thiếu | Khách có thể trả một phần bằng ví (BR-105.9) |
+| Dòng "Ví của khách" ở MH-29: bố cục | Chữ phụ nằm trong cột tên, cạnh số tiền cố định | Chữ phụ, "Đang giữ", "Nạp thêm ví" và câu lỗi chạy hết bề ngang hàng, dưới tên, ô số tiền và nút bỏ; ví đứng trước dòng nhận phần còn lại | Ô số tiền sửa được chiếm cột, chữ phụ dài bị bẻ thành nhiều dòng hẹp |
+| Dòng "Ví của khách" ở MH-29: thêm | Không có "Đang giữ", "Nạp thêm ví", câu "Ví chỉ còn …" | Có cả ba | BR-105.10, BR-105.9 |
+| Nút "Ví" ở MH-29 | Chỉ hiện khi dùng được | Luôn hiện; khóa kèm chú, ổ khóa ở gói Cơ bản | Người dùng thấy vì sao chưa dùng được (BR-87) |
 | Phần ví ở MH-49 | Không có | Phần "Ví và tiền tặng" cuối trang | BR-105.3 |
 | Trang ví của khách (MH-20) | `KhachGoiVaVi.dc.html` | Không làm ở bước này | Cần đăng nhập khách |
 
@@ -142,19 +148,23 @@ Khối "Thanh toán" của MH-29 ([Hóa đơn](./invoices.md#mh-29-thu-tiền)) 
 
 | # | Mục | Ghi chú |
 |---|---|---|
-| 1 | Nút thêm "Ví" | Chỉ khi chưa chọn. Hóa đơn khách lẻ: khóa, chú "Khách lẻ không có ví." Ví hết tiền khả dụng: khóa, chú "Ví không còn tiền." Gói Cơ bản: ổ khóa, mở trang giải thích |
-| 2 | Dòng "Ví của khách" | Tên, chữ phụ "Số dư {khả dụng tổng}: trừ tiền thật {x} trước, rồi {y} tiền tặng" (x, y là hai phần của số tiền đang nhập theo BR-105.9), ô số tiền, nút "Bỏ Ví của khách". Mặc định ô là số nhỏ hơn của khả dụng và còn thiếu; sửa được |
-| 3 | Dòng "Đang giữ" | Chỉ khi `reserved` lớn hơn 0: "Đang giữ {tiền} cho hóa đơn khác chờ chuyển khoản." |
-| 4 | Liên kết "Nạp thêm ví" | Mở MH-30 với `?customer=` ở thẻ mới |
+| 1 | Nút thêm "Ví" | Chỉ khi chưa chọn; luôn hiện, và đọc ví (#3) ngay khi hóa đơn có khách, kể cả gói Cơ bản. Hóa đơn khách lẻ: khóa, chú "Khách lẻ không có ví." Ví hết tiền khả dụng: khóa, chú "Ví không còn tiền." kèm "Nạp thêm ví". Đang đọc ví: khóa, "Đang đọc ví…". Đọc lỗi: khóa, "Chưa đọc được ví." kèm nút "Thử lại"; các phương thức khác vẫn thu được. Gói Cơ bản: ổ khóa; bấm mở hộp "Trả bằng ví" chứa trang giải thích ổ khóa, đóng hộp thì những gì đang nhập ở MH-29 còn nguyên |
+| 2 | Dòng "Ví của khách" | Tên, ô số tiền, nút "Bỏ Ví của khách" (có cả khi chỉ còn một dòng: ô số tiền ví luôn sửa được); dưới là chữ phụ "Số dư {khả dụng tổng}: trừ tiền thật {x} trước, rồi {y} tiền tặng" (x, y là hai phần của số tiền đang nhập theo BR-105.9), dòng "Đang giữ", liên kết "Nạp thêm ví", và câu "Ví chỉ còn {tiền}." khi ô nhập quá khả dụng. Số mặc định theo quy tắc ở dưới; sửa được |
+| 3 | Dòng "Đang giữ" | Chỉ khi `reserved` lớn hơn 0: "Đang giữ {tiền} cho hóa đơn khác chờ chuyển khoản." Hiện ở dòng Ví khi đã chọn, và dưới các nút thêm khi chưa chọn |
+| 4 | Liên kết "Nạp thêm ví" | Mở MH-30 với `?customer=` ở thẻ mới; khi quay lại thẻ cũ thì ví được đọc lại (và đọc lại mỗi khi thẻ hiện ra) |
+
+**Số mặc định khi thêm Ví.** Còn thiếu là tổng phải thu trừ các ô đã gõ (hay đã cố định bởi lần chọn phương thức trước). Ví nhận số nhỏ hơn của khả dụng và còn thiếu. Dòng chưa gõ (dòng cuối, đang nhận phần còn lại) đứng sau dòng Ví và nhận phần còn lại; phần còn lại bằng 0 thì bỏ dòng đó và "Khách đưa" của nó. Khi mọi ô đã gõ, dòng Ví đứng cuối và dòng trạng thái nói còn thiếu bao nhiêu. Chọn phương thức khác sau khi có Ví thì phương thức mới nhận phần còn thiếu. Dòng Ví không bao giờ tự nhận phần còn lại, nên không tự vượt khả dụng; người dùng gõ quá thì có câu "Ví chỉ còn {tiền}." dưới dòng Ví, dòng trạng thái nói "Số tiền ví lớn hơn phần ví còn." và nút thu khóa.
 | 5 | Dòng "Cọc thừa vào ví" | Chỉ khi `totals.depositExcessVnd` lớn hơn 0: "+{tiền}" kèm chú "Phần cọc lớn hơn hóa đơn được nạp vào ví của khách khi thu." Dòng "Đã cọc" hiện `depositAppliedVnd` |
 
-Dòng trạng thái và nút chính của MH-29 tính ví như mọi khoản: "Đủ {tiền} từ {n} phương thức." Có ví cùng chuyển khoản: hộp QR có thêm câu "Ví {tiền} đã giữ cho hóa đơn này, trừ khi tiền về." và hộp "Đổi phương thức" nói thêm "Phần ví được nhả lại." Bảng "Lỗi" của MH-29 có thêm:
+Dòng trạng thái và nút chính của MH-29 tính ví như mọi khoản: "Đủ {tiền} từ {n} phương thức." Có ví cùng chuyển khoản: hộp QR có thêm câu "Ví {tiền} đã giữ cho hóa đơn này, trừ khi tiền về." và hộp "Đổi phương thức" nói thêm "Phần ví được nhả lại." Số ví ở câu đó là khoản `wallet` của lần thu đang chờ, không phải ô nhập. Bảng "Lỗi" của MH-29 có thêm:
 
 | Mã hoặc tình huống | Hiển thị |
 |---|---|
-| 409 `WALLET_INSUFFICIENT` | Dưới dòng Ví: "Ví chỉ còn {availableRealVnd + availableBonusVnd}."; tải lại ví và hạ số tiền ví xuống mức còn lại |
-| 409 `WALLET_NEEDS_CUSTOMER` | "Khách lẻ không trả bằng ví được." và bỏ dòng Ví |
-| 403 `PLAN_FEATURE_REQUIRED` | Trang giải thích ổ khóa |
+| 409 `WALLET_INSUFFICIENT` | Dưới dòng Ví: "Ví chỉ còn {availableRealVnd + availableBonusVnd}."; tải lại ví và hạ số tiền ví xuống mức còn lại (bằng 0 thì bỏ dòng Ví); không tự gửi lại; dòng nhận phần còn lại nhận phần ví nhường; gõ lại số ví thì câu mất |
+| 409 `WALLET_NEEDS_CUSTOMER` | "Khách lẻ không trả bằng ví được." và bỏ dòng Ví; nút "Ví" khóa |
+| 403 `PLAN_FEATURE_REQUIRED` | Hộp "Trả bằng ví" chứa trang giải thích ổ khóa, bỏ dòng Ví, giữ các dòng khác; nút "Ví" thành ổ khóa |
+
+Sau khi thu, hủy lần thu hay tiền chuyển khoản về, ví của khách được đọc lại (số dư và "Đang giữ" đổi theo BR-105.10).
 
 Chi tiết hóa đơn (MH-31) hiện khoản ví: tên "Ví", số tiền, chữ phụ "{x} thật, {y} tặng"; cột "Mã" ghi "—"; chip "Phương thức" của danh sách có thêm "Ví".
 
@@ -171,9 +181,12 @@ Cuối trang Chính sách ([Khách tự đổi, hủy và không đến](./custo
 | 5 | Chú | Chữ nhỏ | "Đổi mức chỉ áp cho lần nạp sau. Tiền tặng không rút được." |
 | 6 | Nút | "Lưu mức tặng", "Hủy thay đổi" | Lỗi dưới ô theo `OUT_OF_RANGE`, `INVALID_VALUE`; lưu ghi nhật ký `wallet.bonus_updated`; gói Cơ bản: ổ khóa, ba trường khóa và đọc được |
 
+Phần này là một form riêng, nằm sau form chính sách. Lưu phần này không gửi và không xóa thay đổi chưa lưu của phần chính sách, và ngược lại; cảnh báo rời trang đếm thay đổi của cả hai. Công tắc tắt thì hai ô khóa và giữ giá trị (ô đang sai quay về mức đã lưu), và lưu gửi cả ba trường. Số sai báo dưới ô theo `OUT_OF_RANGE`, `REQUIRED`; 400 của API báo dưới ô nó nêu. Lưu xong, mức MH-30 đọc được đánh dấu cũ, nên MH-30 hỏi lại khi mở. Gói Cơ bản (và 403 `PLAN_FEATURE_REQUIRED` khi lưu): câu "Ví của khách có ở gói Chuyên nghiệp. Mức tặng đọc được, sửa thì cần nâng gói." kèm liên kết "Nâng cấp gói", ba trường khóa, không có nút lưu. Mức không đọc được: "Chưa đọc được mức tặng." kèm "Thử lại", phần chính sách ở trên vẫn dùng được.
+
 ## Điện thoại và trợ năng
 
 - 390×844: MH-30 một cột, khối "Tóm tắt" và bảng ví xuống dưới ô nhập; "Sổ ví" là thẻ (khối hẹp dưới 512px, nên ở cột 360 của MH-30 luôn là thẻ); hộp QR và hộp rút rộng hết chiều ngang trừ lề.
+- MH-29: dòng Ví xếp tên, các dòng chữ phụ, rồi ô số tiền ở dòng riêng và nút "Bỏ Ví của khách" ở góc; MH-49: hai ô của phần ví xuống dòng khi khung hẹp.
 - Số dư mới và thay đổi trạng thái đọc qua vùng `role="status"`; nút xóa khoản có tên đọc được ("Bỏ Ví của khách"); chữ đạt tương phản 4,5 : 1; mọi nút chọn có trạng thái `aria-pressed`.
 
 ## Liên quan

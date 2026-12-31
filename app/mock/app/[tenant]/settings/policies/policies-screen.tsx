@@ -1,10 +1,13 @@
 'use client';
 
+import { Lock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useScheduleStore } from '@/components/mock/schedule-store';
 import { useAppHref } from '@/components/mock/use-app-href';
 import { useDesk } from '@/components/mock/use-desk';
+import { useSubscription } from '@/components/mock/subscription-store';
+import { Button } from '@/components/sapio/button';
 import { ConfirmDialog } from '@/components/sapio/confirm-dialog';
 import { Field, Form, SaveBar } from '@/components/sapio/form';
 import { PageHeader } from '@/components/sapio/page-header';
@@ -12,6 +15,7 @@ import { useToast } from '@/components/sapio/toast';
 import { useUnsavedGuard } from '@/components/sapio/use-unsaved-guard';
 import type { RefundTiers, BookingPolicies } from '@/mock/fixtures';
 import { formatVnd } from '@/mock/format';
+import { parseVnd, topupBonus } from '@/mock/money';
 import { earliestBooking, noShowFrom, refundVnd, selfChangeUntil } from '@/mock/policy';
 import { addDays, formatTime, localDate, MOCK_NOW } from '@/mock/time';
 
@@ -84,6 +88,7 @@ const SECTIONS: { id: string; title: string; keys: PolicyKey[] }[] = [
   { id: 'po-3', title: 'Không đến', keys: ['noShowAfterMinutes', 'depositAfterNoShows'] },
 ];
 
+const number = new Intl.NumberFormat('vi-VN');
 const isInt = (text: string) => /^\d{1,4}$/.test(text.trim());
 const num = (text: string) => (isInt(text) ? Number(text) : null);
 const dayMonth = (date: string) => `${date.slice(8)}/${date.slice(5, 7)}`;
@@ -100,8 +105,25 @@ export function PoliciesScreen({ tenantSlug }: { tenantSlug: string }) {
   const appHref = useAppHref(tenantSlug);
   const toast = useToast();
   const { ctx } = useDesk(tenantSlug);
-  const { staffSeesCustomerPhone, setStaffSeesCustomerPhone, policies, saveSettings, config } =
-    useScheduleStore();
+  const {
+    staffSeesCustomerPhone,
+    setStaffSeesCustomerPhone,
+    policies,
+    saveSettings,
+    config,
+    topupBonusTiers,
+  } = useScheduleStore();
+  const { can } = useSubscription();
+  const walletPlan = can('packages_wallet');
+  const bonusOn = config.walletBonusOn !== false;
+  const savedRule = topupBonusTiers[0] ?? { minVnd: 1_000_000n, percent: 10 };
+  const bonusInitial = () => ({
+    on: bonusOn,
+    min: number.format(savedRule.minVnd),
+    percent: String(savedRule.percent),
+  });
+  const [bonus, setBonus] = useState(bonusInitial);
+  const [bonusSubmitted, setBonusSubmitted] = useState(false);
   const savedTiers = config.refundTiers;
   const initial = () => ({
     policies: Object.fromEntries(
@@ -148,7 +170,48 @@ export function PoliciesScreen({ tenantSlug }: { tenantSlug: string }) {
   ];
   const invalid =
     POLICY_ROWS.some((r) => policyBad(r.key)) || TIER_ROWS.some((r) => tierBad(r.key));
-  useUnsavedGuard(changes.length > 0, setLeaveHref);
+  // The block "Ví và tiền tặng" is a form of its own; the page asks before it is left with either unsaved.
+  const bonusMin = parseVnd(bonus.min);
+  const bonusPercent = /^\d{1,3}$/.test(bonus.percent) ? Number(bonus.percent) : null;
+  const minBad = bonusMin === null || bonusMin < 10_000n || bonusMin > 50_000_000n;
+  const percentBad = bonusPercent === null || bonusPercent < 1 || bonusPercent > 100;
+  const bonusChanged =
+    (bonus.on !== bonusOn ? 1 : 0) +
+    (bonusMin !== savedRule.minVnd ? 1 : 0) +
+    (bonusPercent !== savedRule.percent ? 1 : 0);
+  const unsaved = changes.length + bonusChanged;
+  useUnsavedGuard(unsaved > 0, setLeaveHref);
+
+  function saveBonus(e: FormEvent) {
+    e.preventDefault();
+    setBonusSubmitted(true);
+    if (minBad || percentBad || bonusMin === null || bonusPercent === null || bonusChanged === 0) {
+      return;
+    }
+    const now = ctx();
+    saveSettings(
+      {
+        topupBonusTiers: [{ minVnd: bonusMin, percent: bonusPercent }],
+        config: { walletBonusOn: bonus.on },
+      },
+      {
+        at: now.now,
+        actor: { name: now.actor, role: now.role },
+        entries: [
+          {
+            action: 'Đổi mức tặng khi nạp ví',
+            object: 'Mức tặng khi nạp ví',
+            href: 'settings/policies',
+            detail: bonus.on
+              ? `từ ${formatVnd(bonusMin)} tặng ${bonusPercent}%`
+              : 'không tặng khi nạp',
+          },
+        ],
+      },
+    );
+    setBonusSubmitted(false);
+    toast({ text: 'Đã lưu mức tặng. Áp cho lần nạp sau.' });
+  }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -347,11 +410,108 @@ export function PoliciesScreen({ tenantSlug }: { tenantSlug: string }) {
           onDiscard={discard}
         />
       </Form>
+
+      <section className="sp-panel mt-5" aria-labelledby="po-wallet">
+        <h2 className="sp-panel__title" id="po-wallet">
+          Ví và tiền tặng
+        </h2>
+        <form noValidate className="flex flex-col gap-4" onSubmit={saveBonus}>
+          {!walletPlan && (
+            <p className="sp-fit m-0">
+              <Lock aria-hidden="true" />
+              <span>
+                Ví của khách có ở gói Chuyên nghiệp. Mức tặng đọc được, sửa thì cần nâng gói.
+              </span>
+            </p>
+          )}
+          <label className="sp-switch">
+            <span>Tặng tiền khi nạp ví</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={bonus.on}
+              disabled={!walletPlan}
+              onChange={(e) => setBonus((b) => ({ ...b, on: e.target.checked }))}
+            />
+          </label>
+          <div className="flex flex-wrap items-start gap-4">
+            <div className="w-[240px] max-w-full">
+              <Field
+                id="po-bonus-min"
+                label="Nạp từ"
+                suffix="₫"
+                help="Lần nạp từ mức này trở lên được tặng."
+                error={bonusSubmitted && minBad ? 'Nhập số từ 10.000 đến 50.000.000.' : undefined}
+              >
+                <input
+                  id="po-bonus-min"
+                  inputMode="numeric"
+                  disabled={!walletPlan || !bonus.on}
+                  value={bonus.min}
+                  onChange={(e) =>
+                    setBonus((b) => ({ ...b, min: e.target.value.replace(/[^\d.]/g, '') }))
+                  }
+                />
+              </Field>
+            </div>
+            <div className="w-[140px] max-w-full">
+              <Field
+                id="po-bonus-percent"
+                label="Tặng"
+                suffix="%"
+                error={bonusSubmitted && percentBad ? 'Nhập số từ 1 đến 100.' : undefined}
+              >
+                <input
+                  id="po-bonus-percent"
+                  inputMode="numeric"
+                  disabled={!walletPlan || !bonus.on}
+                  value={bonus.percent}
+                  onChange={(e) =>
+                    setBonus((b) => ({ ...b, percent: e.target.value.replace(/\D/g, '') }))
+                  }
+                />
+              </Field>
+            </div>
+          </div>
+          {!bonus.on ? (
+            <p className="m-0 rounded-(--radius-sm) bg-(--fill-tonal) px-3 py-2 text-[13px] leading-[18px]">
+              Cơ sở không tặng tiền khi nạp.
+            </p>
+          ) : (
+            !minBad &&
+            !percentBad && (
+              <p className="m-0 rounded-(--radius-sm) bg-(--fill-tonal) px-3 py-2 text-[13px] leading-[18px]">
+                <strong>Ví dụ:</strong> nạp {formatVnd(bonusMin)} thì tặng{' '}
+                {formatVnd(topupBonus(bonusMin, [{ minVnd: bonusMin, percent: bonusPercent }]))}.
+              </p>
+            )
+          )}
+          <p className="sp-panel__note">
+            Đổi mức chỉ áp cho lần nạp sau. Tiền tặng không rút được.
+          </p>
+          {walletPlan && (
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" variant="primary" disabled={bonusChanged === 0}>
+                Lưu mức tặng
+              </Button>
+              <Button
+                disabled={bonusChanged === 0}
+                onClick={() => {
+                  setBonus(bonusInitial());
+                  setBonusSubmitted(false);
+                }}
+              >
+                Hủy thay đổi
+              </Button>
+            </div>
+          )}
+        </form>
+      </section>
       <ConfirmDialog
         open={leaveHref !== null}
         title="Rời trang này?"
-        body={`Còn ${changes.length} thay đổi chưa lưu. Rời đi thì ${
-          changes.length === 1 ? 'thay đổi đó' : 'các thay đổi đó'
+        body={`Còn ${unsaved} thay đổi chưa lưu. Rời đi thì ${
+          unsaved === 1 ? 'thay đổi đó' : 'các thay đổi đó'
         } mất.`}
         confirmLabel="Rời trang"
         tone="danger"

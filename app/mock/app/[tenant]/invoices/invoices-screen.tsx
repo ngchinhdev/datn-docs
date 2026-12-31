@@ -126,9 +126,12 @@ export function InvoicesScreen({ tenantSlug }: { tenantSlug: string }) {
 
   const canSell = role !== 'technician';
   const sell = (
-    <Link href={appHref('sales/new')} className="sp-btn sp-btn--primary no-underline">
+    <Link
+      href={appHref('sales/new', { type: 'wallet' })}
+      className="sp-btn sp-btn--primary no-underline"
+    >
       <Plus size={16} aria-hidden="true" />
-      Bán gói, nạp ví
+      Nạp ví
     </Link>
   );
 

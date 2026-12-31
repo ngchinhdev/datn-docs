@@ -1,6 +1,6 @@
 'use client';
 
-import { Banknote, CreditCard, Landmark, Wallet, X } from 'lucide-react';
+import { Banknote, CreditCard, Landmark, Lock, Plus, Wallet, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -9,6 +9,7 @@ import { TransferQrDialog } from '@/components/mock/transfer-qr-dialog';
 import { useAppHref } from '@/components/mock/use-app-href';
 import { useDesk } from '@/components/mock/use-desk';
 import { Button } from '@/components/sapio/button';
+import { ConfirmDialog } from '@/components/sapio/confirm-dialog';
 import { Field } from '@/components/sapio/form';
 import { PageHeader } from '@/components/sapio/page-header';
 import { statusLabel } from '@/components/sapio/status-badge';
@@ -92,6 +93,7 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
 
   const [rows, setRows] = useState<Row[]>([]);
   const [qrOpen, setQrOpen] = useState(false);
+  const [lockOpen, setLockOpen] = useState(false);
   const busy = useRef(false);
   // The box opens once for a transfer that was waiting when the page opened.
   const [seenPending, setSeenPending] = useState(false);
@@ -108,6 +110,20 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
     ? walletBalance(world.money.walletEntries, customer.id)
     : { realVnd: 0n, bonusVnd: 0n, balanceVnd: 0n };
   const sale = lines.some((l) => l.kind === 'wallet_topup');
+  // Why "Ví" cannot be added (screens/wallet.md, MH-29 #1): a walk-in guest, a plan without the wallet, a wallet with nothing in it.
+  const walletOff: 'walkIn' | 'plan' | 'empty' | null = !customer
+    ? 'walkIn'
+    : !can('packages_wallet')
+      ? 'plan'
+      : balance.balanceVnd <= 0n
+        ? 'empty'
+        : null;
+  const walletNote =
+    walletOff === 'walkIn'
+      ? 'Khách lẻ không có ví.'
+      : walletOff === 'empty'
+        ? 'Ví không còn tiền.'
+        : null;
 
   /** The amount of each row: typed, or what is left for the last one (a wallet pays no more than it holds). */
   const amounts = useMemo(() => {
@@ -191,6 +207,21 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
       return [...frozen, { method, amount: null, tendered: '' }];
     });
   }
+  /**
+   * The wallet is chosen: it takes the smaller of what it holds and what the typed boxes leave missing, and the row that took
+   * the rest keeps taking what is left, after it; with nothing left for that row it goes (screens/wallet.md, MH-29 #2).
+   */
+  function addWallet() {
+    setRows((current) => {
+      const typed = current.filter((r) => r.amount !== null);
+      const open = current.find((r) => r.amount === null);
+      const explicit = typed.reduce((m, r) => m + (parseVnd(r.amount ?? '') ?? 0n), 0n);
+      const missing = max(0n, totals.due - explicit);
+      const wallet = min(balance.balanceVnd, missing);
+      const row: Row = { method: 'wallet', amount: num(wallet), tendered: '' };
+      return [...typed, row, ...(open && missing - wallet > 0n ? [open] : [])];
+    });
+  }
   function removeRow(method: PaymentMethod) {
     setRows((current) => {
       const left = current.filter((r) => r.method !== method);
@@ -222,7 +253,9 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
         ? 'Khách đưa chưa đủ tiền mặt.'
         : rows.some((_, i) => (amounts[i] ?? 0n) <= 0n)
           ? 'Mỗi khoản phải lớn hơn 0.'
-          : null;
+          : rows.some((r, i) => r.method === 'wallet' && (amounts[i] ?? 0n) > balance.balanceVnd)
+            ? 'Số tiền ví lớn hơn phần ví còn.'
+            : null;
   const ready = gap.kind === 'ok' && !blocker && (totals.due > 0n ? rows.length > 0 : true);
 
   function submit() {
@@ -311,6 +344,18 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                         Thành tiền
                       </th>
                       <th scope="col">
+                        <ConfirmDialog
+                          open={lockOpen}
+                          title="Ví của khách có ở gói Chuyên nghiệp"
+                          body="Khách nạp tiền vào ví rồi trả hóa đơn bằng ví; nạp từ một mức thì được tặng thêm. Số dư đã có vẫn đọc được, và rút tiền thật vẫn dùng được ở mọi gói."
+                          confirmLabel="Nâng cấp gói"
+                          backLabel="Đóng"
+                          onClose={() => setLockOpen(false)}
+                          onConfirm={() => {
+                            setLockOpen(false);
+                            router.push(appHref('settings/plan'));
+                          }}
+                        />
                         <span className="sp-sr-only">Thao tác</span>
                       </th>
                     </tr>
@@ -474,14 +519,17 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                 )}
                 {totals.depositApplied > 0n && (
                   <>
-                    <dt>Đã cọc online</dt>
+                    <dt>Đã cọc</dt>
                     <dd className="sp-num">−{formatVnd(totals.depositApplied)}</dd>
                   </>
                 )}
                 {totals.depositUnused > 0n && customer && (
                   <>
-                    <dt>Cọc thừa</dt>
-                    <dd className="sp-num">{formatVnd(totals.depositUnused)} chuyển vào ví</dd>
+                    <dt>Cọc thừa vào ví</dt>
+                    <dd className="sp-num">+{formatVnd(totals.depositUnused)}</dd>
+                    <dd className="col-span-full text-left! font-normal! text-(--ink-muted)">
+                      Phần cọc lớn hơn hóa đơn được nạp vào ví của khách khi thu.
+                    </dd>
                   </>
                 )}
                 <dt className="border-t border-(--line) pt-2 font-semibold text-(--ink)">
@@ -534,6 +582,24 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                               {split.bonusVnd > 0n
                                 ? `, rồi ${formatVnd(split.bonusVnd)} tiền tặng`
                                 : ''}
+                            </span>
+                          )}
+                          {row.method === 'wallet' && customer && (
+                            <a
+                              href={appHref('sales/new', { type: 'wallet', customer: customer.id })}
+                              target="_blank"
+                              rel="noopener"
+                              className="sp-link w-fit text-[13px] leading-[18px]"
+                            >
+                              Nạp thêm ví
+                            </a>
+                          )}
+                          {row.method === 'wallet' && (amounts[i] ?? 0n) > balance.balanceVnd && (
+                            <span
+                              role="alert"
+                              className="text-[13px] leading-[18px] text-(--danger)"
+                            >
+                              Ví chỉ còn {formatVnd(balance.balanceVnd)}.
                             </span>
                           )}
                           {row.method === 'transfer' && (
@@ -610,17 +676,32 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                     {METHODS.filter((m) => !rows.some((r) => r.method === m))
                       // Cài đặt › Thanh toán: cash is always on; the others can be turned off.
                       .filter((m) => m === 'cash' || fixture.config.counterMethods[m])
-                      .filter(
-                        (m) =>
-                          m !== 'wallet' ||
-                          (can('packages_wallet') && customer && balance.balanceVnd > 0n && !sale),
-                      )
-                      .map((m) => (
-                        <Button key={m} size="sm" onClick={() => addMethod(m)}>
-                          {m === 'wallet' ? 'Ví' : METHOD_LABEL[m]}
-                        </Button>
-                      ))}
+                      .filter((m) => m !== 'wallet' || !sale)
+                      .map((m) =>
+                        m === 'wallet' ? (
+                          <Button
+                            key={m}
+                            size="sm"
+                            disabled={walletOff !== null && walletOff !== 'plan'}
+                            onClick={() => (walletOff === 'plan' ? setLockOpen(true) : addWallet())}
+                          >
+                            {walletOff === 'plan' ? (
+                              <Lock size={16} aria-hidden="true" />
+                            ) : (
+                              <Plus size={16} aria-hidden="true" />
+                            )}
+                            Ví
+                          </Button>
+                        ) : (
+                          <Button key={m} size="sm" onClick={() => addMethod(m)}>
+                            {METHOD_LABEL[m]}
+                          </Button>
+                        ),
+                      )}
                   </div>
+                  {walletNote !== null && !rows.some((r) => r.method === 'wallet') && (
+                    <p className="sp-panel__note m-0">{walletNote}</p>
+                  )}
 
                   {rows.length > 0 && (
                     <p

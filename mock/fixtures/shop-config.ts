@@ -11,6 +11,7 @@ const base = {
   refundTiers: { over24: 100, over4: 50, under4: 0 },
   packageCancelFee: 50_000n,
   counterMethods: { transfer: true, card: true, wallet: true },
+  walletBonusOn: true,
   notifications: {
     reminder24h: true,
     reminder2h: true,

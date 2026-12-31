@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { useScheduleStore } from '@/components/mock/schedule-store';
 import { useAppHref } from '@/components/mock/use-app-href';
 import { useDesk } from '@/components/mock/use-desk';
 import { useQueryState } from '@/components/mock/use-query-state';
@@ -19,7 +20,10 @@ const number = new Intl.NumberFormat('vi-VN');
 
 /** Nạp ví (MH-30): pick a customer and an amount; the top-up is collected here, it is not an invoice (BR-105.4). */
 export function SalesScreen({ tenantSlug }: { tenantSlug: string }) {
-  const { fixture, world, apply, ctx, role } = useDesk(tenantSlug);
+  const { world, apply, ctx, role } = useDesk(tenantSlug);
+  // The rule that the owner saves in Chính sách (MH-49), "Ví và tiền tặng"; off, a top-up earns nothing.
+  const { topupBonusTiers, config } = useScheduleStore();
+  const tiers = config.walletBonusOn === false ? [] : topupBonusTiers;
   const appHref = useAppHref(tenantSlug);
   const toast = useToast();
   const [customerId, setCustomerId] = useQueryState('customer', '');
@@ -35,11 +39,11 @@ export function SalesScreen({ tenantSlug }: { tenantSlug: string }) {
     [world.customers, query],
   );
   const amount = parseVnd(amountText);
-  const bonus = amount ? topupBonus(amount, fixture.topupBonusTiers) : 0n;
+  const bonus = amount ? topupBonus(amount, tiers) : 0n;
   const balance = customer
     ? walletBalance(world.money.walletEntries, customer.id)
     : { realVnd: 0n, bonusVnd: 0n, balanceVnd: 0n };
-  const tier = fixture.topupBonusTiers[0];
+  const tier = tiers[0];
   const canSubmit = Boolean(customer) && Boolean(amount && amount > 0n);
   const total = amount ?? 0n;
 
