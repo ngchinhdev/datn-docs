@@ -322,7 +322,7 @@ e2e: đúng `wallet.spec.ts` qua `heavy.mjs --min-gb 2.5`, khi người dùng ch
 
 - [ ] AC-872 có test; E4 5.000 thao tác ghi ở `experiments/e4/result.json` với số lần sai bằng 0; `pnpm verify` xanh cả sáu bước trên commit cuối của PR.
 - [ ] Tiến độ ghi kết quả `verify` đúng sự thật (bước nào đỏ, đã sửa gì).
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Tự quyết của đặc tả (ghi vào PR của L0)
 
