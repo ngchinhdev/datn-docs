@@ -77,11 +77,19 @@ Tham chiếu: [Xem phiên hiện tại](./reference/auth/authSession.mdx)
 
 Tham chiếu: [Danh sách cơ sở](./reference/auth/authWorkspaces.mdx)
 
-`GET /v1/auth/workspaces`. Dùng cho Chọn cơ sở (MH-06). Đọc `memberships` chưa gỡ (`disabled_at` rỗng) trong `withUser(userId, ...)` rồi nối với `tenants` ([ERD](../architecture/erd.md), T-07). `branch` là tên chi nhánh khi phạm vi vào là một chi nhánh đang dùng, ngược lại là `null` ([Nhân sự](../features/staff.md), BR-95.5). Lời mời đang chờ của tài khoản đọc ở [Nhân sự #16](./staff.md#16-lời-mời-của-tài-khoản).
+`GET /v1/auth/workspaces`. Dùng cho Chọn cơ sở (MH-06). Đọc `memberships` chưa gỡ (`disabled_at` rỗng) trong `withUser(userId, ...)` rồi nối với `tenants` ([ERD](../architecture/erd.md), T-07). `branch` là tên chi nhánh khi phạm vi vào là một chi nhánh đang dùng, ngược lại là `null` ([Nhân sự](../features/staff.md), BR-95.5). Lời mời đang chờ của tài khoản đọc ở [Nhân sự #16](./staff.md#16-lời-mời-của-tài-khoản). `features` là các tính năng gói đang có của cơ sở, tính bằng hàm quyền lợi của gói ([T-17](../decisions/t17-plan-entitlements.md)) từ `subscriptions` và `plans`, nối trong cùng câu truy vấn của danh sách, không thêm truy vấn cho từng cơ sở; gói hết hạn hay cơ sở bị khóa thì mảng rỗng. Giao diện chỉ dùng `features` để vẽ ổ khóa; API vẫn là nơi quyết định, và một lệnh ghi thiếu tính năng vẫn nhận 403 `PLAN_FEATURE_REQUIRED` (BR-87).
 
 ```json
 [
-  { "slug": "toc-may", "name": "Salon Tóc Mây", "role": "owner", "branch": null, "status": "active", "lastUsed": true }
+  {
+    "slug": "toc-may",
+    "name": "Salon Tóc Mây",
+    "role": "owner",
+    "branch": null,
+    "status": "active",
+    "features": ["multi_branch", "packages_wallet", "commission", "full_reports", "chatbot"],
+    "lastUsed": true
+  }
 ]
 ```
 
