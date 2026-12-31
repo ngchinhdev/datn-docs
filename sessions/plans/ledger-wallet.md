@@ -301,9 +301,9 @@ Unit web: `src/features/checkout`, `src/features/invoices`, MH-49. Playwright: `
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-869, AC-870 có test; AC-812 đến AC-817 vẫn xanh; ảnh đã so với bản vẽ.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-869, AC-870 có test; AC-812 đến AC-817 vẫn xanh; ảnh đã so với bản vẽ.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## L5. e2e và `pnpm verify`
 

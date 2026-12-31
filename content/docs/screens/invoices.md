@@ -152,13 +152,13 @@ Bảng chi tiết lịch ([Lịch lễ tân](./front-desk.md#bảng-chi-tiết))
 
 ### Danh sách
 
-`h1` "Hóa đơn", dòng phụ là dòng tổng (BR-103.38): "{Hôm nay | Mọi ngày | dd/mm | dd/mm–dd/mm}: {n} hóa đơn, đã thu {tiền}, chờ tiền về {tiền}"; phần "chờ tiền về" ẩn khi bằng 0.
+`h1` "Hóa đơn", nút "Nạp ví" ở đầu trang tới MH-30 ([Ví của khách](./wallet.md#mh-30-nạp-ví)), dòng phụ là dòng tổng (BR-103.38): "{Hôm nay | Mọi ngày | dd/mm | dd/mm–dd/mm}: {n} hóa đơn, đã thu {tiền}, chờ tiền về {tiền}"; phần "chờ tiền về" ẩn khi bằng 0.
 
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
 | 1 | Ô tìm | `sp-search` | Nhãn "Tìm hóa đơn", gợi ý "Số hóa đơn, tên hoặc số điện thoại"; gõ xong 300 ms thì hỏi |
 | 2 | Chip ngày | Chip mở menu | "Hôm nay" (mặc định), "Hôm qua", "7 ngày", "30 ngày", "Chọn ngày…" (hai ô ngày, tối đa 92 ngày). Chọn "Hôm nay" ghi `from`, `to` của hôm nay vào địa chỉ. Chip hiện "Mọi ngày" khi địa chỉ không có `from`, `to` và trạng thái là "Chưa thu" hay "Chờ tiền về"; chọn trạng thái khác thì chip về "Hôm nay" |
-| 3 | Chip "Phương thức" | Chip mở menu | "Tất cả", "Tiền mặt", "Thẻ", "Chuyển khoản" |
+| 3 | Chip "Phương thức" | Chip mở menu | "Tất cả", "Tiền mặt", "Thẻ", "Chuyển khoản", "Ví" |
 | 4 | Chip "Trạng thái" | Chip mở menu | "Tất cả", "Chưa thu", "Chờ tiền về", "Đã thu" |
 | 5 | Bảng | `DataTable` | Cột Số (liên kết `sp-num`), Giờ (HH:mm; ngày khác hôm nay thì "dd/mm HH:mm"), Khách (tên; dòng phụ là `lineNames`, thêm ", +{n}" khi `moreLines`), Tổng thu (số), Phương thức ("Tiền mặt, Thẻ"; "—" khi chưa có), Trạng thái (badge) |
 | 6 | Badge | `sp-badge` | "Chưa thu" (`hold`), "Chờ tiền về" (`pending`), "Đã thu" (`completed`) |
@@ -173,8 +173,8 @@ Bộ lọc nằm trên địa chỉ (`?q=&from=&to=&method=&status=`), tải l�
 | # | Khối | Nội dung |
 |---|---|---|
 | 1 | "Dòng hóa đơn" | Bảng Dòng, Người làm, SL, Đơn giá, Thành tiền; lịch nhóm có tên khách ở dòng phụ |
-| 2 | "Thanh toán" | Bảng Giờ, Phương thức, Số tiền, Mã. Phương thức "Tiền mặt (khách đưa {tiền}, thối {tiền})", "Thẻ", "Chuyển khoản"; Mã là mã chuyển khoản, "—" ở phương thức khác. Chú thích "Mỗi khoản chuyển khoản có mã riêng; cổng báo hai lần vẫn chỉ ghi một khoản." Hóa đơn chưa thu: "Chưa có khoản nào." |
-| 3 | "Tổng" (cột phải) | Badge trạng thái; `dl`: "Tạm tính", "Giảm giá" (kèm "({10%}) {lý do}"), "Đã cọc" (−{tiền}), "Thu tại quầy" (hóa đơn `paid`) hay "Còn phải thu" (chưa thu) |
+| 2 | "Thanh toán" | Bảng Giờ, Phương thức, Số tiền, Mã. Phương thức "Tiền mặt (khách đưa {tiền}, thối {tiền})", "Thẻ", "Chuyển khoản", "Ví" (chữ phụ "{x} thật, {y} tặng", [Ví của khách](./wallet.md#mh-29-phương-thức-ví)); Mã là mã chuyển khoản, "—" ở phương thức khác. Chú thích "Mỗi khoản chuyển khoản có mã riêng; cổng báo hai lần vẫn chỉ ghi một khoản." Hóa đơn chưa thu: "Chưa có khoản nào." |
+| 3 | "Tổng" (cột phải) | Badge trạng thái; `dl`: "Tạm tính", "Giảm giá" (kèm "({10%}) {lý do}"), "Đã cọc" (−{tiền}), "Cọc thừa vào ví" (+{tiền}, khi lớn hơn 0), "Thu tại quầy" (hóa đơn `paid`) hay "Còn phải thu" (chưa thu) |
 | 4 | "Lịch sử" (cột phải) | Danh sách theo giờ: "{HH:mm} Lịch hoàn thành, hóa đơn nháp được tạo", "{HH:mm} {Tên} giảm giá {10%} ({tiền}): {lý do}", "{HH:mm} {Tên} bắt đầu thu {tiền}, chờ chuyển khoản", "{HH:mm} {Tên} đổi phương thức, hủy mã chuyển khoản", "{HH:mm} {Tên} thu {tiền}" |
 
 Hóa đơn ngoài phạm vi hay không có: "Không tìm thấy hóa đơn này." kèm nút "Về danh sách".
