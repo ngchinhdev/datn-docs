@@ -32,7 +32,7 @@ const REFUND_BADGE: Record<RefundRequest['status'], [string, string]> = {
 
 function methodText(p: Payment): string {
   if (p.method === 'wallet') {
-    return `Ví: tiền thật ${formatVnd(p.realVnd ?? 0n)}, tiền tặng ${formatVnd(p.bonusVnd ?? 0n)}`;
+    return `Ví (${formatVnd(p.realVnd ?? 0n)} thật, ${formatVnd(p.bonusVnd ?? 0n)} tặng)`;
   }
   if (p.method === 'cash' && p.tenderedVnd !== undefined && p.tenderedVnd > p.amountVnd) {
     return `Tiền mặt (khách đưa ${formatVnd(p.tenderedVnd)})`;
@@ -328,8 +328,8 @@ export function InvoiceDetail({ tenantSlug, id }: { tenantSlug: string; id: stri
               )}
               {excess && (
                 <>
-                  <dt>Cọc thừa</dt>
-                  <dd className="sp-num">{formatVnd(excess.realVnd)} chuyển vào ví</dd>
+                  <dt>Cọc thừa vào ví</dt>
+                  <dd className="sp-num">+{formatVnd(excess.realVnd)}</dd>
                 </>
               )}
               <dt className="border-t border-(--line) pt-2 font-semibold text-(--ink)">

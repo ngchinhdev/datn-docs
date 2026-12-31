@@ -1,6 +1,5 @@
 'use client';
 
-import { Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useScheduleStore } from '@/components/mock/schedule-store';
@@ -13,22 +12,14 @@ import { CheckRow, Field, Form, SaveBar } from '@/components/sapio/form';
 import { PageHeader } from '@/components/sapio/page-header';
 import { useToast } from '@/components/sapio/toast';
 import { useUnsavedGuard } from '@/components/sapio/use-unsaved-guard';
-import type { BonusTier } from '@/mock/fixtures';
 import { formatVnd } from '@/mock/format';
-import { parseVnd, topupBonus } from '@/mock/money';
-import { keyTailFor, tiersProblem } from '@/mock/shop';
+import { parseVnd } from '@/mock/money';
+import { keyTailFor } from '@/mock/shop';
 import { formatDateTime } from '@/mock/time';
 
 type Method = 'transfer' | 'card' | 'wallet';
 const number = new Intl.NumberFormat('vi-VN');
-const EXAMPLES = [1_500_000n, 3_000_000n];
-
-interface TierRow {
-  min: string;
-  percent: string;
-}
-
-/** Thanh toán (MH-52): the gateway, what the desk accepts, the wallet's bonus tiers, the fee for giving a package back. */
+/** Thanh toán (MH-52): the gateway, what the desk accepts, the fee for giving a package back. */
 export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
   const router = useRouter();
   const appHref = useAppHref(tenantSlug);
@@ -36,15 +27,11 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
   const { ctx, fixture } = useDesk(tenantSlug);
   const { can } = useSubscription();
   const store = useScheduleStore();
-  const { config, topupBonusTiers, saveSettings } = store;
+  const { config, saveSettings } = store;
   const walletPlan = can('packages_wallet');
 
   const initial = () => ({
     methods: { ...config.counterMethods },
-    tiers: topupBonusTiers.map((t): TierRow => ({
-      min: number.format(t.minVnd),
-      percent: String(t.percent),
-    })),
     fee: number.format(config.packageCancelFee),
   });
   const [form, setForm] = useState(initial);
@@ -52,22 +39,9 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
   const [leaveHref, setLeaveHref] = useState<string | null>(null);
   const [rotating, setRotating] = useState(false);
 
-  const tiers: BonusTier[] = form.tiers.map((t) => ({
-    minVnd: parseVnd(t.min) ?? 0n,
-    percent: /^\d{1,3}$/.test(t.percent) ? Number(t.percent) : -1,
-  }));
-  const tierError = tiersProblem(tiers);
   const fee = parseVnd(form.fee);
   const feeError = fee === null ? 'Nhập phí hủy bằng số.' : null;
-  const invalid = tierError !== null || feeError !== null;
-
-  const tiersText = (list: readonly BonusTier[]) =>
-    list.length === 0
-      ? 'không tặng'
-      : [...list]
-          .sort((a, b) => (a.minVnd < b.minVnd ? -1 : 1))
-          .map((t) => `từ ${formatVnd(t.minVnd)} tặng ${t.percent}%`)
-          .join('; ');
+  const invalid = feeError !== null;
 
   const methodLabel: Record<Method, string> = {
     transfer: 'Chuyển khoản QR',
@@ -82,15 +56,6 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
         object: `Nhận tại quầy: ${methodLabel[m]}`,
         detail: `${config.counterMethods[m] ? 'bật' : 'tắt'} → ${form.methods[m] ? 'bật' : 'tắt'}`,
       })),
-    ...(tiersText(tiers) !== tiersText(topupBonusTiers)
-      ? [
-          {
-            short: 'mức tặng khi nạp ví',
-            object: 'Mức tặng khi nạp ví',
-            detail: `${tiersText(topupBonusTiers)} → ${tiersText(tiers)}`,
-          },
-        ]
-      : []),
     ...(fee !== null && fee !== config.packageCancelFee
       ? [
           {
@@ -110,7 +75,6 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
     const now = ctx();
     saveSettings(
       {
-        topupBonusTiers: [...tiers].sort((a, b) => (a.minVnd < b.minVnd ? -1 : 1)),
         config: { counterMethods: form.methods, packageCancelFee: fee },
       },
       {
@@ -125,7 +89,7 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
       },
     );
     setSubmitted(false);
-    toast({ text: 'Đã lưu. Màn Thu tiền và Bán gói, nạp ví dùng các giá trị này ngay.' });
+    toast({ text: 'Đã lưu. Màn Thu tiền dùng các giá trị này ngay.' });
   }
 
   function discard() {
@@ -182,9 +146,6 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
 
   const last = config.gateway.events.at(-1);
   const history = [...config.gateway.events].reverse().slice(0, 5);
-  const setTier = (i: number, patch: Partial<TierRow>) =>
-    setForm((f) => ({ ...f, tiers: f.tiers.map((t, j) => (j === i ? { ...t, ...patch } : t)) }));
-
   return (
     <>
       <PageHeader
@@ -294,112 +255,6 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
               </span>
             </label>
           </div>
-        </section>
-
-        <section className="sp-panel" aria-labelledby="pm-3">
-          <h2 className="sp-panel__title" id="pm-3">
-            Ví
-          </h2>
-          <div
-            className="sp-table-wrap"
-            tabIndex={0}
-            role="region"
-            aria-label="Mức tặng khi nạp ví, cuộn được"
-          >
-            <table className="sp-table">
-              <caption className="sp-sr-only">Mức tặng khi nạp ví</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Nạp từ</th>
-                  <th scope="col" className="sp-table__num">
-                    Tặng
-                  </th>
-                  <th scope="col">
-                    <span className="sp-sr-only">Thao tác</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {form.tiers.map((t, i) => (
-                  <tr key={i}>
-                    <td>
-                      <span className="sp-field sp-field--sm inline-flex w-40">
-                        <span className="sp-field__control">
-                          <input
-                            className="sp-num"
-                            aria-label="Nạp từ"
-                            inputMode="numeric"
-                            value={t.min}
-                            onChange={(e) =>
-                              setTier(i, { min: e.target.value.replace(/[^\d.]/g, '') })
-                            }
-                          />
-                          <span className="sp-field__suffix">₫</span>
-                        </span>
-                      </span>
-                    </td>
-                    <td className="sp-table__num">
-                      <span className="sp-field sp-field--sm inline-flex w-[90px]">
-                        <span className="sp-field__control">
-                          <input
-                            className="sp-num text-right"
-                            aria-label="Tặng"
-                            inputMode="numeric"
-                            value={t.percent}
-                            onChange={(e) =>
-                              setTier(i, { percent: e.target.value.replace(/\D/g, '') })
-                            }
-                          />
-                          <span className="sp-field__suffix">%</span>
-                        </span>
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="sp-icon-btn"
-                        aria-label="Bỏ mức này"
-                        onClick={() =>
-                          setForm((f) => ({ ...f, tiers: f.tiers.filter((_, j) => j !== i) }))
-                        }
-                      >
-                        <Trash2 size={16} aria-hidden="true" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div>
-            <Button
-              size="sm"
-              onClick={() =>
-                setForm((f) => ({ ...f, tiers: [...f.tiers, { min: '', percent: '' }] }))
-              }
-            >
-              <Plus size={14} aria-hidden="true" />
-              Thêm mức
-            </Button>
-          </div>
-          {submitted && tierError && (
-            <p role="status" className="sp-fit sp-fit--bad m-0">
-              <span>{tierError}</span>
-            </p>
-          )}
-          {!tierError && (
-            <p className="m-0 rounded-(--radius-sm) bg-(--fill-tonal) px-3 py-2 text-[13px] leading-[18px]">
-              <strong>Ví dụ:</strong>{' '}
-              {EXAMPLES.map((a) => {
-                const bonus = topupBonus(a, tiers);
-                return `nạp ${formatVnd(a)} thì ${bonus > 0n ? `tặng ${formatVnd(bonus)}` : 'không tặng'}`;
-              }).join('; ')}
-              .
-            </p>
-          )}
-          <p className="sp-panel__note">
-            Áp mức cao nhất mà số nạp đạt tới. Tiền tặng không rút được (BR-25).
-          </p>
         </section>
 
         <section className="sp-panel" aria-labelledby="pm-4">

@@ -131,10 +131,10 @@ export function CustomerProfile({ tenantSlug, id }: { tenantSlug: string; id: st
         sub={sub}
         actions={
           <Link
-            href={appHref('sales/new', { customer: customer.id })}
+            href={appHref('sales/new', { type: 'wallet', customer: customer.id })}
             className="sp-btn sp-btn--primary no-underline"
           >
-            Bán gói, nạp ví
+            Nạp ví
           </Link>
         }
       />

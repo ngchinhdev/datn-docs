@@ -706,6 +706,8 @@ export interface ShopConfig {
   packageCancelFee: bigint;
   /** Cash is always on. */
   counterMethods: { transfer: boolean; card: boolean; wallet: boolean };
+  /** Whether a top-up earns the bonus of `topupBonusTiers` (BR-105.3); off keeps the numbers. */
+  walletBonusOn: boolean;
   gateway: { keyTail: string; keyVersion: number; events: GatewayEvent[] };
   notifications: NotificationSettings;
   chatbot: ChatbotSettings;
