@@ -297,10 +297,7 @@ function SellPackage({ tenantSlug }: { tenantSlug: string }) {
     variants.find((v) => v.variant.id === p.serviceVariantId)?.variant.priceVnd ?? 0n;
   const labelOf = (p: PackageProduct) => {
     const found = variants.find((v) => v.variant.id === p.serviceVariantId);
-    if (!found) return '';
-    return found.service.variants.length === 1
-      ? found.service.name
-      : `${found.service.name} · ${found.variant.name}`;
+    return found ? found.service.name + ' · ' + found.variant.name : '';
   };
   const now = ctx().now;
   const today = localDate(now);

@@ -192,9 +192,9 @@ Unit web: `src/features/packages`, `src/features/wallet` (MH-30 nạp ví không
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-907 đến AC-911 có test; AC-867 và AC-868 vẫn xanh; ảnh đã so với bản vẽ ở hai khổ, hai theme.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-907 đến AC-911 có test; AC-867 và AC-868 vẫn xanh; ảnh đã so với bản vẽ ở hai khổ, hai theme.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
 
 ## G4. Web MH-29 dùng buổi, MH-31, khối "Gói của khách", e2e
 
@@ -223,7 +223,7 @@ Unit web: `src/features/checkout`, `src/features/invoices`, `src/features/packag
 ## Tự quyết của đặc tả
 
 - Số BR (BR-106.1 đến BR-106.35, BR-104.20), số AC (AC-873 đến AC-916), tên bảng (`packages`, `package_settings`, `package_sales`, `customer_packages`, `package_usages`, `package_refunds`), tên endpoint (#1 đến #13 của `api/packages.md`, #12 của `api/invoices.md`), mười mã lỗi `PACKAGE_*`, tám mã nhật ký `package.*`, ba kind giao dịch sổ cái và tài khoản `package_forfeited`.
-- Phí hủy gói là số tiền cố định (0 đến 5.000.000 ₫, bội của 1.000, mặc định 0), ở MH-51, chốt lên gói lúc bán; mock còn để ở MH-52 tới G3.
+- Phí hủy gói là số tiền cố định (0 đến 5.000.000 ₫, bội của 1.000, mặc định 0), ở MH-51, chốt lên gói lúc bán.
 - Giá gói bội của 1.000, từ 10.000 đến 50.000.000 ₫; 2 đến 100 buổi; hạn 1 đến 1.095 ngày; tối đa 100 gói mỗi cơ sở; tên duy nhất trong các gói đang bán.
 - Hạn là ngày tiền về (giờ chi nhánh bán) cộng số ngày, khớp bản vẽ (07/11/2026 cộng 180 ngày là 06/05/2027); "hôm nay" của một gói theo múi giờ chi nhánh bán; gia hạn nối vào hạn cũ, gói đã hết hạn thì tính từ hôm nay.
 - Gia hạn chống gửi lặp bằng `expiresOn` (409 `PACKAGE_STALE`), không có bảng riêng; lý do nằm ở nhật ký.

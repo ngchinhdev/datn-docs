@@ -10,7 +10,7 @@ description: Đặc tả cấu hình gói và phí hủy gói (MH-51), bán gói
 | Mock | `/mock/toc-may/app/settings/packages` | `/mock/toc-may/app/sales/new?type=package` | `/mock/toc-may/app/checkout/{lịch}`, `/mock/toc-may/app/invoices/{id}` |
 | Bản vẽ | `design/screens/GoiLieuTrinh.dc.html` (phần phí hủy gói không có bản vẽ) | `design/screens/BanGoi.dc.html`; khối "Gói của khách" theo `HoSoKhach.dc.html` | `design/screens/ThuTien.dc.html` (nút "Dùng buổi gói"), `HoaDonChiTiet.dc.html` |
 | Mức | Form | Form | Vẽ |
-| Trạng thái | Đặc tả xong; mock chưa khớp nên chưa "Đã chốt" | Đặc tả xong; mock chưa khớp nên chưa "Đã chốt" | Đặc tả xong; mock chưa khớp nên chưa "Đã chốt" |
+| Trạng thái | Đặc tả và mock xong; chốt cùng MH-30 và MH-29 | Đặc tả và mock xong phần bán gói; khối "Gói của khách" của mock chưa có gia hạn và hoàn gói nên chưa "Đã chốt" | Đặc tả xong; mock chưa khớp nên chưa "Đã chốt" |
 
 Nghiệp vụ: [Gói liệu trình](../features/packages.md), [Sổ cái](../features/ledger.md). API: [Gói liệu trình](../api/packages.md), [Hóa đơn #12](../api/invoices.md#12-chọn-buổi-gói-cho-dòng), [Hóa đơn #9](../api/invoices.md#9-thu-tiền). Màn thu tiền và hóa đơn: [Hóa đơn (MH-29, MH-31)](./invoices.md). Ví và hộp QR dùng chung với MH-30 nạp ví: [Ví của khách](./wallet.md).
 
@@ -42,6 +42,8 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Phí hủy gói | Không có | Khối "Phí hủy gói" dưới bảng | Phí là một mức chung của cơ sở, đặt ở MH-51 (BR-106.3) |
 | Khoảng của ô ở bảng bên MH-51 | Không ghi | Chú "Từ 2 đến 100 buổi", "Từ 10.000 đến 50.000.000 ₫, bội của 1.000", "Từ 1 đến 1.095 ngày" | BR-106.1 |
 | Gói đắt hơn giá lẻ ở MH-51 | Chỉ có dòng "rẻ hơn" | Thêm dòng cảnh báo khi giá mỗi buổi cao hơn giá lẻ | Gói vẫn lưu được (BR-106.1) |
+| Ba ô số của bảng bên MH-51 | Số buổi, Giá gói, Hạn dùng cùng một hàng | "Số buổi" và "Hạn dùng" một hàng, "Giá gói" hàng dưới | Ba ô cộng 440px, bảng bên chỉ rộng 352px |
+| Dòng phụ của thẻ gói ở MH-30 | "Gội sấy · hạn 90 ngày", ghi biến thể khi dịch vụ nhiều biến thể | Luôn ghi biến thể: "Gội sấy · Tiêu chuẩn · hạn 90 ngày · giá lẻ 80.000 ₫/buổi" | #1 không trả số biến thể của dịch vụ |
 | Tiêu đề MH-30 | "Bán gói, nạp ví" và đường dẫn "Hóa đơn /" | `h1` theo loại ("Bán gói" hay "Nạp ví"), không có đường dẫn; nút chọn loại nằm ở hàng riêng trên ô "Khách" | Bán gói và nạp ví không phải hóa đơn (BR-106.5) |
 | Gói chọn sẵn ở MH-30 | Gói đầu tiên chọn sẵn | Không chọn sẵn; nút chính khóa tới khi chọn gói | Tránh thu nhầm gói |
 | Nút chính MH-30 | "Thu 700.000 ₫", ghi "Bấm Thu thì sang màn Thu tiền (MH-29) với dòng này" | Thu tại chỗ; có chọn phương thức tiền mặt, thẻ, chuyển khoản | Bán gói không phải hóa đơn, có phương thức riêng (BR-106.5, BR-106.7) |
@@ -105,7 +107,7 @@ Hai cột như nạp ví ([Ví của khách](./wallet.md#mh-30-nạp-ví)): bên
 | 1 | "Loại bán" | Nút chọn (`Segmented`) | "Bán gói" (chọn khi `type=package`), "Nạp ví". Đổi loại đổi `h1` và thân màn, giữ khách và chi nhánh đã chọn, bỏ gói đã chọn; địa chỉ đổi `type` |
 | 2 | Ô "Khách" | Ô tìm | Như MH-30 nạp ví: tìm theo số điện thoại hoặc tên, chọn xong hiện tên và số điện thoại, `?customer=` chọn sẵn, khách lẻ không chọn được ("Chọn khách đã có hồ sơ.") |
 | 3 | Ô "Chi nhánh" | `select` | Như MH-30 nạp ví: một chi nhánh trong phạm vi thì không hiện |
-| 4 | Khối "Chọn gói" | Thẻ chọn (`radio`) | Gói đang bán ([#1](../api/packages.md#1-danh-sách-gói-bán) với `selling=true` và `branchId` của chi nhánh đã chọn; đổi chi nhánh thì đọc lại, giữ gói đang chọn nếu còn bán), mỗi thẻ: tên, dòng phụ "{dịch vụ} · hạn {n} ngày · giá lẻ {giá}/buổi" (có biến thể khi dịch vụ nhiều biến thể), giá. Không chọn sẵn. Gói có biến thể đã xóa không hiện. Chú dưới: "Gói và giá cấu hình ở Cài đặt › Gói liệu trình." (chủ cơ sở thấy liên kết tới MH-51) |
+| 4 | Khối "Chọn gói" | Thẻ chọn (`radio`) | Gói đang bán ([#1](../api/packages.md#1-danh-sách-gói-bán) với `selling=true` và `branchId` của chi nhánh đã chọn; đổi chi nhánh thì đọc lại, giữ gói đang chọn nếu còn bán), mỗi thẻ: tên, dòng phụ "{dịch vụ} · {biến thể} · hạn {n} ngày · giá lẻ {giá}/buổi", giá. Không chọn sẵn. Gói có biến thể đã xóa không hiện. Chú dưới: "Gói và giá cấu hình ở Cài đặt › Gói liệu trình." (chủ cơ sở thấy liên kết tới MH-51) |
 | 5 | "Phương thức" | Nút chọn (`Segmented`) | "Tiền mặt" (mặc định), "Thẻ", "Chuyển khoản". Tiền mặt có ô "Khách đưa" (mặc định bằng giá) và dòng "Thối lại {tiền}"; thẻ chỉ ghi tay |
 | 6 | Khối "Tóm tắt" | `dl` | "Gói" (tên), "Số buổi", "Hết hạn" (tiền mặt, thẻ: `dd/mm/yyyy` của ngày hôm nay cộng số ngày; chuyển khoản: "Tính từ ngày tiền về"), "Giá lẻ lúc mua" (`retailVnd` của gói ở chi nhánh đã chọn, {giá}/buổi), "Phí hủy" (chỉ khi lớn hơn 0), "Thu" (đậm, bằng giá gói). Chưa chọn gói: các dòng trống |
 | 7 | Chú dưới "Tóm tắt" | Chữ nhỏ | "Tiền gói vào tiền trả trước, chưa là doanh thu. Mỗi buổi dùng chuyển {doanh thu buổi} sang doanh thu. Hoàn gói trừ các buổi đã dùng theo giá lẻ lúc mua và phí hủy." Chưa chọn gói thì bỏ số |
