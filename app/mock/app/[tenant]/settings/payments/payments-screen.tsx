@@ -12,14 +12,11 @@ import { CheckRow, Field, Form, SaveBar } from '@/components/sapio/form';
 import { PageHeader } from '@/components/sapio/page-header';
 import { useToast } from '@/components/sapio/toast';
 import { useUnsavedGuard } from '@/components/sapio/use-unsaved-guard';
-import { formatVnd } from '@/mock/format';
-import { parseVnd } from '@/mock/money';
 import { keyTailFor } from '@/mock/shop';
 import { formatDateTime } from '@/mock/time';
 
 type Method = 'transfer' | 'card' | 'wallet';
-const number = new Intl.NumberFormat('vi-VN');
-/** Thanh toán (MH-52): the gateway, what the desk accepts, the fee for giving a package back. */
+/** Thanh toán (MH-52): the gateway and what the desk accepts. */
 export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
   const router = useRouter();
   const appHref = useAppHref(tenantSlug);
@@ -32,16 +29,10 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
 
   const initial = () => ({
     methods: { ...config.counterMethods },
-    fee: number.format(config.packageCancelFee),
   });
   const [form, setForm] = useState(initial);
-  const [submitted, setSubmitted] = useState(false);
   const [leaveHref, setLeaveHref] = useState<string | null>(null);
   const [rotating, setRotating] = useState(false);
-
-  const fee = parseVnd(form.fee);
-  const feeError = fee === null ? 'Nhập phí hủy bằng số.' : null;
-  const invalid = feeError !== null;
 
   const methodLabel: Record<Method, string> = {
     transfer: 'Chuyển khoản QR',
@@ -56,26 +47,15 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
         object: `Nhận tại quầy: ${methodLabel[m]}`,
         detail: `${config.counterMethods[m] ? 'bật' : 'tắt'} → ${form.methods[m] ? 'bật' : 'tắt'}`,
       })),
-    ...(fee !== null && fee !== config.packageCancelFee
-      ? [
-          {
-            short: 'phí hủy gói',
-            object: 'Phí hủy gói',
-            detail: `${formatVnd(config.packageCancelFee)} → ${formatVnd(fee)}`,
-          },
-        ]
-      : []),
   ];
   useUnsavedGuard(changes.length > 0, setLeaveHref);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setSubmitted(true);
-    if (invalid || fee === null) return;
     const now = ctx();
     saveSettings(
       {
-        config: { counterMethods: form.methods, packageCancelFee: fee },
+        config: { counterMethods: form.methods },
       },
       {
         at: now.now,
@@ -88,13 +68,11 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
         })),
       },
     );
-    setSubmitted(false);
     toast({ text: 'Đã lưu. Màn Thu tiền dùng các giá trị này ngay.' });
   }
 
   function discard() {
     setForm(initial());
-    setSubmitted(false);
   }
 
   function newKey() {
@@ -254,30 +232,6 @@ export function PaymentsScreen({ tenantSlug }: { tenantSlug: string }) {
                 Ví của khách<span className="sp-check__hint">Cần gói Chuyên nghiệp.</span>
               </span>
             </label>
-          </div>
-        </section>
-
-        <section className="sp-panel" aria-labelledby="pm-4">
-          <h2 className="sp-panel__title" id="pm-4">
-            Gói liệu trình
-          </h2>
-          <div className="w-[180px]">
-            <Field
-              id="pm-f"
-              label="Phí hủy gói"
-              suffix="₫"
-              help="Trừ khi hoàn gói (BR-27)."
-              error={submitted ? feeError : undefined}
-            >
-              <input
-                id="pm-f"
-                inputMode="numeric"
-                value={form.fee}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, fee: e.target.value.replace(/[^\d.]/g, '') }))
-                }
-              />
-            </Field>
           </div>
         </section>
 

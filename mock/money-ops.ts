@@ -564,6 +564,51 @@ export function topupWallet(
 }
 
 /**
+ * BR-106.5: a package is sold at the desk and is not an invoice. The customer has the package at once, at the price and the retail
+ * price of a session of the day, and the sale goes to the log (BR-63). Only a package on sale is sold.
+ */
+export function sellPackage(
+  world: World,
+  input: { customerId: string; productId: string; method: 'cash' | 'card' | 'transfer' },
+  ctx: Ctx,
+): World {
+  const product = ctx.catalog.find((p) => p.id === input.productId && p.selling);
+  const variant = ctx.services
+    .flatMap((s) => s.variants)
+    .find((v) => v.id === product?.serviceVariantId);
+  const customer = world.customers.find((c) => c.id === input.customerId);
+  if (!product || !variant || !customer) return world;
+  const owned = customer.packages ?? [];
+  const bought: CustomerPackage = {
+    id: `pkg-${customer.id}-sale-${owned.filter((p) => p.id.includes('-sale-')).length + 1}`,
+    name: product.name,
+    totalSessions: product.totalSessions,
+    usedSessions: 0,
+    remainingSessions: product.totalSessions,
+    expiresAt: packageExpiry(ctx.now, product.validDays),
+    serviceVariantId: product.serviceVariantId,
+    priceVnd: product.priceVnd,
+    unitPriceVnd: variant.priceVnd,
+    productId: product.id,
+  };
+  return {
+    ...world,
+    customers: world.customers.map((c) =>
+      c.id === customer.id ? { ...c, packages: [...owned, bought] } : c,
+    ),
+    money: {
+      ...world.money,
+      audit: addAudit(world.money.audit, ctx.now, whoIs(ctx), {
+        action: 'Bán gói',
+        object: customer.name,
+        href: `customers/${customer.id}`,
+        detail: `${product.name}, ${formatVnd(product.priceVnd)}, ${METHOD_LABEL[input.method].toLowerCase()}`,
+      }),
+    },
+  };
+}
+
+/**
  * BR-25: taking money out of the wallet gives back the real money that is left, never the bonus.
  * The entry is written like any other (BR-20) and the action goes to the log (BR-63).
  */

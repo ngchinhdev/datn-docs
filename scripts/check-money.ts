@@ -22,6 +22,7 @@ import {
   ensureDraft,
   newDraft,
   requestRefund,
+  sellPackage,
   topupWallet,
   usablePackage,
   type Ctx,
@@ -795,33 +796,32 @@ for (const f of tenantFixtures) {
       show(bal),
     );
   } else report(false, 'Nạp ví', topped.kind);
-  const sale = newDraft(
+  // BR-106.5: a package is sold at the desk, not on an invoice: the customer has it at once.
+  const sold = sellPackage(
     start,
-    {
-      customerId: 'may-c-ha',
-      lines: [
-        {
-          kind: 'package_sale',
-          description: 'Gói 10 lần gội sấy',
-          quantity: 1,
-          unitPriceVnd: 700_000n,
-          productId: 'may-pkg-10',
-        },
-      ],
-    },
+    { customerId: 'may-c-ha', productId: 'may-pkg-10', method: 'card' },
     ctx,
   );
-  const sold = collect(sale.world, sale.invoice.id, [{ method: 'card', amountVnd: 700_000n }], ctx);
-  if (sold.kind === 'paid') {
-    const pkg = sold.world.customers.find((c) => c.id === 'may-c-ha')!.packages?.[0];
-    report(
-      pkg?.remainingSessions === 10 &&
-        pkg.unitPriceVnd === 80_000n &&
-        pkg.expiresAt === '06/05/2027',
-      'BR-26: bán gói 10 lần cho chị Hà, hạn 180 ngày (06/05/2027), giá lẻ lúc mua 80.000 ₫',
-      pkg ? pkg.expiresAt : '',
-    );
-  } else report(false, 'Bán gói', sold.kind);
+  const pkg = sold.customers.find((c) => c.id === 'may-c-ha')!.packages?.[0];
+  report(
+    pkg?.remainingSessions === 10 &&
+      pkg.unitPriceVnd === 80_000n &&
+      pkg.priceVnd === 700_000n &&
+      pkg.expiresAt === '06/05/2027',
+    'BR-106.5: bán gói 10 lần cho chị Hà tại quầy, hạn 180 ngày (06/05/2027), giá lẻ lúc mua 80.000 ₫',
+    pkg ? pkg.expiresAt : '',
+  );
+  report(
+    sold.money.invoices.length === start.money.invoices.length &&
+      sold.money.audit.at(-1)?.action === 'Bán gói',
+    'BR-106.5: bán gói không tạo hóa đơn, có một dòng nhật ký',
+  );
+  const stopped = sellPackage(
+    start,
+    { customerId: 'may-c-ha', productId: 'may-pkg-none', method: 'cash' },
+    ctx,
+  );
+  report(stopped === start, 'BR-106.5: gói không có hay đã ngừng bán thì không bán được');
   // BR-22: a deposit of 100.000 ₫ on an invoice of 80.000 ₫ leaves 20.000 ₫ for the wallet.
   const smallId = idOf('HĐ-0187');
   const small = editInvoice(start, smallId, (i) => ({
