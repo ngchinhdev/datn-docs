@@ -147,3 +147,4 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Thanh toán cọc: đọc trạng thái khoản cọc của một lịch, giả lập chuyển khoản, webhook thanh toán có chữ ký HMAC, hoàn cọc tự động | [Thanh toán cọc](./payments.md) |
 | Hóa đơn: hoàn thành lịch tạo hóa đơn nháp, danh sách và chi tiết, dòng bán lẻ, giảm giá, thu tiền, hủy lần thu, giả lập chuyển khoản | [Hóa đơn](./invoices.md) |
 | Ví: mức tặng, số dư và sổ ví của khách, nạp ví, hủy lần nạp, giả lập chuyển khoản, rút tiền thật | [Ví](./wallet.md) |
+| Gói liệu trình: cấu hình gói và phí hủy, bán gói, hủy lần bán, giả lập chuyển khoản, gói của khách, gia hạn, hoàn gói; chọn buổi gói ở [Hóa đơn #12](./invoices.md#12-chọn-buổi-gói-cho-dòng) | [Gói liệu trình](./packages.md) |

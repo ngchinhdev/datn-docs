@@ -65,6 +65,14 @@ Mã ghi ngay:
 | `wallet.withdrawn` | Rút tiền thật ([Ví #9](../api/wallet.md#9-rút-tiền-thật), BR-105.12) | Người rút (quản lý, chủ cơ sở) | `customer`, tên khách | `amountVnd`, `reason` |
 | `wallet.bonus_updated` | `PUT` mức tặng ([Ví #2](../api/wallet.md#2-đặt-mức-tặng), BR-105.3) làm đổi ít nhất một trường | Chủ cơ sở | `wallet_settings`, "Mức tặng khi nạp ví" | Mỗi trường đổi dạng trước → sau: `bonusEnabled`, `bonusMinVnd`, `bonusPercent` |
 | `wallet.topup_refunded` | Hoàn đủ tự động khoản chuyển khoản về cho lần nạp đã hủy (BR-105.6), cùng transaction với việc ghi nhận khoản | **Hệ thống** | `customer`, tên khách | `amountVnd`, `percent` (100), `trigger` (`late_payment`) |
+| `package.created` | Tạo gói ([Gói liệu trình #2](../api/packages.md#2-tạo-gói), BR-106.1) | Chủ cơ sở | `package`, tên gói | `name`, `variant` (`{ id, name }` của dịch vụ và biến thể), `sessions`, `priceVnd`, `validDays`, `selling` |
+| `package.updated` | `PUT` gói ([Gói liệu trình #3](../api/packages.md#3-sửa-gói), BR-106.2) làm đổi ít nhất một trường | Chủ cơ sở | `package`, tên gói lúc lưu | Mỗi trường đổi dạng trước → sau: `name`, `variant`, `sessions`, `priceVnd`, `validDays`, `selling` |
+| `package.fee_updated` | `PUT` phí hủy gói ([Gói liệu trình #5](../api/packages.md#5-đặt-phí-hủy-gói), BR-106.3) làm đổi mức | Chủ cơ sở | `package_settings`, "Phí hủy gói" | `cancelFeeVnd` dạng trước → sau |
+| `package.sold` | Bán gói xong: tiền mặt và thẻ lúc tạo lần bán, chuyển khoản lúc tiền về ([Gói liệu trình](./packages.md), BR-106.7, BR-106.9), cùng transaction với việc đó | Người tạo lần bán (lễ tân, quản lý, chủ cơ sở), kể cả khi chuyển khoản về sau | `customer`, tên khách | `packageName`, `priceVnd`, `method` (`cash`, `card`, `transfer`), `expiresOn` |
+| `package.sale_refunded` | Hoàn đủ tự động khoản chuyển khoản về cho lần bán gói đã hủy (BR-106.9), cùng transaction với việc ghi nhận khoản | **Hệ thống** | `customer`, tên khách | `amountVnd`, `percent` (100), `trigger` (`late_payment`) |
+| `package.session_used` | Mỗi buổi gói trừ lúc hóa đơn thu xong (BR-106.19), cùng transaction với việc hóa đơn thành `paid` | Người tạo lần thu (lễ tân, quản lý, chủ cơ sở), kể cả khi chuyển khoản về sau | `customer`, tên khách | `packageName`, `sessionNo`, `sessionsTotal`, `invoiceNumber`, `revenueVnd` |
+| `package.extended` | Gia hạn gói ([Gói liệu trình #12](../api/packages.md#12-gia-hạn), BR-106.25) | Người gia hạn (lễ tân, quản lý, chủ cơ sở) | `customer`, tên khách | `packageName`, `days`, `reason`, `expiresOn` dạng trước → sau |
+| `package.refunded` | Hoàn gói ([Gói liệu trình #13](../api/packages.md#13-hoàn-gói), BR-106.28) | Người hoàn (quản lý, chủ cơ sở) | `customer`, tên khách | `packageName`, `amountVnd`, `forfeitedVnd`, `reason` |
 
 **Trường quyết định giá.** Giá khách trả của một biến thể là giá gốc, hoặc giá riêng của chi nhánh nếu có, cộng phụ thu theo cấp của người làm (BR-95.27). Vì vậy `service.price_changed` ghi khi đổi một trong ba trường:
 
@@ -189,6 +197,14 @@ Nhãn và ví dụ câu "Chi tiết":
 | `wallet.withdrawn` | Rút ví | `Rút 300.000 ₫ tiền thật · Lý do: Khách chuyển đi nơi khác` |
 | `wallet.bonus_updated` | Sửa mức tặng khi nạp ví | `Tặng khi nạp: bật → tắt; Nạp từ: 1.000.000 ₫ → 2.000.000 ₫; Tặng: 10% → 15%` (nhãn "Tặng khi nạp" bật hay tắt, "Nạp từ" tiền, "Tặng" phần trăm; theo thứ tự đó, ngăn nhau bằng `; `) |
 | `wallet.topup_refunded` | Hoàn tiền nạp ví tự động | `Hoàn 2.000.000 ₫ (100%) · Tiền về cho lần nạp đã hủy` |
+| `package.created` | Tạo gói | `Tạo "Gói 10 lần gội sấy": Gội sấy · Tiêu chuẩn, 10 buổi, 700.000 ₫, hạn 180 ngày` (hậu tố `, ngừng bán` khi `selling` tắt) |
+| `package.updated` | Sửa gói | `Giá: 700.000 ₫ → 650.000 ₫; Số buổi: 10 → 12; Đang bán: bật → tắt` (nhãn "Tên", "Dịch vụ", "Số buổi", "Giá", "Hạn" viết `180 ngày → 120 ngày`, "Đang bán" bật hay tắt; theo thứ tự đó, ngăn nhau bằng `; `; tên gói ở cột đối tượng) |
+| `package.fee_updated` | Sửa phí hủy gói | `Phí hủy gói: 0 ₫ → 50.000 ₫` |
+| `package.sold` | Bán gói | `Bán "Gói 10 lần gội sấy" 700.000 ₫ tiền mặt, hạn 06/05/2027` (phương thức viết "tiền mặt", "thẻ", "chuyển khoản"; khách ở cột đối tượng) |
+| `package.sale_refunded` | Hoàn tiền mua gói tự động | `Hoàn 700.000 ₫ (100%) · Tiền về cho lần bán đã hủy` |
+| `package.session_used` | Dùng buổi gói | `Dùng buổi 1/10 của "Gói 10 lần gội sấy" ở HĐ-0190, doanh thu 70.000 ₫` |
+| `package.extended` | Gia hạn gói | `Gia hạn "Gói 5 lần gội sấy" 30 ngày: 05/02/2027 → 12/03/2027 · Lý do: Khách đi công tác` |
+| `package.refunded` | Hoàn gói | `Hoàn "Gói 10 lần gội sấy" 490.000 ₫, giữ 70.000 ₫ · Lý do: Khách chuyển đi nơi khác` |
 | `policy.updated` | Sửa chính sách đặt lịch | `Tự đổi, hủy trước: 24 giờ → 12 giờ; Không đến sau: 15 phút → 30 phút` (nhãn: "Đặt trước ít nhất" giờ, "Đặt xa nhất" ngày, "Tự đổi, hủy trước" giờ, "Tự đổi tối đa" lần, "Không đến sau" phút, "Bắt buộc cọc sau" lần, "Cọc bắt buộc" tiền, "Hoàn cọc" ba bậc viết `24 giờ 100% · 4 giờ 50% · dưới 4 giờ 0%`; theo thứ tự đó, ngăn nhau bằng `; `; `data` lưu phút, câu hiển thị đổi "Đặt trước ít nhất" và "Tự đổi, hủy trước" sang giờ) |
 
 Tiền viết `520.000 ₫`; "không đặt" viết "chưa đặt" khi là giá trước, "bỏ" khi là giá sau; vai trò viết "Chủ cơ sở", "Quản lý", "Lễ tân", "Kỹ thuật viên". Phạm vi rỗng viết "mọi chi nhánh" ở câu của lời mời và của việc gỡ, và "Mọi chi nhánh" sau "Chi nhánh:" của `member.updated`; chi nhánh có cột lịch viết `Chi nhánh có cột lịch: Tóc Mây Quận 3 → Tóc Mây Quận 7`. Câu của `member.updated` nối các trường đổi bằng `; ` theo thứ tự vai trò, chi nhánh, chi nhánh có cột lịch, cấp.

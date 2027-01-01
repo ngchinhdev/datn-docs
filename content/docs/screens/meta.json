@@ -17,6 +17,7 @@
     "customer-changes",
     "deposit",
     "invoices",
-    "wallet"
+    "wallet",
+    "packages"
   ]
 }
