@@ -212,7 +212,7 @@ Thân lỗi 401:
 | Hàng đợi (BullMQ) | Ghi khi | Việc làm |
 |---|---|---|
 | `payment-webhook` | #2 | Ký và gửi `repeat` webhook tới #3; chỉ khi `PAYMENT_SIMULATOR=true` |
-| `refund-pay` | Outbox `refund.approved` sau commit | Gọi `provider.refund`, đặt `refunds` `done` kèm bút toán `refund_paid`, ghi `refund.done`, gửi thư "Hoàn cọc"; thử lại tối đa 5 lần (BR-102.37) |
+| `refund-pay` | Outbox `refund.approved` sau commit | Gọi `provider.refund`, đặt `refunds` `done` kèm bút toán `refund_paid`, ghi `refund.done`, gửi thư "Hoàn cọc" (chỉ khoản hoàn cọc); thử lại tối đa 5 lần, hết lần thì đặt `pay_failed_at` (BR-102.37, BR-107.11). Cũng chạy cho yêu cầu hoàn tiền chuyển khoản đã duyệt và cho "Thử lại" ([Hoàn tiền](./refunds.md)) |
 
 Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đường tắt bỏ qua RLS.
 
@@ -222,8 +222,8 @@ Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đ
 |---|---|---|
 | `payment.succeeded` | #3 chuyển khoản cọc sang `succeeded` (cả ba nhánh `confirmed`, `confirmed_late`, `refunded`); khoản chuyển khoản của hóa đơn về cho lần thu đã hủy | Sổ cái không đọc sự kiện này (bút toán ghi cùng transaction, BR-102.42); mang `paymentId`, `appointmentId`, `amountVnd`, `paidAt`; khoản của hóa đơn mang thêm `purpose = 'invoice'` và `invoiceId`, khoản của lần nạp ví `purpose = 'wallet_topup'` và `topupId`, khoản của lần bán gói `purpose = 'package_sale'` và `packageSaleId` (không có `appointmentId`). Nhánh `confirmed` và `confirmed_late` còn kích thư "Đã đặt lịch" |
 | `appointment.changed` | #3 nhánh `confirmed`, `confirmed_late` | Phát socket sau commit (BR-100.58) |
-| `refund.approved` | Khoản hoàn tự động được tạo (#3 nhánh `refunded`; hủy ở #8, #12, nghỉ phép) | Kích job `refund-pay` |
-| `refund.done` | `refund-pay` đặt `done` | Không ghi sổ (bút toán `refund_paid` ghi cùng transaction với việc đặt `done`, BR-104.5); mang `refundId`, `paymentId`, `amountVnd`; kích thư "Hoàn cọc" |
+| `refund.approved` | Khoản hoàn tự động được tạo (#3 nhánh `refunded`; hủy ở #8, #12, nghỉ phép); duyệt hay thử lại yêu cầu hoàn tiền chuyển khoản ([Hoàn tiền](./refunds.md)) | Kích job `refund-pay` |
+| `refund.done` | `refund-pay` đặt `done` | Không ghi sổ (bút toán `refund_paid` ghi cùng transaction với việc đặt `done`, BR-104.5); mang `refundId`, `paymentId`, `amountVnd`; kích thư "Hoàn cọc" cho khoản hoàn cọc, bỏ qua khoản hoàn tiền thủ công (BR-107.13) |
 
 ## Thử trong Scalar
 

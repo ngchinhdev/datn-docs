@@ -23,7 +23,7 @@ Mười ba endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`
 | 10 | `GET /v1/tenants/{slug}/customers/{customerId}/packages` | chủ, quản lý, lễ tân | 200 | | BR-106.24, BR-106.35 |
 | 11 | `GET /v1/tenants/{slug}/customers/{customerId}/packages/{id}` | chủ, quản lý, lễ tân | 200 | | BR-106.35 |
 | 12 | `POST /v1/tenants/{slug}/customers/{customerId}/packages/{id}/extensions` | chủ, quản lý, lễ tân | 200 | `PACKAGE_STALE`, `PACKAGE_NOT_EXTENDABLE` | BR-106.25 |
-| 13 | `POST /v1/tenants/{slug}/customers/{customerId}/packages/{id}/refunds` | chủ, quản lý | 201 (200 khi gửi lại) | `PACKAGE_NOT_REFUNDABLE`, `PACKAGE_HAS_HELD_SESSIONS`, `IDEMPOTENCY_KEY_REUSED` | BR-106.26 đến BR-106.29 |
+| 13 | `POST /v1/tenants/{slug}/customers/{customerId}/packages/{id}/refunds` | chủ, quản lý | 201 (200 khi gửi lại) | `PACKAGE_NOT_REFUNDABLE`, `PACKAGE_HAS_HELD_SESSIONS`, `PACKAGE_REFUND_CHANGED`, `IDEMPOTENCY_KEY_REUSED` | BR-106.26 đến BR-106.29 |
 
 #1, #4, #7, #10 và #11 chỉ đọc: không ghi gì, không tạo tài khoản sổ cái; chúng tính vào hạn mức đọc. #9 chỉ đăng ký route khi `PAYMENT_SIMULATOR=true`. Phần mở rộng của nhóm khác ở cuối trang. Chọn buổi gói cho dòng hóa đơn có `@RequiresFeature('packages_wallet')` ở Hóa đơn #12 trừ khi bỏ chọn (`customerPackageId = null`).
 
@@ -55,6 +55,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 | 409 | `PACKAGE_NOT_EXTENDABLE` | `reason` (`refunded`, `used_up`) | Gia hạn gói đã hoàn hay hết buổi (BR-106.25). `detail`: "Gói này không gia hạn được." |
 | 409 | `PACKAGE_NOT_REFUNDABLE` | `reason` (`already_refunded`, `no_sessions_left`) | Hoàn gói đã hoàn hay không còn buổi chưa dùng (BR-106.26). `detail`: "Gói này không hoàn được." |
 | 409 | `PACKAGE_HAS_HELD_SESSIONS` | `sessionsHeld` | Hoàn gói đang giữ buổi cho lần thu chờ chuyển khoản (BR-106.26). `detail`: "Gói đang giữ buổi cho hóa đơn chờ tiền về." |
+| 409 | `PACKAGE_REFUND_CHANGED` | `currentAmountVnd`, `currentForfeitedVnd` | `expectedAmountVnd` của #13 khác số hoàn hệ thống tính lại dưới khóa (BR-106.28). `detail`: "Số hoàn vừa đổi." |
 
 Dùng lại: `NAME_TAKEN` ([Chi nhánh và tài nguyên](./branch-settings.md#mã-lỗi-của-nhóm-này)), `IDEMPOTENCY_KEY_REUSED` ([Hóa đơn](./invoices.md#mã-lỗi-của-nhóm-này)), `PAYMENT_ALREADY_PAID`, `PAYMENT_AMOUNT_MISMATCH`, `PAYMENT_NOT_FOUND`, `WEBHOOK_SIGNATURE_INVALID` ([Thanh toán cọc](./payments.md#mã-lỗi-của-nhóm-này)), `DESK_RETRY`, `BRANCH_ARCHIVED`, `PLAN_FEATURE_REQUIRED`.
 
@@ -149,7 +150,7 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
 ```
 
 - `state` thuộc `active`, `used_up`, `expired`, `refunded`, suy ra khi đọc theo thứ tự ưu tiên `refunded`, `used_up`, `expired`, `active` (BR-106.24). `usable` là `state = active` và `sessionsLeft − sessionsHeld ≥ 1`.
-- `sessionsLeft` là `sessionsTotal − sessionsUsed` (0 khi đã hoàn); `sessionsHeld` là số dòng chọn gói này ở hóa đơn có lần thu `pending` (BR-106.20).
+- `sessionsUsed` chỉ đếm buổi chưa trả lại (BR-107.18). `sessionsLeft` là `sessionsTotal − sessionsUsed` (0 khi đã hoàn); `sessionsHeld` là số dòng chọn gói này ở hóa đơn có lần thu `pending` (BR-106.20).
 - `expiresOn` là ngày `YYYY-MM-DD`, dùng được hết ngày đó theo giờ chi nhánh bán (BR-106.8). `deferredVnd` là giá gói trừ doanh thu các buổi đã dùng, 0 khi đã hoàn.
 - `refundPreview` theo BR-106.27, `null` khi đã hoàn hay hết buổi (khi đang giữ buổi vẫn có số, nhưng hoàn bị từ chối). `refund` là `null` hay `{ "amountVnd", "forfeitedVnd", "reason", "at", "by": { "id", "name" } }` khi đã hoàn.
 
@@ -163,11 +164,14 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
       "sessionNo": 2,
       "usedAt": "2026-11-20T04:10:00.000Z",
       "revenueVnd": 70000,
+      "reversedAt": null,
       "invoice": { "id": "0195…", "number": "HĐ-0190" }
     }
   ]
 }
 ```
+
+`reversedAt` là `null` hay giờ duyệt trả lại buổi (BR-107.18); buổi đã trả vẫn nằm trong `usages` nhưng không tính vào `sessionsUsed`.
 
 ## 1. Danh sách gói bán
 
@@ -345,16 +349,17 @@ Tham chiếu: [Hoàn gói](./reference/packages/packageRefundRefund.mdx)
 `POST /v1/tenants/{slug}/customers/{customerId}/packages/{id}/refunds`
 
 ```json
-{ "reason": "Khách chuyển đi nơi khác", "idempotencyKey": "0195c8a2-3e1b-7d4a-9f20-6a1c5b0d9e55" }
+{ "reason": "Khách chuyển đi nơi khác", "expectedAmountVnd": 490000, "idempotencyKey": "0195c8a2-3e1b-7d4a-9f20-6a1c5b0d9e55" }
 ```
 
 Sau các bước chung:
 
-1. Schema (BR-106.26): `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`); `idempotencyKey` như #6.
+1. Schema (BR-106.26): `reason` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`); `expectedAmountVnd` nguyên không âm, số hoàn mà người dùng đang thấy ở `refundPreview.amountVnd` (`REQUIRED`, `INVALID_VALUE`, `OUT_OF_RANGE`); `idempotencyKey` như #6.
 2. Khóa dòng gói (BR-106.30). Các bước sau, và giờ của `Clock`, chỉ xét khi đã giữ khóa.
-3. Gửi lại cùng khóa và cùng nội dung (gói, lý do đã cắt khoảng trắng): 200 trả thân của lần đầu; khác nội dung: 409 `IDEMPOTENCY_KEY_REUSED`, kể cả khi hai yêu cầu cùng lúc.
+3. Gửi lại cùng khóa và cùng nội dung (gói, lý do đã cắt khoảng trắng; `expectedAmountVnd` không so lại): 200 trả thân của lần đầu; khác nội dung: 409 `IDEMPOTENCY_KEY_REUSED`, kể cả khi hai yêu cầu cùng lúc.
 4. Gói đã hoàn hay không còn buổi chưa dùng: 409 `PACKAGE_NOT_REFUNDABLE` kèm `reason`. Gói đang giữ buổi: 409 `PACKAGE_HAS_HELD_SESSIONS` kèm `sessionsHeld`. Không ghi gì ở các lỗi này.
-5. Tính số hoàn và phần giữ (BR-106.27); ghi `package_refunds`, đặt gói `refunded`, bút toán `package_refunded`, nhật ký `package.refunded`, cùng một transaction (BR-106.28).
+5. Tính số hoàn và phần giữ (BR-106.27). `expectedAmountVnd` khác số vừa tính: 409 `PACKAGE_REFUND_CHANGED` kèm `currentAmountVnd` và `currentForfeitedVnd`, không ghi gì; màn đọc lại gói và không tự gửi lại (BR-106.28).
+6. Ghi `package_refunds`, đặt gói `refunded`, bút toán `package_refunded`, nhật ký `package.refunded`, cùng một transaction (BR-106.28).
 
 Trả 201:
 
@@ -377,6 +382,7 @@ Trả 201:
 | [Hóa đơn](./invoices.md) #5 đến #8 | Tạm tính gồm dòng dùng buổi; giảm giá tính trên tạm tính trừ buổi gói | BR-106.16 |
 | [Thanh toán cọc](./payments.md#3-webhook-thanh-toán) #3 | Khoản chuyển khoản của lần bán dùng chung webhook và mã chuyển khoản; `result` là `collected` (lần bán `pending`) hay `refunded` (lần bán đã `cancelled`) | BR-106.9 |
 | [Nhật ký thao tác](./audit-log.md) | Tám mã mới: `package.created`, `package.updated`, `package.fee_updated`, `package.sold`, `package.sale_refunded`, `package.session_used`, `package.extended`, `package.refunded` | BR-106.34 |
+| [Hoàn tiền](./refunds.md) #5 | Trả lại buổi gói (`kind = 'session'`) cho dòng dùng buổi của hóa đơn đã thu; buổi đã trả không tính vào `sessionsUsed`; thêm `reversedAt` ở `usages` | BR-107.16 đến BR-107.19 |
 
 ## Công việc nền
 
@@ -428,7 +434,9 @@ Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): `toc-may` có ba gói
 | Gia hạn quá 90 ngày | `linh.pham@email.vn` | #12 `days` 91 | 400 `OUT_OF_RANGE` ở `days` |
 | Lễ tân hoàn gói | `linh.pham@email.vn` | #13 | 403 `FORBIDDEN` |
 | Lý do rỗng | `hung@tocmay.vn` | #13 `reason` là một dấu cách | 400 `REQUIRED` ở `reason` |
-| Hoàn gói | `hung@tocmay.vn` | #13 gói của chị Hà, chưa dùng buổi nào, ví dụ `hoan-goi` | 201, hoàn 650.000 ₫ và giữ 50.000 ₫; `package.state` `refunded`, `deferredVnd` 0; sổ: `deferred_revenue` của gói +700.000, `cash` −650.000, `package_forfeited` −50.000; nhật ký `package.refunded` của Hùng |
+| Số hoàn đã đổi | `hung@tocmay.vn` | #13 gói của chị Hà, `expectedAmountVnd` 1 ₫ | 409 `PACKAGE_REFUND_CHANGED` kèm `currentAmountVnd` 650.000 và `currentForfeitedVnd` 50.000, không ghi gì |
+| Hoàn gói | `hung@tocmay.vn` | #13 gói của chị Hà, chưa dùng buổi nào, `expectedAmountVnd` 650.000, ví dụ `hoan-goi` | 201, hoàn 650.000 ₫ và giữ 50.000 ₫; `package.state` `refunded`, `deferredVnd` 0; sổ: `deferred_revenue` của gói +700.000, `cash` −650.000, `package_forfeited` −50.000; nhật ký `package.refunded` của Hùng |
 | Hoàn gửi lại | `hung@tocmay.vn` | #13 cùng `idempotencyKey` và cùng lý do | 200 cùng thân, không ghi thêm |
-| Hoàn lần hai | `hung@tocmay.vn` | #13 khóa khác | 409 `PACKAGE_NOT_REFUNDABLE` `reason` `already_refunded` |
+| Hoàn lần hai | `hung@tocmay.vn` | #13 khóa khác, `expectedAmountVnd` 650.000 | 409 `PACKAGE_NOT_REFUNDABLE` `reason` `already_refunded` |
+| Thiếu số hoàn | `hung@tocmay.vn` | #13 không có `expectedAmountVnd` | 400 `REQUIRED` ở `expectedAmountVnd` |
 | Gia hạn gói đã hoàn | `linh.pham@email.vn` | #12 gói vừa hoàn | 409 `PACKAGE_NOT_EXTENDABLE` `reason` `refunded` |

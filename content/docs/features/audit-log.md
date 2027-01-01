@@ -17,8 +17,6 @@ Mỗi thao tác dưới đây có mã riêng. Tính năng nào làm sau thì ghi
 
 | Mã | Khi nào ghi | Tính năng |
 |---|---|---|
-| `refund.requested` | Tạo yêu cầu hoàn tiền (BR-28) | Hoàn tiền (MH-34), giai đoạn 4 |
-| `refund.approved` | Duyệt yêu cầu hoàn tiền (BR-28) | Hoàn tiền (MH-34), giai đoạn 4 |
 | `customers.exported` | Xuất danh sách khách | Khách hàng (MH-32), giai đoạn 3 |
 | `commission_rule.saved` | Thêm, sửa quy tắc hoa hồng (BR-41) | Hoa hồng (MH-56), giai đoạn 5 |
 | `commission_period.closed` | Chốt kỳ hoa hồng (BR-42) | Hoa hồng (MH-56), giai đoạn 5 |
@@ -73,6 +71,10 @@ Mã ghi ngay:
 | `package.session_used` | Mỗi buổi gói trừ lúc hóa đơn thu xong (BR-106.19), cùng transaction với việc hóa đơn thành `paid` | Người tạo lần thu (lễ tân, quản lý, chủ cơ sở), kể cả khi chuyển khoản về sau | `customer`, tên khách | `packageName`, `sessionNo`, `sessionsTotal`, `invoiceNumber`, `revenueVnd` |
 | `package.extended` | Gia hạn gói ([Gói liệu trình #12](../api/packages.md#12-gia-hạn), BR-106.25) | Người gia hạn (lễ tân, quản lý, chủ cơ sở) | `customer`, tên khách | `packageName`, `days`, `reason`, `expiresOn` dạng trước → sau |
 | `package.refunded` | Hoàn gói ([Gói liệu trình #13](../api/packages.md#13-hoàn-gói), BR-106.28) | Người hoàn (quản lý, chủ cơ sở) | `customer`, tên khách | `packageName`, `amountVnd`, `forfeitedVnd`, `reason` |
+| `refund.requested` | Tạo yêu cầu hoàn tiền hay trả lại buổi ([Hoàn tiền #5](../api/refunds.md#5-tạo-yêu-cầu), BR-107.1, BR-107.16) | Người tạo (lễ tân, quản lý, chủ cơ sở) | `refund`, "{số hóa đơn} · {khách}" (trả lại buổi: "{gói} · buổi {n}") | `kind` (`money`, `session`), `invoiceNumber`, `amountVnd`, `method` (`null` ở `session`), `lineDescription`, `reason`; `session` thêm `packageName`, `sessionNo`, `sessionsTotal` |
+| `refund.approved` | Duyệt yêu cầu ([Hoàn tiền #6](../api/refunds.md#6-duyệt), BR-107.8), cùng transaction với việc ghi sổ | Người duyệt (quản lý, chủ cơ sở); người tạo ở `data.requestedBy` | như `refund.requested` | `kind`, `invoiceNumber`, `amountVnd`, `method`, `status` (`done`, `approved`), `requestedBy` (`{ id, name }`), `wallet` (`{ realVnd, bonusVnd }` hay `null`); `session` thêm `packageName`, `sessionNo`, `sessionsTotal`, `revenueVnd` |
+| `refund.rejected` | Từ chối yêu cầu ([Hoàn tiền #7](../api/refunds.md#7-từ-chối), BR-107.7) | Người từ chối (quản lý, chủ cơ sở) | như `refund.requested` | `kind`, `invoiceNumber`, `amountVnd`, `method`, `note`; `session` thêm `packageName`, `sessionNo`, `sessionsTotal` |
+| `refund.retried` | Thử lại khoản hoàn bị kẹt ([Hoàn tiền #8](../api/refunds.md#8-thử-lại), BR-107.12) | Người bấm (quản lý, chủ cơ sở) | `refund`, "{số hóa đơn} · {khách}" hay nhãn của lịch ở hoàn cọc | `amountVnd`, `method`, `attempt` (số lần thử lại), `trigger` |
 
 **Trường quyết định giá.** Giá khách trả của một biến thể là giá gốc, hoặc giá riêng của chi nhánh nếu có, cộng phụ thu theo cấp của người làm (BR-95.27). Vì vậy `service.price_changed` ghi khi đổi một trong ba trường:
 
@@ -205,6 +207,10 @@ Nhãn và ví dụ câu "Chi tiết":
 | `package.session_used` | Dùng buổi gói | `Dùng buổi 1/10 của "Gói 10 lần gội sấy" ở HĐ-0190, doanh thu 70.000 ₫` |
 | `package.extended` | Gia hạn gói | `Gia hạn "Gói 5 lần gội sấy" 30 ngày: 05/02/2027 → 12/03/2027 · Lý do: Khách đi công tác` |
 | `package.refunded` | Hoàn gói | `Hoàn "Gói 10 lần gội sấy" 490.000 ₫, giữ 70.000 ₫ · Lý do: Khách chuyển đi nơi khác` |
+| `refund.requested` | Yêu cầu hoàn tiền | `Yêu cầu hoàn 120.000 ₫ tiền mặt cho "Dầu xả giữ màu 250 ml" · Lý do: Khách trả lại chai chưa mở`; trả lại buổi: `Yêu cầu trả lại buổi 2/10 của "Gói 10 lần gội sấy" · Lý do: Dùng nhầm buổi` (phương thức viết "tiền mặt", "thẻ", "chuyển khoản", "ví") |
+| `refund.approved` | Duyệt hoàn tiền | `Duyệt hoàn 120.000 ₫ tiền mặt · Người tạo: Thu`; ví: `Duyệt hoàn 99.999 ₫ vào ví (74.999 ₫ thật, 25.000 ₫ tặng) · Người tạo: Thu`; chuyển khoản: `Duyệt hoàn 100.000 ₫ chuyển khoản · Người tạo: Thu`; trả lại buổi: `Duyệt trả lại buổi 2/10 của "Gói 10 lần gội sấy", doanh thu 70.000 ₫ · Người tạo: Thu` |
+| `refund.rejected` | Từ chối hoàn tiền | `Từ chối hoàn 120.000 ₫ tiền mặt · Ghi chú: Khách đã nhận lại tiền tại quầy`; trả lại buổi: `Từ chối trả lại buổi 2/10 của "Gói 10 lần gội sấy" · Ghi chú: Khách dùng thật` |
+| `refund.retried` | Thử lại hoàn tiền | `Thử lại hoàn 100.000 ₫ chuyển khoản (lần 1)` |
 | `policy.updated` | Sửa chính sách đặt lịch | `Tự đổi, hủy trước: 24 giờ → 12 giờ; Không đến sau: 15 phút → 30 phút` (nhãn: "Đặt trước ít nhất" giờ, "Đặt xa nhất" ngày, "Tự đổi, hủy trước" giờ, "Tự đổi tối đa" lần, "Không đến sau" phút, "Bắt buộc cọc sau" lần, "Cọc bắt buộc" tiền, "Hoàn cọc" ba bậc viết `24 giờ 100% · 4 giờ 50% · dưới 4 giờ 0%`; theo thứ tự đó, ngăn nhau bằng `; `; `data` lưu phút, câu hiển thị đổi "Đặt trước ít nhất" và "Tự đổi, hủy trước" sang giờ) |
 
 Tiền viết `520.000 ₫`; "không đặt" viết "chưa đặt" khi là giá trước, "bỏ" khi là giá sau; vai trò viết "Chủ cơ sở", "Quản lý", "Lễ tân", "Kỹ thuật viên". Phạm vi rỗng viết "mọi chi nhánh" ở câu của lời mời và của việc gỡ, và "Mọi chi nhánh" sau "Chi nhánh:" của `member.updated`; chi nhánh có cột lịch viết `Chi nhánh có cột lịch: Tóc Mây Quận 3 → Tóc Mây Quận 7`. Câu của `member.updated` nối các trường đổi bằng `; ` theo thứ tự vai trò, chi nhánh, chi nhánh có cột lịch, cấp.
@@ -274,4 +280,4 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 - API: [Nhật ký thao tác](../api/audit-log.md), [Quy ước API](../api/index.md#quyền-theo-cơ-sở-và-vai-trò)
 - Bảng: `audit_logs`, `platform_audit_logs` trong [ERD](../architecture/erd.md)
 - Cô lập giữa các cơ sở: BR-68 trong [Cô lập dữ liệu](../architecture/tenant-isolation.md)
-- Thao tác được ghi: [Nhân sự](./staff.md), [Dịch vụ](./services.md)
+- Thao tác được ghi: [Nhân sự](./staff.md), [Dịch vụ](./services.md), [Hoàn tiền](./refunds.md)

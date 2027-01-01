@@ -29,7 +29,7 @@ Các màn nằm trong khung quản trị. Gói liệu trình cần tính năng `
 | Dùng buổi ở MH-29 | Chọn gói ở dòng dịch vụ, số buổi trừ lúc thu trong bộ nhớ; không có "Đang giữ" | Chọn gói (#10 và Hóa đơn #12), trừ buổi lúc thu xong, giữ buổi khi chờ chuyển khoản (BR-106.19, BR-106.20) |
 | Nút ở đầu danh sách MH-31 | "Bán gói, nạp ví" | "Bán gói, nạp ví" tới MH-30 với `type=package` |
 | Nơi vào MH-30 bán gói | Nút ở danh sách hóa đơn và hồ sơ khách | Nút "Bán gói, nạp ví" ở đầu danh sách hóa đơn (MH-31); chọn loại "Bán gói" ở MH-30 |
-| Hoàn từng buổi, hoàn tiền (MH-34) | Có | Chưa có; không có nút hay khối nào của chúng |
+| Trả lại buổi, hoàn tiền (MH-34) | Có | Có, ở MH-31 và MH-34: [Hoàn tiền](./refunds.md) |
 
 ## Bản vẽ và đặc tả
 
@@ -89,7 +89,7 @@ Khối riêng dưới bảng, có lưu riêng:
 | Đang tải | Khung xám cho bảng và khối phí |
 | Chưa có gói | "Chưa có gói nào. Thêm gói để bán ở quầy." kèm nút "Thêm gói" |
 | Gói Cơ bản | Ổ khóa và trang giải thích phía trên; bảng và phí hủy đọc được; "Thêm gói", ô của bảng bên và "Lưu phí hủy" khóa. Trang hiện khi `features` của cơ sở ([Xác thực #4](../api/auth.md#4-danh-sách-cơ-sở)) không có `packages_wallet`, và cả khi API trả 403 `PLAN_FEATURE_REQUIRED` cho một lệnh ghi. Ở MH-51: "Gói liệu trình có ở gói Chuyên nghiệp" |
-| Vai trò khác chủ cơ sở | 403 theo khung quản trị: "Chỉ chủ cơ sở cấu hình gói liệu trình." |
+| Vai trò khác chủ cơ sở | Trang 403 chung của khung quản trị, không có câu riêng của màn |
 | 409 `NAME_TAKEN` | Dưới ô "Tên gói": "Đã có gói đang bán tên này." |
 | 409 `PACKAGE_LIMIT` | "Cơ sở đã đủ {max} gói." |
 | 404 `NOT_FOUND` ở biến thể | Dưới ô "Dịch vụ áp dụng": "Dịch vụ này không còn." và đọc lại danh sách |
@@ -176,7 +176,7 @@ Gửi [#12](../api/packages.md#12-gia-hạn) với `expiresOn` là hạn đã đ
 |---|---|---|
 | Hoàn gói | "Hoàn {tiền} cho {khách}?" "Cơ sở giữ {tiền}. Lý do: {lý do}. Hệ thống ghi số tiền đã hoàn; bạn đưa tiền cho khách ngoài hệ thống. Không hoàn tác được." | "Hoàn {tiền}" (danger), "Quay lại" |
 
-Gửi [#13](../api/packages.md#13-hoàn-gói) với `idempotencyKey` sinh lúc mở hộp; thành công: toast "Đã ghi hoàn {tiền} của {gói}.", đóng hộp, tải lại khối. 409 `PACKAGE_HAS_HELD_SESSIONS`: "Gói đang giữ {n} buổi cho hóa đơn chờ tiền về." trong hộp; 403 `FORBIDDEN`: "Chỉ quản lý và chủ cơ sở hoàn gói được."
+Gửi [#13](../api/packages.md#13-hoàn-gói) với `idempotencyKey` sinh lúc mở hộp và `expectedAmountVnd` là số "Hoàn" đang hiện (`refundPreview.amountVnd`); thành công: toast "Đã ghi hoàn {tiền} của {gói}.", đóng hộp, tải lại khối. 409 `PACKAGE_REFUND_CHANGED`: "Số hoàn vừa đổi thành {tiền}. Kiểm lại rồi hoàn." trong hộp, đọc lại gói, hộp hiện số mới, sinh khóa mới, không tự gửi lại. 409 `PACKAGE_HAS_HELD_SESSIONS`: "Gói đang giữ {n} buổi cho hóa đơn chờ tiền về." trong hộp; 403 `FORBIDDEN`: "Chỉ quản lý và chủ cơ sở hoàn gói được."
 
 ### Trạng thái khác và lỗi của MH-30 bán gói
 
@@ -191,6 +191,7 @@ Gửi [#13](../api/packages.md#13-hoàn-gói) với `idempotencyKey` sinh lúc m
 | 403 `PLAN_FEATURE_REQUIRED` (bán, hủy, giả lập, gia hạn) | Trang giải thích ổ khóa (không bao giờ ở hoàn gói) |
 | 404 `NOT_FOUND` | "Không tìm thấy khách này." |
 | 409 `PACKAGE_SALE_NOT_PENDING` | Tải lại lần bán; thấy `succeeded` thì toast "Tiền đã về." |
+| Gửi lại lần bán chuyển khoản (cùng `idempotencyKey`) khi tiền đã về: #6 trả 200, lần bán `succeeded` | Toast "Tiền đã về." như ở dòng trên, không mở hộp QR; khối "Gói của khách" đọc lại |
 | 409 `IDEMPOTENCY_KEY_REUSED` | Sinh khóa mới, hỏi người dùng kiểm lại nội dung rồi gửi lại |
 | 400 `VALIDATION_FAILED` | Lỗi dưới ô theo `errors` |
 | 402, 403 `TENANT_LOCKED` | Trang gói hết hạn hay trang tạm ngưng theo khung quản trị |
@@ -205,7 +206,7 @@ Bảng "Hóa đơn nháp" của MH-29 ([Hóa đơn](./invoices.md#mh-29-thu-ti�
 |---|---|---|
 | 1 | Nút "Dùng buổi gói" | Ở cột thao tác của dòng dịch vụ khi hóa đơn `draft` và không chờ tiền về (điện thoại: dưới chữ của dòng). Đọc gói của khách ([#10](../api/packages.md#10-gói-của-một-khách)) ngay khi hóa đơn có khách, kể cả gói Cơ bản. Hóa đơn khách lẻ: khóa, chú "Khách lẻ không có gói." Đang đọc: khóa, "Đang đọc gói…". Đọc lỗi: khóa, "Chưa đọc được gói." kèm nút "Thử lại"; các phương thức thu khác vẫn dùng được. Khách không có gói nào áp dụng cho dịch vụ của dòng (cùng biến thể, chưa hoàn): khóa, chú "Khách không có gói áp dụng cho {dịch vụ}." Gói Cơ bản: ổ khóa; bấm mở hộp "Dùng buổi gói" chứa trang giải thích ổ khóa, đóng hộp thì những gì đang nhập ở MH-29 còn nguyên |
 | 2 | Danh sách gói | Bấm nút mở hộp "Dùng buổi gói" (`dialog`, rộng 420, ở mọi khổ) có danh sách (`listbox`) các gói của khách cùng biến thể với dòng, chưa hoàn. Mỗi gói: tên, dòng phụ "Còn {n} buổi · hạn {dd/mm/yyyy}". Gói không dùng được bị khóa kèm lý do: "Đã hết hạn {dd/mm/yyyy}.", "Hết buổi.", "Đang giữ cho hóa đơn khác." (còn buổi nhưng đang giữ hết), "Đã dùng hết buổi còn lại cho các dòng khác." Chọn một gói gửi [Hóa đơn #12](../api/invoices.md#12-chọn-buổi-gói-cho-dòng) với `version` |
-| 3 | Dòng đã chọn | "Đơn giá" gạch ngang, "Thành tiền" 0 ₫ (số của API: `netVnd`); chữ phụ "Dùng buổi gói: {tên gói} · buổi {n}/{tổng}" (n là số đã dùng cộng thứ tự dòng trong hóa đơn, BR-106.17); nút "Bỏ buổi gói" (tên đọc được "Bỏ buổi gói của {dịch vụ}") gửi `customerPackageId = null`, không cần tính năng |
+| 3 | Dòng đã chọn | "Đơn giá" gạch ngang, "Thành tiền" 0 ₫ (số của API: `netVnd`); chữ phụ "Dùng buổi gói: {tên gói} · buổi {n}/{tổng}" (n là số nhỏ nhất chưa có buổi chưa trả, cộng thứ tự dòng trong hóa đơn, BR-106.17; khi n lớn hơn tổng, tức dòng không còn buổi, chỉ ghi "Dùng buổi gói: {tên gói}"); nút "Bỏ buổi gói" (tên đọc được "Bỏ buổi gói của {dịch vụ}") gửi `customerPackageId = null`, không cần tính năng |
 | 4 | Khối "Thanh toán" | Thêm dòng "Dùng buổi gói" (−{tiền}, khi lớn hơn 0) giữa "Tạm tính" và "Giảm giá" (thứ tự BR-22) |
 | 5 | Khối "Giảm giá" | Chú đổi thành "Giảm giá cần quyền quản lý và lý do; ghi vào nhật ký. Tính sau khi trừ buổi gói và trước khi trừ cọc." |
 | 6 | Dòng chú dưới bảng | Khách có gói áp dụng: "Giá dịch vụ giữ như lúc đặt. Chọn buổi gói thì dòng thành 0." |

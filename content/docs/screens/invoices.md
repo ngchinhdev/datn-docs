@@ -29,12 +29,13 @@ Cả hai màn nằm trong khung quản trị (thanh bên, chọn cơ sở và ch
 | Tiền về sau khi đã hủy lần thu | Không có | Khoản được ghi và hoàn đủ ở máy chủ (BR-103.28); màn không có gì để hiện, chỉ nhật ký của chủ cơ sở |
 | Ví (phương thức Ví, cọc thừa vào ví) | Có | Có, theo [Ví của khách](./wallet.md#mh-29-phương-thức-ví); gói Cơ bản thấy ổ khóa |
 | Dùng buổi gói ở MH-29, dòng buổi gói ở MH-31 | Có | Có, theo [Gói liệu trình](./packages.md#mh-29-dùng-buổi-gói); gói Cơ bản thấy ổ khóa |
-| Hoàn tiền (MH-34) | Có | Chưa có; không có nút hay khối nào của nó |
+| Hoàn tiền (MH-34), nút "Yêu cầu hoàn tiền", "Trả lại buổi", khối "Các khoản hoàn" | Có | Có, theo [Hoàn tiền](./refunds.md) |
 | Chờ tiền về | Trạng thái trong bộ nhớ | MH-29 hỏi #3 mỗi 3 giây, tạm dừng khi thẻ trình duyệt ẩn và hỏi ngay một lần khi hiện lại |
 | Nội dung chuyển khoản | Mã dạng `TF0188` suy từ số hóa đơn | `SP {mã 5 ký tự}` của `transfer.transferContent` |
 | Đường dẫn đầu trang, nút "In tạm tính", ô giảm giá áp dụng ngay khi gõ | Như bản vẽ (bảng "Bản vẽ và đặc tả") | Theo đặc tả |
 | Bộ lọc ngày ở MH-31 | Chip "Hôm nay" tắt mặc định, không có menu khoảng ngày | Menu khoảng ngày, mặc định "Hôm nay", hay "Mọi ngày" khi lọc "Chưa thu" hay "Chờ tiền về" mà chưa chọn ngày |
-| Trạng thái hoàn ở MH-31 (chờ duyệt hoàn, đã hoàn), "Xuất CSV" | Có | Không có |
+| Trạng thái hoàn ở MH-31 ("Đã hoàn một phần", "Đã hoàn") | Có | Có, từ bộ lọc `status` ([Hoàn tiền](./refunds.md#danh-sách-và-bộ-lọc)) |
+| "Xuất CSV" | Có | Không có |
 | Nút "Bán gói, nạp ví" ở đầu danh sách MH-31 | Nút "Bán gói, nạp ví" | Nút "Bán gói, nạp ví" tới MH-30 ([Gói liệu trình](./packages.md#mh-31-buổi-gói-ở-hóa-đơn), [Ví của khách](./wallet.md#mock-và-web)) |
 
 ## Bản vẽ và đặc tả
@@ -56,11 +57,11 @@ Chỗ nào khác nhau thì theo đặc tả:
 | Cột "Mã" của bảng thanh toán | Mã cho cả ví, tiền mặt, cổng | Chỉ khoản chuyển khoản có mã (mã chuyển khoản); phương thức khác ghi "—" | Khoản tiền mặt và thẻ không có mã (BR-103.22) |
 | Dòng phụ của dòng dịch vụ ở MH-29 | "… · khách để "Bất kỳ ai"" | Chỉ "Lịch {HH:mm}–{HH:mm}" | Hóa đơn không mang lựa chọn "Bất kỳ ai" hay "Chọn đích danh" |
 | Tên khách ở bảng danh sách | Liên kết tới hồ sơ | Chữ thường | Chưa có trang hồ sơ khách; cả hàng bấm được |
-| Nút "Yêu cầu hoàn tiền" | Có | Không có | Hoàn tiền để sau |
+| Nút "Yêu cầu hoàn tiền" | Luôn bấm được | Có; khóa kèm chú khi không có khoản nào để hoàn hay đã hoàn hết | Theo [Hoàn tiền](./refunds.md#bản-vẽ-và-đặc-tả) (BR-107.3, BR-107.4) |
 | Dòng lịch sử "Hoa hồng của Mai ghi vào kỳ 11/2026" | Có | Không có | Hoa hồng để sau |
 | Nút "Xuất CSV" ở danh sách | Có | Không có | Để sau |
 | Chip ngày ở danh sách | Một chip "Hôm nay" | Chip mở menu khoảng ngày, mặc định "Hôm nay", hay "Mọi ngày" khi lọc "Chưa thu" hay "Chờ tiền về" mà chưa chọn ngày | BR-103.36 |
-| Trạng thái ở danh sách | Thêm các trạng thái hoàn | Chỉ "Chưa thu", "Chờ tiền về", "Đã thu" | BR-103.37 |
+| Trạng thái ở danh sách | Thêm các trạng thái hoàn | "Chưa thu", "Chờ tiền về", "Đã thu", "Đã hoàn một phần", "Đã hoàn" | BR-103.37, BR-107.20 |
 
 ## MH-29 Thu tiền
 
@@ -142,7 +143,7 @@ Bảng chi tiết lịch ([Lịch lễ tân](./front-desk.md#bảng-chi-tiết))
 |---|---|---|
 | "Hoàn thành và thu tiền" (chính) | `can.complete` | Mở hộp xác nhận; xác nhận gọi #1 rồi chuyển tới MH-29 |
 | "Thu tiền" | Lịch `completed`, `invoice.state` là `draft` hay `awaiting_transfer` | Tới MH-29 |
-| "Mở hóa đơn" | `invoice.state` là `paid` | Tới chi tiết hóa đơn ở MH-31 |
+| "Mở hóa đơn" | `invoice.state` là `paid`, `partially_refunded` hay `refunded` | Tới chi tiết hóa đơn ở MH-31 |
 
 | Hộp | Nội dung | Nút |
 |---|---|---|
@@ -161,9 +162,9 @@ Bảng chi tiết lịch ([Lịch lễ tân](./front-desk.md#bảng-chi-tiết))
 | 1 | Ô tìm | `sp-search` | Nhãn "Tìm hóa đơn", gợi ý "Số hóa đơn, tên hoặc số điện thoại"; gõ xong 300 ms thì hỏi |
 | 2 | Chip ngày | Chip mở menu | "Hôm nay" (mặc định), "Hôm qua", "7 ngày", "30 ngày", "Chọn ngày…" (hai ô ngày, tối đa 92 ngày). Chọn "Hôm nay" ghi `from`, `to` của hôm nay vào địa chỉ. Chip hiện "Mọi ngày" khi địa chỉ không có `from`, `to` và trạng thái là "Chưa thu" hay "Chờ tiền về"; chọn trạng thái khác thì chip về "Hôm nay" |
 | 3 | Chip "Phương thức" | Chip mở menu | "Tất cả", "Tiền mặt", "Thẻ", "Chuyển khoản", "Ví" |
-| 4 | Chip "Trạng thái" | Chip mở menu | "Tất cả", "Chưa thu", "Chờ tiền về", "Đã thu" |
+| 4 | Chip "Trạng thái" | Chip mở menu | "Tất cả", "Chưa thu", "Chờ tiền về", "Đã thu", "Đã hoàn một phần", "Đã hoàn" |
 | 5 | Bảng | `DataTable` | Cột Số (liên kết `sp-num`), Giờ (HH:mm; ngày khác hôm nay thì "dd/mm HH:mm"), Khách (tên; dòng phụ là `lineNames`, thêm ", +{n}" khi `moreLines`), Tổng thu (số), Phương thức ("Tiền mặt, Thẻ"; "—" khi chưa có), Trạng thái (badge) |
-| 6 | Badge | `sp-badge` | "Chưa thu" (`hold`), "Chờ tiền về" (`pending`), "Đã thu" (`completed`) |
+| 6 | Badge | `sp-badge` | "Chưa thu" (`hold`), "Chờ tiền về" (`pending`), "Đã thu" (`completed`), "Đã hoàn một phần" (`confirmed`), "Đã hoàn" (`checked-in`) |
 | 7 | Chân bảng | `sp-table-foot` | "Hiển thị {n} hóa đơn"; có `nextCursor` thì nút "Xem thêm" |
 
 Bộ lọc nằm trên địa chỉ (`?q=&from=&to=&method=&status=`), tải lại và chia sẻ link giữ nguyên. Trạng thái rỗng: "Không có hóa đơn nào trong khoảng này. Hóa đơn tạo khi lịch hoàn thành." Lọc không có kết quả: "Không có hóa đơn nào khớp. Thử bỏ bớt bộ lọc hoặc đổi từ khóa." kèm nút "Bỏ lọc". Điện thoại: mỗi hóa đơn là một thẻ ("{số} · {khách}", "{giờ} · {tiền} · {phương thức}", badge).
@@ -179,6 +180,8 @@ Bộ lọc nằm trên địa chỉ (`?q=&from=&to=&method=&status=`), tải l�
 | 3 | "Tổng" (cột phải) | Badge trạng thái; `dl`: "Tạm tính", "Dùng buổi gói" (−{tiền}, khi có), "Giảm giá" (kèm "({10%}) {lý do}"), "Đã cọc" (−{tiền}), "Cọc thừa vào ví" (+{tiền}, khi lớn hơn 0), "Thu tại quầy" (hóa đơn `paid`) hay "Còn phải thu" (chưa thu) |
 | 4 | "Lịch sử" (cột phải) | Danh sách theo giờ: "{HH:mm} Lịch hoàn thành, hóa đơn nháp được tạo", "{HH:mm} {Tên} giảm giá {10%} ({tiền}): {lý do}", "{HH:mm} {Tên} bắt đầu thu {tiền}, chờ chuyển khoản", "{HH:mm} {Tên} đổi phương thức, hủy mã chuyển khoản", "{HH:mm} {Tên} thu {tiền}" |
 
+Hóa đơn đã thu có thêm nút "Yêu cầu hoàn tiền" ở đầu trang, nút "Trả lại buổi" ở dòng dùng buổi gói, khối "Các khoản hoàn" sau "Thanh toán", dòng "Đã hoàn" ở "Tổng" và các dòng hoàn ở "Lịch sử": [Hoàn tiền](./refunds.md#hoàn-tiền-ở-mh-31-hóa-đơn).
+
 Hóa đơn ngoài phạm vi hay không có: "Không tìm thấy hóa đơn này." kèm nút "Về danh sách".
 
 ### In
@@ -192,6 +195,7 @@ Nút "In" gọi `window.print()`. Bản in (`@media print`): tên cơ sở và c
 ## Liên quan
 
 - Nghiệp vụ: [Hóa đơn và thu tiền](../features/invoices.md); API: [Hóa đơn](../api/invoices.md)
+- Hoàn tiền: [Hoàn tiền (MH-34, MH-31)](./refunds.md)
 - Gói liệu trình: [Gói liệu trình (MH-51, MH-30, MH-29, MH-31)](./packages.md)
 - Màn khác: [Lịch lễ tân](./front-desk.md) (MH-24, MH-28), [Trả tiền cọc](./deposit.md) (MH-15, cùng mã chuyển khoản)
 - Quyết định: [D-14](../decisions/d14-confirm-and-free-slot-patterns.md), [D-09](../decisions/d09-mock-payment-provider.md)
