@@ -17,6 +17,7 @@
     "invoices",
     "ledger",
     "wallet",
+    "packages",
     "business-rules"
   ]
 }

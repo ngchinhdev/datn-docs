@@ -86,7 +86,7 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Chờ tiền về | `state = 'awaiting_transfer'` | Hóa đơn có lần thu chờ chuyển khoản; suy ra khi đọc (BR-103.37) |
 | Bút toán | `ledgerEntry` | Một dòng ghi sổ cái chỉ được thêm, không sửa, không xóa; nợ dương, có âm (BR-104.1) |
 | Giao dịch sổ cái | `ledgerTransaction` | Một việc nghiệp vụ có tổng bút toán bằng 0 và khóa idempotency suy từ nghiệp vụ (BR-104.11) |
-| Tài khoản sổ cái | `ledgerAccount` | `cash`, ví khách (tiền thật, tiền tặng), `customer_deposit`, `deposit_forfeited`, `promotion`, `revenue`, `refund_payable`; gói liệu trình và hoa hồng nhân viên để sau (BR-104.3) |
+| Tài khoản sổ cái | `ledgerAccount` | `cash`, ví khách (tiền thật, tiền tặng), `customer_deposit`, `deposit_forfeited`, `promotion`, `revenue`, `refund_payable`, `deferred_revenue` (mỗi gói của khách một tài khoản), `package_forfeited`; hoa hồng nhân viên để sau (BR-104.3) |
 | Hàm ghi sổ | `LedgerService.post` | Nơi duy nhất ghi `ledger_*`, gọi trong transaction của nghiệp vụ (BR-104.2, T-25) |
 | Số dư tự nhiên | `naturalBalance` | Số dư đọc theo bản chất tài khoản: `cash` và `promotion` là tổng bút toán, loại còn lại là số đối của tổng (BR-104.1) |
 | Cọc của khách | `customer_deposit` | Tiền khách đã trả mà cơ sở chưa dùng, chưa hoàn, chưa giữ (BR-104.3) |
@@ -97,7 +97,14 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Lần nạp | `wallet_topups` | Một lần khách đưa tiền để nạp ví; không phải hóa đơn (BR-105.4) |
 | Lần rút | `wallet_withdrawals` | Một lần cơ sở trả lại tiền thật trong ví cho khách (BR-105.12) |
 | Cọc thừa | `deposit_excess_vnd` | Phần cọc đã trả vượt tổng sau giảm của hóa đơn, vào ví thật khi thu xong (BR-105.13) |
-| Gói liệu trình | `package`, `customerPackage` | Nhiều buổi bán trước, dùng dần |
+| Gói liệu trình | `package`, `customerPackage` | Nhiều buổi bán trước, dùng dần; `package` là mặt hàng cơ sở bán (một biến thể dịch vụ), `customerPackage` là gói một khách đã mua (BR-106.1, BR-106.8) |
+| Lần bán gói | `package_sales` | Một lần khách đưa tiền mua gói; không phải hóa đơn (BR-106.5) |
+| Buổi gói | `package_usages` | Một buổi đã dùng của gói, tạo lúc hóa đơn thu xong; dòng dùng buổi thành 0 (BR-106.16, BR-106.19) |
+| Đang giữ (buổi) | `sessionsHeld` | Buổi gói dành cho lần thu chờ chuyển khoản, trừ khỏi buổi dùng được của hóa đơn khác (BR-106.20) |
+| Phí hủy gói | `cancelFeeVnd` | Mức chung của cơ sở trừ vào số hoàn khi hoàn gói; chốt lúc bán (BR-106.3) |
+| Giá lẻ lúc mua | `unit_price_vnd` | Giá của biến thể ở chi nhánh bán, không gồm phụ thu cấp, dùng tính số hoàn gói (BR-106.6, BR-27) |
+| Doanh thu hoãn | `deferred_revenue` | Tiền gói đã thu chưa là doanh thu; giảm dần khi dùng buổi (BR-106.12, BR-106.13) |
+| Phần giữ của gói | `package_forfeited` | Phần tiền chưa dùng cơ sở giữ khi hoàn gói, không tính vào doanh thu (BR-106.14) |
 | Doanh thu thực hiện | `recognizedRevenue` | Doanh thu ghi nhận khi dịch vụ thực sự được làm, khác tiền đã thu trước |
 | Quy tắc hoa hồng | `commissionRule` | Có `effectiveFrom`; không ảnh hưởng kỳ đã chốt |
 | Kỳ hoa hồng | `commissionPeriod` | `open` hoặc `closed` |

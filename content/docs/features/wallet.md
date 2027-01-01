@@ -8,7 +8,7 @@ description: Ví tiền thật và tiền tặng của khách hàng - nạp ví 
 | Có trong tính năng này | Ở tính năng khác |
 |---|---|
 | Ví của một khách (hồ sơ) ở một cơ sở: hai tài khoản tiền thật và tiền tặng, số dư là số đối của tổng bút toán (BR-105.1) | Bút toán, bảng, bất biến E4: [Sổ cái](./ledger.md) |
-| Nạp ví (MH-30) bằng tiền mặt, thẻ, chuyển khoản QR; mức tặng cấu hình ở MH-49 (BR-105.3 đến BR-105.8) | Bán gói liệu trình (MH-30 "Bán gói"), buổi gói, hoàn gói (BR-26, BR-27): Gói liệu trình |
+| Nạp ví (MH-30) bằng tiền mặt, thẻ, chuyển khoản QR; mức tặng cấu hình ở MH-49 (BR-105.3 đến BR-105.8) | Bán gói liệu trình (MH-30 "Bán gói"), buổi gói, hoàn gói (BR-26, BR-27): [Gói liệu trình](./packages.md) |
 | Trả hóa đơn bằng ví ở MH-29, kết hợp với tiền mặt, thẻ, chuyển khoản; giữ tiền ví khi chờ chuyển khoản (BR-105.9 đến BR-105.11) | Hoàn tiền thủ công khoản trả bằng ví, trả lại tiền thật và tiền tặng theo tỉ lệ (BR-28, MH-34) |
 | Rút tiền thật (BR-105.12), cọc thừa vào ví (BR-105.13) | Trang ví của khách MH-20, hồ sơ khách MH-33 đầy đủ, báo cáo (BR-46) |
 | Gói Sapio: tính năng `packages_wallet` (BR-105.2) | Hoa hồng: nạp ví không có hoa hồng (BR-40) |
@@ -19,7 +19,6 @@ description: Ví tiền thật và tiền tặng của khách hàng - nạp ví 
 |---|---|---|
 | Hoàn tiền thủ công cho khoản hóa đơn trả bằng ví (BR-28) | Cần yêu cầu, duyệt, thu hồi hoa hồng; khoản `wallet` đã lưu phần thật và phần tặng để hoàn đúng tỉ lệ | Hoàn tiền (MH-34) |
 | Trang ví của khách (MH-20) và hồ sơ khách đầy đủ (MH-33) | Cần đăng nhập khách và màn hồ sơ; phần ví của MH-33 dùng lại bảng ví của MH-30 | MH-20, MH-33 |
-| Bán gói liệu trình ở MH-30 | Cần gói | Gói liệu trình |
 | Thư báo khách khi nạp, rút, hoặc khi tiền nạp về muộn được hoàn | Cần mẫu thư | Thông báo, giai đoạn 5 |
 | Hạn dùng của tiền tặng, giới hạn số dư ví | Chưa có yêu cầu | |
 | Nhiều mức tặng (bậc thang) | Một mức là đủ cho đồ án | |
@@ -182,7 +181,7 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 
 | # | Cho | Khi | Thì | Quy tắc | Bước |
 |---|---|---|---|---|---|
-| AC-867 | MH-30 ở `/app/toc-may/sales/new?type=wallet`, Thu; ví chị Hà 150.000 ₫ thật, 100.000 ₫ tặng | Chọn khách; bấm chip 1.000.000 ₫; gõ số khác; chọn từng phương thức; "Thu"; bấm hai lần liền; lần nạp chuyển khoản rồi giả lập | Đúng chữ ở [Ví của khách (MH-30, MH-29, MH-49)](../screens/wallet.md#mh-30-nạp-ví): dòng "Nạp từ 1.000.000 ₫ tặng 10%: thêm 100.000 ₫ tiền tặng." đổi theo số nhập và khi dưới mức; "Tóm tắt" có tiền thật, tiền tặng, số dư sau nạp 1.350.000 ₫; nút "Thu {tiền}" (tiền mặt, thẻ) hay "Hiện mã QR" (chuyển khoản); hai lần bấm gửi cùng `idempotencyKey`, một lần ghi; tiền mặt có "Khách đưa" và "Thối lại"; chuyển khoản: hộp QR, trang hỏi mỗi 3 giây rồi toast "Tiền về. Đã nạp {tiền} vào ví của {khách}."; không có nút "Bán gói"; không câu nào hiện mã BR | BR-105.3 đến BR-105.5, BR-105.8 | L4a |
+| AC-867 | MH-30 ở `/app/toc-may/sales/new?type=wallet`, Thu; ví chị Hà 150.000 ₫ thật, 100.000 ₫ tặng | Chọn khách; bấm chip 1.000.000 ₫; gõ số khác; chọn từng phương thức; "Thu"; bấm hai lần liền; lần nạp chuyển khoản rồi giả lập | Đúng chữ ở [Ví của khách (MH-30, MH-29, MH-49)](../screens/wallet.md#mh-30-nạp-ví): dòng "Nạp từ 1.000.000 ₫ tặng 10%: thêm 100.000 ₫ tiền tặng." đổi theo số nhập và khi dưới mức; "Tóm tắt" có tiền thật, tiền tặng, số dư sau nạp 1.350.000 ₫; nút "Thu {tiền}" (tiền mặt, thẻ) hay "Hiện mã QR" (chuyển khoản); hai lần bấm gửi cùng `idempotencyKey`, một lần ghi; tiền mặt có "Khách đưa" và "Thối lại"; chuyển khoản: hộp QR, trang hỏi mỗi 3 giây rồi toast "Tiền về. Đã nạp {tiền} vào ví của {khách}."; nút chọn loại có "Nạp ví" đang chọn, "Bán gói" chuyển sang [Bán gói (MH-30)](../screens/packages.md#mh-30-bán-gói); không câu nào hiện mã BR | BR-105.3 đến BR-105.5, BR-105.8 | L4a |
 | AC-868 | MH-30 với Hùng và Thu; khách chưa có ví; cơ sở gói Cơ bản | Mở bảng "Ví của khách"; bấm "Rút tiền thật"; xác nhận; rút quá số dư; lỗi mạng | Bảng có số dư tiền thật, tiền tặng, đang giữ, sổ ví 5 dòng gần nhất với "Xem thêm"; nút "Rút tiền thật" chỉ có ở Hùng và Chính, Thu không thấy; hộp hỏi lại "Rút {tiền} tiền thật của {khách}?" nêu lý do bắt buộc, không hoàn tác được, "Rút hết" điền đúng số tiền thật khả dụng; vượt số dư: lỗi dưới ô theo `availableRealVnd`; khách chưa có ví: toàn số 0; gói Cơ bản: ổ khóa và trang giải thích (BR-87), số dư vẫn đọc được và Hùng vẫn bấm "Rút tiền thật" được; 5xx kèm `requestId` | BR-105.12, BR-105.19, BR-105.2 | L4a |
 | AC-869 | MH-29 của HĐ-0187, Thu; ví chị Hà 150.000 ₫ thật và 100.000 ₫ tặng; hóa đơn khách lẻ; gói Cơ bản; ví đang giữ cho lần thu khác | Thêm phương thức "Ví"; sửa số tiền ví; thêm tiền mặt; bấm "Thu"; ví thiếu | Dòng "Ví của khách" với chữ "Số dư 250.000 ₫: trừ tiền thật 150.000 ₫ trước, rồi 50.000 ₫ tiền tặng" khi ví 200.000 ₫, ô số tiền mặc định bằng nhỏ hơn của khả dụng và còn thiếu; nút "Ví" khóa kèm "Khách lẻ không có ví" ở hóa đơn khách lẻ; ổ khóa ở gói Cơ bản; số "Đang giữ" trừ khỏi khả dụng; `WALLET_INSUFFICIENT` hiện "Ví chỉ còn {khả dụng}" và tải lại ví; ví cùng chuyển khoản: hộp QR có câu "Ví {tiền} đã giữ cho hóa đơn này, trừ khi tiền về." | BR-105.9, BR-105.10 | L4b |
 | AC-870 | MH-49 ở `/app/toc-may/settings/policies`, Chính; Hùng; gói Cơ bản | Mở; tắt công tắc; sửa "Nạp từ" và "Tặng"; lưu; giá trị sai | Phần "Ví và tiền tặng" có công tắc, "Nạp từ", "Tặng", ví dụ "Nạp 1.000.000 ₫ thì tặng 100.000 ₫" đổi theo số, nút "Lưu mức tặng" riêng; lỗi dưới ô theo `OUT_OF_RANGE`; tắt thì hai ô khóa nhưng giữ giá trị; Hùng không vào MH-49; gói Cơ bản: ổ khóa, đọc được; lưu ghi `wallet.bonus_updated` | BR-105.3, BR-105.2 | L4b |
@@ -191,7 +190,8 @@ Mỗi dòng là ít nhất một test; tên test bắt đầu bằng mã quy t�
 
 ## Liên quan
 
-- Màn hình: [Ví của khách (MH-30, MH-29, MH-49)](../screens/wallet.md), [Hóa đơn (MH-29, MH-31)](../screens/invoices.md), [Danh sách màn hình](../screens/index.md)
+- Màn hình: [Ví của khách (MH-30, MH-29, MH-49)](../screens/wallet.md), [Gói liệu trình](../screens/packages.md), [Hóa đơn (MH-29, MH-31)](../screens/invoices.md), [Danh sách màn hình](../screens/index.md)
+- Gói liệu trình (cùng tính năng `packages_wallet`): [Gói liệu trình](./packages.md)
 - API: [Ví](../api/wallet.md), [Hóa đơn](../api/invoices.md), [Thanh toán cọc](../api/payments.md#3-webhook-thanh-toán) (webhook dùng chung)
 - Bảng: `wallet_settings`, `wallet_topups`, `wallet_withdrawals`, `payments`, `invoices`, `ledger_*` trong [ERD](../architecture/erd.md#81-hóa-đơn-và-thanh-toán)
 - Quy tắc gốc: BR-20, BR-22, BR-25, BR-28, BR-46, BR-63, BR-83, BR-87 trong [Quy tắc nghiệp vụ](./business-rules.md); sổ cái: [Sổ cái](./ledger.md); hóa đơn: [Hóa đơn và thu tiền](./invoices.md); nhật ký: [Nhật ký thao tác](./audit-log.md); quyết định: [D-14](../decisions/d14-confirm-and-free-slot-patterns.md), [T-25](../decisions/t25-ledger-in-transaction.md)

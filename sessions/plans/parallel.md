@@ -70,8 +70,7 @@ Mọi việc nặng chạy qua `node scripts/heavy.mjs [--min-gb <gb>] -- <lện
 ## 5. Sau khi người dùng merge
 
 - PR tiếp theo bị xung đột thì rebase lên `origin/main`, chạy lại đúng các file test liên quan, push bằng `--force-with-lease`.
-- Khi cả tính năng đã xong: `git worktree remove` các worktree, pull `main` của hai repo, chuẩn bị máy như mục 0, rồi `node scripts/heavy.mjs --min-gb 3 -- pnpm verify` một lần trên `main`, chạy ngầm. Không chạy giữa các đợt.
-- `verify` dừng với mã 2 khi RAM trống dưới 3 GB, khi stack dev đang chạy, hoặc khi một bước chết vì bộ nhớ; dừng thì báo người dùng, không tự chạy lại. Đỏ thì ghi lại và báo; xanh thì chép `verify-report.md` vào mục tiến độ.
+- Khi cả tính năng đã xong: `git worktree remove` các worktree và pull `main` của hai repo.
 
 ## Lưu ý về repo
 

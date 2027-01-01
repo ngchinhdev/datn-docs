@@ -33,7 +33,7 @@ H5 tách thành H5a và H5b, và e2e (H6b) thành một đợt riêng, vì API c
 
 Mỗi phần làm khoảng một giờ. Phần nào vượt thì dừng ở chỗ đã xong, ghi phần còn lại vào mục "Vướng" của tiến độ và hỏi, không gộp thêm việc của phần sau.
 
-**Chạy trên máy** theo mục "Test budget" của `datn-saas/CLAUDE.md`, ở mọi phần: lint, format:check, typecheck, test đơn vị của package đã đổi, và đúng file hay đúng ca integration hay e2e đã đổi (`--grep`). Trước lần chạy integration đầu tiên, làm các bước chuẩn bị máy ở mục đó (kiểm Docker, `docker compose stop`). Không phần nào chạy cả bộ `pnpm test:e2e` hay `pnpm test:integration` trên máy. Việc nặng chạy qua `scripts/heavy.mjs` với ngưỡng RAM theo loại việc; hết bộ nhớ thì chờ RAM rồi chạy lại riêng file đó một lần, vẫn chết thì báo. Cả bộ chỉ chạy bằng `pnpm verify` khi cả tính năng xong, ở bước 8 của quy trình đợt song song.
+**Chạy trên máy** theo mục "Test budget" của `datn-saas/CLAUDE.md`, ở mọi phần: lint, format:check, typecheck, test đơn vị của package đã đổi, và đúng file hay đúng ca integration hay e2e đã đổi (`--grep`). Trước lần chạy integration đầu tiên, làm các bước chuẩn bị máy ở mục đó (kiểm Docker, `docker compose stop`). Không phần nào chạy cả bộ `pnpm test:e2e` hay `pnpm test:integration` trên máy. Việc nặng chạy qua `scripts/heavy.mjs` với ngưỡng RAM theo loại việc; hết bộ nhớ thì chờ RAM rồi chạy lại riêng file đó một lần, vẫn chết thì báo.
 
 ## Đợt song song: file mỗi phần được sửa
 
@@ -80,7 +80,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 - Viết `features/invoices.md`, `api/invoices.md`, `screens/invoices.md`.
 - Sửa `erd.md` (mục 7 đến 12: hóa đơn, dòng, bộ đếm, lần thu, khoản của hóa đơn, vòng đời, khóa), `business-rules.md` (BR-21, BR-22, dòng BR-103, các tình huống), `features/front-desk.md`, `features/deposit.md`, `features/audit-log.md` (ba mã nhật ký), `api/front-desk.md` (`can.complete`, `invoice`), `api/payments.md` (webhook), `api/audit-log.md`, `api/index.md`, `screens/front-desk.md` (nút và hộp hoàn thành), `screens/deposit.md`, `screens/index.md`, `overview/glossary.md`, `overview/scope.md` (mục 8.3), các `meta.json`.
-- `parallel.md` (tối đa ba phần mỗi đợt, bước 8 theo cách chạy mới của `pnpm verify`), kế hoạch này, `roadmap.md`, mục tiến độ.
+- `parallel.md` (tối đa ba phần mỗi đợt), kế hoạch này, `roadmap.md`, mục tiến độ.
 - Mock chỉ sửa chỗ trái với quyết định: hộp hỏi lại và hoàn thành lịch trước khi thu, hộp QR (bỏ hạn, thêm câu về tiền mặt, hỏi lại khi đổi phương thức), hạn của ô bán lẻ và lý do giảm giá, nút "Hoàn tất" khi còn phải thu 0, bỏ mã BR khỏi câu hiển thị, `mock/screens.ts`.
 
 ### Xong khi
@@ -265,7 +265,7 @@ Test AC-769 đến AC-777; phần bảng của AC-804 đến AC-806 (bảng tron
 ### Việc
 
 - `invoices.spec.ts` (AC-819): cơ sở tạo bằng đăng ký, dữ liệu riêng, simulator bật; check-in, hoàn thành, thêm dòng bán lẻ, giảm giá bằng quản lý, thu tiền mặt; lịch khác thu kết hợp tiền mặt và QR rồi giả lập; lịch khác hủy lần thu rồi giả lập (hóa đơn vẫn chưa thu, nhật ký của chủ có `payment.refunded`); hai cửa sổ cùng bấm Thu; MH-31 đủ ba trạng thái và dòng tổng; `repeat` 10 vẫn một lần ghi.
-- Phiên điều phối chạy đúng file này khi mọi phần đã merge (một stack tại một thời điểm), rồi `pnpm verify` ở bước 8 của quy trình đợt song song.
+- Phiên điều phối chạy đúng file này khi mọi phần đã merge (một stack tại một thời điểm).
 
 ### Xong khi
 

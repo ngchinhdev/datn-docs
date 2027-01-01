@@ -16,6 +16,7 @@
     "payments",
     "invoices",
     "wallet",
+    "packages",
     "reference"
   ]
 }
