@@ -216,9 +216,9 @@ Unit web: `src/features/checkout`, `src/features/invoices`, `src/features/packag
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-912 đến AC-916 có test (`packages.spec.ts` xanh); AC-812 đến AC-817 và AC-869, AC-870 vẫn xanh; ảnh đã so với bản vẽ.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-912 đến AC-916 có test (`packages.spec.ts` xanh); AC-812 đến AC-817 và AC-869, AC-870 vẫn xanh; ảnh đã so với bản vẽ.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Tự quyết của đặc tả
 

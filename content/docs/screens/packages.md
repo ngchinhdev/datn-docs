@@ -10,7 +10,7 @@ description: Đặc tả cấu hình gói và phí hủy gói (MH-51), bán gói
 | Mock | `/mock/toc-may/app/settings/packages` | `/mock/toc-may/app/sales/new?type=package` | `/mock/toc-may/app/checkout/{lịch}`, `/mock/toc-may/app/invoices/{id}` |
 | Bản vẽ | `design/screens/GoiLieuTrinh.dc.html` (phần phí hủy gói không có bản vẽ) | `design/screens/BanGoi.dc.html`; khối "Gói của khách" theo `HoSoKhach.dc.html` | `design/screens/ThuTien.dc.html` (nút "Dùng buổi gói"), `HoaDonChiTiet.dc.html` |
 | Mức | Form | Form | Vẽ |
-| Trạng thái | Đặc tả và mock xong; chốt cùng MH-30 và MH-29 | Đặc tả và mock xong phần bán gói; khối "Gói của khách" của mock chưa có gia hạn và hoàn gói nên chưa "Đã chốt" | Đặc tả xong; mock chưa khớp nên chưa "Đã chốt" |
+| Trạng thái | **Đã chốt** | **Đã chốt** | **Đã chốt** |
 
 Nghiệp vụ: [Gói liệu trình](../features/packages.md), [Sổ cái](../features/ledger.md). API: [Gói liệu trình](../api/packages.md), [Hóa đơn #12](../api/invoices.md#12-chọn-buổi-gói-cho-dòng), [Hóa đơn #9](../api/invoices.md#9-thu-tiền). Màn thu tiền và hóa đơn: [Hóa đơn (MH-29, MH-31)](./invoices.md). Ví và hộp QR dùng chung với MH-30 nạp ví: [Ví của khách](./wallet.md).
 
@@ -25,7 +25,7 @@ Các màn nằm trong khung quản trị. Gói liệu trình cần tính năng `
 | Bán gói | Thu tại chỗ: "Thu" ghi ngay gói của khách trong bộ nhớ, không qua MH-29, không có hóa đơn | Thu tại chỗ theo phương thức, không qua MH-29, không có hóa đơn (BR-106.5) |
 | Phương thức bán | Không chọn, coi như tiền mặt | Tiền mặt, thẻ, chuyển khoản QR (BR-106.7) |
 | Hộp QR, "Giả lập: tiền về" | Không có | Hộp QR khi chuyển khoản; "Giả lập: tiền về" chỉ khi `simulator = true` ở #7, gọi #9 |
-| Khối "Gói của khách" | Đọc từ bộ nhớ; không có "Đang giữ" | Đọc #10; "Đang giữ"; "Gia hạn" (#12) và "Hoàn gói" (#13) |
+| Khối "Gói của khách" | Đọc từ bộ nhớ; không có "Đang giữ"; "Gia hạn" và "Hoàn gói" đổi gói trong bộ nhớ | Đọc #10; "Đang giữ"; "Gia hạn" (#12) và "Hoàn gói" (#13) |
 | Dùng buổi ở MH-29 | Chọn gói ở dòng dịch vụ, số buổi trừ lúc thu trong bộ nhớ; không có "Đang giữ" | Chọn gói (#10 và Hóa đơn #12), trừ buổi lúc thu xong, giữ buổi khi chờ chuyển khoản (BR-106.19, BR-106.20) |
 | Nút ở đầu danh sách MH-31 | "Bán gói, nạp ví" | "Bán gói, nạp ví" tới MH-30 với `type=package` |
 | Nơi vào MH-30 bán gói | Nút ở danh sách hóa đơn và hồ sơ khách | Nút "Bán gói, nạp ví" ở đầu danh sách hóa đơn (MH-31); chọn loại "Bán gói" ở MH-30 |
@@ -143,7 +143,7 @@ Hiện dưới "Tóm tắt" của MH-30 loại "Bán gói" sau khi chọn khách
 | 1 | `h2` "Gói của {khách}" | Tiêu đề | Khách chưa có gói: "Chưa có gói nào." |
 | 2 | Mỗi gói | Thẻ (hay hàng) | Tên gói (dòng phụ "{dịch vụ}"); badge theo `state`: "Đang dùng", "Hết buổi", "Hết hạn", "Đã hoàn"; "Còn {n}/{tổng} buổi"; "Hạn {dd/mm/yyyy}"; "Đang giữ {n} buổi" (chú "Dành cho hóa đơn đang chờ chuyển khoản.") chỉ khi lớn hơn 0. Mới nhất trước. Gói đã hoàn ghi thêm "Đã hoàn {tiền} ngày {dd/mm/yyyy}" |
 | 3 | "Gia hạn" | Nút phụ nhỏ | Lễ tân, quản lý, chủ cơ sở thấy. Khóa ở gói đã hoàn hay hết buổi, kèm chú "Gói này không gia hạn được." Gói Cơ bản: ổ khóa, mở trang giải thích |
-| 4 | "Hoàn gói" | Nút phụ nhỏ | Chỉ quản lý và chủ cơ sở thấy. Khóa ở gói đã hoàn, hết buổi, hay đang giữ buổi, kèm chú lý do. Gói Cơ bản vẫn dùng được |
+| 4 | "Hoàn gói" | Nút phụ nhỏ | Chỉ quản lý và chủ cơ sở thấy. Khóa ở gói đã hoàn, hết buổi, hay đang giữ buổi, kèm chú lý do ("Gói đã hoàn.", "Gói đã hết buổi, không có gì để hoàn.", "Gói đang giữ {n} buổi cho hóa đơn chờ tiền về."). Gói Cơ bản vẫn dùng được |
 
 ### Gia hạn
 
@@ -166,7 +166,7 @@ Gửi [#12](../api/packages.md#12-gia-hạn) với `expiresOn` là hạn đã đ
 | # | Mục | Ghi chú |
 |---|---|---|
 | 1 | Câu mở đầu | "Đã dùng {n}/{tổng} buổi." |
-| 2 | Tính số hoàn | `dl` từ `refundPreview`: "Giá gói", "Trừ {n} buổi đã dùng (giá lẻ {giá lẻ} mỗi buổi)", "Trừ phí hủy", "Hoàn" (đậm), "Cơ sở giữ". Số hoàn bằng 0 ghi thêm "Không hoàn tiền; cơ sở giữ phần còn lại." |
+| 2 | Tính số hoàn | `dl` từ `refundPreview`: "Giá gói", "Trừ {n} buổi đã dùng (giá lẻ {giá lẻ} mỗi buổi)", "Trừ phí hủy", "Hoàn" (đậm), "Cơ sở giữ". "Hoàn" và "Cơ sở giữ" là `refundPreview.amountVnd` và `forfeitedVnd`; hai dòng "Trừ" là số buổi đã dùng nhân `unitPriceVnd` và `cancelFeeVnd` của gói. Số hoàn bằng 0 ghi thêm "Không hoàn tiền; cơ sở giữ phần còn lại." |
 | 3 | Ô "Lý do" | Nhiều dòng, đếm "{n}/200"; bắt buộc; lỗi `REQUIRED`, `TOO_LONG` |
 | 4 | Nút | "Tiếp tục" (khóa khi chưa đủ), "Đóng" |
 
@@ -203,9 +203,9 @@ Bảng "Hóa đơn nháp" của MH-29 ([Hóa đơn](./invoices.md#mh-29-thu-ti�
 
 | # | Mục | Ghi chú |
 |---|---|---|
-| 1 | Nút "Dùng buổi gói" | Ở cột thao tác của dòng dịch vụ khi hóa đơn `draft` và không chờ tiền về. Đọc gói của khách ([#10](../api/packages.md#10-gói-của-một-khách)) ngay khi hóa đơn có khách, kể cả gói Cơ bản. Hóa đơn khách lẻ: khóa, chú "Khách lẻ không có gói." Đang đọc: khóa, "Đang đọc gói…". Đọc lỗi: khóa, "Chưa đọc được gói." kèm nút "Thử lại"; các phương thức thu khác vẫn dùng được. Khách không có gói nào áp dụng cho dịch vụ của dòng (cùng biến thể, chưa hoàn): khóa, chú "Khách không có gói áp dụng cho {dịch vụ}." Gói Cơ bản: ổ khóa; bấm mở hộp "Dùng buổi gói" chứa trang giải thích ổ khóa, đóng hộp thì những gì đang nhập ở MH-29 còn nguyên |
-| 2 | Danh sách gói | Bấm nút mở danh sách (`listbox`) các gói của khách cùng biến thể với dòng, chưa hoàn. Mỗi gói: tên, dòng phụ "Còn {n} buổi · hạn {dd/mm/yyyy}". Gói không dùng được bị khóa kèm lý do: "Đã hết hạn {dd/mm/yyyy}.", "Hết buổi.", "Đang giữ cho hóa đơn khác." (còn buổi nhưng đang giữ hết), "Đã dùng hết buổi còn lại cho các dòng khác." Chọn một gói gửi [Hóa đơn #12](../api/invoices.md#12-chọn-buổi-gói-cho-dòng) với `version` |
-| 3 | Dòng đã chọn | "Đơn giá" gạch ngang, "Thành tiền" 0 ₫; chữ phụ "Dùng buổi gói: {tên gói} · buổi {n}/{tổng}" (n là số đã dùng cộng thứ tự dòng trong hóa đơn, BR-106.17); nút "Bỏ buổi gói" (tên đọc được "Bỏ buổi gói của {dịch vụ}") gửi `customerPackageId = null`, không cần tính năng |
+| 1 | Nút "Dùng buổi gói" | Ở cột thao tác của dòng dịch vụ khi hóa đơn `draft` và không chờ tiền về (điện thoại: dưới chữ của dòng). Đọc gói của khách ([#10](../api/packages.md#10-gói-của-một-khách)) ngay khi hóa đơn có khách, kể cả gói Cơ bản. Hóa đơn khách lẻ: khóa, chú "Khách lẻ không có gói." Đang đọc: khóa, "Đang đọc gói…". Đọc lỗi: khóa, "Chưa đọc được gói." kèm nút "Thử lại"; các phương thức thu khác vẫn dùng được. Khách không có gói nào áp dụng cho dịch vụ của dòng (cùng biến thể, chưa hoàn): khóa, chú "Khách không có gói áp dụng cho {dịch vụ}." Gói Cơ bản: ổ khóa; bấm mở hộp "Dùng buổi gói" chứa trang giải thích ổ khóa, đóng hộp thì những gì đang nhập ở MH-29 còn nguyên |
+| 2 | Danh sách gói | Bấm nút mở hộp "Dùng buổi gói" (`dialog`, rộng 420, ở mọi khổ) có danh sách (`listbox`) các gói của khách cùng biến thể với dòng, chưa hoàn. Mỗi gói: tên, dòng phụ "Còn {n} buổi · hạn {dd/mm/yyyy}". Gói không dùng được bị khóa kèm lý do: "Đã hết hạn {dd/mm/yyyy}.", "Hết buổi.", "Đang giữ cho hóa đơn khác." (còn buổi nhưng đang giữ hết), "Đã dùng hết buổi còn lại cho các dòng khác." Chọn một gói gửi [Hóa đơn #12](../api/invoices.md#12-chọn-buổi-gói-cho-dòng) với `version` |
+| 3 | Dòng đã chọn | "Đơn giá" gạch ngang, "Thành tiền" 0 ₫ (số của API: `netVnd`); chữ phụ "Dùng buổi gói: {tên gói} · buổi {n}/{tổng}" (n là số đã dùng cộng thứ tự dòng trong hóa đơn, BR-106.17); nút "Bỏ buổi gói" (tên đọc được "Bỏ buổi gói của {dịch vụ}") gửi `customerPackageId = null`, không cần tính năng |
 | 4 | Khối "Thanh toán" | Thêm dòng "Dùng buổi gói" (−{tiền}, khi lớn hơn 0) giữa "Tạm tính" và "Giảm giá" (thứ tự BR-22) |
 | 5 | Khối "Giảm giá" | Chú đổi thành "Giảm giá cần quyền quản lý và lý do; ghi vào nhật ký. Tính sau khi trừ buổi gói và trước khi trừ cọc." |
 | 6 | Dòng chú dưới bảng | Khách có gói áp dụng: "Giá dịch vụ giữ như lúc đặt. Chọn buổi gói thì dòng thành 0." |
@@ -216,9 +216,9 @@ Bảng "Lỗi" của MH-29 có thêm:
 
 | Mã hoặc tình huống | Hiển thị |
 |---|---|
-| 409 `PACKAGE_NOT_USABLE` (chọn buổi hay lúc thu) | Dưới dòng: theo `reason`: `expired` "Gói đã hết hạn {dd/mm/yyyy}.", `refunded` "Gói đã được hoàn.", `no_sessions` "Gói không còn buổi." (nếu `sessionsHeld` lớn hơn 0: "Gói còn {n} buổi nhưng đang giữ cho hóa đơn khác."), `wrong_service` "Gói này không dùng cho dịch vụ này.", `wrong_customer` "Gói này không phải của khách trên hóa đơn."; đọc lại gói của khách; không tự bỏ chọn; nút "Thu" khóa tới khi bỏ chọn hay chọn gói khác |
+| 409 `PACKAGE_NOT_USABLE` (chọn buổi hay lúc thu) | Dưới dòng: theo `reason`: `expired` "Gói đã hết hạn {dd/mm/yyyy}.", `refunded` "Gói đã được hoàn.", `no_sessions` "Gói không còn buổi." (nếu `sessionsHeld` lớn hơn 0: "Gói còn {n} buổi nhưng đang giữ cho hóa đơn khác."), `wrong_service` "Gói này không dùng cho dịch vụ này.", `wrong_customer` "Gói này không phải của khách trên hóa đơn."; đọc lại gói của khách; không tự bỏ chọn; nút "Thu" khóa tới khi bỏ chọn hay chọn gói khác, kèm chú "Bỏ buổi gói này hoặc chọn gói khác rồi mới thu được." Lúc thu, API không nêu dòng nào: lý do hiện dưới dòng chọn gói có số buổi còn và số buổi đang giữ trùng số API báo, không có thì dưới dòng đầu tiên chọn gói |
 | 409 `PACKAGE_NEEDS_CUSTOMER` | "Khách lẻ không dùng buổi gói được." và bỏ chọn; nút "Dùng buổi gói" khóa |
-| 403 `PLAN_FEATURE_REQUIRED` | Hộp "Dùng buổi gói" chứa trang giải thích ổ khóa; các dòng giữ nguyên chọn, nút "Thu" khóa tới khi bỏ chọn |
+| 403 `PLAN_FEATURE_REQUIRED` | Hộp "Dùng buổi gói" chứa trang giải thích ổ khóa; các dòng giữ nguyên chọn, nút "Thu" khóa tới khi bỏ chọn, kèm chú "Gói liệu trình có ở gói Chuyên nghiệp. Bỏ buổi gói để thu." (hóa đơn còn dòng chọn gói mà cơ sở không có tính năng cũng thế) |
 
 Sau khi thu, hủy lần thu hay tiền chuyển khoản về, gói của khách được đọc lại (số buổi còn và "Đang giữ" đổi theo BR-106.20).
 
@@ -228,14 +228,14 @@ Danh sách: nút ở đầu trang là "Bán gói, nạp ví" tới MH-30 với `
 
 | # | Khối | Thay đổi |
 |---|---|---|
-| 1 | "Dòng hóa đơn" | Dòng dùng buổi: "Thành tiền" 0 ₫, chữ phụ "Buổi gói: {tên gói} · buổi {n}/{tổng}" (`package.sessionNo` sau khi thu; trước khi thu: "Dùng buổi gói: {tên gói}") |
+| 1 | "Dòng hóa đơn" | Dòng dùng buổi: "Đơn giá" gạch ngang, "Thành tiền" 0 ₫, chữ phụ "Buổi gói: {tên gói} · buổi {n}/{tổng}" (`package.sessionNo` và `package.sessionsTotal` sau khi thu; trước khi thu: "Dùng buổi gói: {tên gói}") |
 | 2 | "Tổng" | Thêm dòng "Dùng buổi gói" (−{tiền}, khi lớn hơn 0) giữa "Tạm tính" và "Giảm giá" |
 | 3 | Bản in | Có dòng "Dùng buổi gói" ở phần tổng và chữ phụ "Buổi gói: …" ở dòng |
 
 ## Điện thoại và trợ năng
 
 - 390×844: MH-51 bảng là thẻ (tên, dòng phụ, badge, giá và số buổi), bảng bên và hộp rộng hết chiều ngang trừ lề; MH-30 một cột, "Tóm tắt" và khối "Gói của khách" xuống dưới ô nhập; hộp QR, gia hạn, hoàn gói rộng hết chiều ngang trừ lề.
-- MH-29: danh sách gói mở thành hộp rộng hết chiều ngang; dòng đã chọn xếp tên, chữ phụ, rồi "Bỏ buổi gói".
+- MH-29: hộp "Dùng buổi gói" rộng hết chiều ngang trừ lề; dòng đã chọn xếp tên, chữ phụ, rồi "Bỏ buổi gói".
 - Số trạng thái mới và thay đổi trạng thái đọc qua vùng `role="status"`; nút có tên đọc được ("Bỏ buổi gói của Gội sấy", "Gia hạn Gói 10 lần gội sấy", "Hoàn Gói 10 lần gội sấy"); chữ đạt tương phản 4,5 : 1; mọi nút chọn có `aria-pressed`; badge có chữ, không dùng màu làm tín hiệu duy nhất. Không câu hiển thị nào có mã quy tắc.
 
 ## Liên quan
