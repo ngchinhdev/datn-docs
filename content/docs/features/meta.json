@@ -18,6 +18,7 @@
     "ledger",
     "wallet",
     "packages",
+    "refunds",
     "business-rules"
   ]
 }
