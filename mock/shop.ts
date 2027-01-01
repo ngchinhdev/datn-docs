@@ -222,12 +222,14 @@ export const REDIRECT_DAYS = 90;
 
 /**
  * What a package saves against paying per session: the price of one session, rounded down, and how
- * much cheaper it is than the retail price in tenths of a percent (`125` is 12,5%). Negative when
- * the package costs more.
+ * much cheaper it is than the retail price in tenths of a percent, half up (`125` is 12,5%). Not
+ * above 0 when the package costs as much or more.
  */
 export function packageSaving(priceVnd: bigint, sessions: number, retailVnd: bigint) {
   const perSession = sessions > 0 ? priceVnd / BigInt(sessions) : 0n;
-  const percentTenths = retailVnd > 0n ? Number(((retailVnd - perSession) * 1000n) / retailVnd) : 0;
+  // Half up, in whole numbers: 12,5% is 125 tenths.
+  const percentTenths =
+    retailVnd > 0n ? Number(((retailVnd - perSession) * 2000n + retailVnd) / (2n * retailVnd)) : 0;
   return { perSession, percentTenths };
 }
 

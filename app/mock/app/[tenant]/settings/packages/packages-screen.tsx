@@ -17,7 +17,7 @@ import { useToast } from '@/components/sapio/toast';
 import { cn } from '@/lib/utils';
 import type { PackageProduct } from '@/mock/fixtures';
 import { formatVnd } from '@/mock/format';
-import { parseVnd } from '@/mock/money';
+import { packageRefund, parseVnd } from '@/mock/money';
 import { packageSaving, percentText, soldCount } from '@/mock/shop';
 
 let packageSequence = 0;
@@ -34,7 +34,7 @@ interface Draft {
   selling: boolean;
 }
 
-/** Gói liệu trình (MH-51): the packages the shop sells; a change counts for the ones sold after it (BR-38). */
+/** Gói liệu trình (MH-51): the packages the shop sells, and the fee that a refund takes off; a change counts for what is sold after it. */
 export function PackagesScreen({ tenantSlug }: { tenantSlug: string }) {
   const { can } = useSubscription();
   if (!can('packages_wallet')) {
@@ -104,12 +104,12 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
       ? 'Nhập tên gói.'
       : !variantOf(draft.variantId)
         ? 'Chọn dịch vụ áp dụng.'
-        : sessions < 1
-          ? 'Số buổi từ 1 trở lên.'
-          : price === null || price <= 0n
-            ? 'Nhập giá gói lớn hơn 0.'
-            : days < 1
-              ? 'Hạn dùng từ 1 ngày trở lên.'
+        : sessions < 2 || sessions > 100
+          ? 'Số buổi từ 2 đến 100.'
+          : price === null || price < 10_000n || price > 50_000_000n || price % 1_000n !== 0n
+            ? 'Giá gói từ 10.000 đến 50.000.000 ₫, bội của 1.000.'
+            : days < 1 || days > 1_095
+              ? 'Hạn dùng từ 1 đến 1.095 ngày.'
               : null;
   const saving =
     draft && price !== null && sessions > 0 && variantOf(draft.variantId)
@@ -173,9 +173,7 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
       },
     );
     toast({
-      text: before
-        ? `Đã lưu ${next.name}. Áp cho gói bán từ lúc này; gói khách đã mua giữ giá lúc mua.`
-        : `Đã thêm ${next.name}.`,
+      text: before ? `Đã lưu gói ${next.name}.` : `Đã thêm gói ${next.name}.`,
     });
     setDraft(null);
   }
@@ -245,7 +243,7 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
       <PageHeader
         crumbs={[{ label: 'Cài đặt', href: appHref('settings') }, { label: 'Gói liệu trình' }]}
         title="Gói liệu trình"
-        sub="Bán ở quầy (MH-30); doanh thu ghi theo buổi dùng (BR-26)"
+        sub="Bán ở quầy; doanh thu ghi theo từng buổi dùng"
         actions={
           <Button variant="primary" onClick={() => open()}>
             <Plus size={16} aria-hidden="true" />
@@ -254,9 +252,12 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
         }
       />
       <div className="flex items-start gap-(--space-5)">
-        <section className="min-w-0 flex-auto" aria-label="Gói liệu trình">
+        <section
+          className="flex min-w-0 flex-auto flex-col gap-(--space-5)"
+          aria-label="Gói liệu trình"
+        >
           {catalog.length === 0 ? (
-            <p className="sp-empty m-0">Chưa có gói nào. Thêm gói đầu tiên để bán ở quầy.</p>
+            <p className="sp-empty m-0">Chưa có gói nào. Thêm gói để bán ở quầy.</p>
           ) : (
             <DataTable
               label="Gói liệu trình"
@@ -288,6 +289,7 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
               phoneFoot={<p className="sp-table-foot m-0">{catalog.length} gói</p>}
             />
           )}
+          <CancelFee tenantSlug={tenantSlug} />
         </section>
         {draft && (
           <SidePanel
@@ -323,8 +325,8 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
               </select>
             </Field>
             <div className="flex gap-3">
-              <div className="w-[120px]">
-                <Field id="pk-q" label="Số buổi">
+              <div className="w-[110px]">
+                <Field id="pk-q" label="Số buổi" help="Từ 2 đến 100 buổi">
                   <input
                     id="pk-q"
                     inputMode="numeric"
@@ -335,8 +337,13 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
                   />
                 </Field>
               </div>
-              <div className="w-[180px]">
-                <Field id="pk-p" label="Giá gói" suffix="₫">
+              <div className="w-[150px]">
+                <Field
+                  id="pk-p"
+                  label="Giá gói"
+                  suffix="₫"
+                  help="Từ 10.000 đến 50.000.000 ₫, bội của 1.000"
+                >
                   <input
                     id="pk-p"
                     inputMode="numeric"
@@ -347,8 +354,8 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
                   />
                 </Field>
               </div>
-              <div className="w-[140px]">
-                <Field id="pk-d" label="Hạn dùng" suffix="ngày">
+              <div className="w-[120px]">
+                <Field id="pk-d" label="Hạn dùng" suffix="ngày" help="Từ 1 đến 1.095 ngày">
                   <input
                     id="pk-d"
                     inputMode="numeric"
@@ -365,14 +372,20 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
                 role="status"
                 className={cn(
                   'sp-fit m-0',
-                  saving.percentTenths > 0 ? 'sp-fit--ok' : 'sp-fit--bad',
+                  saving.perSession < variantOf(draft.variantId)!.retail
+                    ? 'sp-fit--ok'
+                    : saving.perSession > variantOf(draft.variantId)!.retail
+                      ? 'sp-fit--bad'
+                      : '',
                 )}
               >
                 <span>
                   {formatVnd(saving.perSession)} mỗi buổi,{' '}
-                  {saving.percentTenths > 0
+                  {saving.perSession < variantOf(draft.variantId)!.retail
                     ? `rẻ hơn giá lẻ ${formatVnd(variantOf(draft.variantId)!.retail)} là ${percentText(saving.percentTenths)}%.`
-                    : `không rẻ hơn giá lẻ ${formatVnd(variantOf(draft.variantId)!.retail)}.`}
+                    : saving.perSession === variantOf(draft.variantId)!.retail
+                      ? `bằng giá lẻ ${formatVnd(variantOf(draft.variantId)!.retail)}.`
+                      : `cao hơn giá lẻ ${formatVnd(variantOf(draft.variantId)!.retail)}. Khách mua gói sẽ trả nhiều hơn mua lẻ.`}
                 </span>
               </p>
             )}
@@ -387,15 +400,104 @@ function PackagesList({ tenantSlug }: { tenantSlug: string }) {
               checked={draft.selling}
               onChange={(selling) => setDraft({ ...draft, selling })}
             />
-            <p className="m-0 text-[13px] leading-[18px] text-(--ink-muted)">
-              Sửa giá hay số buổi chỉ áp cho gói bán từ lúc lưu.
-              {draft.id && soldCount(store.customers, draft.id) > 0
-                ? ` ${soldCount(store.customers, draft.id)} gói đã bán giữ giá lúc mua (BR-38).`
-                : ''}
-            </p>
+            {draft.id && soldCount(store.customers, draft.id) > 0 && (
+              <p className="m-0 text-[13px] leading-[18px] text-(--ink-muted)">
+                Sửa giá hay số buổi chỉ áp cho gói bán từ lúc lưu.{' '}
+                {soldCount(store.customers, draft.id)} gói đã bán giữ giá lúc mua.
+              </p>
+            )}
           </SidePanel>
         )}
       </div>
     </>
+  );
+}
+
+/** The example of the fee: a package of 700.000 ₫ with 2 of 10 sessions used at a retail price of 80.000 ₫. */
+const FEE_EXAMPLE = { price: 700_000n, unit: 80_000n, used: 2 } as const;
+
+/** Phí hủy gói: one amount for the shop, saved on its own; it comes off what a refund gives back (BR-106.3). */
+function CancelFee({ tenantSlug }: { tenantSlug: string }) {
+  const { config, saveSettings } = useScheduleStore();
+  const { ctx } = useDesk(tenantSlug);
+  const toast = useToast();
+  const saved = number.format(config.packageCancelFee);
+  const [text, setText] = useState(saved);
+  const fee = parseVnd(text);
+  const fault =
+    text === ''
+      ? null
+      : fee === null || fee % 1_000n !== 0n
+        ? 'Giá trị chưa hợp lệ.'
+        : fee > 5_000_000n
+          ? 'Giá trị ngoài khoảng cho phép.'
+          : null;
+  const valid = fee !== null && fault === null;
+  const changed = text !== saved;
+  const refund = valid
+    ? packageRefund(FEE_EXAMPLE.price, FEE_EXAMPLE.unit, FEE_EXAMPLE.used, fee)
+    : null;
+
+  function save() {
+    if (!valid || !changed) return;
+    const now = ctx();
+    saveSettings(
+      { config: { packageCancelFee: fee } },
+      {
+        at: now.now,
+        actor: { name: now.actor, role: now.role },
+        entries: [
+          {
+            action: 'Sửa phí hủy gói',
+            object: 'Phí hủy gói',
+            href: 'settings/packages',
+            detail: `${formatVnd(config.packageCancelFee)} → ${formatVnd(fee)}`,
+          },
+        ],
+      },
+    );
+    setText(number.format(fee));
+    toast({ text: 'Đã lưu phí hủy gói.' });
+  }
+
+  return (
+    <section className="sp-panel" aria-labelledby="pk-fee">
+      <h2 className="sp-panel__title" id="pk-fee">
+        Phí hủy gói
+      </h2>
+      <div className="w-[240px]">
+        <Field
+          id="pk-fee-n"
+          label="Phí hủy gói"
+          suffix="₫"
+          help="Trừ vào số tiền hoàn khi hoàn gói. Đổi phí chỉ áp cho gói bán sau."
+          error={fault ?? undefined}
+        >
+          <input
+            id="pk-fee-n"
+            inputMode="numeric"
+            value={text}
+            onChange={(e) => setText(e.target.value.replace(/[^\d.]/g, ''))}
+          />
+        </Field>
+      </div>
+      {refund !== null && fee !== null && (
+        <p
+          role="status"
+          className="sp-num m-0 rounded-(--radius-sm) bg-(--fill-tonal) px-3 py-2 text-[13px] leading-[18px]"
+        >
+          Ví dụ: gói {formatVnd(FEE_EXAMPLE.price)}, dùng {FEE_EXAMPLE.used} buổi giá lẻ{' '}
+          {formatVnd(FEE_EXAMPLE.unit)}, phí {formatVnd(fee)} thì hoàn {formatVnd(refund)}.
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="primary" disabled={!valid || !changed} onClick={save}>
+          Lưu phí hủy
+        </Button>
+        <Button disabled={!changed} onClick={() => setText(saved)}>
+          Hủy thay đổi
+        </Button>
+      </div>
+    </section>
   );
 }
