@@ -108,7 +108,7 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 
 **Mốc quan trọng 11/04:** toàn bộ lõi chạy đầu–cuối cho cơ sở làm đẹp. Nếu trễ, cắt danh sách chờ và báo cáo nâng cao, **không cắt kiểm thử**.
 
-- [ ] Nhắc người dùng chạy `pnpm verify` một lần sau khi xong mọi tính năng trước chatbot (chỉ nhắc, không tự chạy)
+- [ ] Nhắc người dùng chạy `pnpm verify` và E4 bản 5.000 thao tác một lần sau khi xong mọi tính năng trước chatbot (chỉ nhắc, không tự chạy)
 
 ### Giai đoạn 6 — Chatbot (Tuần 24–26: 12/04 – 02/05)
 
