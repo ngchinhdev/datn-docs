@@ -187,7 +187,10 @@ const built: Record<string, ScreenLink[]> = {
   'MH-29': [
     { label: 'Thu tiền', href: (slug) => app(`checkout/${awaitingPaymentId(slug)}`)(slug) },
   ],
-  'MH-30': [{ label: 'Nạp ví', href: app('sales/new?type=wallet') }],
+  'MH-30': [
+    { label: 'Bán gói', href: app('sales/new?type=package') },
+    { label: 'Nạp ví', href: app('sales/new?type=wallet') },
+  ],
   'MH-31': [
     { label: 'Danh sách hóa đơn', href: app('invoices') },
     {
@@ -567,17 +570,17 @@ const rows: Row[] = [
     wave: 2,
     level: 'Vẽ',
     routes: ['/app/[tenant]/checkout/[appointmentId]'],
-    note: 'Hóa đơn nháp của lịch đã hoàn thành, dòng bán lẻ, giảm tay một lần (quản lý, chủ cơ sở), trừ cọc đã trả, tiền mặt, thẻ, chuyển khoản QR, kết hợp; bấm hai lần chỉ ghi một lần; ví và buổi gói để sau',
+    note: 'Hóa đơn nháp của lịch đã hoàn thành, dòng bán lẻ, giảm tay một lần (quản lý, chủ cơ sở), trừ cọc đã trả, tiền mặt, thẻ, chuyển khoản QR, kết hợp, ví; dùng buổi gói ở từng dòng dịch vụ (dòng thành 0, trừ buổi khi thu xong); bấm hai lần chỉ ghi một lần',
   },
   {
     code: 'MH-30',
-    title: 'Nạp ví',
+    title: 'Bán gói, nạp ví',
     zone: 'D',
-    roles: ['receptionist'],
+    roles: ['receptionist', 'manager', 'owner'],
     wave: 2,
     level: 'Form',
     routes: ['/app/[tenant]/sales/new'],
-    note: 'Chọn khách, số tiền nạp, tiền tặng kèm; thu tại chỗ, không qua MH-29; phương thức nạp, hộp QR, bảng ví và rút tiền thật chưa có ở mock',
+    note: 'Chọn loại bán: bán gói (chọn gói, thu tại chỗ, khối "Gói của khách" có gia hạn và hoàn gói) hay nạp ví (số tiền nạp, tiền tặng kèm, bảng ví và rút tiền thật); thu tại chỗ, không qua MH-29; phương thức và hộp QR chưa có ở mock',
   },
   {
     code: 'MH-31',
@@ -787,7 +790,7 @@ const rows: Row[] = [
     wave: 2,
     level: 'Form',
     routes: ['/app/[tenant]/settings/packages'],
-    note: 'Số buổi, dịch vụ áp dụng, giá, hạn dùng',
+    note: 'Số buổi, dịch vụ áp dụng, giá, hạn dùng, đang bán; phí hủy gói chung của cơ sở',
   },
   {
     code: 'MH-52',
@@ -915,6 +918,7 @@ const APPROVED = new Set([
   'MH-27',
   'MH-28',
   'MH-29',
+  'MH-30',
   'MH-31',
   'MH-36',
   'MH-38',
@@ -928,6 +932,7 @@ const APPROVED = new Set([
   'MH-47',
   'MH-48',
   'MH-49',
+  'MH-51',
   'MH-57',
 ]);
 

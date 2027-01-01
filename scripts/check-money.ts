@@ -20,7 +20,9 @@ import {
   confirmTransfer,
   editInvoice,
   ensureDraft,
+  extendPackage,
   newDraft,
+  refundPackage,
   requestRefund,
   sellPackage,
   topupWallet,
@@ -39,7 +41,10 @@ import {
   invoiceStatus,
   invoiceTotals,
   nextInvoiceNumber,
+  packageBlock,
+  packageExtendedExpiry,
   packageRefund,
+  packageRefundPreview,
   parseVnd,
   refundable,
   sessionRevenue,
@@ -1131,6 +1136,137 @@ for (const f of tenantFixtures) {
       );
     }
   }
+}
+
+// ---- BR-106.15, BR-106.25 to BR-106.28: the sessions a line may take, the extension and the refund of a package (AC-912, AC-914) ----
+
+{
+  const NOW = '2026-12-12T05:00:00Z';
+  const pack = {
+    id: 'pk-1',
+    name: 'Gói 10 lần gội sấy',
+    totalSessions: 10,
+    usedSessions: 2,
+    remainingSessions: 8,
+    expiresAt: '06/05/2027',
+    serviceVariantId: 'v-1',
+    priceVnd: 700_000n,
+    unitPriceVnd: 80_000n,
+  };
+  report(
+    packageExtendedExpiry('06/05/2027', NOW, 30) === '05/06/2027',
+    'BR-106.25: gói còn hạn, hạn 06/05/2027 cộng 30 ngày là 05/06/2027',
+  );
+  report(
+    packageExtendedExpiry('01/12/2026', NOW, 7) === '19/12/2026',
+    'BR-106.25: gói đã hết hạn thì tính từ hôm nay, 12/12/2026 cộng 7 ngày là 19/12/2026',
+  );
+  report(
+    packageExtendedExpiry('12/12/2026', NOW, 1) === '13/12/2026',
+    'BR-106.25: gói hết hạn đúng hôm nay vẫn còn hạn, cộng vào hạn cũ',
+  );
+
+  const preview = packageRefundPreview(pack, 50_000n);
+  report(
+    preview.amountVnd === 490_000n &&
+      preview.forfeitedVnd === 70_000n &&
+      preview.usedSessions === 2,
+    'BR-106.27: gói 700.000 ₫, dùng 2 buổi giá lẻ 80.000 ₫, phí 50.000 ₫ thì hoàn 490.000 ₫, cơ sở giữ 70.000 ₫',
+    show(preview),
+  );
+  const late = packageRefundPreview({ ...pack, usedSessions: 9, remainingSessions: 1 }, 50_000n);
+  report(
+    late.amountVnd === 0n && late.forfeitedVnd === 70_000n,
+    'BR-106.27: dùng 9 buổi thì số hoàn về 0, cơ sở giữ phần còn lại 70.000 ₫',
+    show(late),
+  );
+  const unused = packageRefundPreview({ ...pack, usedSessions: 0, remainingSessions: 10 }, 0n);
+  report(
+    unused.amountVnd === 700_000n && unused.forfeitedVnd === 0n,
+    'BR-106.27: chưa dùng buổi nào, không phí thì hoàn đủ, cơ sở không giữ gì',
+    show(unused),
+  );
+
+  report(packageBlock(pack, NOW, 0) === null, 'BR-106.15: gói còn buổi và còn hạn chọn được');
+  report(
+    packageBlock({ ...pack, expiresAt: '05/02/2027' }, '2027-03-01T05:00:00Z', 0) === 'expired',
+    'BR-106.15: gói quá hạn bị khóa với lý do hết hạn',
+  );
+  report(
+    packageBlock({ ...pack, remainingSessions: 0 }, NOW, 0) === 'used_up',
+    'BR-106.15: gói hết buổi bị khóa',
+  );
+  report(
+    packageBlock({ ...pack, remainingSessions: 1 }, NOW, 1) === 'claimed',
+    'BR-106.18: gói còn một buổi mà một dòng khác đã chọn thì dòng này bị khóa',
+  );
+
+  const ctx: Ctx = {
+    services: salon.services,
+    catalog: salon.packageCatalog,
+    levelOf: () => undefined,
+    now: NOW,
+    actor: 'Lan',
+    role: 'Lễ tân',
+  };
+  const owned: World = {
+    money: salon.money,
+    customers: salon.customers.map((c) => (c.id === 'may-c-ha' ? { ...c, packages: [pack] } : c)),
+    appointments: salon.appointments,
+  };
+  const packOf = (w: World) => w.customers.find((c) => c.id === 'may-c-ha')!.packages![0]!;
+
+  const tooLong = extendPackage(
+    owned,
+    { customerId: 'may-c-ha', packageId: 'pk-1', days: 91, reason: 'Khách đi công tác' },
+    ctx,
+  );
+  report(tooLong === owned, 'BR-106.25: quá 90 ngày thì không gia hạn, không đổi gì');
+  const noReason = extendPackage(
+    owned,
+    { customerId: 'may-c-ha', packageId: 'pk-1', days: 7, reason: '   ' },
+    ctx,
+  );
+  report(noReason === owned, 'BR-106.25: thiếu lý do thì không gia hạn');
+  const extended = extendPackage(
+    owned,
+    { customerId: 'may-c-ha', packageId: 'pk-1', days: 30, reason: 'Khách đi công tác' },
+    ctx,
+  );
+  report(
+    packOf(extended).expiresAt === '05/06/2027' &&
+      extended.money.audit.at(-1)?.action === 'Gia hạn gói',
+    'BR-106.25: gia hạn 30 ngày đổi hạn và ghi nhật ký',
+    show(packOf(extended).expiresAt),
+  );
+
+  const refunded = refundPackage(
+    owned,
+    { customerId: 'may-c-ha', packageId: 'pk-1', reason: 'Khách chuyển đi', feeVnd: 50_000n },
+    ctx,
+  );
+  const after = packOf(refunded);
+  report(
+    after.refunded === true &&
+      after.remainingSessions === 0 &&
+      after.refund?.amountVnd === 490_000n &&
+      after.refund.forfeitedVnd === 70_000n &&
+      refunded.money.audit.at(-1)?.action === 'Hoàn gói',
+    'BR-106.28: hoàn gói ghi số hoàn 490.000 ₫, cơ sở giữ 70.000 ₫, gói hết buổi, và ghi nhật ký',
+    show(after.refund),
+  );
+  const twice = refundPackage(
+    refunded,
+    { customerId: 'may-c-ha', packageId: 'pk-1', reason: 'Lần nữa', feeVnd: 50_000n },
+    ctx,
+  );
+  report(twice === refunded, 'BR-106.26: gói đã hoàn không hoàn lại được');
+  const none = extendPackage(
+    refunded,
+    { customerId: 'may-c-ha', packageId: 'pk-1', days: 7, reason: 'Thử' },
+    ctx,
+  );
+  report(none === refunded, 'BR-106.25: gói đã hoàn không gia hạn được');
 }
 
 console.log(failures === 0 ? '\nTất cả đạt.' : `\n${failures} mục không đạt.`);

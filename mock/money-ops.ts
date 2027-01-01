@@ -27,6 +27,8 @@ import {
   invoiceTotals,
   nextInvoiceNumber,
   packageExpiry,
+  packageExtendedExpiry,
+  packageRefundPreview,
   packageUsable,
   refundable,
   sessionRevenue,
@@ -569,7 +571,13 @@ export function topupWallet(
  */
 export function sellPackage(
   world: World,
-  input: { customerId: string; productId: string; method: 'cash' | 'card' | 'transfer' },
+  input: {
+    customerId: string;
+    productId: string;
+    method: 'cash' | 'card' | 'transfer';
+    /** The fee of a refund now: it is fixed on the package that is sold (BR-106.6). */
+    feeVnd?: bigint;
+  },
   ctx: Ctx,
 ): World {
   const product = ctx.catalog.find((p) => p.id === input.productId && p.selling);
@@ -590,6 +598,7 @@ export function sellPackage(
     priceVnd: product.priceVnd,
     unitPriceVnd: variant.priceVnd,
     productId: product.id,
+    ...(input.feeVnd === undefined ? {} : { cancelFeeVnd: input.feeVnd }),
   };
   return {
     ...world,
@@ -639,6 +648,95 @@ export function withdrawReal(world: World, customerId: string, ctx: Ctx): World 
         object: customer?.name ?? customerId,
         href: `customers/${customerId}`,
         detail: `${formatVnd(realVnd)} tiền thật`,
+      }),
+    },
+  };
+}
+
+/** The days that one extension adds (BR-106.25). */
+export const PACKAGE_EXTEND_DAYS = { min: 1, max: 90 } as const;
+/** The longest reason of an extension or of a refund of a package (BR-106.25, BR-106.26). */
+export const PACKAGE_REASON_MAX = 200;
+
+const patchPackage = (
+  world: World,
+  customerId: string,
+  packageId: string,
+  fn: (p: CustomerPackage) => CustomerPackage,
+): World => ({
+  ...world,
+  customers: world.customers.map((c) =>
+    c.id === customerId
+      ? { ...c, packages: (c.packages ?? []).map((p) => (p.id === packageId ? fn(p) : p)) }
+      : c,
+  ),
+});
+
+/**
+ * BR-106.25: a package that is not refunded or used up gets more days, counted from its last day (from today when it ran out), and
+ * the reason goes to the log (BR-63). Nothing changes when the days or the reason are not valid.
+ */
+export function extendPackage(
+  world: World,
+  input: { customerId: string; packageId: string; days: number; reason: string },
+  ctx: Ctx,
+): World {
+  const customer = world.customers.find((c) => c.id === input.customerId);
+  const pack = customer?.packages?.find((p) => p.id === input.packageId);
+  const reason = input.reason.trim();
+  if (!customer || !pack || pack.refunded || pack.remainingSessions <= 0) return world;
+  if (!Number.isInteger(input.days) || input.days < PACKAGE_EXTEND_DAYS.min) return world;
+  if (input.days > PACKAGE_EXTEND_DAYS.max) return world;
+  if (reason === '' || reason.length > PACKAGE_REASON_MAX) return world;
+  const expiresAt = packageExtendedExpiry(pack.expiresAt, ctx.now, input.days);
+  return {
+    ...patchPackage(world, customer.id, pack.id, (p) => ({ ...p, expiresAt })),
+    money: {
+      ...world.money,
+      audit: addAudit(world.money.audit, ctx.now, whoIs(ctx), {
+        action: 'Gia hạn gói',
+        object: customer.name,
+        href: `customers/${customer.id}`,
+        detail: `${pack.name}, thêm ${input.days} ngày, hạn mới ${expiresAt}: ${reason}`,
+      }),
+    },
+  };
+}
+
+/**
+ * BR-106.26 to BR-106.28: only the owner and a manager refund a package that still has sessions. The amount is the preview
+ * (`packageRefundPreview`); the package is refunded with no session left, and the amount and the reason go to the log.
+ */
+export function refundPackage(
+  world: World,
+  input: { customerId: string; packageId: string; reason: string; feeVnd: bigint },
+  ctx: Ctx,
+): World {
+  const customer = world.customers.find((c) => c.id === input.customerId);
+  const pack = customer?.packages?.find((p) => p.id === input.packageId);
+  const reason = input.reason.trim();
+  if (!customer || !pack || pack.refunded || pack.remainingSessions <= 0) return world;
+  if (reason === '' || reason.length > PACKAGE_REASON_MAX) return world;
+  const preview = packageRefundPreview(pack, pack.cancelFeeVnd ?? input.feeVnd);
+  return {
+    ...patchPackage(world, customer.id, pack.id, (p) => ({
+      ...p,
+      refunded: true,
+      remainingSessions: 0,
+      refund: {
+        amountVnd: preview.amountVnd,
+        forfeitedVnd: preview.forfeitedVnd,
+        reason,
+        at: ctx.now,
+      },
+    })),
+    money: {
+      ...world.money,
+      audit: addAudit(world.money.audit, ctx.now, whoIs(ctx), {
+        action: 'Hoàn gói',
+        object: customer.name,
+        href: `customers/${customer.id}`,
+        detail: `${pack.name}, hoàn ${formatVnd(preview.amountVnd)}, cơ sở giữ ${formatVnd(preview.forfeitedVnd)}: ${reason}`,
       }),
     },
   };

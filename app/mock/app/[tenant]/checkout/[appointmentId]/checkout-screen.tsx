@@ -1,10 +1,11 @@
 'use client';
 
-import { Banknote, CreditCard, Landmark, Lock, Plus, Wallet, X } from 'lucide-react';
+import { Banknote, CreditCard, Landmark, Lock, Package, Plus, Wallet, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSubscription } from '@/components/mock/subscription-store';
+import { PackagePicker } from '@/components/mock/package-dialogs';
 import { TransferQrDialog } from '@/components/mock/transfer-qr-dialog';
 import { useAppHref } from '@/components/mock/use-app-href';
 import { useDesk } from '@/components/mock/use-desk';
@@ -19,8 +20,8 @@ import { formatPhone, formatVnd } from '@/mock/format';
 import {
   invoiceTotals,
   lineAmount,
+  packagesForVariant,
   parseVnd,
-  sessionRevenue,
   settlementGap,
   splitWallet,
   walletBalance,
@@ -33,7 +34,6 @@ import {
   ensureDraft,
   isLocked,
   METHOD_LABEL,
-  usablePackage,
 } from '@/mock/money-ops';
 import { lookups } from '@/mock/reception';
 import { formatDay, formatTime, localDate } from '@/mock/time';
@@ -94,6 +94,9 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
   const [rows, setRows] = useState<Row[]>([]);
   const [qrOpen, setQrOpen] = useState(false);
   const [lockOpen, setLockOpen] = useState(false);
+  /** The line whose list of packages is open, and the box that explains the lock of a plan without the packages. */
+  const [picking, setPicking] = useState<string | null>(null);
+  const [packageLockOpen, setPackageLockOpen] = useState(false);
   const busy = useRef(false);
   // The box opens once for a transfer that was waiting when the page opened.
   const [seenPending, setSeenPending] = useState(false);
@@ -163,6 +166,7 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
   }
 
   const who = customer?.name ?? invoice.customerName ?? 'Khách lẻ';
+  const pickingLine = invoice.lines.find((l) => l.id === picking);
   const edit = (fn: (i: Invoice) => Invoice) => apply((w) => editInvoice(w, invoice.id, fn));
 
   function setLine(id: string, patch: Partial<InvoiceLine>) {
@@ -365,28 +369,57 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                       const pkg = line.packageId
                         ? customer?.packages?.find((p) => p.id === line.packageId)
                         : undefined;
-                      const usable =
-                        line.kind === 'service' && line.serviceVariantId && !locked
-                          ? usablePackage(customer, line.serviceVariantId, ctx().now)
-                          : undefined;
+                      const service = line.kind === 'service' && Boolean(line.serviceVariantId);
+                      const offered = packagesForVariant(
+                        customer?.packages,
+                        line.serviceVariantId ?? '',
+                      );
+                      // What the button is (screens/packages.md, "MH-29: dùng buổi gói" #1).
+                      const mode = line.packageId
+                        ? 'chosen'
+                        : !service
+                          ? null
+                          : !customer
+                            ? 'walkIn'
+                            : offered.length === 0
+                              ? 'none'
+                              : !can('packages_wallet')
+                                ? 'locked'
+                                : 'ready';
+                      const serviceName = line.description.split(' · ')[0] ?? line.description;
+                      const noteId = `ck-pk-${line.id}`;
+                      // BR-106.17: the sessions the package has used, plus the place of the line among those that chose it.
+                      const sessionNo =
+                        pkg === undefined
+                          ? 0
+                          : pkg.usedSessions +
+                            lines
+                              .filter((l) => l.packageId === pkg.id)
+                              .findIndex((l) => l.id === line.id) +
+                            1;
                       return (
                         <tr key={line.id}>
                           <td>
                             <span className="flex flex-col">
-                              <span className="font-medium">
-                                {line.description}
-                                {line.packageId && (
-                                  <>
-                                    {' '}
-                                    <span className="sp-badge sp-badge--confirmed">Gói</span>
-                                  </>
-                                )}
-                              </span>
-                              <span className="sp-table__secondary">
-                                {pkg
-                                  ? `${line.detail ?? ''} · dùng 1 buổi "${pkg.name}", còn ${pkg.remainingSessions - 1} sau lần này`
-                                  : line.detail}
-                              </span>
+                              <span className="font-medium">{line.description}</span>
+                              {line.detail && (
+                                <span className="sp-table__secondary">{line.detail}</span>
+                              )}
+                              {pkg && (
+                                <span className="sp-table__secondary">
+                                  Dùng buổi gói: {pkg.name} · buổi {sessionNo}/{pkg.totalSessions}
+                                </span>
+                              )}
+                              {mode === 'walkIn' && (
+                                <span id={noteId} className="sp-table__secondary">
+                                  Khách lẻ không có gói.
+                                </span>
+                              )}
+                              {mode === 'none' && (
+                                <span id={noteId} className="sp-table__secondary">
+                                  Khách không có gói áp dụng cho {serviceName}.
+                                </span>
+                              )}
                             </span>
                           </td>
                           <td>
@@ -414,13 +447,19 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                             )}
                           </td>
                           <td className="sp-table__num sp-num">{line.quantity}</td>
-                          <td className="sp-table__num sp-num">{formatVnd(line.unitPriceVnd)}</td>
+                          <td className="sp-table__num sp-num">
+                            {line.packageId ? (
+                              <s>{formatVnd(line.unitPriceVnd)}</s>
+                            ) : (
+                              formatVnd(line.unitPriceVnd)
+                            )}
+                          </td>
                           <td className="sp-table__num sp-num">{formatVnd(lineAmount(line))}</td>
                           <td>
-                            {locked ? null : line.packageId ? (
+                            {locked ? null : mode === 'chosen' ? (
                               <Button
                                 size="sm"
-                                variant="ghost"
+                                aria-label={`Bỏ buổi gói của ${serviceName}`}
                                 onClick={() => {
                                   const { packageId: _p, ...rest } = line;
                                   edit((i) => ({
@@ -429,14 +468,24 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                                   }));
                                 }}
                               >
-                                Bỏ dùng gói
+                                Bỏ buổi gói
                               </Button>
-                            ) : usable ? (
+                            ) : mode !== null ? (
                               <Button
                                 size="sm"
-                                variant="secondary"
-                                onClick={() => setLine(line.id, { packageId: usable.id })}
+                                disabled={mode === 'walkIn' || mode === 'none'}
+                                aria-describedby={
+                                  mode === 'walkIn' || mode === 'none' ? noteId : undefined
+                                }
+                                onClick={() =>
+                                  mode === 'locked' ? setPackageLockOpen(true) : setPicking(line.id)
+                                }
                               >
+                                {mode === 'locked' ? (
+                                  <Lock size={16} aria-hidden="true" />
+                                ) : (
+                                  <Package size={16} aria-hidden="true" />
+                                )}
                                 Dùng buổi gói
                               </Button>
                             ) : line.kind === 'retail' ? (
@@ -457,28 +506,46 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                 </table>
               </div>
               {!locked && !sale && <RetailForm onAdd={addRetail} />}
-              {lines
-                .filter((l) => l.packageId)
-                .map((l) => {
-                  const pkg = customer?.packages?.find((p) => p.id === l.packageId);
-                  return pkg?.priceVnd ? (
-                    <p key={l.id} className="sp-panel__note">
-                      Buổi gói tính doanh thu khi dùng:{' '}
-                      {formatVnd(
-                        sessionRevenue(pkg.priceVnd, pkg.totalSessions, pkg.usedSessions + 1),
-                      )}{' '}
-                      ({formatVnd(pkg.priceVnd)} ÷ {pkg.totalSessions} buổi); hoa hồng của{' '}
-                      {l.staffResourceId ? L.name(l.staffResourceId) : 'người làm'} tính trên số
-                      này.
-                    </p>
-                  ) : null;
-                })}
               <p className="sp-panel__note">
                 Giá dịch vụ giữ như lúc đặt.
-                {customer && !lines.some((l) => l.packageId) && !customer.packages?.length
-                  ? ' Khách không có gói áp dụng.'
+                {lines.some(
+                  (l) =>
+                    l.kind === 'service' &&
+                    packagesForVariant(customer?.packages, l.serviceVariantId ?? '').length > 0,
+                )
+                  ? ' Chọn buổi gói thì dòng thành 0.'
                   : ''}
               </p>
+              {pickingLine && (
+                <PackagePicker
+                  service={pickingLine.description.split(' · ')[0] ?? pickingLine.description}
+                  options={packagesForVariant(
+                    customer?.packages,
+                    pickingLine.serviceVariantId ?? '',
+                  )}
+                  now={ctx().now}
+                  claimedBy={(packageId) =>
+                    lines.filter((l) => l.id !== pickingLine.id && l.packageId === packageId).length
+                  }
+                  onPick={(pack) => {
+                    setLine(pickingLine.id, { packageId: pack.id });
+                    setPicking(null);
+                  }}
+                  onClose={() => setPicking(null)}
+                />
+              )}
+              <ConfirmDialog
+                open={packageLockOpen}
+                title="Gói liệu trình có ở gói Chuyên nghiệp"
+                body="Khách mua một gói nhiều buổi, mỗi buổi dùng được ghi thành doanh thu; gói chưa dùng hết thì hoàn lại theo quy tắc của cơ sở. Danh sách gói và gói của khách vẫn đọc được, và hoàn gói vẫn dùng được ở mọi gói."
+                confirmLabel="Nâng cấp gói"
+                backLabel="Đóng"
+                onClose={() => setPackageLockOpen(false)}
+                onConfirm={() => {
+                  setPackageLockOpen(false);
+                  router.push(appHref('settings/plan'));
+                }}
+              />
             </section>
 
             {!sale && (
@@ -507,7 +574,7 @@ export function CheckoutScreen({ tenantSlug, target }: { tenantSlug: string; tar
                 <dd className="sp-num">{formatVnd(totals.subtotal)}</dd>
                 {totals.packageUsed > 0n && (
                   <>
-                    <dt>Dùng gói</dt>
+                    <dt>Dùng buổi gói</dt>
                     <dd className="sp-num">−{formatVnd(totals.packageUsed)}</dd>
                   </>
                 )}
@@ -960,7 +1027,7 @@ function DiscountPanel({
       </div>
       <p className="sp-panel__note">
         {canManage
-          ? 'Giảm giá cần quyền quản lý và lý do; ghi vào nhật ký. Tính trước khi trừ cọc.'
+          ? 'Giảm giá cần quyền quản lý và lý do; ghi vào nhật ký. Tính sau khi trừ buổi gói và trước khi trừ cọc.'
           : 'Cần quản lý: giảm giá do quản lý hoặc chủ cơ sở nhập.'}
       </p>
     </section>

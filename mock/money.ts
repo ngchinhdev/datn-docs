@@ -250,6 +250,64 @@ export function packageUsable(pkg: CustomerPackage, variantId: string, now: stri
   );
 }
 
+/** The packages of a customer that a service line may list: the ones of its variant that were not refunded (BR-106.15). */
+export const packagesForVariant = (
+  packages: readonly CustomerPackage[] | undefined,
+  variantId: string,
+): CustomerPackage[] =>
+  (packages ?? []).filter((p) => p.serviceVariantId === variantId && !p.refunded);
+
+/** Why a listed package cannot be chosen: its last day has passed, no session is left, or the other lines take what is left. */
+export type PackageBlock = 'expired' | 'used_up' | 'claimed';
+
+/** `claimed` is the number of the other lines of the invoice that already chose the package (BR-106.18). */
+export function packageBlock(
+  pkg: CustomerPackage,
+  now: string,
+  claimed: number,
+): PackageBlock | null {
+  if (pkg.remainingSessions <= 0) return 'used_up';
+  if (expiryDate(pkg.expiresAt) < localDate(now)) return 'expired';
+  return pkg.remainingSessions - claimed < 1 ? 'claimed' : null;
+}
+
+/**
+ * BR-106.25: the last day after an extension of `days`: a package that can still be used adds the days to its last day; one that
+ * ran out starts again from today.
+ */
+export function packageExtendedExpiry(expiresAt: string, now: string, days: number): string {
+  const today = localDate(now);
+  const from = expiryDate(expiresAt) >= today ? expiryDate(expiresAt) : today;
+  const iso = new Date(Date.parse(`${from}T00:00:00Z`) + days * 86_400_000).toISOString();
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+}
+
+export interface PackageRefundPreview {
+  /** What the business gives back. */
+  amountVnd: bigint;
+  /** What it keeps of what is left of the price. */
+  forfeitedVnd: bigint;
+  usedSessions: number;
+}
+
+/**
+ * BR-106.27: `max(0, price − sessions used × retail price − fee)`, and not above what is left of the price (the price less the
+ * revenue of the sessions used); the rest of what is left is kept.
+ */
+export function packageRefundPreview(pkg: CustomerPackage, feeVnd: bigint): PackageRefundPreview {
+  const price = pkg.priceVnd ?? 0n;
+  const recognised =
+    pkg.usedSessions >= pkg.totalSessions
+      ? price
+      : (price / BigInt(pkg.totalSessions)) * BigInt(pkg.usedSessions);
+  const remaining = price - recognised;
+  const amount = min(
+    remaining,
+    packageRefund(price, pkg.unitPriceVnd ?? 0n, pkg.usedSessions, feeVnd),
+  );
+  return { amountVnd: amount, forfeitedVnd: remaining - amount, usedSessions: pkg.usedSessions };
+}
+
 // --- Commission base (BR-40) ---------------------------------------------------------------
 
 export interface StaffAmount {

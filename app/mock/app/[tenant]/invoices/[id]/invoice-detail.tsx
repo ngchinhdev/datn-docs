@@ -186,35 +186,36 @@ export function InvoiceDetail({ tenantSlug, id }: { tenantSlug: string; id: stri
                   </tr>
                 </thead>
                 <tbody>
-                  {invoice.lines.map((l) => (
-                    <tr key={l.id}>
-                      <td>
-                        {l.description}
-                        {l.packageId && (
-                          <>
-                            {' '}
-                            <span className="sp-badge sp-badge--confirmed">Gói</span>
-                          </>
-                        )}
-                        {(l.detail || l.sessionRevenueVnd) && (
-                          <span className="sp-table__secondary">
-                            {[
-                              l.detail,
-                              l.sessionRevenueVnd
-                                ? `doanh thu buổi gói ${formatVnd(l.sessionRevenueVnd)}`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </span>
-                        )}
-                      </td>
-                      <td>{l.staffResourceId ? L.name(l.staffResourceId) : ''}</td>
-                      <td className="sp-table__num sp-num">{l.quantity}</td>
-                      <td className="sp-table__num sp-num">{formatVnd(l.unitPriceVnd)}</td>
-                      <td className="sp-table__num sp-num">{formatVnd(lineAmount(l))}</td>
-                    </tr>
-                  ))}
+                  {invoice.lines.map((l) => {
+                    const pack = l.packageId
+                      ? customer?.packages?.find((p) => p.id === l.packageId)
+                      : undefined;
+                    return (
+                      <tr key={l.id}>
+                        <td>
+                          {l.description}
+                          {l.detail && <span className="sp-table__secondary">{l.detail}</span>}
+                          {pack && (
+                            <span className="sp-table__secondary">
+                              {l.sessionNo
+                                ? `Buổi gói: ${pack.name} · buổi ${l.sessionNo}/${pack.totalSessions}`
+                                : `Dùng buổi gói: ${pack.name}`}
+                            </span>
+                          )}
+                        </td>
+                        <td>{l.staffResourceId ? L.name(l.staffResourceId) : ''}</td>
+                        <td className="sp-table__num sp-num">{l.quantity}</td>
+                        <td className="sp-table__num sp-num">
+                          {l.packageId ? (
+                            <s>{formatVnd(l.unitPriceVnd)}</s>
+                          ) : (
+                            formatVnd(l.unitPriceVnd)
+                          )}
+                        </td>
+                        <td className="sp-table__num sp-num">{formatVnd(lineAmount(l))}</td>
+                      </tr>
+                    );
+                  })}
                   {totals.discount > 0n && (
                     <tr>
                       <td>
@@ -314,7 +315,7 @@ export function InvoiceDetail({ tenantSlug, id }: { tenantSlug: string; id: stri
               <dd className="sp-num">{formatVnd(totals.subtotal)}</dd>
               {totals.packageUsed > 0n && (
                 <>
-                  <dt>Dùng gói</dt>
+                  <dt>Dùng buổi gói</dt>
                   <dd className="sp-num">−{formatVnd(totals.packageUsed)}</dd>
                 </>
               )}
