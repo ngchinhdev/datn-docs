@@ -135,7 +135,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 ### File
 
-`packages/shared/src/invoice-totals.ts`, `invoices.ts`, `packages.ts`, `ledger.ts`, `audit-log*.ts`; migration mới; `apps/api/src/invoices/` (`invoice-view.ts`, `invoice-rows.ts`, `invoice-locks.ts`, `edit/invoice-recalc.ts`, `edit/invoice-lines.service.ts`, `edit/invoice-discount.service.ts`, `edit/collect.service.ts`, `edit/collect.repository.ts`, `edit/invoice-package.controller.ts` và `.service.ts` mới); `apps/api/src/packages/` (`package-use.*`, `package-held.ts`); `apps/api/src/ledger/package-ledger.ts`; `apps/api/src/payments/payment-webhook.service.ts`, `payment-webhook.repository.ts`; `apps/api/test/support/package-world.ts`, `isolation-routes.ts`, `isolation-world.ts`; `apps/api/openapi.json`; `apps/api/test/integration/package-lock-scan.spec.ts`.
+`packages/shared/src/invoice-totals.ts`, `invoices.ts`, `packages.ts`, `ledger.ts`, `audit-log*.ts`; migration mới; `apps/api/src/invoices/` (`invoice-view.ts`, `invoice-rows.ts`, `invoice-locks.ts`, `edit/invoice-recalc.ts`, `edit/invoice-lines.service.ts`, `edit/invoice-discount.service.ts`, `edit/collect.service.ts`, `edit/collect.repository.ts`, `edit/invoice-package.controller.ts` và `.service.ts` mới); `apps/api/src/packages/` (`package-use.ts`, `package-sessions.ts`, `packages.repository.ts`, `package-lock-scan.spec.ts`); `apps/api/src/ledger/package-ledger.ts`; `apps/api/src/payments/payment-webhook.service.ts`, `payment-webhook.repository.ts`; `apps/api/test/support/package-world.ts`, `isolation-routes.ts`, `isolation-world.ts`; `apps/api/openapi.json`.
 
 ### Chạy trên máy
 
@@ -143,9 +143,9 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-884 đến AC-890, AC-896, AC-899, AC-905, phần G2a của AC-883 và AC-900 có test; mọi AC của hóa đơn, ví và sổ cái vẫn xanh (AC-776 đến AC-822, AC-843 đến AC-866, AC-823 đến AC-842).
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-884 đến AC-890, AC-896, AC-899, AC-905, phần G2a của AC-883 và AC-900 có test; mọi AC của hóa đơn, ví và sổ cái vẫn xanh (AC-776 đến AC-822, AC-843 đến AC-866, AC-823 đến AC-842).
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## G2b. Hết hạn, gia hạn, hoàn gói, ca đồng thời, hạ gói, E4
 

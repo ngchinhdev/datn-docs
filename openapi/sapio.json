@@ -34581,7 +34581,8 @@
                   "package.updated",
                   "package.fee_updated",
                   "package.sold",
-                  "package.sale_refunded"
+                  "package.sale_refunded",
+                  "package.session_used"
                 ]
               }
             },
@@ -36195,7 +36196,8 @@
                   "package.updated",
                   "package.fee_updated",
                   "package.sold",
-                  "package.sale_refunded"
+                  "package.sale_refunded",
+                  "package.session_used"
                 ]
               }
             },
@@ -86097,6 +86099,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -86108,7 +86146,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -86186,6 +86226,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -86225,6 +86271,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
@@ -89311,6 +89358,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -89322,7 +89405,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -89400,6 +89485,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -89439,6 +89530,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
@@ -90759,6 +90851,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -90770,7 +90898,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -90848,6 +90978,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -90887,6 +91023,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
@@ -92277,6 +92414,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -92288,7 +92461,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -92366,6 +92541,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -92405,6 +92586,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
@@ -93045,7 +93227,9 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "package": null
                           },
                           {
                             "id": "01930000-0000-7000-8000-000000000976",
@@ -93059,7 +93243,9 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": null,
+                            "package": null
                           },
                           {
                             "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
@@ -93073,12 +93259,15 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": null,
+                            "package": null
                           }
                         ],
                         "discount": null,
                         "totals": {
                           "subtotalVnd": 665000,
+                          "packageVnd": 0,
                           "discountVnd": 0,
                           "totalVnd": 665000,
                           "depositPaidVnd": 0,
@@ -94106,6 +94295,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -94117,7 +94342,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -94195,6 +94422,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -94234,6 +94467,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
@@ -94874,7 +95108,9 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "package": null
                           },
                           {
                             "id": "01930000-0000-7000-8000-000000000976",
@@ -94885,7 +95121,9 @@
                             "unitPriceVnd": 120000,
                             "amountVnd": 120000,
                             "netVnd": 120000,
-                            "staff": null
+                            "staff": null,
+                            "variantId": null,
+                            "package": null
                           },
                           {
                             "id": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
@@ -94899,12 +95137,15 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": null,
+                            "package": null
                           }
                         ],
                         "discount": null,
                         "totals": {
                           "subtotalVnd": 665000,
+                          "packageVnd": 0,
                           "discountVnd": 0,
                           "totalVnd": 665000,
                           "depositPaidVnd": 0,
@@ -95950,6 +96191,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -95961,7 +96238,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -96039,6 +96318,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -96078,6 +96363,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
@@ -96718,7 +97004,9 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "package": null
                           },
                           {
                             "id": "01930000-0000-7000-8000-000000000976",
@@ -96729,12 +97017,15 @@
                             "unitPriceVnd": 120000,
                             "amountVnd": 120000,
                             "netVnd": 120000,
-                            "staff": null
+                            "staff": null,
+                            "variantId": null,
+                            "package": null
                           }
                         ],
                         "discount": null,
                         "totals": {
                           "subtotalVnd": 620000,
+                          "packageVnd": 0,
                           "discountVnd": 0,
                           "totalVnd": 620000,
                           "depositPaidVnd": 0,
@@ -97827,6 +98118,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -97838,7 +98165,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -97916,6 +98245,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -97955,6 +98290,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
@@ -98595,7 +98931,9 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000122",
                               "name": "Lan"
-                            }
+                            },
+                            "variantId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "package": null
                           }
                         ],
                         "discount": {
@@ -98611,6 +98949,7 @@
                         },
                         "totals": {
                           "subtotalVnd": 500000,
+                          "packageVnd": 0,
                           "discountVnd": 500000,
                           "totalVnd": 0,
                           "depositPaidVnd": 100000,
@@ -98698,7 +99037,9 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000122",
                               "name": "Lan"
-                            }
+                            },
+                            "variantId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "package": null
                           }
                         ],
                         "discount": {
@@ -98714,6 +99055,7 @@
                         },
                         "totals": {
                           "subtotalVnd": 500000,
+                          "packageVnd": 0,
                           "discountVnd": 400000,
                           "totalVnd": 100000,
                           "depositPaidVnd": 100000,
@@ -99402,6 +99744,1608 @@
         ]
       }
     },
+    "/v1/tenants/{slug}/invoices/{id}/lines/{lineId}/package": {
+      "put": {
+        "operationId": "invoicePackageChoose",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Id của hóa đơn, lấy từ khối `invoice` của lịch đã hoàn thành (`invoice.id`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lineId",
+            "required": true,
+            "in": "path",
+            "description": "Id của dòng dịch vụ, lấy từ `lines[].id` của hóa đơn",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug hiện tại của cơ sở",
+            "schema": {
+              "example": "toc-may"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "example": 3
+                  },
+                  "customerPackageId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                },
+                "required": [
+                  "version",
+                  "customerPackageId"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "goi-cua-khach-khac": {
+                  "summary": "Gói của chị Hà cho hóa đơn của khách khác: PACKAGE_NOT_USABLE `wrong_customer`",
+                  "value": {
+                    "version": 1,
+                    "customerPackageId": "01930000-0000-7000-8000-000000001213"
+                  }
+                },
+                "bo-chon": {
+                  "summary": "Bỏ chọn buổi gói của dòng",
+                  "value": {
+                    "version": 2,
+                    "customerPackageId": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hóa đơn sau khi chọn hay bỏ chọn (`customerPackageId: null`) buổi gói: dòng có `package`, `netVnd` 0, `totals.packageVnd` là tổng thành tiền các dòng dùng buổi, giảm giá tính trên phần còn lại, `version` tăng 1. Chọn chưa giữ và chưa trừ buổi nào; không ghi nhật ký. Đặt y nguyên gói đang chọn: 200, không ghi gì, `version` giữ nguyên (BR-106.15, BR-106.16)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "invoice": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                        },
+                        "number": {
+                          "type": "string",
+                          "example": "HĐ-0187"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "example": 4
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "paid"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "awaiting_transfer",
+                            "paid"
+                          ]
+                        },
+                        "branch": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "name": {
+                              "type": "string",
+                              "example": "Tóc Mây Quận 3"
+                            },
+                            "timeZone": {
+                              "type": "string",
+                              "example": "Asia/Ho_Chi_Minh"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "timeZone"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "appointment": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "held",
+                                "awaiting_deposit",
+                                "confirmed",
+                                "checked_in",
+                                "in_service",
+                                "completed",
+                                "no_show",
+                                "cancelled",
+                                "expired"
+                              ]
+                            },
+                            "startsAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T02:00:00.000Z"
+                            },
+                            "endsAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T03:45:00.000Z"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "status",
+                            "startsAt",
+                            "endsAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "customer": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                            },
+                            "name": {
+                              "type": "string",
+                              "example": "Lê Thu Hà"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "example": "+84934567890",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "phone"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "example": "2026-11-07T03:45:00.000Z"
+                        },
+                        "paidAt": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "example": "2026-11-07T03:48:00.000Z"
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "service",
+                                  "retail"
+                                ]
+                              },
+                              "description": {
+                                "type": "string",
+                                "example": "Nhuộm tóc · Tóc ngắn"
+                              },
+                              "guestName": {
+                                "nullable": true,
+                                "example": null,
+                                "type": "string"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991,
+                                "example": 1
+                              },
+                              "unitPriceVnd": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "example": 500000
+                              },
+                              "amountVnd": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "example": 500000
+                              },
+                              "netVnd": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "example": 500000
+                              },
+                              "staff": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Thu"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "description",
+                              "guestName",
+                              "quantity",
+                              "unitPriceVnd",
+                              "amountVnd",
+                              "netVnd",
+                              "staff",
+                              "variantId",
+                              "package"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "discount": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "percent",
+                                "amount"
+                              ]
+                            },
+                            "value": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991,
+                              "example": 10
+                            },
+                            "amountVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 62000
+                            },
+                            "reason": {
+                              "type": "string",
+                              "example": "Khách quen"
+                            },
+                            "by": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "example": "Thu"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "example": "2026-11-07T03:46:00.000Z"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "value",
+                            "amountVnd",
+                            "reason",
+                            "by",
+                            "at"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "subtotalVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 620000
+                            },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
+                            "discountVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
+                            "totalVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 620000
+                            },
+                            "depositPaidVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositAppliedVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 100000
+                            },
+                            "depositExcessVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
+                            "dueVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 520000
+                            }
+                          },
+                          "required": [
+                            "subtotalVnd",
+                            "packageVnd",
+                            "discountVnd",
+                            "totalVnd",
+                            "depositPaidVnd",
+                            "depositAppliedVnd",
+                            "depositExcessVnd",
+                            "dueVnd"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "collections": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "pending",
+                                  "succeeded",
+                                  "cancelled"
+                                ]
+                              },
+                              "amountVnd": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "example": 520000
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                "example": "2026-11-07T03:48:00.000Z"
+                              },
+                              "createdBy": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Thu"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "completedAt": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                "example": "2026-11-07T03:48:00.000Z"
+                              },
+                              "cancelledAt": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                "example": "2026-11-07T03:50:00.000Z"
+                              },
+                              "payments": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                      "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                    },
+                                    "method": {
+                                      "type": "string",
+                                      "enum": [
+                                        "cash",
+                                        "card",
+                                        "transfer",
+                                        "wallet"
+                                      ]
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "pending",
+                                        "succeeded",
+                                        "cancelled"
+                                      ]
+                                    },
+                                    "amountVnd": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991,
+                                      "example": 320000
+                                    },
+                                    "tenderedVnd": {
+                                      "nullable": true,
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991,
+                                      "example": 500000
+                                    },
+                                    "changeVnd": {
+                                      "nullable": true,
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991,
+                                      "example": 180000
+                                    },
+                                    "providerRef": {
+                                      "nullable": true,
+                                      "type": "string",
+                                      "pattern": "^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$",
+                                      "example": "7K2Q9"
+                                    },
+                                    "paidAt": {
+                                      "nullable": true,
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                      "example": "2026-11-07T03:48:00.000Z"
+                                    },
+                                    "wallet": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "realVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 150000
+                                        },
+                                        "bonusVnd": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991,
+                                          "example": 50000
+                                        }
+                                      },
+                                      "required": [
+                                        "realVnd",
+                                        "bonusVnd"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "transfer": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "provider": {
+                                          "type": "string",
+                                          "enum": [
+                                            "mock"
+                                          ]
+                                        },
+                                        "providerRef": {
+                                          "type": "string",
+                                          "pattern": "^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$",
+                                          "example": "7K2Q9"
+                                        },
+                                        "transferContent": {
+                                          "type": "string",
+                                          "example": "SP 7K2Q9"
+                                        },
+                                        "payeeName": {
+                                          "type": "string",
+                                          "example": "SAPIO PAY · TOC MAY"
+                                        },
+                                        "qrPayload": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "example": "00020101021238…6304ABCD"
+                                        }
+                                      },
+                                      "required": [
+                                        "provider",
+                                        "providerRef",
+                                        "transferContent",
+                                        "payeeName",
+                                        "qrPayload"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "method",
+                                    "status",
+                                    "amountVnd",
+                                    "tenderedVnd",
+                                    "changeVnd",
+                                    "providerRef",
+                                    "paidAt",
+                                    "wallet",
+                                    "transfer"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "status",
+                              "amountVnd",
+                              "createdAt",
+                              "createdBy",
+                              "completedAt",
+                              "cancelledAt",
+                              "payments"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "history": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                    "example": "2026-11-07T03:45:00.000Z"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "created"
+                                    ]
+                                  },
+                                  "actor": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "example": "Thu"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "kind",
+                                  "actor"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                    "example": "2026-11-07T03:45:00.000Z"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "discount"
+                                    ]
+                                  },
+                                  "actor": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "example": "Thu"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "data": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "percent",
+                                          "amount"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991,
+                                        "example": 10
+                                      },
+                                      "amountVnd": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991,
+                                        "example": 62000
+                                      },
+                                      "reason": {
+                                        "type": "string",
+                                        "example": "Khách quen"
+                                      },
+                                      "by": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "format": "uuid",
+                                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                            "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                          },
+                                          "name": {
+                                            "type": "string",
+                                            "example": "Thu"
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "name"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "at": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                        "example": "2026-11-07T03:46:00.000Z"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "value",
+                                      "amountVnd",
+                                      "reason",
+                                      "by",
+                                      "at"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "kind",
+                                  "actor",
+                                  "data"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                    "example": "2026-11-07T03:45:00.000Z"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "collection_started"
+                                    ]
+                                  },
+                                  "actor": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "example": "Thu"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "data": {
+                                    "type": "object",
+                                    "properties": {
+                                      "amountVnd": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991,
+                                        "example": 520000
+                                      }
+                                    },
+                                    "required": [
+                                      "amountVnd"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "kind",
+                                  "actor",
+                                  "data"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                    "example": "2026-11-07T03:45:00.000Z"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "collection_cancelled"
+                                    ]
+                                  },
+                                  "actor": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "example": "Thu"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "kind",
+                                  "actor"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                                    "example": "2026-11-07T03:45:00.000Z"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "collected"
+                                    ]
+                                  },
+                                  "actor": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                        "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                      },
+                                      "name": {
+                                        "type": "string",
+                                        "example": "Thu"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "data": {
+                                    "type": "object",
+                                    "properties": {
+                                      "amountVnd": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991,
+                                        "example": 520000
+                                      }
+                                    },
+                                    "required": [
+                                      "amountVnd"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "kind",
+                                  "actor",
+                                  "data"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        },
+                        "can": {
+                          "type": "object",
+                          "properties": {
+                            "edit": {
+                              "type": "boolean"
+                            },
+                            "discount": {
+                              "type": "boolean"
+                            },
+                            "collect": {
+                              "type": "boolean"
+                            },
+                            "cancelCollection": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "edit",
+                            "discount",
+                            "collect",
+                            "cancelCollection"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "simulator": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "number",
+                        "version",
+                        "status",
+                        "state",
+                        "branch",
+                        "appointment",
+                        "customer",
+                        "createdAt",
+                        "paidAt",
+                        "lines",
+                        "discount",
+                        "totals",
+                        "collections",
+                        "history",
+                        "can",
+                        "simulator"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "invoice"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: thiếu `version` hay `customerPackageId` (`REQUIRED`), `customerPackageId` không phải id hay `null`, hoặc có trường lạ (BR-106.15)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "VALIDATION_FAILED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thông tin chưa hợp lệ."
+                      ]
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "example": "password"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "REQUIRED",
+                              "INVALID_EMAIL",
+                              "TOO_SHORT",
+                              "TOO_LONG",
+                              "TOO_COMMON",
+                              "INVALID_VALUE",
+                              "OUT_OF_RANGE"
+                            ],
+                            "example": "REQUIRED"
+                          },
+                          "message": {
+                            "type": "string",
+                            "example": "Nhập mật khẩu."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "errors",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 400,
+                    "code": "VALIDATION_FAILED",
+                    "detail": "Thông tin chưa hợp lệ.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                    "errors": [
+                      {
+                        "field": "password",
+                        "code": "REQUIRED",
+                        "message": "Nhập mật khẩu."
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: chưa đăng nhập hoặc phiên đã hết hạn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "UNAUTHENTICATED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Phiên đăng nhập đã hết. Đăng nhập lại."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 401,
+                    "code": "UNAUTHENTICATED",
+                    "detail": "Phiên đăng nhập đã hết. Đăng nhập lại.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "SUBSCRIPTION_EXPIRED: gói của cơ sở đã hết hạn (BR-82)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        402
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SUBSCRIPTION_EXPIRED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Gói của cơ sở đã hết hạn."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 402,
+                    "code": "SUBSCRIPTION_EXPIRED",
+                    "detail": "Gói của cơ sở đã hết hạn.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PLAN_FEATURE_REQUIRED: cơ sở ở gói Cơ bản không có `packages_wallet` (chỉ khi chọn gói; bỏ chọn thì không cần), kèm `feature` (BR-106.4)"
+          },
+          "404": {
+            "description": "NOT_FOUND: hóa đơn hay dòng không có, hóa đơn của chi nhánh ngoài phạm vi của người gọi, gói của khách không có ở cơ sở này (BR-103.32, BR-106.30)"
+          },
+          "409": {
+            "description": "INVOICE_STALE; INVOICE_LOCKED; PACKAGE_NEEDS_CUSTOMER: hóa đơn của khách lẻ; PACKAGE_NOT_USABLE: `reason` là `wrong_customer`, `refunded`, `expired`, `wrong_service` hay `no_sessions`, kèm `sessionsLeft` và `sessionsHeld` (BR-106.15); INVOICE_DISCOUNT_ABOVE_SUBTOTAL: phần còn lại sau buổi gói thấp hơn giảm giá là số tiền đang đặt, kèm `discountVnd` (BR-106.16); DESK_RETRY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVOICE_STALE"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Hóa đơn vừa được thay đổi. Đã tải lại."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "currentVersion": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "currentVersion"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "INVOICE_STALE",
+                        "detail": "Hóa đơn vừa được thay đổi. Đã tải lại.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "currentVersion": 5
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVOICE_LOCKED"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Hóa đơn đang khóa, không sửa được."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "awaiting_transfer",
+                            "paid"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "reason"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "INVOICE_LOCKED",
+                        "detail": "Hóa đơn đang khóa, không sửa được.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "reason": "awaiting_transfer"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PACKAGE_NEEDS_CUSTOMER"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Hóa đơn của khách lẻ không dùng buổi gói được."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "PACKAGE_NEEDS_CUSTOMER",
+                        "detail": "Hóa đơn của khách lẻ không dùng buổi gói được.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "PACKAGE_NOT_USABLE"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Gói này không dùng được cho dòng này."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "wrong_customer",
+                            "refunded",
+                            "expired",
+                            "wrong_service",
+                            "no_sessions"
+                          ]
+                        },
+                        "sessionsLeft": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "sessionsHeld": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "reason",
+                        "sessionsLeft",
+                        "sessionsHeld"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "PACKAGE_NOT_USABLE",
+                        "detail": "Gói này không dùng được cho dòng này.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "reason": "no_sessions",
+                        "sessionsLeft": 1,
+                        "sessionsHeld": 1
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "number",
+                          "enum": [
+                            409
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "INVOICE_DISCOUNT_ABOVE_SUBTOTAL"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "enum": [
+                            "Mức giảm giá lớn hơn tạm tính. Sửa hoặc gỡ giảm giá trước."
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "discountVnd": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991,
+                          "example": 600000
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "code",
+                        "detail",
+                        "requestId",
+                        "discountVnd"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "status": 409,
+                        "code": "INVOICE_DISCOUNT_ABOVE_SUBTOTAL",
+                        "detail": "Mức giảm giá lớn hơn tạm tính. Sửa hoặc gỡ giảm giá trước.",
+                        "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10",
+                        "discountVnd": 600000
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: quá 300 yêu cầu đọc hoặc 60 yêu cầu ghi trong một phút",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "number",
+                      "enum": [
+                        429
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "RATE_LIMITED"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "enum": [
+                        "Thử quá nhiều lần. Thử lại sau."
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "detail",
+                    "requestId"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "status": 429,
+                    "code": "RATE_LIMITED",
+                    "detail": "Thử quá nhiều lần. Thử lại sau.",
+                    "requestId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "summary": "Chọn buổi gói cho dòng",
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
     "/v1/tenants/{slug}/invoices/{id}/collections": {
       "post": {
         "operationId": "invoiceCollectCollect",
@@ -99829,6 +101773,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -99840,7 +101820,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -99918,6 +101900,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -99957,6 +101945,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",
@@ -100812,7 +102801,9 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "package": null
                           },
                           {
                             "id": "01930000-0000-7000-8000-000000000976",
@@ -100823,12 +102814,15 @@
                             "unitPriceVnd": 120000,
                             "amountVnd": 120000,
                             "netVnd": 120000,
-                            "staff": null
+                            "staff": null,
+                            "variantId": null,
+                            "package": null
                           }
                         ],
                         "discount": null,
                         "totals": {
                           "subtotalVnd": 620000,
+                          "packageVnd": 0,
                           "discountVnd": 0,
                           "totalVnd": 620000,
                           "depositPaidVnd": 0,
@@ -100961,7 +102955,9 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "package": null
                           },
                           {
                             "id": "01930000-0000-7000-8000-000000000976",
@@ -100972,12 +102968,15 @@
                             "unitPriceVnd": 120000,
                             "amountVnd": 120000,
                             "netVnd": 120000,
-                            "staff": null
+                            "staff": null,
+                            "variantId": null,
+                            "package": null
                           }
                         ],
                         "discount": null,
                         "totals": {
                           "subtotalVnd": 620000,
+                          "packageVnd": 0,
                           "discountVnd": 0,
                           "totalVnd": 620000,
                           "depositPaidVnd": 0,
@@ -101110,12 +103109,15 @@
                             "staff": {
                               "id": "01930000-0000-7000-8000-000000000121",
                               "name": "Mai"
-                            }
+                            },
+                            "variantId": "0193a5c2-7e4b-7d2a-9c1e-5b8f3a6d2e12",
+                            "package": null
                           }
                         ],
                         "discount": null,
                         "totals": {
                           "subtotalVnd": 500000,
+                          "packageVnd": 0,
                           "discountVnd": 0,
                           "totalVnd": 500000,
                           "depositPaidVnd": 0,
@@ -102262,6 +104264,42 @@
                                   "name"
                                 ],
                                 "additionalProperties": false
+                              },
+                              "variantId": {
+                                "nullable": true,
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                              },
+                              "package": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "example": "0195a3c2-7e4b-7d2a-9c1e-5b8f3a6d2e10"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "example": "Gói 10 lần gội sấy"
+                                  },
+                                  "sessionNo": {
+                                    "nullable": true,
+                                    "example": 1,
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "sessionNo"
+                                ],
+                                "additionalProperties": false
                               }
                             },
                             "required": [
@@ -102273,7 +104311,9 @@
                               "unitPriceVnd",
                               "amountVnd",
                               "netVnd",
-                              "staff"
+                              "staff",
+                              "variantId",
+                              "package"
                             ],
                             "additionalProperties": false
                           }
@@ -102351,6 +104391,12 @@
                               "maximum": 9007199254740991,
                               "example": 620000
                             },
+                            "packageVnd": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "example": 0
+                            },
                             "discountVnd": {
                               "type": "integer",
                               "minimum": 0,
@@ -102390,6 +104436,7 @@
                           },
                           "required": [
                             "subtotalVnd",
+                            "packageVnd",
                             "discountVnd",
                             "totalVnd",
                             "depositPaidVnd",

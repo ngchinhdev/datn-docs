@@ -397,6 +397,8 @@ Trả về 202 `{ "queued": 10 }`. Việc đưa vào hàng đợi không đổi 
 
 ## 12. Chọn buổi gói cho dòng
 
+Tham chiếu: [Chọn buổi gói cho dòng](./reference/invoices/invoicePackageChoose.mdx)
+
 `PUT /v1/tenants/{slug}/invoices/{id}/lines/{lineId}/package`
 
 ```json
@@ -449,6 +451,7 @@ Hóa đơn mẫu mang số từ `HĐ-9000` (`numberSeq` từ 9000: `hd-h3` là 9
 |---|---|---|---|
 | `lich-h1`: Bùi Khánh Vy, Nhuộm tóc ngắn, N + 40, 10:00 | `checked_in`, không cọc | #1 với `version` hiện tại; #1 lần hai | 200 hóa đơn nháp "HĐ-…"; lần hai 200 cùng hóa đơn |
 | `lich-h2`: Chị Hồng Nhung, Nhuộm tóc ngắn, N + 40, 14:00 | `checked_in`, cọc đã trả 100.000 ₫ | #1; #8 với `percent` 100 và `amount` 400.000 | #1: `dueVnd` 400.000 ₫; #8 100%: nhận, `totalVnd` 0, `depositAppliedVnd` 0, `depositExcessVnd` 100.000 ₫ (cọc thừa vào ví khi thu xong, BR-105.13); #8 400.000: nhận, `totalVnd` 100.000 ₫, `depositExcessVnd` 0, `dueVnd` 0 |
+| `lich-h1`: Bùi Khánh Vy, sau khi #1 làm hóa đơn nháp (Nhuộm tóc ngắn 500.000 ₫), [API Gói liệu trình](./packages.md#thử-trong-scalar) #3 bật bán "Gói 3 lần nhuộm phủ bạc" và #6 bán gói đó cho chị bằng tiền mặt | `draft` | #12 với gói của Lê Thu Hà (ví dụ `goi-cua-khach-khac`); #12 với `customerPackage.id` vừa bán; #12 với `null` (ví dụ `bo-chon`); chọn lại rồi #9 thu phần còn lại | 409 `PACKAGE_NOT_USABLE` `reason` `wrong_customer`; 200, dòng Nhuộm `netVnd` 0 và `package` là gói, `totals.packageVnd` 500.000 ₫, `version` + 1; 200 bỏ chọn; #9 200 `paid`: `package_usages` buổi 1 doanh thu 450.000 ₫, sổ `package_session_used`, nhật ký `package.session_used` |
 | `lich-h1`: Bùi Khánh Vy, sau khi #1 làm hóa đơn 500.000 ₫ và [API Ví](./wallet.md) #5 nạp tiền mặt 300.000 ₫ cho chị | `draft` | #9 với ví 500.000; #9 với tiền mặt 200.000 và ví 300.000 | 409 `WALLET_INSUFFICIENT` kèm `availableRealVnd` 300.000, `availableBonusVnd` 0; 200 `paid`, khoản `wallet` kèm `wallet: { realVnd: 300000, bonusVnd: 0 }` |
 | `hd-h3` (`HĐ-9003`): nháp 620.000 ₫ (Nhuộm và dầu xả 120.000 ₫), lịch `completed` ở N + 41, Chị Diệu Linh | `draft` | #5 thêm "Lược gỡ rối"; #6 sửa dòng dầu xả; #7 xóa dòng vừa thêm; #9 với tiền mặt 620.000 (khách đưa 700.000) và khóa lặp | 201; 200; 200; 200 thối 80.000 ₫; 200 cùng thân khi gửi lại khóa |
 | `hd-h4`: nháp có lần thu chuyển khoản 420.000 ₫ và tiền mặt 100.000 ₫, mã `4HJ7K` | `awaiting_transfer` | #3; #11; webhook `4HJ7K`; webhook lần hai | #3 có `transfer`; 202; 200 `collected`; 200 `duplicate` |
