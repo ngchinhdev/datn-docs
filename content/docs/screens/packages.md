@@ -105,14 +105,14 @@ Hai cột như nạp ví ([Ví của khách](./wallet.md#mh-30-nạp-ví)): bên
 | 1 | "Loại bán" | Nút chọn (`Segmented`) | "Bán gói" (chọn khi `type=package`), "Nạp ví". Đổi loại đổi `h1` và thân màn, giữ khách và chi nhánh đã chọn, bỏ gói đã chọn; địa chỉ đổi `type` |
 | 2 | Ô "Khách" | Ô tìm | Như MH-30 nạp ví: tìm theo số điện thoại hoặc tên, chọn xong hiện tên và số điện thoại, `?customer=` chọn sẵn, khách lẻ không chọn được ("Chọn khách đã có hồ sơ.") |
 | 3 | Ô "Chi nhánh" | `select` | Như MH-30 nạp ví: một chi nhánh trong phạm vi thì không hiện |
-| 4 | Khối "Chọn gói" | Thẻ chọn (`radio`) | Gói đang bán ([#1](../api/packages.md#1-danh-sách-gói-bán) với `selling=true`), mỗi thẻ: tên, dòng phụ "{dịch vụ} · hạn {n} ngày · giá lẻ {giá}/buổi" (có biến thể khi dịch vụ nhiều biến thể), giá. Không chọn sẵn. Gói có biến thể đã xóa không hiện. Chú dưới: "Gói và giá cấu hình ở Cài đặt › Gói liệu trình." (chủ cơ sở thấy liên kết tới MH-51) |
+| 4 | Khối "Chọn gói" | Thẻ chọn (`radio`) | Gói đang bán ([#1](../api/packages.md#1-danh-sách-gói-bán) với `selling=true` và `branchId` của chi nhánh đã chọn; đổi chi nhánh thì đọc lại, giữ gói đang chọn nếu còn bán), mỗi thẻ: tên, dòng phụ "{dịch vụ} · hạn {n} ngày · giá lẻ {giá}/buổi" (có biến thể khi dịch vụ nhiều biến thể), giá. Không chọn sẵn. Gói có biến thể đã xóa không hiện. Chú dưới: "Gói và giá cấu hình ở Cài đặt › Gói liệu trình." (chủ cơ sở thấy liên kết tới MH-51) |
 | 5 | "Phương thức" | Nút chọn (`Segmented`) | "Tiền mặt" (mặc định), "Thẻ", "Chuyển khoản". Tiền mặt có ô "Khách đưa" (mặc định bằng giá) và dòng "Thối lại {tiền}"; thẻ chỉ ghi tay |
-| 6 | Khối "Tóm tắt" | `dl` | "Gói" (tên), "Số buổi", "Hết hạn" (tiền mặt, thẻ: `dd/mm/yyyy` của ngày hôm nay cộng số ngày; chuyển khoản: "Tính từ ngày tiền về"), "Giá lẻ lúc mua" ({giá}/buổi theo chi nhánh đã chọn), "Phí hủy" (chỉ khi lớn hơn 0), "Thu" (đậm, bằng giá gói). Chưa chọn gói: các dòng trống |
+| 6 | Khối "Tóm tắt" | `dl` | "Gói" (tên), "Số buổi", "Hết hạn" (tiền mặt, thẻ: `dd/mm/yyyy` của ngày hôm nay cộng số ngày; chuyển khoản: "Tính từ ngày tiền về"), "Giá lẻ lúc mua" (`retailVnd` của gói ở chi nhánh đã chọn, {giá}/buổi), "Phí hủy" (chỉ khi lớn hơn 0), "Thu" (đậm, bằng giá gói). Chưa chọn gói: các dòng trống |
 | 7 | Chú dưới "Tóm tắt" | Chữ nhỏ | "Tiền gói vào tiền trả trước, chưa là doanh thu. Mỗi buổi dùng chuyển {doanh thu buổi} sang doanh thu. Hoàn gói trừ các buổi đã dùng theo giá lẻ lúc mua và phí hủy." Chưa chọn gói thì bỏ số |
 | 8 | Nút chính | Nút lớn, rộng hết khung | Tiền mặt và thẻ: "Thu {tiền}"; chuyển khoản: "Hiện mã QR". Khóa khi chưa chọn khách hay gói |
 | 9 | Chú dưới nút | Chữ nhỏ | "Bấm hai lần vẫn chỉ ghi một lần bán." |
 
-Bấm "Thu" khóa nút và gửi [#6](../api/packages.md#6-bán-gói) với một `idempotencyKey` sinh lúc mở màn và sinh lại khi nội dung đổi (khách, chi nhánh, gói, phương thức, tiền khách đưa). Bấm lần hai khi chưa có kết quả dùng lại chính yêu cầu đang chờ; bấm lại sau lỗi mạng hay 5xx gửi cùng khóa. Tiền mặt và thẻ xong ngay: toast "Đã bán {gói} cho {khách}.", khối "Gói của khách" tải lại, gói đã chọn và tiền khách đưa về trống, khóa mới được sinh. Lần bán kết thúc (xong, hủy) cũng sinh khóa mới. 409 `BRANCH_ARCHIVED`: "Chi nhánh này đã ngừng dùng. Chọn chi nhánh khác." và danh sách chi nhánh đọc lại.
+Bấm "Thu" khóa nút và gửi [#6](../api/packages.md#6-bán-gói) với `priceVnd` là giá của thẻ gói đang chọn và một `idempotencyKey` sinh lúc mở màn và sinh lại khi nội dung đổi (khách, chi nhánh, gói, giá đã thấy, phương thức, tiền khách đưa). Bấm lần hai khi chưa có kết quả dùng lại chính yêu cầu đang chờ; bấm lại sau lỗi mạng hay 5xx gửi cùng khóa. Tiền mặt và thẻ xong ngay: toast "Đã bán {gói} cho {khách}.", khối "Gói của khách" tải lại, gói đã chọn và tiền khách đưa về trống, khóa mới được sinh. Lần bán kết thúc (xong, hủy) cũng sinh khóa mới. 409 `BRANCH_ARCHIVED`: "Chi nhánh này đã ngừng dùng. Chọn chi nhánh khác." và danh sách chi nhánh đọc lại.
 
 ### Chuyển khoản
 
@@ -126,7 +126,7 @@ Bấm "Thu" khóa nút và gửi [#6](../api/packages.md#6-bán-gói) với mộ
 | 4 | Chú thích | "Đóng hộp này không hủy mã: tiền về sau vẫn được ghi, một lần." |
 | 5 | Nút | "Hủy lần bán", "Đóng, chờ ở đây", "Giả lập: tiền về" (chỉ khi `simulator`, kèm "Gửi lặp {n} lần" từ 1 đến 10) |
 
-Trang hỏi [#7](../api/packages.md#7-một-lần-bán) mỗi 3 giây (lần đầu ngay khi hộp mở), tạm dừng khi thẻ trình duyệt ẩn và hỏi ngay một lần khi hiện lại. Khi lần bán đang chờ tiền, các ô "Loại bán", "Khách", "Chi nhánh", "Chọn gói", "Phương thức" khóa, nút chính vẫn là "Hiện mã QR" và mở lại hộp; hủy lần bán hay tiền về thì mở khóa. Đổi khách thì trang thôi hỏi và thôi hiện lần bán đó: mã không bị hủy, tiền về sau vẫn được ghi một lần. Khi `succeeded`: đóng hộp, toast "Tiền về. Đã bán {gói} cho {khách}." và tải lại khối "Gói của khách". Phím Esc hay bấm ngoài đóng hộp, không hủy mã; mở lại bằng liên kết "Mở mã QR" ở dòng "Đang chờ chuyển khoản" của "Tóm tắt". "Hủy lần bán" hỏi lại:
+Trang hỏi [#7](../api/packages.md#7-một-lần-bán) mỗi 3 giây (lần đầu ngay khi hộp mở), tạm dừng khi thẻ trình duyệt ẩn và hỏi ngay một lần khi hiện lại. Khi lần bán đang chờ tiền, các ô "Loại bán", "Chi nhánh", "Chọn gói", "Phương thức" khóa, ô "Khách" không khóa, nút chính vẫn là "Hiện mã QR" và mở lại hộp; hủy lần bán hay tiền về thì mở khóa. Đổi khách thì trang thôi hỏi và thôi hiện lần bán đó: mã không bị hủy, tiền về sau vẫn được ghi một lần. Khi `succeeded`: đóng hộp, toast "Tiền về. Đã bán {gói} cho {khách}." và tải lại khối "Gói của khách". Phím Esc hay bấm ngoài đóng hộp, không hủy mã; mở lại bằng liên kết "Mở mã QR" ở dòng "Đang chờ chuyển khoản" của "Tóm tắt". "Hủy lần bán" hỏi lại:
 
 | Hộp | Nội dung | Nút |
 |---|---|---|
@@ -185,6 +185,7 @@ Gửi [#13](../api/packages.md#13-hoàn-gói) với `idempotencyKey` sinh lúc m
 | Không có gói đang bán | "Chưa có gói nào đang bán." kèm liên kết "Tạo gói" tới MH-51 (chủ cơ sở); vai trò khác: "Nhờ chủ cơ sở tạo gói." |
 | Kỹ thuật viên | "Bán gói do lễ tân, quản lý và chủ cơ sở làm." |
 | 409 `PACKAGE_NOT_SELLABLE` | "Gói này vừa ngừng bán." và đọc lại danh sách, bỏ gói đã chọn |
+| 409 `PACKAGE_PRICE_CHANGED` | "Giá gói vừa đổi thành {giá}. Kiểm lại rồi thu." (`currentPriceVnd`); đọc lại danh sách, giữ gói đang chọn (thẻ hiện giá mới), sinh khóa mới; không tự thu lại |
 | 403 `PLAN_FEATURE_REQUIRED` (bán, hủy, giả lập, gia hạn) | Trang giải thích ổ khóa (không bao giờ ở hoàn gói) |
 | 404 `NOT_FOUND` | "Không tìm thấy khách này." |
 | 409 `PACKAGE_SALE_NOT_PENDING` | Tải lại lần bán; thấy `succeeded` thì toast "Tiền đã về." |

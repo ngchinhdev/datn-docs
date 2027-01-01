@@ -4,7 +4,7 @@ Vùng làm việc giữa người dùng, phiên claude.ai và Claude Code. **Kh�
 
 | Thư mục | Nội dung |
 |---|---|
-| `progress/` | Nhật ký phiên, mỗi tháng một file (`2026-11.md`). Cuối phiên thêm một mục: đã làm, vướng, tiếp theo |
+| `progress/` | Nhật ký phiên, mỗi tháng một file (`2027-01.md`). Cuối phiên thêm một mục: đã làm, vướng, tiếp theo |
 | `plans/` | Kế hoạch từng bước và prompt giao Claude Code (`auth.md`, `ui-mock.md`...), lộ trình 34 tuần |
 | `reviews/` | Ghi chú review PR khi cần giữ lại |
 | `archive/` | Bản cũ chỉ để tham khảo: phân tích gốc, quyết định về cách làm việc |

@@ -25,35 +25,39 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 - Chạy `lint`, `format:check`, `typecheck` (qua `heavy.mjs`), test đơn vị của package đã đổi, và `pnpm test` đúng một lần trước khi mở PR.
 - Integration: từng file, trong `apps/api`, qua `heavy.mjs --min-gb 1.5`: `node ../../scripts/heavy.mjs --min-gb 1.5 -- pnpm exec vitest run --config ./vitest.config.integration.ts --maxWorkers=1 test/integration/<file>.int-spec.ts -t "<mẫu theo AC hay BR>"`. `pnpm test:integration -- <file>` không lọc và chạy cả bộ: không dùng.
 - e2e: đúng một file, `cd apps/web && node ../../scripts/heavy.mjs --min-gb 2.5 -- pnpm test:e2e -- <file>`, và chỉ khi người dùng cho phép dựng stack. Không dựng `pnpm dev` hay server nào khác.
-- **Không chạy `pnpm verify` ở bất kỳ bước nào của kế hoạch này.** E4 bản 5.000 thao tác không chạy lại, trừ khi người dùng yêu cầu rõ ràng; bản 300 thao tác ở G2 là bằng chứng của bước. Danh sách file đã chạy ghi vào PR. Ca còn đỏ sau hai lần sửa thì dừng, ghi vào PR và hỏi.
+- **Không chạy `pnpm verify` ở bất kỳ bước nào của kế hoạch này.** E4 bản 5.000 thao tác không chạy lại, trừ khi người dùng yêu cầu rõ ràng; bản 300 thao tác ở G2b là bằng chứng của bước. Danh sách file đã chạy ghi vào PR. Ca còn đỏ sau hai lần sửa thì dừng, ghi vào PR và hỏi.
 
 Mỗi bước dưới đây ghi file được sửa (đường dẫn từ gốc repo), AC, và các file test phải chạy.
 
 ## Chia bước
 
-| Bước | Repo, nhánh                                                                  | Chờ    | Nội dung                                                                                                                                                        | AC                                                                                                   |
-| ---- | ---------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| G0   | `datn-docs`, `docs/packages-g0`                                              |        | Đặc tả: gói liệu trình, API, màn hình; sửa ERD, sổ cái, quy tắc, hóa đơn, ví, thanh toán, nhật ký; kế hoạch này; bỏ `pnpm verify` khỏi quy trình từng tính năng |                                                                                                      |
-| G1   | `datn-saas`, `feat/packages-sell`; `datn-docs`, `docs/packages-g1`           | G0     | API cấu hình gói và phí hủy, bán gói (ba phương thức), webhook, hủy lần bán, giả lập, bút toán bán, đọc gói của khách                                           | AC-873 đến AC-883 (phần G1), AC-900 (hàm dựng và `LG004`), phần của AC-902 đến AC-904                |
-| G2   | `datn-saas`, `feat/packages-use-refund`; `datn-docs`, `docs/packages-g2`     | G1     | API chọn buổi, tính tiền có dòng dùng buổi, kiểm lại và trừ buổi, giữ buổi, hết hạn, gia hạn, hoàn gói, bốn ca đồng thời, quét thứ tự khóa, E4 bản 300 thao tác | AC-883 (phần còn lại), AC-884 đến AC-901, AC-905, AC-906; phần còn lại của AC-900, AC-902 đến AC-904 |
-| G3   | `datn-saas`, `feat/packages-sell-web`; `datn-docs`, `docs/packages-g3`       | G1     | Web MH-51 (gói và phí hủy) và MH-30 bán gói (loại bán, chọn gói, phương thức, hộp QR); sửa mock                                                                 | AC-907 đến AC-911                                                                                    |
-| G4   | `datn-saas`, `feat/packages-use-web`; `datn-docs`, `docs/packages-g4` (đóng) | G2, G3 | Web MH-29 dùng buổi gói, MH-31, khối "Gói của khách" với gia hạn và hoàn gói; một file e2e; sửa mock; đóng tính năng                                            | AC-912 đến AC-916                                                                                    |
+| Bước | Repo, nhánh                                                                  | Chờ     | Nội dung                                                                                                                                                        | AC                                                                                                                                    |
+| ---- | ---------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| G0   | `datn-docs`, `docs/packages-g0`                                              |         | Đặc tả: gói liệu trình, API, màn hình; sửa ERD, sổ cái, quy tắc, hóa đơn, ví, thanh toán, nhật ký; kế hoạch này; bỏ `pnpm verify` khỏi quy trình từng tính năng |                                                                                                                                       |
+| G1a  | `datn-saas`, `feat/packages-sell`; `datn-docs`, `docs/packages-g1a`          | G0      | Hàm thuần, bảng, sổ; API cấu hình gói và phí hủy; bán gói bằng tiền mặt và thẻ; đọc gói của khách                                                               | AC-873 đến AC-877, AC-878 (thẻ), AC-881, AC-883 (phần G1a), AC-900 (hàm dựng, `LG004`, P1), phần G1a của AC-902 đến AC-904            |
+| G1b  | `datn-saas`, `feat/packages-transfer`; `datn-docs`, `docs/packages-g1b`      | G1a     | Bán bằng chuyển khoản, webhook, hủy lần bán, tiền về muộn, giả lập; ca bán cùng khóa                                                                            | AC-878 (chuyển khoản), AC-879, AC-880, AC-882, AC-898 (bán cùng khóa), phần G1b của AC-902 đến AC-904                                 |
+| G2a  | `datn-saas`, `feat/packages-use`; `datn-docs`, `docs/packages-g2a`           | G1b     | Chọn buổi, tính tiền có dòng dùng buổi, kiểm lại, thu và trừ buổi, giữ buổi khi chờ chuyển khoản, webhook trừ buổi, ca đồng thời AC-896, quét thứ tự khóa       | AC-883 (phần G2a), AC-884 đến AC-890, AC-896, AC-899, AC-900 (P2, P3), AC-905, phần G2a của AC-902 đến AC-904                         |
+| G2b  | `datn-saas`, `feat/packages-refund`; `datn-docs`, `docs/packages-g2b`        | G2a     | Hết hạn, gia hạn, hoàn gói, ca đồng thời AC-897 và phần còn lại của AC-898, hạ gói, E4 bản 300 thao tác                                                         | AC-883 (phần còn lại), AC-891 đến AC-895, AC-897, AC-898 (gia hạn, hoàn), AC-900 (P4), AC-901, AC-906, phần G2b của AC-902 đến AC-904 |
+| G3   | `datn-saas`, `feat/packages-sell-web`; `datn-docs`, `docs/packages-g3`       | G1b     | Web MH-51 (gói và phí hủy) và MH-30 bán gói (loại bán, chọn gói, phương thức, hộp QR); sửa mock                                                                 | AC-907 đến AC-911                                                                                                                     |
+| G4   | `datn-saas`, `feat/packages-use-web`; `datn-docs`, `docs/packages-g4` (đóng) | G2b, G3 | Web MH-29 dùng buổi gói, MH-31, khối "Gói của khách" với gia hạn và hoàn gói; một file e2e; sửa mock; đóng tính năng                                            | AC-912 đến AC-916                                                                                                                     |
 
-Vì sao tách API thành G1 và G2: G1 chạm bán gói (ba phương thức, webhook, hủy, giả lập) và sổ; G2 chạm thu hóa đơn, khóa, giữ buổi, hoàn và E4. Gộp lại vượt một giờ. Web tách G3 và G4 vì MH-30 đứng trước hóa đơn (G3 chỉ cần G1), còn MH-29 cần cả API dùng buổi.
+Vì sao tách API thành bốn bước: G1a chạm bảng, sổ và bán tại chỗ; G1b chạm webhook, hủy, tiền về muộn và giả lập; G2a chạm thu hóa đơn, khóa và giữ buổi; G2b chạm hoàn, gia hạn và E4. Mỗi bước vừa một giờ. Web tách G3 và G4 vì MH-30 đứng trước hóa đơn (G3 chỉ cần G1b), còn MH-29 cần cả API dùng buổi.
 
-## Gộp thành 5 prompt
+## Gộp thành 7 prompt
 
 Mỗi prompt là một phiên, một PR mỗi repo, một bước. Phiên quá một giờ hay ngữ cảnh gần đầy thì mở PR với phần đã xong và ghi phần còn lại ở "Vướng".
 
 | Prompt | Bước |
 | ------ | ---- |
 | 1      | G0   |
-| 2      | G1   |
-| 3      | G2   |
-| 4      | G3   |
-| 5      | G4   |
+| 2      | G1a  |
+| 3      | G1b  |
+| 4      | G2a  |
+| 5      | G2b  |
+| 6      | G3   |
+| 7      | G4   |
 
-G0 là prompt 1; G1 đến G4 là prompt 2 đến 5. G3 chạy sau G1 và có thể trước G2.
+G0 là prompt 1; G1a đến G4 là prompt 2 đến 7. G3 chạy sau G1b và có thể trước G2a.
 
 ## Ca đồng thời
 
@@ -61,63 +65,111 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 | Ca                                                                           | AC     | Bước |
 | ---------------------------------------------------------------------------- | ------ | ---- |
-| Hai hóa đơn cùng dùng buổi cuối của một gói                                  | AC-896 | G2   |
-| Hoàn gói cùng lúc dùng buổi (thu hóa đơn; webhook của lần thu đang giữ buổi) | AC-897 | G2   |
-| Hai người cùng gia hạn; hai yêu cầu hoàn hay bán cùng `idempotencyKey`       | AC-898 | G2   |
-| Webhook bán gói gửi 10 lần, tuần tự và song song; webhook với hủy lần bán    | AC-880 | G1   |
-| Hóa đơn sau thấy buổi đang giữ; hủy lần thu nhả buổi                         | AC-889 | G2   |
+| Hai hóa đơn cùng dùng buổi cuối của một gói                                  | AC-896 | G2a  |
+| Hoàn gói cùng lúc dùng buổi (thu hóa đơn; webhook của lần thu đang giữ buổi) | AC-897 | G2b  |
+| Hai người cùng gia hạn; hai yêu cầu hoàn cùng `idempotencyKey`               | AC-898 | G2b  |
+| Hai yêu cầu bán cùng `idempotencyKey`                                        | AC-898 | G1b  |
+| Webhook bán gói gửi 10 lần, tuần tự và song song; webhook với hủy lần bán    | AC-880 | G1b  |
+| Hóa đơn sau thấy buổi đang giữ; hủy lần thu nhả buổi                         | AC-889 | G2a  |
 | Hai cửa sổ cùng dùng buổi cuối của một khách                                 | AC-916 | G4   |
 
-## G1. Cấu hình gói, bán gói, webhook, đọc gói của khách
+## G1a. Hàm thuần, bảng, cấu hình gói, bán tiền mặt và thẻ, đọc gói của khách
 
 ### Việc
 
-- `packages/shared`: `packages.ts` (schema Zod của #1 đến #11, chín mã lỗi `PACKAGE_*`, hàm thuần `sessionRevenue`, `packageRefundOf`, `packageExpiry`, `packageUsable`, `unitVndOf`); `ledger.ts` (tài khoản `package_forfeited`, ba kind giao dịch và ba `ref_type`, `LedgerAccountRef.customerPackageId`, ba hàm dựng bút toán); `payments.ts` (`purpose = 'package_sale'`); năm trong tám mã nhật ký `package.*` (`created`, `updated`, `fee_updated`, `sold`, `sale_refunded`) kèm câu "Chi tiết".
-- Migration: `packages`, `package_settings` (dòng mặc định cho cơ sở có sẵn và cơ sở mới), `package_sales`, `customer_packages`; `payments.package_sale_id` và `check` của `purpose`; `ledger_accounts` (`package_forfeited`, `check` của `deferred_revenue`, khóa ngoại sang `customer_packages`); constraint trigger `LG004` thêm tài khoản `deferred_revenue`; trigger chỉ đổi `expires_on`, `status`, `refunded_at`; RLS ENABLE và FORCE.
-- Module `apps/api/src/packages/`: #1 đến #5 (cấu hình), #6 bán (tiền mặt, thẻ xong ngay và tạo gói của khách; chuyển khoản `pending`), #7, #8, #9 (giả lập, chỉ khi `PAYMENT_SIMULATOR=true`), #10, #11 (đọc gói: `state` `active` và `expired`, `sessionsUsed` 0, `deferredVnd`, `refundPreview`; số buổi đã dùng và giữ bằng 0 cho tới G2).
-- `LedgerService.post` và `LedgerRepository.findOrCreateAccount` nhận tài khoản có `customerPackageId`; bút toán `package_sold` cùng transaction với việc tạo gói.
-- Webhook #3 của `payments`: `withPaymentRef` trả thêm `package_sale_id`; nhánh `collected` (tạo gói, ghi sổ, nhật ký) và `refunded` (`RefundService.createAuto`, `late_payment`, nhật ký `package.sale_refunded`).
-- Dữ liệu mẫu: ba gói của `toc-may` ("Gói 10 lần gội sấy", "Gói 5 lần gội sấy", "Gói 3 lần nhuộm phủ bạc" ngừng bán), phí hủy 50.000 ₫, chị Hà có một gói đã bán; ví dụ Scalar của #1 đến #11; `pnpm sync:openapi`, link "Tham chiếu" và bảng "Thử trong Scalar" ở `api/packages.md`.
+- `packages/shared`: `packages.ts` (schema Zod của #1 đến #7, #10, #11; mã lỗi `PACKAGE_LIMIT`, `PACKAGE_NOT_SELLABLE`, `PACKAGE_PRICE_CHANGED`; hàm thuần `sessionRevenue`, `packageRefundOf`, `packageExpiry`, `packageUsable`, `unitVndOf`); `ledger.ts` (tài khoản `package_forfeited`, kind `package_sold`, `ref_type` `package_sale`, `LedgerAccountRef.customerPackageId`, hàm dựng bút toán bán); `payments.ts` (`purpose = 'package_sale'`); bốn trong tám mã nhật ký `package.*` (`created`, `updated`, `fee_updated`, `sold`) kèm câu "Chi tiết". Kind, mã lỗi và mã nhật ký của dùng buổi, hoàn gói, hủy lần bán do bước làm ra chúng thêm.
+- Migration mới, không sửa migration cũ: `packages`, `package_settings` (dòng mặc định cho cơ sở có sẵn và cơ sở mới), `package_sales`, `customer_packages`; `payments.package_sale_id` và `check` của `purpose`; `ledger_accounts` (`package_forfeited`, `check` của `deferred_revenue`, khóa ngoại sang `customer_packages`); constraint trigger `LG004` thêm tài khoản `deferred_revenue`; trigger chỉ đổi `expires_on`, `status`, `refunded_at`; RLS ENABLE và FORCE; quyền của `app_user`. `package_usages` và `package_refunds` để G2a và G2b.
+- Module `apps/api/src/packages/`: #1 đến #5 (cấu hình; #1 nhận `branchId`); #6 với `cash` và `card` (một transaction: lần bán, khoản, gói của khách, bút toán, nhật ký; `method = 'transfer'` trả 400 `INVALID_VALUE` tới G1b), gồm `priceVnd` và `PACKAGE_PRICE_CHANGED`; #7; #10, #11 (`state` `active` và `expired`; `sessionsUsed` và `sessionsHeld` bằng 0, đặt ở một chỗ để G2a thay; `deferredVnd`, `refundPreview`).
+- `LedgerService.post` và `LedgerRepository.findOrCreateAccount` nhận tài khoản có `customerPackageId`; tra tài khoản ví hiện có không đổi hành vi.
+- Dữ liệu mẫu: ba gói của `toc-may` ("Gói 10 lần gội sấy", "Gói 5 lần gội sấy", "Gói 3 lần nhuộm phủ bạc" ngừng bán), phí hủy 50.000 ₫, chị Hà có một gói đã bán, sổ khớp; ví dụ Scalar của #1 đến #7, #10, #11; `pnpm sync:openapi`, link "Tham chiếu" của các endpoint đã có.
 
 ### File
 
-`packages/shared/src/packages.ts`, `ledger.ts`, `payments.ts`, `errors.ts`, `audit-log*.ts`, `plan.ts` (tên tính năng giữ nguyên); `apps/api/src/database/schema.ts` và migration mới; `apps/api/src/packages/` (mới); `apps/api/src/ledger/` (`ledger.service.ts`, `ledger.repository.ts`, `package-ledger.ts`); `apps/api/src/payments/` (`payment-webhook.service.ts`, `payment-webhook.repository.ts`, `payments.repository.ts`, `refund.service.ts`, `payment-webhook.queue.ts`); `apps/api/src/outbox/domain/outbox-events.ts`; `apps/api/src/openapi/examples/packages.ts`, `apps/api/scripts/seed.ts`, `apps/api/openapi.json`; `apps/api/test/support/package-world.ts`, `isolation-routes.ts`, `isolation-world.ts`.
+`packages/shared/src/packages.ts`, `ledger.ts`, `payments.ts`, `errors.ts`, `audit-log*.ts`, `plan.ts` (tên tính năng giữ nguyên); `apps/api/src/database/schema.ts` và migration mới; `apps/api/src/packages/` (mới); `apps/api/src/ledger/` (`ledger.service.ts`, `ledger.repository.ts`, `package-ledger.ts`); `apps/api/src/signup/signup.repository.ts` (dòng mặc định của `package_settings`); `apps/api/src/openapi/examples/packages.ts`, `apps/api/scripts/seed.ts`, `apps/api/openapi.json`; `apps/api/test/support/package-world.ts`, `isolation-routes.ts`, `isolation-world.ts`.
 
 ### Chạy trên máy
 
-Đơn vị: `packages/shared` `packages.spec.ts` (AC-873), `ledger.spec.ts` (AC-900, phần hàm dựng). Integration, từng file: `package-catalog.int-spec.ts` (AC-874 đến AC-876), `package-sell.int-spec.ts` (AC-877, AC-878 phần thẻ, AC-881), `package-sell-transfer.int-spec.ts` (AC-878 phần chuyển khoản, AC-879, AC-882), `package-sell-race.int-spec.ts` (AC-880), `package-read.int-spec.ts` (AC-883 phần G1), `package-ledger.int-spec.ts` (AC-900: `LG004`, tài khoản `deferred_revenue`), `package-access.int-spec.ts` (AC-902 và AC-904 phần G1), `payments-webhook`, `payments-late`, `deposit-refunds`, `wallet-topup-transfer`, `ledger-e4` (bản 300 không đổi), `tenant-isolation-routes`, `tenant-isolation-db` (AC-903 phần G1); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
+Đơn vị: `packages/shared` `packages.spec.ts` (AC-873, có test thuộc tính), `ledger.spec.ts` (AC-900, hàm dựng); `apps/api` `ledger-scan.spec.ts` (thêm đường bán gói, có ca mã giả). Integration, từng file: `package-catalog.int-spec.ts` (AC-874 đến AC-876), `package-sell.int-spec.ts` (AC-877, AC-878 phần thẻ, AC-881), `package-read.int-spec.ts` (AC-883 phần G1a), `package-ledger.int-spec.ts` (AC-900: `LG004`, tài khoản `deferred_revenue`, P1), `package-access.int-spec.ts` (AC-902, AC-904 phần G1a); cũ: `ledger-e4` (bản 300), `ledger-seed`, `payments-schema`, `signup-business`, `tenant-isolation-routes`, `tenant-isolation-db`, `tenant-isolation-catalog` (AC-903 phần G1a); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
+
+### Xong khi
+
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-873 đến AC-877, AC-878 (thẻ), AC-881, phần G1a của AC-883, AC-900, AC-902, AC-903, AC-904 có test; AC-736 đến AC-748 và AC-846 đến AC-848 vẫn xanh.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## G1b. Chuyển khoản, webhook, hủy lần bán, tiền về muộn, giả lập
+
+### Việc
+
+- `packages/shared`: mã lỗi `PACKAGE_SALE_NOT_PENDING`; mã nhật ký `package.sale_refunded` kèm câu "Chi tiết".
+- Module `apps/api/src/packages/`: #6 với `transfer` (lần bán và khoản `pending`, mã chuyển khoản từ `provider.createPayment`, chưa gói, chưa ghi sổ), #8 hủy lần bán, #9 giả lập (chỉ khi `PAYMENT_SIMULATOR=true`); thêm ca `transfer` của AC-881 và ca bán cùng khóa của AC-898.
+- Webhook #3 của `payments`: `withPaymentRef` trả thêm `package_sale_id`; nhánh `collected` (tạo gói với hạn tính từ ngày tiền về, ghi sổ, nhật ký `package.sold`) và `refunded` (`RefundService.createAuto`, `late_payment`, nhật ký `package.sale_refunded`, sự kiện `payment.succeeded` của lần bán); kiểm mọi chỗ rẽ nhánh theo `purpose` hay giả định có `appointment_id`.
+- Ví dụ Scalar của #8, #9; `pnpm sync:openapi`, link "Tham chiếu", bảng "Thử trong Scalar" ở `api/packages.md`.
+
+### File
+
+`packages/shared/src/packages.ts`, `errors.ts`, `audit-log*.ts`; `apps/api/src/packages/`; `apps/api/src/payments/` (`payment-webhook.service.ts`, `payment-webhook.repository.ts`, `payments.repository.ts`, `refund.service.ts`, `payment-webhook.queue.ts`); `apps/api/src/outbox/domain/outbox-events.ts`; `apps/api/src/openapi/examples/packages.ts`, `apps/api/openapi.json`; `apps/api/test/support/package-world.ts`, `isolation-routes.ts`, `isolation-world.ts`.
+
+### Chạy trên máy
+
+Đơn vị: `ledger-scan.spec.ts` (thêm đường webhook của lần bán). Integration, từng file: `package-sell-transfer.int-spec.ts` (AC-878 phần chuyển khoản, AC-879, AC-882), `package-sell-race.int-spec.ts` (AC-880, AC-898 bán cùng khóa), `package-access.int-spec.ts` (AC-902 và AC-904 phần G1b), `payments-webhook`, `payments-late`, `deposit-refunds`, `wallet-topup-transfer`, `ledger-e4` (bản 300 không đổi), `tenant-isolation-routes`, `tenant-isolation-db` (AC-903 phần G1b); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
 
 ### Xong khi
 
 - [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-873 đến AC-882, phần G1 của AC-883, AC-900, AC-902, AC-903, AC-904 có test; AC-736 đến AC-748 và AC-846 đến AC-848 vẫn xanh.
+- [ ] AC-878 (chuyển khoản), AC-879, AC-880, AC-882, AC-898 (bán cùng khóa) có test; AC-736 đến AC-748, AC-846 đến AC-848 vẫn xanh.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
-## G2. Dùng buổi, giữ buổi, hết hạn, gia hạn, hoàn gói, đồng thời, E4
+## G2a. Chọn buổi, tính tiền, thu và trừ buổi, giữ buổi, quét thứ tự khóa
 
 ### Việc
 
-- Migration: `package_usages`, `package_refunds`, `invoice_lines.customer_package_id`, `invoices.package_vnd` và các `check` của tổng; trigger `invoice_lines_locked` cho đổi riêng `customer_package_id` của dòng dịch vụ khi hóa đơn `draft`; trigger chỉ thêm của hai bảng mới.
+- Migration: `package_usages`, `invoice_lines.customer_package_id`, `invoices.package_vnd` và các `check` của tổng; trigger `invoice_lines_locked` cho đổi riêng `customer_package_id` của dòng dịch vụ khi hóa đơn `draft`; trigger chỉ thêm của `package_usages`.
+- `packages/shared`: `invoice-totals.ts`, `invoices.ts` (dòng dùng buổi), kind `package_session_used`, `ref_type` `package_usage`, hàm dựng bút toán dùng buổi; mã lỗi `PACKAGE_NEEDS_CUSTOMER`, `PACKAGE_NOT_USABLE`; mã nhật ký `package.session_used`.
 - Hóa đơn: `invoiceTotals` và `allocateDiscount` nhận dòng dùng buổi (BR-106.16); #12 chọn buổi gói (`PUT` dòng); chi tiết hóa đơn có `lines[].variantId`, `lines[].package`, `totals.packageVnd`; tạo hóa đơn và mọi lần ghi hóa đơn tính lại `package_vnd`; giảm giá `amount` và `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` theo phần còn lại sau buổi gói.
 - Thu tiền #9: kiểm tính năng gói và gói dùng được sau khi khóa dòng gói (BR-106.18), trừ buổi cùng transaction với `paid` (`package_usages`, `package_session_used`, `package.session_used`); lần thu có chuyển khoản giữ buổi; webhook `collected` trừ buổi; hủy lần thu nhả buổi; sự kiện `invoice.paid` mang `packageVnd` và `packageUse`.
-- #10 và #11 đọc `sessionsUsed`, `sessionsHeld`, `state` đầy đủ, `usages`; #12 (gia hạn, `PACKAGE_STALE`), #13 (hoàn gói: `packageRefundOf`, `package_refunds`, `package_refunded`, `PACKAGE_HAS_HELD_SESSIONS`); ba trong tám mã nhật ký còn lại (`session_used`, `extended`, `refunded`).
-- Thứ tự khóa: dòng gói sau các khóa lịch, hóa đơn, lần thu, khoản và trước ví (BR-106.30), ở chọn buổi, thu, webhook, gia hạn, hoàn; `Clock.now()` sau khóa.
-- Hạ gói (AC-901); bốn ca đồng thời (AC-896 đến AC-898, và giữ buổi ở AC-889); test quét thứ tự khóa (AC-899).
-- E4 bản 300 thao tác: thao tác bán (ba phương thức), tiền về, hủy lần bán, tiền về muộn, dùng buổi (thu thường, có chuyển khoản, "Hoàn tất" tổng 0), hoàn gói; `INVARIANT_COUNT` thành 10; điều 3, 6, 9 đổi và điều 10 mới. Bản 5.000 không chạy.
-- Ví dụ Scalar của #12 (hóa đơn) và #12, #13 (gói); `pnpm sync:openapi`, link "Tham chiếu".
+- #10 và #11 đọc `sessionsUsed`, `sessionsHeld`, `state` `used_up`, `usages`.
+- Thứ tự khóa: dòng gói sau các khóa lịch, hóa đơn, lần thu, khoản và trước ví (BR-106.30), ở chọn buổi, thu và webhook; `Clock.now()` sau khóa. Test quét thứ tự khóa (AC-899); ca đồng thời AC-896 và giữ buổi AC-889.
+- Ví dụ Scalar của Hóa đơn #12; `pnpm sync:openapi`, link "Tham chiếu".
 
 ### File
 
-`packages/shared/src/invoice-totals.ts`, `invoices.ts`, `packages.ts`, `ledger.ts`, `audit-log*.ts`; migration mới; `apps/api/src/invoices/` (`invoice-view.ts`, `invoice-rows.ts`, `invoice-locks.ts`, `edit/invoice-recalc.ts`, `edit/invoice-lines.service.ts`, `edit/invoice-discount.service.ts`, `edit/collect.service.ts`, `edit/collect.repository.ts`, `edit/invoice-package.controller.ts` và `.service.ts` mới); `apps/api/src/packages/` (`package-use.*`, `package-held.ts`, `package-extend.*`, `package-refund.*`); `apps/api/src/ledger/package-ledger.ts`; `apps/api/src/payments/payment-webhook.service.ts`, `payment-webhook.repository.ts`; `apps/api/test/support/e4/` (`ops.ts`, `invariants.ts`, `world.ts`), `package-world.ts`, `isolation-routes.ts`, `isolation-world.ts`; `apps/api/openapi.json`; `apps/api/test/integration/ledger-e4.int-spec.ts`, `package-lock-scan.spec.ts`.
+`packages/shared/src/invoice-totals.ts`, `invoices.ts`, `packages.ts`, `ledger.ts`, `audit-log*.ts`; migration mới; `apps/api/src/invoices/` (`invoice-view.ts`, `invoice-rows.ts`, `invoice-locks.ts`, `edit/invoice-recalc.ts`, `edit/invoice-lines.service.ts`, `edit/invoice-discount.service.ts`, `edit/collect.service.ts`, `edit/collect.repository.ts`, `edit/invoice-package.controller.ts` và `.service.ts` mới); `apps/api/src/packages/` (`package-use.*`, `package-held.ts`); `apps/api/src/ledger/package-ledger.ts`; `apps/api/src/payments/payment-webhook.service.ts`, `payment-webhook.repository.ts`; `apps/api/test/support/package-world.ts`, `isolation-routes.ts`, `isolation-world.ts`; `apps/api/openapi.json`; `apps/api/test/integration/package-lock-scan.spec.ts`.
 
 ### Chạy trên máy
 
-Đơn vị: `package-lock-scan.spec.ts` (AC-899, không cần Docker), `invoice-totals.spec.ts` (AC-885), `packages.spec.ts`. Integration, từng file: `package-use.int-spec.ts` (AC-884, AC-886, AC-905), `package-use-pay.int-spec.ts` (AC-887, AC-888, AC-890), `package-hold.int-spec.ts` (AC-889), `package-expiry.int-spec.ts` (AC-891, AC-892), `package-refund.int-spec.ts` (AC-893 đến AC-895), `package-race.int-spec.ts` (AC-896 đến AC-898: chạy đúng từng ca bằng `-t`), `package-downgrade.int-spec.ts` (AC-901), `package-read.int-spec.ts` (AC-883 phần G2), `package-access.int-spec.ts` (AC-902, AC-904), `ledger-flow.int-spec.ts` (AC-900, dựng chuỗi P1 đến P4), `ledger-e4.int-spec.ts` (AC-906, 300 thao tác), `invoices-edit`, `invoices-edit-examples`, `invoices-collect`, `invoices-transfer`, `invoices-detail`, `invoices-list`, `wallet-pay`, `wallet-excess`, `audit-log-write`, `tenant-isolation-routes`, `tenant-isolation-db` (AC-903); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
+Đơn vị: `package-lock-scan.spec.ts` (AC-899, không cần Docker), `invoice-totals.spec.ts` (AC-885), `packages.spec.ts`. Integration, từng file: `package-use.int-spec.ts` (AC-884, AC-886, AC-905), `package-use-pay.int-spec.ts` (AC-887, AC-888, AC-890), `package-hold.int-spec.ts` (AC-889), `package-race.int-spec.ts -t "AC-896"`, `package-read.int-spec.ts` (AC-883 phần G2a), `package-access.int-spec.ts` (AC-902, AC-904 phần G2a), `ledger-flow.int-spec.ts` (AC-900, P2 và P3), `ledger-e4` (bản 300 không đổi), `invoices-edit`, `invoices-edit-examples`, `invoices-collect`, `invoices-transfer`, `invoices-detail`, `invoices-list`, `wallet-pay`, `wallet-excess`, `audit-log-write`, `tenant-isolation-routes`, `tenant-isolation-db` (AC-903 phần G2a); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
 
 ### Xong khi
 
 - [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-883 đến AC-906 có test; mọi AC của hóa đơn, ví và sổ cái vẫn xanh (AC-776 đến AC-822, AC-843 đến AC-866, AC-823 đến AC-842).
+- [ ] AC-884 đến AC-890, AC-896, AC-899, AC-905, phần G2a của AC-883 và AC-900 có test; mọi AC của hóa đơn, ví và sổ cái vẫn xanh (AC-776 đến AC-822, AC-843 đến AC-866, AC-823 đến AC-842).
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+
+## G2b. Hết hạn, gia hạn, hoàn gói, ca đồng thời, hạ gói, E4
+
+### Việc
+
+- Migration: `package_refunds` (chỉ thêm, trigger chặn `UPDATE`).
+- `packages/shared`: kind `package_refunded`, `ref_type` `package_refund`, hàm dựng bút toán hoàn gói; mã lỗi `PACKAGE_STALE`, `PACKAGE_NOT_EXTENDABLE`, `PACKAGE_NOT_REFUNDABLE`, `PACKAGE_HAS_HELD_SESSIONS`; mã nhật ký `package.extended`, `package.refunded`.
+- #12 gia hạn (`PACKAGE_STALE`), #13 hoàn gói (`packageRefundOf`, `package_refunds`, `package_refunded`, `PACKAGE_HAS_HELD_SESSIONS`); #10 và #11 đọc `state` `refunded` và `refund`; hết hạn theo múi giờ chi nhánh bán (AC-891).
+- Khóa dòng gói ở gia hạn và hoàn; bộ quét AC-899 thêm hai đường này và `package_refunds`.
+- Hạ gói (AC-901); ca đồng thời AC-897 và phần gia hạn, hoàn của AC-898.
+- E4 bản 300 thao tác: thao tác bán (ba phương thức), tiền về, hủy lần bán, tiền về muộn, dùng buổi (thu thường, có chuyển khoản, "Hoàn tất" tổng 0), hoàn gói; `INVARIANT_COUNT` thành 10; điều 3, 6, 9 đổi và điều 10 mới. Bản 5.000 không chạy.
+- Ví dụ Scalar của #12, #13 (gói); `pnpm sync:openapi`, link "Tham chiếu".
+
+### File
+
+`packages/shared/src/packages.ts`, `ledger.ts`, `audit-log*.ts`; migration mới; `apps/api/src/packages/` (`package-extend.*`, `package-refund.*`); `apps/api/src/ledger/package-ledger.ts`; `apps/api/test/support/e4/` (`ops.ts`, `invariants.ts`, `world.ts`), `package-world.ts`, `isolation-routes.ts`, `isolation-world.ts`; `apps/api/openapi.json`; `apps/api/test/integration/ledger-e4.int-spec.ts`, `package-lock-scan.spec.ts`.
+
+### Chạy trên máy
+
+Đơn vị: `package-lock-scan.spec.ts`, `packages.spec.ts`. Integration, từng file: `package-expiry.int-spec.ts` (AC-891, AC-892), `package-refund.int-spec.ts` (AC-893 đến AC-895), `package-race.int-spec.ts` (`-t "AC-897"`, `-t "AC-898"`), `package-downgrade.int-spec.ts` (AC-901), `package-read.int-spec.ts` (AC-883 phần còn lại), `package-access.int-spec.ts` (AC-902, AC-904 phần G2b), `ledger-flow.int-spec.ts` (AC-900, P4), `ledger-e4.int-spec.ts` (AC-906, 300 thao tác), `tenant-isolation-routes`, `tenant-isolation-db` (AC-903 phần G2b); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
+
+### Xong khi
+
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [ ] AC-891 đến AC-895, AC-897, AC-898, AC-901, AC-906, phần còn lại của AC-883, AC-900, AC-902 đến AC-904 có test; mọi AC của hóa đơn, ví và sổ cái vẫn xanh.
 - [ ] E4 bản 300 thao tác có 0 vi phạm; bản 5.000 không chạy lại.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
@@ -126,7 +178,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 ### Việc
 
 - MH-51 ở `/app/[slug]/settings/packages` theo [screens/packages.md](../../content/docs/screens/packages.md): bảng gói, bảng bên thêm và sửa (dòng so với giá lẻ, công tắc "Đang bán"), khối "Phí hủy gói" lưu riêng; ổ khóa cho gói Cơ bản; 403 cho vai trò khác chủ cơ sở.
-- MH-30 ở `/app/[slug]/sales/new?type=package`: nút chọn loại ("Bán gói", "Nạp ví") ở hàng riêng, chọn khách và chi nhánh dùng lại của nạp ví, thẻ chọn gói, phương thức, "Tóm tắt", "Thu", hộp QR (hỏi lần bán mỗi 3 giây), hủy lần bán, giả lập; khối "Gói của khách" chỉ đọc (gia hạn và hoàn gói làm ở G4). `h1` theo loại; chữ ở `messages/*.json`, namespace `packages`. **So với bản vẽ** `GoiLieuTrinh.dc.html`, `BanGoi.dc.html` bằng `pnpm shot` ở hai khổ, hai theme; chỗ khác bản vẽ ghi ở "Tự quyết" của PR và ở bảng "Bản vẽ và đặc tả".
+- MH-30 ở `/app/[slug]/sales/new?type=package`: nút chọn loại ("Bán gói", "Nạp ví") ở hàng riêng, chọn khách và chi nhánh dùng lại của nạp ví, thẻ chọn gói (đọc #1 với `branchId` của chi nhánh đã chọn), phương thức, "Tóm tắt", "Thu" (gửi `priceVnd` của thẻ gói; `PACKAGE_PRICE_CHANGED` đọc lại danh sách, giữ gói, khóa mới), hộp QR (hỏi lần bán mỗi 3 giây), hủy lần bán, giả lập; ô "Khách" không khóa khi chờ chuyển khoản; khối "Gói của khách" chỉ đọc (gia hạn và hoàn gói làm ở G4). `h1` theo loại; chữ ở `messages/*.json`, namespace `packages`. **So với bản vẽ** `GoiLieuTrinh.dc.html`, `BanGoi.dc.html` bằng `pnpm shot` ở hai khổ, hai theme; chỗ khác bản vẽ ghi ở "Tự quyết" của PR và ở bảng "Bản vẽ và đặc tả".
 - Mock (`datn-docs`): phí hủy gói chuyển từ MH-52 sang MH-51; bán gói thu tại chỗ, bỏ dòng `package_sale` của hóa đơn nháp; nút chọn loại ở MH-30; nút "Bán gói, nạp ví" ở MH-31.
 
 ### File
@@ -167,9 +219,9 @@ Unit web: `src/features/checkout`, `src/features/invoices`, `src/features/packag
 - [ ] AC-912 đến AC-916 có test (`packages.spec.ts` xanh); AC-812 đến AC-817 và AC-869, AC-870 vẫn xanh; ảnh đã so với bản vẽ.
 - [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
-## Tự quyết của đặc tả (ghi vào PR của G0)
+## Tự quyết của đặc tả
 
-- Số BR (BR-106.1 đến BR-106.35, BR-104.20), số AC (AC-873 đến AC-916), tên bảng (`packages`, `package_settings`, `package_sales`, `customer_packages`, `package_usages`, `package_refunds`), tên endpoint (#1 đến #13 của `api/packages.md`, #12 của `api/invoices.md`), chín mã lỗi `PACKAGE_*`, tám mã nhật ký `package.*`, ba kind giao dịch sổ cái và tài khoản `package_forfeited`.
+- Số BR (BR-106.1 đến BR-106.35, BR-104.20), số AC (AC-873 đến AC-916), tên bảng (`packages`, `package_settings`, `package_sales`, `customer_packages`, `package_usages`, `package_refunds`), tên endpoint (#1 đến #13 của `api/packages.md`, #12 của `api/invoices.md`), mười mã lỗi `PACKAGE_*`, tám mã nhật ký `package.*`, ba kind giao dịch sổ cái và tài khoản `package_forfeited`.
 - Phí hủy gói là số tiền cố định (0 đến 5.000.000 ₫, bội của 1.000, mặc định 0), ở MH-51, chốt lên gói lúc bán; mock còn để ở MH-52 tới G3.
 - Giá gói bội của 1.000, từ 10.000 đến 50.000.000 ₫; 2 đến 100 buổi; hạn 1 đến 1.095 ngày; tối đa 100 gói mỗi cơ sở; tên duy nhất trong các gói đang bán.
 - Hạn là ngày tiền về (giờ chi nhánh bán) cộng số ngày, khớp bản vẽ (07/11/2026 cộng 180 ngày là 06/05/2027); "hôm nay" của một gói theo múi giờ chi nhánh bán; gia hạn nối vào hạn cũ, gói đã hết hạn thì tính từ hôm nay.
@@ -182,3 +234,5 @@ Unit web: `src/features/checkout`, `src/features/invoices`, `src/features/packag
 - `LG004` mở rộng cho `deferred_revenue`; E4 thành mười điều (điều 10 mới, điều 3, 6, 9 đổi).
 - Hóa đơn #12 (chọn buổi) nằm ở `api/invoices.md`, vì dùng `version`, `INVOICE_LOCKED` và tổng của hóa đơn.
 - MH-30 có nút chọn loại ("Bán gói", "Nạp ví") ở hàng riêng; MH-31 có nút "Bán gói, nạp ví"; gói không chọn sẵn; câu hiển thị của bản vẽ bỏ mã BR.
+- Bán gói gửi `priceVnd`, giá gói màn bán đang hiện; khác giá hiện tại là 409 `PACKAGE_PRICE_CHANGED`, xét sau gửi lại cùng khóa và sau `PACKAGE_NOT_SELLABLE`. Danh sách gói nhận `branchId` để `retailVnd` là giá lẻ ở chi nhánh bán. Khi chờ chuyển khoản, ô "Khách" của MH-30 không khóa.
+- Tên nhánh của G1b, G2a, G2b (`feat/packages-transfer`, `feat/packages-use`, `feat/packages-refund`; `docs/packages-g1b`, `docs/packages-g2a`, `docs/packages-g2b`).
