@@ -93,9 +93,9 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-873 đến AC-877, AC-878 (thẻ), AC-881, phần G1a của AC-883, AC-900, AC-902, AC-903, AC-904 có test; AC-736 đến AC-748 và AC-846 đến AC-848 vẫn xanh.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-873 đến AC-877, AC-878 (thẻ), AC-881, phần G1a của AC-883, AC-900, AC-902, AC-903, AC-904 có test; AC-736 đến AC-748 và AC-846 đến AC-848 vẫn xanh.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## G1b. Chuyển khoản, webhook, hủy lần bán, tiền về muộn, giả lập
 

@@ -198,7 +198,7 @@ Nhãn và ví dụ câu "Chi tiết":
 | `wallet.bonus_updated` | Sửa mức tặng khi nạp ví | `Tặng khi nạp: bật → tắt; Nạp từ: 1.000.000 ₫ → 2.000.000 ₫; Tặng: 10% → 15%` (nhãn "Tặng khi nạp" bật hay tắt, "Nạp từ" tiền, "Tặng" phần trăm; theo thứ tự đó, ngăn nhau bằng `; `) |
 | `wallet.topup_refunded` | Hoàn tiền nạp ví tự động | `Hoàn 2.000.000 ₫ (100%) · Tiền về cho lần nạp đã hủy` |
 | `package.created` | Tạo gói | `Tạo "Gói 10 lần gội sấy": Gội sấy · Tiêu chuẩn, 10 buổi, 700.000 ₫, hạn 180 ngày` (hậu tố `, ngừng bán` khi `selling` tắt) |
-| `package.updated` | Sửa gói | `Giá: 700.000 ₫ → 650.000 ₫; Số buổi: 10 → 12; Đang bán: bật → tắt` (nhãn "Tên", "Dịch vụ", "Số buổi", "Giá", "Hạn" viết `180 ngày → 120 ngày`, "Đang bán" bật hay tắt; theo thứ tự đó, ngăn nhau bằng `; `; tên gói ở cột đối tượng) |
+| `package.updated` | Sửa gói | `Số buổi: 10 → 12; Giá: 700.000 ₫ → 650.000 ₫; Đang bán: bật → tắt` (nhãn "Tên", "Dịch vụ", "Số buổi", "Giá", "Hạn" viết `180 ngày → 120 ngày`, "Đang bán" bật hay tắt; theo thứ tự đó, ngăn nhau bằng `; `; tên gói ở cột đối tượng) |
 | `package.fee_updated` | Sửa phí hủy gói | `Phí hủy gói: 0 ₫ → 50.000 ₫` |
 | `package.sold` | Bán gói | `Bán "Gói 10 lần gội sấy" 700.000 ₫ tiền mặt, hạn 06/05/2027` (phương thức viết "tiền mặt", "thẻ", "chuyển khoản"; khách ở cột đối tượng) |
 | `package.sale_refunded` | Hoàn tiền mua gói tự động | `Hoàn 700.000 ₫ (100%) · Tiền về cho lần bán đã hủy` |

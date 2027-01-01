@@ -171,6 +171,8 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
 
 ## 1. Danh sách gói bán
 
+Tham chiếu: [Danh sách gói bán](./reference/packages/packageCatalogList.mdx)
+
 `GET /v1/tenants/{slug}/packages?selling=&branchId=`
 
 `selling=true` chỉ lấy gói đang bán (MH-30); bỏ trống là mọi gói (MH-51); giá trị khác: 400 `INVALID_VALUE`. `branchId` tùy chọn và phải trong phạm vi người gọi (BR-95.5), không thì 404 `NOT_FOUND`; chi nhánh đã ngừng dùng vẫn đọc được. Có `branchId` thì `retailVnd` của mỗi gói là giá riêng của biến thể ở chi nhánh đó, không thì giá gốc; không gồm phụ thu theo cấp nhân viên. Trả 200:
@@ -182,6 +184,8 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
 `items` là hình dạng `package` đầy đủ (rút gọn ở ví dụ), gói đang bán trước rồi theo tên. Không phân trang: một cơ sở có tối đa 100 gói (BR-106.1).
 
 ## 2. Tạo gói
+
+Tham chiếu: [Tạo gói](./reference/packages/packageCatalogCreate.mdx)
 
 `POST /v1/tenants/{slug}/packages`
 
@@ -206,17 +210,23 @@ Trả 201 `{ "package": { … } }`.
 
 ## 3. Sửa gói
 
+Tham chiếu: [Sửa gói](./reference/packages/packageCatalogUpdate.mdx)
+
 `PUT /v1/tenants/{slug}/packages/{id}`
 
-Thân như #2; thay toàn bộ, `selling` bắt buộc ở đây. Sau các bước chung, cùng các bước 1 và 2 của #2 (tên trùng không tính chính gói này). Đổi chỉ áp cho gói bán sau (BR-106.2): gói của khách và lần bán đang chờ giữ giá trị đã chốt. Ghi `package.updated` kèm `data` là các trường đổi dạng trước → sau; không trường nào đổi thì 200 và không ghi gì. Trả 200 `{ "package": { … } }`. Không có route xóa gói.
+Thân như #2; thay toàn bộ, `selling` bắt buộc ở đây. Sau các bước chung, cùng các bước 1 và 2 của #2 (tên trùng không tính chính gói này; biến thể đã xóa chỉ nhận khi là biến thể gói đang có). Đổi chỉ áp cho gói bán sau (BR-106.2): gói của khách và lần bán đang chờ giữ giá trị đã chốt. Ghi `package.updated` kèm `data` là các trường đổi dạng trước → sau; không trường nào đổi thì 200 và không ghi gì. Trả 200 `{ "package": { … } }`. Không có route xóa gói.
 
 ## 4. Đọc phí hủy gói
+
+Tham chiếu: [Đọc phí hủy gói](./reference/packages/packageCatalogSettings.mdx)
 
 `GET /v1/tenants/{slug}/package-settings`
 
 Trả 200 `packageSettings`. Cơ sở mới và cơ sở có sẵn có dòng mặc định (`cancelFeeVnd` 0, BR-106.3).
 
 ## 5. Đặt phí hủy gói
+
+Tham chiếu: [Đặt phí hủy gói](./reference/packages/packageCatalogUpdateSettings.mdx)
 
 `PUT /v1/tenants/{slug}/package-settings`
 
@@ -227,6 +237,8 @@ Trả 200 `packageSettings`. Cơ sở mới và cơ sở có sẵn có dòng m�
 Sau các bước chung: `cancelFeeVnd` nguyên từ 0 đến 5.000.000, bội của 1.000 (`INVALID_VALUE` xét trước; ngoài khoảng `OUT_OF_RANGE`; thiếu `REQUIRED`). Một transaction: ghi mức và `updated_at`, ghi `package.fee_updated` kèm `data` dạng trước → sau. Đặt y nguyên thì không ghi gì. Trả 200 như #4. Lần bán và gói đã chốt giữ phí cũ.
 
 ## 6. Bán gói
+
+Tham chiếu: [Bán gói](./reference/packages/packageSaleCreate.mdx)
 
 `POST /v1/tenants/{slug}/package-sales`
 
@@ -264,6 +276,8 @@ Trả 201:
 
 ## 7. Một lần bán
 
+Tham chiếu: [Một lần bán](./reference/packages/packageSaleGet.mdx)
+
 `GET /v1/tenants/{slug}/package-sales/{id}`
 
 Trả 200 `{ "sale": { … } }`. MH-30 hỏi mỗi 3 giây khi lần bán `pending`, tạm dừng khi thẻ trình duyệt ẩn (BR-106.7). Lần bán của cơ sở khác hay chi nhánh ngoài phạm vi của người gọi: 404 `NOT_FOUND`.
@@ -287,11 +301,15 @@ Chỉ khi `PAYMENT_SIMULATOR=true`; tắt thì 404 `NOT_FOUND` như route không
 
 ## 10. Gói của một khách
 
+Tham chiếu: [Gói của một khách](./reference/packages/customerPackagesList.mdx)
+
 `GET /v1/tenants/{slug}/customers/{customerId}/packages`
 
 Trả 200 `{ "items": [ … ] }`, mỗi phần tử là `customerPackage`, mới nhất trước (`purchasedAt` giảm dần, rồi `id`). Không phân trang. Khách chưa có gói: `items` rỗng. Khách của cơ sở khác hay không có: 404 `NOT_FOUND`. Đọc `sessionsUsed` và `sessionsHeld` trong một câu lệnh (BR-106.30).
 
 ## 11. Một gói của khách
+
+Tham chiếu: [Một gói của khách](./reference/packages/customerPackagesDetail.mdx)
 
 `GET /v1/tenants/{slug}/customers/{customerId}/packages/{id}`
 
@@ -368,3 +386,24 @@ Trả 201:
 | `invoice.paid` | Thu xong hóa đơn có dòng dùng buổi | Mang thêm `totals.packageVnd` và `packageUse` ở dòng dùng buổi (BR-106.23) |
 
 Bán gói, gia hạn và hoàn gói thành công không ghi sự kiện: sổ ghi cùng transaction và nhật ký là bản ghi của việc đó.
+
+## Thử trong Scalar
+
+Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): `toc-may` có ba gói ("Gói 10 lần gội sấy" 700.000 ₫ 180 ngày, "Gói 5 lần gội sấy" 380.000 ₫ 90 ngày, "Gói 3 lần nhuộm phủ bạc" 1.350.000 ₫ 365 ngày đang ngừng bán), phí hủy gói 50.000 ₫, và chị Lê Thu Hà đã mua một "Gói 10 lần gội sấy" bằng tiền mặt hai mươi ngày trước, dựng như nghiệp vụ ghi: lần bán, khoản, gói của khách, bút toán `package_sold` (tiền vào `cash`, vào `deferred_revenue` của gói, không vào `revenue`). Chị Quyên (`quyen@example.com`) chưa có gói. Mọi tài khoản nhân sự mẫu có mật khẩu `123456`: Chính (`chinh@tocmay.vn`, chủ), Hùng (`hung@tocmay.vn`, quản lý Quận 3), Thu (`linh.pham@email.vn`, lễ tân Quận 3). Các ca đổi dữ liệu; `db:seed -- --reset` đưa về như ban đầu. Bán bằng chuyển khoản, hủy lần bán và giả lập chưa có ca: chúng thuộc bước sau.
+
+| Ca | Gọi bằng | Thân | Kết quả |
+|---|---|---|---|
+| Đọc gói | `linh.pham@email.vn` | #1 | 200, hai gói đang bán trước, gói ngừng bán sau |
+| Giá lẻ ở chi nhánh | `linh.pham@email.vn` | #1 `?branchId=` chi nhánh Quận 3 | 200, `retailVnd` là giá của biến thể ở chi nhánh đó |
+| Tạo gói | `chinh@tocmay.vn` | #2 "Gói 12 lần gội sấy" | 201, `unitVnd` 66.666; nhật ký `package.created` |
+| Giá sai bội | `chinh@tocmay.vn` | #2 `priceVnd` 700.500 | 400 `INVALID_VALUE` ở `priceVnd` |
+| Trùng tên | `chinh@tocmay.vn` | #2 tên gói đang bán viết hoa | 409 `NAME_TAKEN` |
+| Sửa phí hủy | `chinh@tocmay.vn` | #5 `cancelFeeVnd` 100.000 | 200; nhật ký `package.fee_updated` |
+| Lễ tân sửa phí | `linh.pham@email.vn` | #5 | 403 `FORBIDDEN` |
+| Bán tiền mặt | `linh.pham@email.vn` | #6 chị Quyên, "Gói 10 lần gội sấy", `tenderedVnd` 1.000.000 | 201, `changeVnd` 300.000, gói `active` 10 buổi; sổ: `cash` +700.000, `deferred_revenue` của gói −700.000 |
+| Bán bằng thẻ | `linh.pham@email.vn` | #6 chị Quyên, "Gói 5 lần gội sấy", `card` | 201, không `tenderedVnd` |
+| Giá đã đổi | `linh.pham@email.vn` | #6 `priceVnd` 650.000 | 409 `PACKAGE_PRICE_CHANGED` kèm `currentPriceVnd` 700.000, không ghi gì |
+| Gói ngừng bán | `linh.pham@email.vn` | #6 "Gói 3 lần nhuộm phủ bạc" | 409 `PACKAGE_NOT_SELLABLE` `reason` `stopped` |
+| Gửi lại | `linh.pham@email.vn` | #6 hai lần cùng `idempotencyKey` | 201 rồi 200 cùng lần bán |
+| Gói của khách | `linh.pham@email.vn` | #10 của Lê Thu Hà | 200, một gói `active`, `deferredVnd` 700.000, `refundPreview` 650.000 hoàn và 50.000 giữ |
+| Khách chưa có gói | `linh.pham@email.vn` | #10 của chị Quyên | 200, `items` rỗng |
