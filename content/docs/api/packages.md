@@ -16,7 +16,7 @@ Mười ba endpoint có `{slug}` trong đường dẫn (`/v1/tenants/{slug}/...`
 | 3 | `PUT /v1/tenants/{slug}/packages/{id}` | chủ | 200 | `NAME_TAKEN` | BR-106.2 |
 | 4 | `GET /v1/tenants/{slug}/package-settings` | chủ, quản lý, lễ tân | 200 | | BR-106.3 |
 | 5 | `PUT /v1/tenants/{slug}/package-settings` | chủ | 200 | | BR-106.3 |
-| 6 | `POST /v1/tenants/{slug}/package-sales` | chủ, quản lý, lễ tân | 201 (200 khi gửi lại) | `PACKAGE_NOT_SELLABLE`, `BRANCH_ARCHIVED`, `IDEMPOTENCY_KEY_REUSED` | BR-106.5 đến BR-106.8, BR-106.11 |
+| 6 | `POST /v1/tenants/{slug}/package-sales` | chủ, quản lý, lễ tân | 201 (200 khi gửi lại) | `PACKAGE_NOT_SELLABLE`, `PACKAGE_PRICE_CHANGED`, `BRANCH_ARCHIVED`, `IDEMPOTENCY_KEY_REUSED` | BR-106.5 đến BR-106.8, BR-106.11 |
 | 7 | `GET /v1/tenants/{slug}/package-sales/{id}` | chủ, quản lý, lễ tân | 200 | | BR-106.7 |
 | 8 | `POST /v1/tenants/{slug}/package-sales/{id}/cancel` | chủ, quản lý, lễ tân | 200 | `PACKAGE_SALE_NOT_PENDING` | BR-106.10 |
 | 9 | `POST /v1/tenants/{slug}/package-sales/{id}/simulate` | chủ, quản lý, lễ tân | 202 | `PAYMENT_ALREADY_PAID` | BR-106.7 |
@@ -33,7 +33,7 @@ Với #1 đến #13:
 
 1. Guard theo cơ sở và vai trò ([Quy ước API](./index.md#quyền-theo-cơ-sở-và-vai-trò)): 401 `UNAUTHENTICATED`, 403 `EMAIL_NOT_VERIFIED`, 404 `NOT_FOUND`, 403 `FORBIDDEN` (kỹ thuật viên ở mọi endpoint; lễ tân ở #13; quản lý và lễ tân ở #2, #3, #5), 403 `TENANT_LOCKED`, 402 `SUBSCRIPTION_EXPIRED` (BR-106.32). Với #2, #3, #5, #6, #8, #9, #12: 403 `PLAN_FEATURE_REQUIRED`.
 2. Tham số hoặc thân sai schema: 400 `VALIDATION_FAILED`. Schema không nhận trường lạ: trường thừa báo `INVALID_VALUE` ở chính trường đó.
-3. Gói, lần bán, khách, gói của khách, chi nhánh: tìm theo `tenant_id` (RLS, T-07); không có hay của cơ sở khác: 404 `NOT_FOUND` như id không có (BR-68.5). Gói của khách phải thuộc `customerId` ở đường dẫn, không thì 404. `branchId` của #6 phải trong phạm vi người gọi (404 nếu ngoài), chưa ngừng dùng (409 `BRANCH_ARCHIVED`).
+3. Gói, lần bán, khách, gói của khách, chi nhánh: tìm theo `tenant_id` (RLS, T-07); không có hay của cơ sở khác: 404 `NOT_FOUND` như id không có (BR-68.5). Gói của khách phải thuộc `customerId` ở đường dẫn, không thì 404. `branchId` của #1 và #6 phải trong phạm vi người gọi (404 nếu ngoài); của #6 còn phải chưa ngừng dùng (409 `BRANCH_ARCHIVED`).
 4. Thao tác ghi, trong một transaction qua `withTenant()`: khóa lần bán rồi khoản (#8, #9), hay dòng `customer_packages` (#12, #13), theo BR-106.30; gửi lại cùng `idempotencyKey` (#6, #13) được xét sau khi khóa. `40P01` trả 409 `DESK_RETRY` ([Lịch lễ tân](./front-desk.md#mã-lỗi-của-nhóm-này)).
 5. Ghi xong trong cùng transaction: bút toán ([Sổ cái](../features/ledger.md)) và nhật ký của endpoint.
 
@@ -47,6 +47,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 |---|---|---|---|
 | 409 | `PACKAGE_LIMIT` | `max` (100) | Tạo gói thứ 101 (BR-106.1). `detail`: "Cơ sở đã đủ số gói tối đa." |
 | 409 | `PACKAGE_NOT_SELLABLE` | `reason` (`stopped`, `variant_removed`) | Bán gói ngừng bán hay gói có biến thể đã xóa (BR-106.5). `detail`: "Gói này không còn bán." |
+| 409 | `PACKAGE_PRICE_CHANGED` | `currentPriceVnd` | `priceVnd` của #6 khác giá hiện tại của gói (BR-106.5). `detail`: "Giá gói vừa đổi." |
 | 409 | `PACKAGE_SALE_NOT_PENDING` | `saleStatus` | Hủy lần bán không còn `pending` (BR-106.10). `detail`: "Lần bán này không còn chờ tiền." |
 | 409 | `PACKAGE_NEEDS_CUSTOMER` | | Chọn buổi cho hóa đơn không có hồ sơ khách (BR-106.15). `detail`: "Hóa đơn của khách lẻ không dùng buổi gói được." |
 | 409 | `PACKAGE_NOT_USABLE` | `reason` (`refunded`, `expired`, `no_sessions`, `wrong_service`, `wrong_customer`), `sessionsLeft`, `sessionsHeld` | Gói không dùng được cho dòng, ở [Hóa đơn #12](./invoices.md#12-chọn-buổi-gói-cho-dòng) hay lúc thu ([Hóa đơn #9](./invoices.md#9-thu-tiền)) (BR-106.15, BR-106.18). `detail`: "Gói này không dùng được cho dòng này." |
@@ -77,7 +78,7 @@ Một gói bán (`package`, trả ở #1, #2, #3):
 }
 ```
 
-`unitVnd` là `⌊priceVnd / sessions⌋`; `retailVnd` là giá gốc của biến thể (giá lúc bán lấy theo chi nhánh bán, BR-106.6); `soldCount` là số gói của khách đã bán từ gói này. `variant.archived` là `true` khi biến thể đã xóa: gói không bán được.
+`unitVnd` là `⌊priceVnd / sessions⌋`; `retailVnd` là giá lẻ của biến thể: giá gốc, hay giá riêng của chi nhánh khi #1 có `branchId` (BR-106.6); `soldCount` là số gói của khách đã bán từ gói này. `variant.archived` là `true` khi biến thể đã xóa: gói không bán được.
 
 Phí hủy gói (`packageSettings`, trả ở #4, #5):
 
@@ -170,9 +171,9 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
 
 ## 1. Danh sách gói bán
 
-`GET /v1/tenants/{slug}/packages?selling=`
+`GET /v1/tenants/{slug}/packages?selling=&branchId=`
 
-`selling=true` chỉ lấy gói đang bán (MH-30); bỏ trống là mọi gói (MH-51); giá trị khác: 400 `INVALID_VALUE`. Trả 200:
+`selling=true` chỉ lấy gói đang bán (MH-30); bỏ trống là mọi gói (MH-51); giá trị khác: 400 `INVALID_VALUE`. `branchId` tùy chọn và phải trong phạm vi người gọi (BR-95.5), không thì 404 `NOT_FOUND`; chi nhánh đã ngừng dùng vẫn đọc được. Có `branchId` thì `retailVnd` của mỗi gói là giá riêng của biến thể ở chi nhánh đó, không thì giá gốc; không gồm phụ thu theo cấp nhân viên. Trả 200:
 
 ```json
 { "items": [ { "id": "019f…", "name": "Gói 10 lần gội sấy", "sessions": 10, "priceVnd": 700000, "selling": true } ] }
@@ -234,19 +235,21 @@ Sau các bước chung: `cancelFeeVnd` nguyên từ 0 đến 5.000.000, bội c�
   "customerId": "0197…",
   "branchId": "0193…",
   "packageId": "019f…",
+  "priceVnd": 700000,
   "method": "cash",
   "tenderedVnd": 1000000,
   "idempotencyKey": "0195c8a2-3e1b-7d4a-9f20-6a1c5b0d9e66"
 }
 ```
 
-`method` thuộc `cash`, `card`, `transfer`. `tenderedVnd` chỉ ở `cash`, không nhỏ hơn giá gói (bỏ trống là đưa đúng giá). `idempotencyKey` 8 đến 100 ký tự `A-Z a-z 0-9 _ -`. Sau các bước chung:
+`method` thuộc `cash`, `card`, `transfer`. `priceVnd` là giá gói mà màn bán đang hiện. `tenderedVnd` chỉ ở `cash`, không nhỏ hơn `priceVnd` (bỏ trống là đưa đúng giá). `idempotencyKey` 8 đến 100 ký tự `A-Z a-z 0-9 _ -`. Sau các bước chung:
 
-1. Schema (BR-106.5): `customerId`, `branchId`, `packageId`, `method`, `idempotencyKey` bắt buộc (`REQUIRED`); `method` ngoài ba giá trị (kể cả `wallet`, `gateway`): `INVALID_VALUE`; `tenderedVnd` nhỏ hơn giá: `OUT_OF_RANGE` ở `tenderedVnd`; `tenderedVnd` kèm `card` hay `transfer`: `INVALID_VALUE`.
-2. Gửi lại cùng `idempotencyKey` và cùng nội dung: 200 trả lần bán và gói ở trạng thái hiện tại, không ghi thêm; cùng khóa khác nội dung (khách, chi nhánh, gói, phương thức, tiền khách đưa): 409 `IDEMPOTENCY_KEY_REUSED`, không trả dữ liệu của lần bán kia (BR-106.11).
+1. Schema (BR-106.5): `customerId`, `branchId`, `packageId`, `priceVnd`, `method`, `idempotencyKey` bắt buộc (`REQUIRED`); `priceVnd` cùng luật với giá gói ở #2 (không nguyên hay sai bội: `INVALID_VALUE`; ngoài khoảng: `OUT_OF_RANGE`); `method` ngoài ba giá trị (kể cả `wallet`, `gateway`): `INVALID_VALUE`; `tenderedVnd` nhỏ hơn `priceVnd`: `OUT_OF_RANGE` ở `tenderedVnd`; `tenderedVnd` kèm `card` hay `transfer`: `INVALID_VALUE`.
+2. Gửi lại cùng `idempotencyKey` và cùng nội dung: 200 trả lần bán và gói ở trạng thái hiện tại, không ghi thêm; cùng khóa khác nội dung (khách, chi nhánh, gói, phương thức, `priceVnd`, tiền khách đưa): 409 `IDEMPOTENCY_KEY_REUSED`, không trả dữ liệu của lần bán kia (BR-106.11).
 3. Gói phải đang bán và biến thể chưa xóa: không thì 409 `PACKAGE_NOT_SELLABLE` kèm `reason`.
-4. Chốt giá trị: giá, số buổi, hạn, phí hủy hiện hành và giá lẻ của biến thể ở chi nhánh bán, không gồm phụ thu cấp (BR-106.6).
-5. `cash`, `card`: lần bán và khoản `succeeded`, tạo gói của khách (`expiresOn` theo BR-106.8), bút toán `package_sold`, nhật ký `package.sold` (BR-106.7). `transfer`: lần bán và khoản `pending`, `provider.createPayment` cho mã chuyển khoản; chưa có gói, chưa ghi sổ.
+4. `priceVnd` phải bằng giá hiện tại của gói: không thì 409 `PACKAGE_PRICE_CHANGED` kèm `currentPriceVnd`, không ghi gì (BR-106.5).
+5. Chốt giá trị: giá, số buổi, hạn, phí hủy hiện hành và giá lẻ của biến thể ở chi nhánh bán, không gồm phụ thu cấp (BR-106.6).
+6. `cash`, `card`: lần bán và khoản `succeeded`, tạo gói của khách (`expiresOn` theo BR-106.8), bút toán `package_sold`, nhật ký `package.sold` (BR-106.7). `transfer`: lần bán và khoản `pending`, `provider.createPayment` cho mã chuyển khoản; chưa có gói, chưa ghi sổ.
 
 Trả 201:
 
