@@ -1,12 +1,17 @@
 'use client';
 
+import { Lock } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useScheduleStore } from '@/components/mock/schedule-store';
 import { useAppHref } from '@/components/mock/use-app-href';
 import { useDesk } from '@/components/mock/use-desk';
 import { useQueryState } from '@/components/mock/use-query-state';
+import { ExtendDialog, RefundDialog } from '@/components/mock/package-dialogs';
+import { useSubscription } from '@/components/mock/subscription-store';
 import { Button } from '@/components/sapio/button';
+import { ConfirmDialog } from '@/components/sapio/confirm-dialog';
 import { Field } from '@/components/sapio/form';
 import { PageHeader } from '@/components/sapio/page-header';
 import { useToast } from '@/components/sapio/toast';
@@ -14,9 +19,17 @@ import { cn } from '@/lib/utils';
 import type { Customer, CustomerPackage, PackageProduct } from '@/mock/fixtures';
 import { matchesPerson } from '@/mock/customers';
 import { formatPhone, formatVnd } from '@/mock/format';
-import { packageExpiry, parseVnd, sessionRevenue, topupBonus, walletBalance } from '@/mock/money';
-import { sellPackage, topupWallet } from '@/mock/money-ops';
-import { localDate } from '@/mock/time';
+import {
+  packageExpiry,
+  packageExtendedExpiry,
+  packageRefundPreview,
+  parseVnd,
+  sessionRevenue,
+  topupBonus,
+  walletBalance,
+} from '@/mock/money';
+import { extendPackage, refundPackage, sellPackage, topupWallet } from '@/mock/money-ops';
+import { formatFullDate, localDate } from '@/mock/time';
 
 const CHIPS = [200_000n, 500_000n, 1_000_000n, 2_000_000n];
 const number = new Intl.NumberFormat('vi-VN');
@@ -283,6 +296,7 @@ function SellPackage({ tenantSlug }: { tenantSlug: string }) {
   const { world, apply, ctx, role, fixture } = useDesk(tenantSlug);
   const { config, packageCatalog } = useScheduleStore();
   const appHref = useAppHref(tenantSlug);
+  const router = useRouter();
   const toast = useToast();
   const [customerId, setCustomerId] = useQueryState('customer', '');
   const [productId, setProductId] = useState('');
@@ -303,11 +317,55 @@ function SellPackage({ tenantSlug }: { tenantSlug: string }) {
   const today = localDate(now);
   const canSubmit = Boolean(customer) && product !== undefined;
   const owned = [...(customer?.packages ?? [])].reverse();
+  const { can } = useSubscription();
+  /** The package whose box is open, and which one; "Hoàn gói" is for the owner and a manager (BR-106.26). */
+  const [box, setBox] = useState<{ packageId: string; kind: 'extend' | 'refund' } | null>(null);
+  const [lockOpen, setLockOpen] = useState(false);
+  const boxPack = box ? owned.find((p) => p.id === box.packageId) : undefined;
+  const mayRefund = role === 'owner' || role === 'manager';
+
+  function extend(pack: CustomerPackage, days: number, reason: string) {
+    if (!customer) return;
+    const next = packageExtendedExpiry(pack.expiresAt, now, days);
+    apply((w) =>
+      extendPackage(w, { customerId: customer.id, packageId: pack.id, days, reason }, ctx()),
+    );
+    setBox(null);
+    toast({ text: `Đã gia hạn ${pack.name} tới ${next}.` });
+  }
+
+  function refund(pack: CustomerPackage, reason: string) {
+    if (!customer) return;
+    const preview = packageRefundPreview(pack, pack.cancelFeeVnd ?? config.packageCancelFee);
+    apply((w) =>
+      refundPackage(
+        w,
+        {
+          customerId: customer.id,
+          packageId: pack.id,
+          reason,
+          feeVnd: config.packageCancelFee,
+        },
+        ctx(),
+      ),
+    );
+    setBox(null);
+    toast({ text: `Đã ghi hoàn ${formatVnd(preview.amountVnd)} của ${pack.name}.` });
+  }
 
   function submit() {
     if (!customer || !product || role === 'technician') return;
     apply((w) =>
-      sellPackage(w, { customerId: customer.id, productId: product.id, method: 'cash' }, ctx()),
+      sellPackage(
+        w,
+        {
+          customerId: customer.id,
+          productId: product.id,
+          method: 'cash',
+          feeVnd: config.packageCancelFee,
+        },
+        ctx(),
+      ),
     );
     setProductId('');
     toast({ text: `Đã bán ${product.name} cho ${customer.name}.` });
@@ -446,6 +504,65 @@ function SellPackage({ tenantSlug }: { tenantSlug: string }) {
                         <span className="sp-num text-[13px] leading-[18px] text-(--ink-muted)">
                           Còn {p.remainingSessions}/{p.totalSessions} buổi · Hạn {p.expiresAt}
                         </span>
+                        {p.refund && (
+                          <span className="sp-num text-[13px] leading-[18px] text-(--ink-muted)">
+                            Đã hoàn {formatVnd(p.refund.amountVnd)} ngày{' '}
+                            {formatFullDate(localDate(p.refund.at))}
+                          </span>
+                        )}
+                        <div className="flex flex-wrap items-start gap-x-2 gap-y-1 pt-1">
+                          <div className="flex flex-col items-start gap-1">
+                            <Button
+                              size="sm"
+                              disabled={state === 'refunded' || state === 'used_up'}
+                              aria-label={`Gia hạn ${p.name}`}
+                              aria-describedby={
+                                state === 'refunded' || state === 'used_up'
+                                  ? `own-${p.id}-extend`
+                                  : undefined
+                              }
+                              onClick={() =>
+                                can('packages_wallet')
+                                  ? setBox({ packageId: p.id, kind: 'extend' })
+                                  : setLockOpen(true)
+                              }
+                            >
+                              {state !== 'refunded' &&
+                                state !== 'used_up' &&
+                                !can('packages_wallet') && <Lock size={16} aria-hidden="true" />}
+                              Gia hạn
+                            </Button>
+                            {(state === 'refunded' || state === 'used_up') && (
+                              <span id={`own-${p.id}-extend`} className="sp-panel__note">
+                                Gói này không gia hạn được.
+                              </span>
+                            )}
+                          </div>
+                          {mayRefund && (
+                            <div className="flex flex-col items-start gap-1">
+                              <Button
+                                size="sm"
+                                disabled={state === 'refunded' || state === 'used_up'}
+                                aria-label={`Hoàn ${p.name}`}
+                                aria-describedby={
+                                  state === 'refunded' || state === 'used_up'
+                                    ? `own-${p.id}-refund`
+                                    : undefined
+                                }
+                                onClick={() => setBox({ packageId: p.id, kind: 'refund' })}
+                              >
+                                Hoàn gói
+                              </Button>
+                              {(state === 'refunded' || state === 'used_up') && (
+                                <span id={`own-${p.id}-refund`} className="sp-panel__note">
+                                  {state === 'refunded'
+                                    ? 'Gói đã hoàn.'
+                                    : 'Gói đã hết buổi, không có gì để hoàn.'}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </li>
                     );
                   })}
@@ -455,6 +572,35 @@ function SellPackage({ tenantSlug }: { tenantSlug: string }) {
           )}
         </aside>
       </div>
+      {customer && boxPack && box?.kind === 'extend' && (
+        <ExtendDialog
+          pack={boxPack}
+          now={now}
+          onSubmit={(days, reason) => extend(boxPack, days, reason)}
+          onClose={() => setBox(null)}
+        />
+      )}
+      {customer && boxPack && box?.kind === 'refund' && (
+        <RefundDialog
+          pack={boxPack}
+          customerName={customer.name}
+          feeVnd={config.packageCancelFee}
+          onSubmit={(reason) => refund(boxPack, reason)}
+          onClose={() => setBox(null)}
+        />
+      )}
+      <ConfirmDialog
+        open={lockOpen}
+        title="Gói liệu trình có ở gói Chuyên nghiệp"
+        body="Khách mua một gói nhiều buổi, mỗi buổi dùng được ghi thành doanh thu; gói chưa dùng hết thì hoàn lại theo quy tắc của cơ sở. Danh sách gói và gói của khách vẫn đọc được, và hoàn gói vẫn dùng được ở mọi gói."
+        confirmLabel="Nâng cấp gói"
+        backLabel="Đóng"
+        onClose={() => setLockOpen(false)}
+        onConfirm={() => {
+          setLockOpen(false);
+          router.push(appHref('settings/plan'));
+        }}
+      />
     </>
   );
 }

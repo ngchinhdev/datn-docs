@@ -162,6 +162,10 @@ export interface CustomerPackage {
   unitPriceVnd?: bigint;
   /** Refunded: no session is left to use. */
   refunded?: boolean;
+  /** The fee of a refund that was fixed when it was sold (BR-106.6). */
+  cancelFeeVnd?: bigint;
+  /** Set once it is refunded: what went back, what the business kept, why, and when (BR-106.28). */
+  refund?: { amountVnd: bigint; forfeitedVnd: bigint; reason: string; at: string };
   /** The product it was sold from. */
   productId?: string;
 }
