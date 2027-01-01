@@ -284,6 +284,8 @@ Trả 200 `{ "sale": { … } }`. MH-30 hỏi mỗi 3 giây khi lần bán `pendi
 
 ## 8. Hủy lần bán
 
+Tham chiếu: [Hủy lần bán](./reference/packages/packageSaleCancel.mdx)
+
 `POST /v1/tenants/{slug}/package-sales/{id}/cancel`
 
 Thân rỗng `{}`. Sau các bước chung, khóa lần bán rồi khoản:
@@ -294,6 +296,8 @@ Thân rỗng `{}`. Sau các bước chung, khóa lần bán rồi khoản:
 Trả 200 `{ "sale": { … } }`. Tiền chuyển khoản về sau khi đã hủy được ghi rồi hoàn đủ ([Thanh toán cọc #3](./payments.md#3-webhook-thanh-toán), BR-106.9).
 
 ## 9. Giả lập chuyển khoản
+
+Tham chiếu: [Giả lập chuyển khoản bán gói](./reference/packages/packageSimulateSimulate.mdx)
 
 `POST /v1/tenants/{slug}/package-sales/{id}/simulate`
 
@@ -389,7 +393,7 @@ Bán gói, gia hạn và hoàn gói thành công không ghi sự kiện: sổ gh
 
 ## Thử trong Scalar
 
-Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): `toc-may` có ba gói ("Gói 10 lần gội sấy" 700.000 ₫ 180 ngày, "Gói 5 lần gội sấy" 380.000 ₫ 90 ngày, "Gói 3 lần nhuộm phủ bạc" 1.350.000 ₫ 365 ngày đang ngừng bán), phí hủy gói 50.000 ₫, và chị Lê Thu Hà đã mua một "Gói 10 lần gội sấy" bằng tiền mặt hai mươi ngày trước, dựng như nghiệp vụ ghi: lần bán, khoản, gói của khách, bút toán `package_sold` (tiền vào `cash`, vào `deferred_revenue` của gói, không vào `revenue`). Chị Quyên (`quyen@example.com`) chưa có gói. Mọi tài khoản nhân sự mẫu có mật khẩu `123456`: Chính (`chinh@tocmay.vn`, chủ), Hùng (`hung@tocmay.vn`, quản lý Quận 3), Thu (`linh.pham@email.vn`, lễ tân Quận 3). Các ca đổi dữ liệu; `db:seed -- --reset` đưa về như ban đầu. Bán bằng chuyển khoản, hủy lần bán và giả lập chưa có ca: chúng thuộc bước sau.
+Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): `toc-may` có ba gói ("Gói 10 lần gội sấy" 700.000 ₫ 180 ngày, "Gói 5 lần gội sấy" 380.000 ₫ 90 ngày, "Gói 3 lần nhuộm phủ bạc" 1.350.000 ₫ 365 ngày đang ngừng bán), phí hủy gói 50.000 ₫, và chị Lê Thu Hà đã mua một "Gói 10 lần gội sấy" bằng tiền mặt hai mươi ngày trước, dựng như nghiệp vụ ghi: lần bán, khoản, gói của khách, bút toán `package_sold` (tiền vào `cash`, vào `deferred_revenue` của gói, không vào `revenue`). Chị Quyên (`quyen@example.com`) chưa có gói. Mọi tài khoản nhân sự mẫu có mật khẩu `123456`: Chính (`chinh@tocmay.vn`, chủ), Hùng (`hung@tocmay.vn`, quản lý Quận 3), Thu (`linh.pham@email.vn`, lễ tân Quận 3). Các ca đổi dữ liệu; `db:seed -- --reset` đưa về như ban đầu. #9 chỉ có khi `PAYMENT_SIMULATOR=true`; tiền về qua hàng đợi nên kết quả thấy ở #7 sau vài giây.
 
 | Ca | Gọi bằng | Thân | Kết quả |
 |---|---|---|---|
@@ -402,6 +406,14 @@ Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): `toc-may` có ba gói
 | Lễ tân sửa phí | `linh.pham@email.vn` | #5 | 403 `FORBIDDEN` |
 | Bán tiền mặt | `linh.pham@email.vn` | #6 chị Quyên, "Gói 10 lần gội sấy", `tenderedVnd` 1.000.000 | 201, `changeVnd` 300.000, gói `active` 10 buổi; sổ: `cash` +700.000, `deferred_revenue` của gói −700.000 |
 | Bán bằng thẻ | `linh.pham@email.vn` | #6 chị Quyên, "Gói 5 lần gội sấy", `card` | 201, không `tenderedVnd` |
+| Bán chuyển khoản | `linh.pham@email.vn` | #6 chị Quyên, "Gói 10 lần gội sấy", `method` `transfer` (ví dụ `chuyen-khoan`) | 201, `sale.status` `pending`, `transfer` có `providerRef`, `transferContent` "SP {mã}" và `qrPayload`; `customerPackage` `null`; sổ và nhật ký không đổi |
+| Tiền về | `linh.pham@email.vn` | #9 của lần bán vừa tạo, rồi #7 | 202 `{ "queued": 1 }`; #7 `succeeded` có `customerPackageId`; gói `active` 10 buổi, hạn tính từ ngày tiền về; sổ `package_sold`; nhật ký `package.sold` của lễ tân |
+| Tiền về nhiều lần | `linh.pham@email.vn` | #9 của một lần bán `pending`, `{ "repeat": 10 }` | 202 `{ "queued": 10 }`; một webhook `collected`, chín `duplicate`; một gói |
+| Hủy lần bán | `linh.pham@email.vn` | #8 của một lần bán `pending` | 200, `status` `cancelled`, `cancelledAt`; không gói, sổ và nhật ký không đổi |
+| Hủy lần bán đã xong | `linh.pham@email.vn` | #8 của lần bán tiền mặt hay đã có tiền về | 409 `PACKAGE_SALE_NOT_PENDING` kèm `saleStatus` `succeeded` |
+| Tiền về muộn | `linh.pham@email.vn` | #9 của lần bán đã hủy | 202; webhook `refunded`: một khoản hoàn 100% "Tiền mua gói về muộn, hoàn 100%", không gói, không thư; nhật ký `package.sale_refunded` của "Hệ thống" |
+| Giả lập khi tiền đã về | `linh.pham@email.vn` | #9 của lần bán đã `succeeded` | 409 `PAYMENT_ALREADY_PAID` |
+| `repeat` sai | `linh.pham@email.vn` | #9 `{ "repeat": 11 }` | 400 `OUT_OF_RANGE` ở `repeat` |
 | Giá đã đổi | `linh.pham@email.vn` | #6 `priceVnd` 650.000 | 409 `PACKAGE_PRICE_CHANGED` kèm `currentPriceVnd` 700.000, không ghi gì |
 | Gói ngừng bán | `linh.pham@email.vn` | #6 "Gói 3 lần nhuộm phủ bạc" | 409 `PACKAGE_NOT_SELLABLE` `reason` `stopped` |
 | Gửi lại | `linh.pham@email.vn` | #6 hai lần cùng `idempotencyKey` | 201 rồi 200 cùng lần bán |

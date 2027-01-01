@@ -116,9 +116,9 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-878 (chuyển khoản), AC-879, AC-880, AC-882, AC-898 (bán cùng khóa) có test; AC-736 đến AC-748, AC-846 đến AC-848 vẫn xanh.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-878 (chuyển khoản), AC-879, AC-880, AC-882, AC-898 (bán cùng khóa) có test; AC-736 đến AC-748, AC-846 đến AC-848 vẫn xanh.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## G2a. Chọn buổi, tính tiền, thu và trừ buổi, giữ buổi, quét thứ tự khóa
 
@@ -127,6 +127,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 - Migration: `package_usages`, `invoice_lines.customer_package_id`, `invoices.package_vnd` và các `check` của tổng; trigger `invoice_lines_locked` cho đổi riêng `customer_package_id` của dòng dịch vụ khi hóa đơn `draft`; trigger chỉ thêm của `package_usages`.
 - `packages/shared`: `invoice-totals.ts`, `invoices.ts` (dòng dùng buổi), kind `package_session_used`, `ref_type` `package_usage`, hàm dựng bút toán dùng buổi; mã lỗi `PACKAGE_NEEDS_CUSTOMER`, `PACKAGE_NOT_USABLE`; mã nhật ký `package.session_used`.
 - Hóa đơn: `invoiceTotals` và `allocateDiscount` nhận dòng dùng buổi (BR-106.16); #12 chọn buổi gói (`PUT` dòng); chi tiết hóa đơn có `lines[].variantId`, `lines[].package`, `totals.packageVnd`; tạo hóa đơn và mọi lần ghi hóa đơn tính lại `package_vnd`; giảm giá `amount` và `INVOICE_DISCOUNT_ABOVE_SUBTOTAL` theo phần còn lại sau buổi gói.
+- `packageUsable` chỉ so khách khi cả hai bên có `customerId`: chọn buổi và thu hóa đơn luôn truyền cả hai (khách của hóa đơn và khách của gói), hoặc đổi hai trường thành bắt buộc.
 - Thu tiền #9: kiểm tính năng gói và gói dùng được sau khi khóa dòng gói (BR-106.18), trừ buổi cùng transaction với `paid` (`package_usages`, `package_session_used`, `package.session_used`); lần thu có chuyển khoản giữ buổi; webhook `collected` trừ buổi; hủy lần thu nhả buổi; sự kiện `invoice.paid` mang `packageVnd` và `packageUse`.
 - #10 và #11 đọc `sessionsUsed`, `sessionsHeld`, `state` `used_up`, `usages`.
 - Thứ tự khóa: dòng gói sau các khóa lịch, hóa đơn, lần thu, khoản và trước ví (BR-106.30), ở chọn buổi, thu và webhook; `Clock.now()` sau khóa. Test quét thứ tự khóa (AC-899); ca đồng thời AC-896 và giữ buổi AC-889.
