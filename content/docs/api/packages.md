@@ -321,6 +321,8 @@ Trả 200 `{ "package": { … } }` là `customerPackage` kèm `usages`.
 
 ## 12. Gia hạn
 
+Tham chiếu: [Gia hạn gói](./reference/packages/packageExtendExtend.mdx)
+
 `POST /v1/tenants/{slug}/customers/{customerId}/packages/{id}/extensions`
 
 ```json
@@ -337,6 +339,8 @@ Sau các bước chung, khóa dòng gói (BR-106.30):
 Trả 200 `{ "package": { … } }`.
 
 ## 13. Hoàn gói
+
+Tham chiếu: [Hoàn gói](./reference/packages/packageRefundRefund.mdx)
 
 `POST /v1/tenants/{slug}/customers/{customerId}/packages/{id}/refunds`
 
@@ -419,3 +423,12 @@ Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): `toc-may` có ba gói
 | Gửi lại | `linh.pham@email.vn` | #6 hai lần cùng `idempotencyKey` | 201 rồi 200 cùng lần bán |
 | Gói của khách | `linh.pham@email.vn` | #10 của Lê Thu Hà | 200, một gói `active`, `deferredVnd` 700.000, `refundPreview` 650.000 hoàn và 50.000 giữ |
 | Khách chưa có gói | `linh.pham@email.vn` | #10 của chị Quyên | 200, `items` rỗng |
+| Gia hạn | `linh.pham@email.vn` | #12 gói của chị Hà, `days` 30, `expiresOn` là hạn đọc ở #10 | 200, `expiresOn` cộng 30 ngày, `state` `active`; nhật ký `package.extended`; sổ không đổi |
+| Hạn đã đọc đã cũ | `linh.pham@email.vn` | #12 `expiresOn` khác hạn hiện tại của gói | 409 `PACKAGE_STALE` kèm `currentExpiresOn`, không ghi gì; gửi lại với hạn đó thì 200 |
+| Gia hạn quá 90 ngày | `linh.pham@email.vn` | #12 `days` 91 | 400 `OUT_OF_RANGE` ở `days` |
+| Lễ tân hoàn gói | `linh.pham@email.vn` | #13 | 403 `FORBIDDEN` |
+| Lý do rỗng | `hung@tocmay.vn` | #13 `reason` là một dấu cách | 400 `REQUIRED` ở `reason` |
+| Hoàn gói | `hung@tocmay.vn` | #13 gói của chị Hà, chưa dùng buổi nào, ví dụ `hoan-goi` | 201, hoàn 650.000 ₫ và giữ 50.000 ₫; `package.state` `refunded`, `deferredVnd` 0; sổ: `deferred_revenue` của gói +700.000, `cash` −650.000, `package_forfeited` −50.000; nhật ký `package.refunded` của Hùng |
+| Hoàn gửi lại | `hung@tocmay.vn` | #13 cùng `idempotencyKey` và cùng lý do | 200 cùng thân, không ghi thêm |
+| Hoàn lần hai | `hung@tocmay.vn` | #13 khóa khác | 409 `PACKAGE_NOT_REFUNDABLE` `reason` `already_refunded` |
+| Gia hạn gói đã hoàn | `linh.pham@email.vn` | #12 gói vừa hoàn | 409 `PACKAGE_NOT_EXTENDABLE` `reason` `refunded` |

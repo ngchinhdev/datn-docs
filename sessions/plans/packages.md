@@ -169,10 +169,10 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-891 đến AC-895, AC-897, AC-898, AC-901, AC-906, phần còn lại của AC-883, AC-900, AC-902 đến AC-904 có test; mọi AC của hóa đơn, ví và sổ cái vẫn xanh.
-- [ ] E4 bản 300 thao tác có 0 vi phạm; bản 5.000 không chạy lại.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-891 đến AC-895, AC-897, AC-898, AC-901, AC-906, phần còn lại của AC-883, AC-900, AC-902 đến AC-904 có test; mọi AC của hóa đơn, ví và sổ cái vẫn xanh.
+- [x] E4 bản 300 thao tác có 0 vi phạm; bản 5.000 không chạy lại.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## G3. Web MH-51 và MH-30 bán gói
 
@@ -200,7 +200,7 @@ Unit web: `src/features/packages`, `src/features/wallet` (MH-30 nạp ví không
 
 ### Việc
 
-- MH-29: nút "Dùng buổi gói" ở dòng dịch vụ, danh sách gói của khách (đọc #10 ngay khi hóa đơn có khách), dòng thành 0, dòng "Dùng buổi gói" ở "Thanh toán", câu ở hộp QR và hộp "Đổi phương thức", lỗi `PACKAGE_*`, ổ khóa ở gói Cơ bản. MH-31: dòng buổi gói ở chi tiết và bản in, nút "Bán gói, nạp ví". Theo `screens/packages.md` và `screens/invoices.md`. Chụp và so với `ThuTien.dc.html`, `HoaDonChiTiet.dc.html`.
+- MH-29: nút "Dùng buổi gói" ở dòng dịch vụ, danh sách gói của khách (đọc #10 ngay khi hóa đơn có khách), dòng thành 0, dòng "Dùng buổi gói" ở "Thanh toán", câu ở hộp QR và hộp "Đổi phương thức", lỗi `PACKAGE_*`, ổ khóa ở gói Cơ bản. MH-31: dòng buổi gói ở chi tiết và bản in, nút "Bán gói, nạp ví". Theo `screens/packages.md` và `screens/invoices.md`. Chụp và so với `ThuTien.dc.html`, `HoaDonChiTiet.dc.html`. Chữ "buổi 1/10" của MH-31 lấy `lines[].package.sessionNo` và `lines[].package.sessionsTotal`.
 - Khối "Gói của khách" ở MH-30: "Đang giữ", hộp "Gia hạn" (chip ngày, lý do, hạn mới xem trước, `PACKAGE_STALE`), "Hoàn gói" (tính số hoàn từ `refundPreview`, lý do, hộp xác nhận); quyền theo vai trò; gói Cơ bản.
 - `apps/web/e2e/packages.spec.ts` và `packages-support.ts` (AC-916) trên cơ sở tạo bằng đăng ký, simulator bật: chủ tạo gói; lễ tân bán tiền mặt; bán chuyển khoản rồi giả lập `repeat` 10; dùng buổi ở hóa đơn và thu; hai cửa sổ cùng dùng buổi cuối; gia hạn; quản lý hoàn gói.
 - Mock (`datn-docs`): dùng buổi ở MH-29 và MH-31 khớp đặc tả, khối "Gói của khách" có gia hạn và hoàn gói; màn xong đặc tả và mock thì đổi trạng thái MH-51, MH-30, MH-29 thành "Đã chốt" (`mock/screens.ts`, `screens/index.md`).
