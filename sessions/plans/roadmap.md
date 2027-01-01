@@ -92,7 +92,7 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 - [x] Chính sách hoàn cọc (BR-23, BR-24; 26/12, [kế hoạch](./deposit.md), bước D3, D8, D9, D11, D12)
 - [ ] Hoàn tiền có lý do và phê duyệt (BR-28, MH-34; chưa có kế hoạch)
 - [x] Sổ cái chỉ ghi thêm cùng transaction với nghiệp vụ (BT4, BR-104); ví tiền thật và tiền tặng, nạp ví, trả bằng ví, rút ví, cọc thừa vào ví (BR-105; [kế hoạch](./ledger-wallet.md), bước L1a đến L5; đặc tả ở L0)
-- [ ] Gói liệu trình: bán, trừ buổi, ghi doanh thu thực hiện, hết hạn, hoàn gói
+- [ ] Gói liệu trình: bán, trừ buổi, ghi doanh thu thực hiện, hết hạn, hoàn gói (BR-106; MH-51, MH-30, MH-29; [kế hoạch](./packages.md), bước G1 đến G4; đặc tả ở G0)
 - [x] Thanh toán kết hợp nhiều phương thức (tiền mặt, thẻ, chuyển khoản: BR-103.19; 27/12, [kế hoạch](./invoices.md), bước H2, H5; kết hợp với ví để sau)
 - [ ] Gói Sapio: dùng thử 7 ngày, hai gói, kích hoạt và gia hạn bằng QR giả lập, nâng gói tính phần chênh, hạ gói kỳ sau, hết hạn chỉ còn trang gói (D-15, T-17, BR-80 đến BR-88)
 
