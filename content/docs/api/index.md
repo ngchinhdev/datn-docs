@@ -148,3 +148,4 @@ Mọi route có `{slug}` (`/v1/tenants/{slug}/...`) đi qua một guard dùng ch
 | Hóa đơn: hoàn thành lịch tạo hóa đơn nháp, danh sách và chi tiết, dòng bán lẻ, giảm giá, thu tiền, hủy lần thu, giả lập chuyển khoản | [Hóa đơn](./invoices.md) |
 | Ví: mức tặng, số dư và sổ ví của khách, nạp ví, hủy lần nạp, giả lập chuyển khoản, rút tiền thật | [Ví](./wallet.md) |
 | Gói liệu trình: cấu hình gói và phí hủy, bán gói, hủy lần bán, giả lập chuyển khoản, gói của khách, gia hạn, hoàn gói; chọn buổi gói ở [Hóa đơn #12](./invoices.md#12-chọn-buổi-gói-cho-dòng) | [Gói liệu trình](./packages.md) |
+| Hoàn tiền: danh sách, chi tiết và số chờ duyệt, khoản hoàn của một hóa đơn, tạo yêu cầu hoàn tiền hay trả lại buổi gói, duyệt, từ chối, thử lại khoản bị kẹt | [Hoàn tiền](./refunds.md) |

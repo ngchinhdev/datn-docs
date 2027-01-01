@@ -90,7 +90,7 @@ Tóm tắt; lý do, phiên bản và nguồn xem [Quyết định kỹ thuật](
 - [x] Hóa đơn nháp tự tạo khi lịch hoàn thành, cùng transaction với việc hoàn thành; thu tiền mặt, thẻ, chuyển khoản QR; danh sách và chi tiết hóa đơn (BR-103; MH-29, MH-31; 27/12, [kế hoạch](./invoices.md), bước H1 đến H6; đặc tả ở H0)
 - [x] Đặt cọc; QR + webhook idempotent (BT3); xử lý thanh toán sau khi giữ chỗ hết hạn (BR-10, BR-29; MH-15; 26/12, [kế hoạch](./deposit.md), bước D1 đến D8, D10, D12; đặc tả ở D0; E3 đạt)
 - [x] Chính sách hoàn cọc (BR-23, BR-24; 26/12, [kế hoạch](./deposit.md), bước D3, D8, D9, D11, D12)
-- [ ] Hoàn tiền có lý do và phê duyệt (BR-28, MH-34; chưa có kế hoạch)
+- [ ] Hoàn tiền có lý do và phê duyệt, trả lại buổi gói (BR-28, BR-107; MH-34, MH-31; [kế hoạch](./refunds.md), bước R1 đến R3; đặc tả ở R0)
 - [x] Sổ cái chỉ ghi thêm cùng transaction với nghiệp vụ (BT4, BR-104); ví tiền thật và tiền tặng, nạp ví, trả bằng ví, rút ví, cọc thừa vào ví (BR-105; [kế hoạch](./ledger-wallet.md), bước L1a đến L5; đặc tả ở L0)
 - [x] Gói liệu trình: bán, trừ buổi, ghi doanh thu thực hiện, hết hạn, hoàn gói (BR-106; MH-51, MH-30, MH-29; 01/01, [kế hoạch](./packages.md), bước G1a đến G4; đặc tả ở G0)
 - [x] Thanh toán kết hợp nhiều phương thức (tiền mặt, thẻ, chuyển khoản: BR-103.19; 27/12, [kế hoạch](./invoices.md), bước H2, H5; kết hợp với ví để sau)

@@ -75,7 +75,13 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Tiền về muộn | `confirmed_late`, `refunded` | Tiền cọc về sau `hold_expires_at`: vẫn xác nhận nếu đặt chỗ cũ còn trống, không thì (hay khi khách đã tự hủy lịch) hoàn đủ (BR-29, BR-102.28, BR-102.29) |
 | Mức hoàn cọc | `refund_rules` | Ba bậc giờ và phần trăm hoàn khi khách hủy; chốt lên lịch lúc xác nhận (BR-23, BR-102.31, BR-102.32) |
 | Cọc đã trả | tổng `payments` `succeeded` của lịch | Phần cọc đã thật sự nhận; chỉ phần này được hoàn (BR-102.35) |
-| Khoản hoàn | `refunds` | Hoàn cọc tự động tạo ở `approved` rồi `done`, không qua quản lý duyệt (BR-102.36, BR-102.37) |
+| Khoản hoàn | `refunds` | Hoàn cọc tự động tạo ở `approved` rồi `done`, không qua quản lý duyệt (BR-102.36, BR-102.37); yêu cầu hoàn tiền thủ công qua duyệt (BR-107) |
+| Yêu cầu hoàn tiền | `refunds` (`trigger = 'manual'`) | Đề nghị trả lại một phần tiền của một khoản đã trả cho một dòng hóa đơn; `requested`, rồi quản lý hay chủ cơ sở duyệt hoặc từ chối (BR-107.2, BR-107.8) |
+| Trả lại buổi | `refunds` (`package_usage_id`) | Yêu cầu trả lại một buổi gói đã dùng, số tiền 0; duyệt thì đảo doanh thu buổi và buổi dùng lại được (BR-107.16, BR-107.18) |
+| Trần hoàn | `maxVnd` | Số nhỏ hơn trong phần còn lại của khoản và phần còn lại của dòng, trừ cả yêu cầu đang chờ (BR-107.4) |
+| Chưa hoàn được | `pay_failed_at` | Khoản hoàn chuyển khoản `approved` mà nhà cung cấp lỗi hết 5 lần; có nút "Thử lại" (BR-107.11, BR-107.12) |
+| Bút toán hoàn | `invoice_refunded`, `package_session_reversed` | Giao dịch sổ cái của yêu cầu hoàn tiền đã duyệt (nợ `revenue`) và của buổi gói trả lại (đảo nguyên vẹn) (BR-104.21) |
+| Đã hoàn một phần, đã hoàn | `state = 'partially_refunded'`, `'refunded'` | Hóa đơn `paid` có khoản hoàn tiền; suy ra khi đọc (BR-107.20) |
 | Mục lịch hẹn | `appointmentItem` | Một dịch vụ cho một người trong lịch hẹn: người đặt, hoặc người đi cùng khi đặt nhóm (BR-19) |
 | Đặt chỗ tài nguyên | `resourceBooking` | Một đoạn chiếm dụng cụ thể trên một tài nguyên cụ thể; bảng có exclusion constraint |
 | Hóa đơn | `invoice` | Tạo nháp cùng transaction khi lịch hoàn thành; `draft` rồi `paid`, mỗi lịch một hóa đơn (BR-103.2, BR-103.30) |
@@ -99,7 +105,7 @@ Dùng **đúng một tên** cho mỗi khái niệm, cả trong tài liệu lẫn
 | Cọc thừa | `deposit_excess_vnd` | Phần cọc đã trả vượt tổng sau giảm của hóa đơn, vào ví thật khi thu xong (BR-105.13) |
 | Gói liệu trình | `package`, `customerPackage` | Nhiều buổi bán trước, dùng dần; `package` là mặt hàng cơ sở bán (một biến thể dịch vụ), `customerPackage` là gói một khách đã mua (BR-106.1, BR-106.8) |
 | Lần bán gói | `package_sales` | Một lần khách đưa tiền mua gói; không phải hóa đơn (BR-106.5) |
-| Buổi gói | `package_usages` | Một buổi đã dùng của gói, tạo lúc hóa đơn thu xong; dòng dùng buổi thành 0 (BR-106.16, BR-106.19) |
+| Buổi gói | `package_usages` | Một buổi đã dùng của gói, tạo lúc hóa đơn thu xong; dòng dùng buổi thành 0 (BR-106.16, BR-106.19); buổi đã trả lại có `reversed_at` (BR-107.18) |
 | Đang giữ (buổi) | `sessionsHeld` | Buổi gói dành cho lần thu chờ chuyển khoản, trừ khỏi buổi dùng được của hóa đơn khác (BR-106.20) |
 | Phí hủy gói | `cancelFeeVnd` | Mức chung của cơ sở trừ vào số hoàn khi hoàn gói; chốt lúc bán (BR-106.3) |
 | Giá lẻ lúc mua | `unit_price_vnd` | Giá của biến thể ở chi nhánh bán, không gồm phụ thu cấp, dùng tính số hoàn gói (BR-106.6, BR-27) |

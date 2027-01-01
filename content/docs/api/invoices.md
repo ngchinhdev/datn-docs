@@ -3,7 +3,7 @@ title: Hóa đơn
 description: Hoàn thành lịch tạo hóa đơn nháp, danh sách và chi tiết hóa đơn, dòng bán lẻ, giảm giá tay, thu tiền idempotent, hủy lần thu, giả lập chuyển khoản, chọn buổi gói cho dòng; phần mở rộng của lịch lễ tân và webhook thanh toán.
 ---
 
-Nghiệp vụ ở [Hóa đơn và thu tiền](../features/invoices.md). Quy ước chung (cookie, lỗi, `Origin`, guard theo cơ sở và vai trò, tiền, thời gian) ở [Quy ước API](./index.md). Hoàn thành lịch (#1) dùng chung các bước của thao tác ghi ở [Lịch lễ tân](./front-desk.md#thứ-tự-chung). Chuyển khoản về qua webhook của [Thanh toán cọc](./payments.md#3-webhook-thanh-toán).
+Nghiệp vụ ở [Hóa đơn và thu tiền](../features/invoices.md); hoàn tiền từ hóa đơn đã thu ở [Hoàn tiền](./refunds.md). Quy ước chung (cookie, lỗi, `Origin`, guard theo cơ sở và vai trò, tiền, thời gian) ở [Quy ước API](./index.md). Hoàn thành lịch (#1) dùng chung các bước của thao tác ghi ở [Lịch lễ tân](./front-desk.md#thứ-tự-chung). Chuyển khoản về qua webhook của [Thanh toán cọc](./payments.md#3-webhook-thanh-toán).
 
 ## Danh sách
 
@@ -156,13 +156,14 @@ Một hóa đơn (`invoice`, trả ở #1, #3 đến #10):
     { "at": "2026-11-07T03:48:00.000Z", "kind": "collected", "actor": { "id": "0192…", "name": "Thu" }, "data": { "amountVnd": 520000 } }
   ],
   "can": { "edit": false, "discount": false, "collect": false, "cancelCollection": false },
+  "refund": { "refundedVnd": 0, "refundableVnd": 520000, "pendingCount": 0 },
   "simulator": false
 }
 ```
 
-- `status` là `draft` hay `paid` (cột). `state` là `draft`, `awaiting_transfer` hay `paid`, suy ra khi đọc: `awaiting_transfer` khi có lần thu `pending` (BR-103.37). `number` là `HĐ-0001`, `HĐ-10000` (BR-103.4).
+- `status` là `draft` hay `paid` (cột). `state` là `draft`, `awaiting_transfer`, `paid`, `partially_refunded` hay `refunded`, suy ra khi đọc: `awaiting_transfer` khi có lần thu `pending` (BR-103.37); `partially_refunded` và `refunded` khi hóa đơn `paid` đã có khoản hoàn tiền `approved` hay `done`, so với tổng khoản không kể cọc (BR-107.20). `refund` là `refundedVnd`, `refundableVnd` và `pendingCount` (số yêu cầu hoàn `requested`); khoản hoàn và hộp yêu cầu đọc ở [Hoàn tiền #4](./refunds.md#4-khoản-hoàn-của-một-hóa-đơn). `number` là `HĐ-0001`, `HĐ-10000` (BR-103.4).
 - `customer` là `null` với khách lẻ; `phone` là E.164 (BR-100.12). `appointment.status` luôn `completed` ở bước này.
-- `lines`: `kind` là `service` hay `retail`; `guestName` rỗng là người đặt (BR-103.5); `staff` là người làm hay người bán, `null` khi không ai (BR-103.11); `netVnd` là thành tiền sau phần giảm giá được phân bổ (BR-103.17), bằng 0 ở dòng dùng buổi gói; `variantId` là biến thể của mục lịch (`null` ở dòng bán lẻ); `package` là `null` hay `{ "id": "019e…", "name": "Gói 10 lần gội sấy", "sessionNo": 1, "sessionsTotal": 10 }` là gói của khách mà dòng dùng (BR-106.15), `sessionNo` là số thứ tự buổi và chỉ có sau khi thu xong, trước đó `null`, `sessionsTotal` là số buổi của gói, để màn hình viết "buổi 1/10" (BR-106.23). Sắp theo thứ tự hiển thị (dòng dịch vụ theo `position` của mục, rồi dòng bán lẻ theo thứ tự thêm).
+- `lines`: `kind` là `service` hay `retail`; `guestName` rỗng là người đặt (BR-103.5); `staff` là người làm hay người bán, `null` khi không ai (BR-103.11); `netVnd` là thành tiền sau phần giảm giá được phân bổ (BR-103.17), bằng 0 ở dòng dùng buổi gói; `variantId` là biến thể của mục lịch (`null` ở dòng bán lẻ); `package` là `null` hay `{ "id": "019e…", "name": "Gói 10 lần gội sấy", "sessionNo": 1, "sessionsTotal": 10, "returned": false }` là gói của khách mà dòng dùng (BR-106.15), `sessionNo` là số thứ tự buổi và chỉ có sau khi thu xong, trước đó `null`, `sessionsTotal` là số buổi của gói, để màn hình viết "buổi 1/10" (BR-106.23), `returned` là `true` khi buổi đã được trả lại (BR-107.18). Sắp theo thứ tự hiển thị (dòng dịch vụ theo `position` của mục, rồi dòng bán lẻ theo thứ tự thêm).
 - `discount` là `null` hay `{ "kind": "percent" | "amount", "value": 10, "amountVnd": 62000, "reason": "Khách quen", "by": { "id": "…", "name": "Hùng" }, "at": "…" }`; `value` là phần trăm hay số tiền.
 - `totals`: BR-103.13; `packageVnd` là tổng thành tiền các dòng dùng buổi gói (BR-106.16); `totalVnd` là tổng sau buổi gói và giảm giá (`subtotalVnd − packageVnd − giảm giá`); `depositPaidVnd` là cọc đã trả (BR-103.14); `depositAppliedVnd` là cọc trừ vào hóa đơn (bằng `depositPaidVnd`, hay phần không vượt `totalVnd` khi cọc thừa vào ví); `depositExcessVnd` là cọc thừa vào ví khi thu xong, 0 khi không có (BR-105.13); `dueVnd = totalVnd − depositAppliedVnd`.
 - `collections` gồm mọi lần thu của hóa đơn, mới nhất trước. `payments[].status` là `pending`, `succeeded` hay `cancelled`. `tenderedVnd` và `changeVnd` chỉ có ở khoản tiền mặt (BR-103.21). `providerRef` là mã chuyển khoản 5 ký tự của khoản chuyển khoản, `null` ở phương thức khác. Mỗi khoản có `wallet`: `null`, trừ khoản `wallet` có `{ "realVnd": 150000, "bonusVnd": 50000 }` (BR-105.11). `transfer` có giá trị chỉ khi khoản chuyển khoản `pending` thuộc lần thu `pending`:
@@ -178,7 +179,7 @@ Một hóa đơn (`invoice`, trả ở #1, #3 đến #10):
   ```
 
   Không có trường hết hạn (BR-103.25). `qrPayload` là chuỗi VietQR (EMVCo) để web dựng QR (BR-102.14).
-- `history` là dữ liệu có cấu trúc, sắp theo giờ tăng dần, không có câu đã ghép: `created` (hóa đơn nháp được tạo, người hoàn thành), `discount` (giảm giá hiện tại, `data` như `discount`), `collection_started` (lần thu `pending` bắt đầu, `data.amountVnd`), `collection_cancelled`, `collected` (thu xong, `data.amountVnd`). Giao diện ghép câu.
+- `history` là dữ liệu có cấu trúc, sắp theo giờ tăng dần, không có câu đã ghép: `created` (hóa đơn nháp được tạo, người hoàn thành), `discount` (giảm giá hiện tại, `data` như `discount`), `collection_started` (lần thu `pending` bắt đầu, `data.amountVnd`), `collection_cancelled`, `collected` (thu xong, `data.amountVnd`), `refund_requested`, `refund_approved`, `refund_rejected` (`data`: `kind`, `amountVnd`, `reason` hay `note`, và ở trả lại buổi `packageName`, `sessionNo`, `sessionsTotal`) và `refund_done` (khoản chuyển khoản hoàn xong, `data.amountVnd`; BR-107.20). Giao diện ghép câu.
 - `can` do máy chủ tính theo trạng thái, vai trò và khóa: `edit` (thêm, sửa, xóa dòng) khi `draft` và không chờ tiền về; `discount` khi `edit` và vai trò quản lý hay chủ cơ sở; `collect` khi `edit`; `cancelCollection` khi có lần thu `pending`. Đây là gợi ý cho nút; mỗi thao tác vẫn kiểm lại.
 - `simulator` là `true` khi `PAYMENT_SIMULATOR=true` và hóa đơn có lần thu `pending`.
 
@@ -234,7 +235,7 @@ Tham chiếu: [Danh sách hóa đơn](./reference/invoices/invoiceReadList.mdx)
 |---|---|---|---|
 | `branch` | uuid | Không | Chi nhánh; mặc định như BR-100.3 |
 | `from`, `to` | `YYYY-MM-DD` | Không | Ngày địa phương của chi nhánh, mặc định mỗi tham số là hôm nay; không gửi cả hai mà `status` là `draft` hay `awaiting_transfer` thì không giới hạn ngày; `from` sau `to` hay quá 92 ngày: 400 `OUT_OF_RANGE` ở `to` |
-| `status` | chuỗi | Không | `draft`, `awaiting_transfer` hay `paid`; giá trị khác: 400 `INVALID_VALUE` |
+| `status` | chuỗi | Không | `draft`, `awaiting_transfer`, `paid`, `partially_refunded` hay `refunded`; `paid` không gồm hóa đơn đã hoàn một phần hay đã hoàn (BR-107.20); giá trị khác: 400 `INVALID_VALUE` |
 | `method` | chuỗi | Không | `cash`, `card`, `transfer` hay `wallet`: hóa đơn có khoản của phương thức đó trong lần thu không bị hủy (BR-103.36, BR-105.11); giá trị khác: 400 `INVALID_VALUE` |
 | `q` | chuỗi | Không | Tối đa 100 ký tự; số hóa đơn, tên khách hay số điện thoại (BR-103.36) |
 | `cursor` | chuỗi | Không | `nextCursor` của trang trước; chuỗi đục, không đoán, không tự dựng; sai dạng: 400 `VALIDATION_FAILED` ở `cursor` |
@@ -424,6 +425,7 @@ Trả về 200 `{ "invoice": { … } }`. Không ghi nhật ký.
 | [Thanh toán cọc](./payments.md) #3 | Webhook nhận cả khoản `purpose = 'invoice'`; `result` thêm `collected` (lần thu `pending` đã ghi) và dùng `refunded` cho khoản của lần thu đã hủy; thứ tự khóa lịch, hóa đơn, lần thu, khoản | BR-103.27 đến BR-103.29 |
 | [Nhật ký thao tác](../features/audit-log.md) | Mã `invoice.discount_applied`, `payment.collected`, `payment.refunded` vào `AUDIT_ACTIONS` | BR-103.15, BR-103.28, BR-103.30 |
 | [Gói liệu trình](./packages.md) | Dòng dịch vụ có thể dùng buổi gói: `lines[].variantId`, `lines[].package`, `totals.packageVnd`; #12 chọn buổi; #9 kiểm lại gói, trừ buổi, giữ buổi | BR-106.15 đến BR-106.23 |
+| [Hoàn tiền](./refunds.md) | `state` thêm `partially_refunded` và `refunded`; `invoice` thêm `refund`; `history` thêm `refund_requested`, `refund_approved`, `refund_rejected`, `refund_done`; `lines[].package.returned`; #2 nhận `status` mới; #4 (Hoàn tiền) đọc khoản hoàn và hộp yêu cầu | BR-107.20 |
 
 ## Công việc nền
 
@@ -441,7 +443,7 @@ Cả hai chạy với `withTenant()` của cơ sở của khoản; không có đ
 | `appointment.changed` | #1 hoàn thành lịch | Phát socket sau commit (BR-100.58) |
 | `invoice.paid` | Thu xong ở #9 (không chuyển khoản) hay webhook về cho lần thu `pending` | Cho Hoa hồng; trường ở BR-103.31 (gồm `totals.packageVnd` và `packageUse` của dòng dùng buổi gói, BR-106.23). Sổ cái không đọc sự kiện: bút toán ghi cùng transaction (BR-104.6) |
 | `payment.succeeded` | Webhook ghi nhận khoản chuyển khoản của lần thu đã hủy (BR-103.28) | Không ghi sổ từ sự kiện (bút toán `payment_received` ghi cùng transaction, BR-104.4); mang thêm `purpose = 'invoice'` và `invoiceId` |
-| `refund.approved`, `refund.done` | Hoàn đủ khoản của lần thu đã hủy | Kích job `refund-pay`; bút toán `refund_approved` và `refund_paid` ghi cùng transaction (BR-104.5) |
+| `refund.approved`, `refund.done` | Hoàn đủ khoản của lần thu đã hủy | Kích job `refund-pay`; bút toán `refund_approved` và `refund_paid` ghi cùng transaction (BR-104.5). Hoàn tiền thủ công của hóa đơn đã thu: [Hoàn tiền](./refunds.md#sự-kiện-outbox-của-nhóm-này) |
 
 ## Thử trong Scalar
 

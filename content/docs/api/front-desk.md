@@ -135,7 +135,7 @@ Một lịch hẹn (`appointment`, trả ở #2, #5, #7 đến #12):
 - `marks` là `swap_unconfirmed` khi `question.status = 'asked'` và `wants_other_time` khi `reschedule_requested`; rỗng khi `question` là `null` (BR-100.40).
 - `depositVnd` là cọc của lịch, `depositPaidVnd` là cọc đã trả (BR-102.35): "Đã cọc" chỉ khi `depositPaidVnd` lớn hơn 0, "Chờ cọc" khi lịch `awaiting_deposit`.
 - `can` do máy chủ tính theo trạng thái, giờ và ngày (BR-100.13): `move` khi `confirmed` hoặc `awaiting_deposit`; `checkIn` khi `confirmed` và hôm nay; `undoCheckIn` khi `checked_in`; `noShow` khi `confirmed` và `Clock.now()` không trước `startsAt`; `cancel` khi `confirmed`, `awaiting_deposit` hoặc `checked_in`; `recordConsent` khi có câu hỏi mở; `complete` khi `checked_in` hoặc `in_service` (BR-103.1). Đây là gợi ý cho nút; mỗi thao tác vẫn kiểm lại.
-- `invoice` là `null` khi lịch chưa hoàn thành, không thì `{ "id": "0195…", "number": "HĐ-0187", "state": "draft" }` với `state` là `draft`, `awaiting_transfer` hay `paid` ([Hóa đơn](./invoices.md#hình-dạng-dùng-chung), BR-103.37). Hoàn thành lịch là [Hóa đơn #1](./invoices.md#1-hoàn-thành-lịch), dùng chung các bước 1 đến 5 ở mục "Thứ tự chung".
+- `invoice` là `null` khi lịch chưa hoàn thành, không thì `{ "id": "0195…", "number": "HĐ-0187", "state": "draft" }` với `state` là `draft`, `awaiting_transfer`, `paid`, `partially_refunded` hay `refunded` ([Hóa đơn](./invoices.md#hình-dạng-dùng-chung), BR-103.37, BR-107.20). Hoàn thành lịch là [Hóa đơn #1](./invoices.md#1-hoàn-thành-lịch), dùng chung các bước 1 đến 5 ở mục "Thứ tự chung".
 - `cancel` là `{ "at": "…", "by": "tenant", "reason": "…" }` khi lịch đã hủy, không thì `null`.
 
 Một khối của lịch (`block`, phần tử của `columns[].blocks` ở #1):

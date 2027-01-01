@@ -156,7 +156,7 @@ Mỗi bài toán là một mục trong chương 4 của báo cáo, theo khung: *
 
 - **Vấn đề:** số dư không được sửa tay; tách tiền thật và tiền tặng; bán gói 3 triệu chưa phải doanh thu 3 triệu.
 - **Hướng giải:** `ledger_entries` chỉ INSERT (chặn UPDATE/DELETE bằng quyền DB hoặc trigger). Số dư ví = số đối của tổng bút toán; bút toán ghi cùng transaction với nghiệp vụ ([T-25](../decisions/t25-ledger-in-transaction.md)). Mỗi lần dùng buổi gói sinh bút toán ghi nhận doanh thu thực hiện.
-- **Chứng minh:** E4: mười bất biến của sổ cái đúng sau mỗi thao tác trong 5.000 thao tác ngẫu nhiên (BR-104.19); bản 300 thao tác ở integration có thao tác bán, dùng và hoàn gói, với điều 10 cho `deferred_revenue`.
+- **Chứng minh:** E4: mười bất biến của sổ cái đúng sau mỗi thao tác trong 5.000 thao tác ngẫu nhiên (BR-104.19); bản 300 thao tác ở integration có thao tác bán, dùng và hoàn gói, duyệt hoàn tiền thủ công và trả lại buổi gói, với điều 10 cho `deferred_revenue`.
 
 ### BT5. Hoa hồng có ngày hiệu lực, chốt kỳ và thu hồi
 
@@ -227,7 +227,7 @@ Trong cùng transaction chuyển lịch sang "hoàn thành", tạo hóa đơn nh
 | E1 | Đúng đắn của tính giờ trống | fast-check sinh ngẫu nhiên giờ mở cửa, ca, lịch có sẵn, dịch vụ mẫu của salon tóc và spa; so với vét cạn | Số kịch bản, số sai lệch (mục tiêu 0) |
 | E2 | Chống trùng đồng thời | 100 request song song vào cùng một giờ | Số lịch thành công (phải = 1) |
 | E3 | Webhook idempotent | Gửi lặp 10 lần, tuần tự và song song | Số lần số dư thay đổi (phải = 1) |
-| E4 | Bất biến sổ cái | 5.000 thao tác ngẫu nhiên: cọc, hoàn, thu hóa đơn, nạp, trả bằng ví, rút, bán gói, dùng buổi, hoàn gói ([Sổ cái](../features/ledger.md#quy-tắc), BR-104.19) | Số lần vi phạm một trong mười bất biến (tổng bút toán bằng 0, ví không âm, `cash`, `refund_payable`, `customer_deposit`, `revenue`, `deferred_revenue`, ví khớp `payments`, `refunds`, hóa đơn, gói); phải = 0 |
+| E4 | Bất biến sổ cái | 5.000 thao tác ngẫu nhiên: cọc, hoàn, thu hóa đơn, nạp, trả bằng ví, rút, bán gói, dùng buổi, hoàn gói, hoàn tiền thủ công, trả lại buổi ([Sổ cái](../features/ledger.md#quy-tắc), BR-104.19) | Số lần vi phạm một trong mười bất biến (tổng bút toán bằng 0, ví không âm, `cash`, `refund_payable`, `customer_deposit`, `revenue`, `deferred_revenue`, ví khớp `payments`, `refunds`, hóa đơn, gói); phải = 0 |
 | E5 | [Cô lập tenant](../architecture/tenant-isolation.md#thực-nghiệm-e5) | Truy cập chéo qua mọi endpoint, có và không có lớp kiểm tra ứng dụng | Tỉ lệ bị chặn (phải 100%) |
 | E6 | Hiệu năng | k6 tăng dần người dùng ảo trên API tìm giờ và đặt lịch | p95 độ trễ, thông lượng, điểm bắt đầu suy giảm |
 | E7 | Chatbot | 50–100 câu hỏi mẫu có đáp án, salon tóc và spa | Tỉ lệ đúng giá/giờ, chuyển lễ tân đúng, lịch tạo khi chưa OTP (phải = 0) |
