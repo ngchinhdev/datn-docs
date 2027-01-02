@@ -41,7 +41,7 @@ Cùng hạn mức với [Chi nhánh và tài nguyên](./branch-settings.md#giớ
 | Status | `code` | Trường thêm | Khi nào |
 |---|---|---|---|
 | 409 | `REFUND_INVOICE_NOT_PAID` | `invoiceState` (`draft`, `awaiting_transfer`) | Tạo yêu cầu cho hóa đơn chưa thu hay đang chờ tiền về (BR-107.1). `detail`: "Hóa đơn chưa thu, chưa hoàn được." |
-| 409 | `REFUND_PAYMENT_NOT_REFUNDABLE` | `reason` (`deposit`, `not_collected`) | Khoản là khoản cọc, hay chưa ghi sổ hoặc đã hủy (BR-107.3). `detail`: "Khoản này không hoàn được." |
+| 409 | `REFUND_PAYMENT_NOT_REFUNDABLE` | `reason` (`deposit`, `not_collected`) | Khoản là khoản cọc, hay chưa ghi sổ, đã hủy, hoặc thuộc lần thu đã hủy (BR-107.3). `detail`: "Khoản này không hoàn được." |
 | 409 | `REFUND_EXCEEDS_LIMIT` | `maxVnd` | Số tiền vượt số nhỏ hơn trong phần còn lại của khoản và của dòng, lúc tạo hay lúc duyệt (BR-107.4, BR-107.8). `detail`: "Số tiền hoàn vượt phần còn lại." |
 | 409 | `REFUND_NOT_PENDING` | `refundStatus` | Duyệt hay từ chối yêu cầu không còn `requested`, gồm khoản hoàn tự động (BR-107.7, BR-107.8). `detail`: "Yêu cầu này không còn chờ duyệt." |
 | 409 | `REFUND_NOT_STUCK` | `refundStatus` | Thử lại khoản không ở `approved` hay chưa kẹt (BR-107.12). `detail`: "Khoản hoàn này không cần thử lại." |
@@ -100,7 +100,7 @@ Khối hoàn tiền của hóa đơn (`refund`, thêm vào `invoice` ở [Hóa �
 { "refundedVnd": 320000, "refundableVnd": 520000, "pendingCount": 1 }
 ```
 
-`refundedVnd` là tổng yêu cầu tiền `approved` và `done` của hóa đơn, `refundableVnd` là tổng khoản `succeeded` không kể cọc, `pendingCount` là số yêu cầu `requested` (BR-107.20).
+`refundedVnd` là tổng yêu cầu tiền `approved` và `done` của hóa đơn, `refundableVnd` là tổng khoản `succeeded` của các lần thu `succeeded`, không kể cọc và không kể khoản chuyển khoản về muộn của lần thu đã hủy (đã tự hoàn đủ), `pendingCount` là số yêu cầu `requested` của hóa đơn (BR-107.20).
 
 ## 1. Danh sách
 
@@ -108,7 +108,7 @@ Khối hoàn tiền của hóa đơn (`refund`, thêm vào `invoice` ở [Hóa �
 
 | Tham số | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
-| `view` | chuỗi | Không | `pending` (mặc định: yêu cầu `requested`, mọi ngày) hay `recent` (30 ngày gần đây theo `created_at`, mọi trạng thái, gồm khoản tự động); giá trị khác: 400 `INVALID_VALUE` |
+| `view` | chuỗi | Không | `pending` (mặc định: yêu cầu `requested` và mọi khoản kẹt, thủ công lẫn tự động, mọi ngày) hay `recent` (30 ngày gần đây theo `created_at`, mọi trạng thái, gồm khoản tự động); giá trị khác: 400 `INVALID_VALUE` |
 | `branchId` | uuid | Không | Chi nhánh trong phạm vi; không gửi thì chi nhánh đang dùng đầu tiên |
 | `cursor` | chuỗi | Không | Con trỏ `(createdAt, id)` của trang trước; sai: 400 `VALIDATION_FAILED` |
 
@@ -123,13 +123,17 @@ Trả 200:
 }
 ```
 
-Mới nhất trước; 50 khoản một trang. `pendingCount` là số yêu cầu `requested` của chi nhánh, không phụ thuộc `view`.
+Mới nhất trước; 50 khoản một trang. `pendingCount` là số khoản của `view=pending` ở chi nhánh (yêu cầu `requested` cộng khoản kẹt, thủ công lẫn tự động), không phụ thuộc `view`.
 
-## 2. Số chờ duyệt
+Tham chiếu: [Danh sách khoản hoàn](./reference/refunds/refundsList.mdx)
+
+## 2. Số cần xử lý
 
 `GET /v1/tenants/{slug}/refunds/pending-count?branchId=`
 
-Trả 200 `{ "pendingCount": 1 }`: số yêu cầu `requested` của chi nhánh trong phạm vi người gọi (BR-107.24).
+Trả 200 `{ "pendingCount": 1 }`: số khoản của `view=pending` của chi nhánh trong phạm vi người gọi, tức yêu cầu `requested` cộng khoản kẹt (BR-107.24); chi nhánh đã ngừng dùng trả 0.
+
+Tham chiếu: [Số khoản hoàn cần xử lý](./reference/refunds/refundsCount.mdx)
 
 ## 3. Chi tiết một khoản hoàn
 
@@ -148,6 +152,8 @@ Trả 200:
 
 - `payment` và `line` là `null` khi khoản không có (hoàn cọc tự động không có `line`; trả lại buổi không có `payment`). `refundedVnd` là tổng các khoản hoàn `approved` và `done` (không tính yêu cầu này); `remainingVnd` còn trừ cả yêu cầu `requested` khác, và cộng lại yêu cầu này khi nó là `requested` (BR-107.4).
 - `preview` chỉ có nghĩa khi `status = 'requested'`: `wallet` là `{ "realVnd", "bonusVnd" }` dự kiến theo BR-107.10 khi khoản là ví (có thể khác lúc duyệt nếu có khoản hoàn khác duyệt trước), `invoiceState` là `state` của hóa đơn sau khi duyệt, `sessionsLeftAfter` là số buổi còn của gói sau khi trả lại buổi (`null` ở `money`). Các trường này `null` khi yêu cầu không còn `requested`.
+
+Tham chiếu: [Chi tiết một khoản hoàn](./reference/refunds/refundsDetail.mdx)
 
 ## 4. Khoản hoàn của một hóa đơn
 
@@ -175,9 +181,11 @@ Hóa đơn ngoài phạm vi hay của cơ sở khác: 404 `NOT_FOUND`. Trả 200
 ```
 
 - `items` là mọi khoản hoàn của hóa đơn (cả yêu cầu tiền và trả lại buổi), mới nhất trước.
-- `options` là dữ liệu cho hộp "Yêu cầu hoàn tiền" và nút "Trả lại buổi". `payments[]` liệt kê mọi khoản `succeeded` của hóa đơn và khoản cọc của lịch: `refundable` là `true` khi `purpose = 'invoice'`, khoản `succeeded` và `remainingVnd > 0`; không thì `reason` là `deposit` hay `not_collected` (BR-107.3), hay `no_remaining` (đã hoàn hết, gồm yêu cầu đang chờ; chỉ có ở `options`: gửi khoản đó lên #5 nhận 409 `REFUND_EXCEEDS_LIMIT` với `maxVnd` 0).
+- `options` là dữ liệu cho hộp "Yêu cầu hoàn tiền" và nút "Trả lại buổi". `payments[]` liệt kê mọi khoản `succeeded` của các lần thu `succeeded` của hóa đơn và khoản cọc của lịch (khoản của lần thu đã hủy, kể cả khoản về muộn đã tự hoàn, không có ở đây): `refundable` là `true` khi `purpose = 'invoice'`, khoản `succeeded` và `remainingVnd > 0`; không thì `reason` là `deposit` hay `not_collected` (BR-107.3), hay `no_remaining` (đã hoàn hết, gồm yêu cầu đang chờ; chỉ có ở `options`: gửi khoản đó lên #5 nhận 409 `REFUND_EXCEEDS_LIMIT` với `maxVnd` 0).
 - `lines[]` có `remainingVnd` = `netVnd` trừ các yêu cầu tiền; dòng dùng buổi gói có `netVnd` 0 và `session`: `{ "usageId", "packageName", "sessionNo", "sessionsTotal", "returnable", "reason", "expired" }` với `reason` là `null` hay `already_returned`, `request_open`, `package_refunded` (BR-107.17), và `sessionNo` rỗng khi chưa thu.
 - `canRequest` là `true` khi hóa đơn `paid` và có ít nhất một khoản `refundable` (chỉ nút "Yêu cầu hoàn tiền"; "Trả lại buổi" theo `session.returnable`).
+
+Tham chiếu: [Khoản hoàn của một hóa đơn](./reference/refunds/invoiceRefundsList.mdx)
 
 ## 5. Tạo yêu cầu
 
@@ -213,6 +221,8 @@ Sau các bước chung, khóa theo BR-107.23:
 
 Trả 201 `{ "refund": { … } }` (200 khi gửi lại).
 
+Tham chiếu: [Tạo yêu cầu hoàn tiền](./reference/refunds/invoiceRefundsCreate.mdx)
+
 ## 6. Duyệt
 
 `POST /v1/tenants/{slug}/refunds/{id}/approve`
@@ -236,6 +246,8 @@ Trả 200:
 
 `invoice` là `state` của hóa đơn sau khi duyệt.
 
+Tham chiếu: [Duyệt yêu cầu hoàn tiền](./reference/refunds/refundsApprove.mdx)
+
 ## 7. Từ chối
 
 `POST /v1/tenants/{slug}/refunds/{id}/reject`
@@ -245,6 +257,8 @@ Trả 200:
 ```
 
 `note` 1 đến 200 ký tự sau khi cắt khoảng trắng (`REQUIRED`, `TOO_LONG`). Chỉ khóa dòng `refunds` (BR-107.23); `status` khác `requested`: 409 `REFUND_NOT_PENDING` kèm `refundStatus`. Ghi `rejected`, `rejected_by`, `rejected_at`, `reject_note` và nhật ký `refund.rejected` cùng transaction; không sổ, không sự kiện. Trả 200 `{ "refund": { … } }`.
+
+Tham chiếu: [Từ chối yêu cầu hoàn tiền](./reference/refunds/refundsReject.mdx)
 
 ## 8. Thử lại
 
@@ -278,26 +292,23 @@ Thân là `{}`. Khóa dòng `refunds`; khoản không `approved` hay không kẹ
 
 ## Thử trong Scalar
 
-Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): `toc-may` có HĐ-0187 của chị Lê Thu Hà (tiền mặt 320.000 ₫ và ví 200.000 ₫, cọc 100.000 ₫ đã trừ), HĐ-0192 của anh Khánh (Cắt tóc 300.000 ₫ trả chuyển khoản, mã `8PM3X`), HĐ-0191 của chị Hà (một dòng Gội sấy dùng buổi 2 của "Gói 10 lần gội sấy"), một khoản hoàn cọc tự động, và các khoản trên dựng như nghiệp vụ ghi, sổ khớp. Mọi tài khoản nhân sự mẫu có mật khẩu `123456`: Chính (`chinh@tocmay.vn`, chủ), Hùng (`hung@tocmay.vn`, quản lý Quận 3), Thu (`linh.pham@email.vn`, lễ tân Quận 3). Các ca đổi dữ liệu; `db:seed -- --reset` đưa về như ban đầu.
+Dữ liệu mẫu ở `scripts/seed.ts` (id cố định, ngày theo ngày chạy seed): `toc-may` có HĐ-9187 của chị Hoàng Yến (nhuộm tóc 500.000 ₫ và dầu xả 120.000 ₫, cọc 100.000 ₫ đã trừ, tiền mặt 320.000 ₫ và ví 200.000 ₫ gồm 150.000 ₫ thật và 50.000 ₫ tặng; ví của chị sau đó 0 ₫ thật và 50.000 ₫ tặng), HĐ-9192 của anh Quốc Khánh (nhuộm tóc 500.000 ₫ trả chuyển khoản, mã `6QN5T`) và một khoản hoàn tự động (chuyển khoản 200.000 ₫ mã `T3Q9D` về muộn cho một lần thu đã hủy của HĐ-9192, đã hoàn đủ). Sổ khớp. Số hóa đơn mẫu bắt đầu từ `HĐ-9000` để số của hóa đơn do test tạo không đổi. Mọi tài khoản nhân sự mẫu có mật khẩu `123456`: Chính (`chinh@tocmay.vn`, chủ), Hùng (`hung@tocmay.vn`, quản lý Quận 3), Thu (`linh.pham@email.vn`, lễ tân Quận 3). Các ca đổi dữ liệu; `db:seed -- --reset` đưa về như ban đầu. Mỗi ca dùng ví dụ cùng tên ở ô "Examples" của Scalar.
 
 | Ca | Gọi bằng | Thân | Kết quả |
 |---|---|---|---|
-| Đọc khối hoàn tiền | `linh.pham@email.vn` | #4 của HĐ-0187 | 200, `options.payments` có tiền mặt, ví và cọc (`refundable` `false`, `reason` `deposit`) |
-| Tạo yêu cầu tiền mặt | `linh.pham@email.vn` | #5 `money`, khoản tiền mặt, dòng Dầu xả, 120.000 ₫, ví dụ `hoan-1` | 201 `requested`; nhật ký `refund.requested`; sổ không đổi |
-| Vượt trần | `linh.pham@email.vn` | #5 như trên, 120.001 ₫ | 409 `REFUND_EXCEEDS_LIMIT` kèm `maxVnd` 120.000 |
-| Chọn khoản cọc | `linh.pham@email.vn` | #5 `paymentId` của khoản cọc | 409 `REFUND_PAYMENT_NOT_REFUNDABLE` `reason` `deposit` |
-| Gửi lại | `linh.pham@email.vn` | #5 cùng `idempotencyKey` | 200 cùng yêu cầu |
-| Lễ tân duyệt | `linh.pham@email.vn` | #6 | 403 `FORBIDDEN` |
+| Đọc khối hoàn tiền | `linh.pham@email.vn` | #4 của HĐ-9187 | 200, `options.payments` có khoản cọc (`refundable` `false`, `reason` `deposit`), tiền mặt và ví |
+| Vượt trần | `linh.pham@email.vn` | #5 ví dụ `vuot-tran`: 120.001 ₫ cho dòng dầu xả | 409 `REFUND_EXCEEDS_LIMIT` kèm `maxVnd` 120.000 |
+| Tạo yêu cầu tiền mặt | `linh.pham@email.vn` | #5 ví dụ `tien-mat`: 120.000 ₫ cho dòng dầu xả | 201 `requested`; nhật ký `refund.requested`; sổ không đổi |
+| Chọn khoản cọc | `linh.pham@email.vn` | #5 ví dụ `coc` | 409 `REFUND_PAYMENT_NOT_REFUNDABLE` `reason` `deposit` |
+| Số tiền 0 | `linh.pham@email.vn` | #5 ví dụ `so-tien-sai` | 400 `OUT_OF_RANGE` ở `amountVnd` |
+| Gửi lại | `linh.pham@email.vn` | #5 ví dụ `tien-mat` lần hai | 200 cùng yêu cầu |
+| Lễ tân duyệt | `linh.pham@email.vn` | #6 của yêu cầu vừa tạo | 403 `FORBIDDEN` |
 | Duyệt tiền mặt | `hung@tocmay.vn` | #6 của yêu cầu vừa tạo | 200 `done`; sổ: `revenue` +120.000, `cash` −120.000; hóa đơn `partially_refunded` |
 | Duyệt lần hai | `hung@tocmay.vn` | #6 cùng yêu cầu | 409 `REFUND_NOT_PENDING` kèm `refundStatus` `done` |
-| Hoàn về ví | `hung@tocmay.vn` | #5 rồi #6: ví 99.999 ₫ cho dòng Nhuộm | 201 rồi 200; `wallet` `{ "realVnd": 74999, "bonusVnd": 25000 }` |
-| Từ chối | `hung@tocmay.vn` | #5 rồi #7 `note` "Khách đã nhận lại tiền" | 200 `rejected`; phần đã giữ nhả ra |
-| Từ chối không ghi chú | `hung@tocmay.vn` | #7 `note` là một dấu cách | 400 `REQUIRED` ở `note` |
-| Hoàn chuyển khoản | `hung@tocmay.vn` | #5 rồi #6: HĐ-0192, 100.000 ₫ | 200 `approved`; vài giây sau #3 `done`, `providerRef` "RF-8PM3X" |
+| Hoàn về ví | `hung@tocmay.vn` | #5 ví dụ `vi` rồi #6: ví 99.999 ₫ cho dòng nhuộm | 201 rồi 200; `wallet` `{ "realVnd": 74999, "bonusVnd": 25000 }` |
+| Từ chối | `hung@tocmay.vn` | #5 một yêu cầu tiền mặt cho dòng nhuộm rồi #7 ví dụ `da-tra-tai-quay` | 200 `rejected`; phần đã giữ nhả ra |
+| Từ chối không ghi chú | `hung@tocmay.vn` | #7 ví dụ `thieu-ghi-chu` | 400 `REQUIRED` ở `note` |
+| Hoàn chuyển khoản | `hung@tocmay.vn` | #5 ví dụ `chuyen-khoan` rồi #6: HĐ-9192, 100.000 ₫ | 200 `approved`; vài giây sau #3 `done`, `providerRef` "RF-6QN5T" |
 | Danh sách | `linh.pham@email.vn` | #1 `view=recent` | 200, mới nhất trước, có khoản tự động (`origin` `auto`) |
-| Số chờ duyệt | `linh.pham@email.vn` | #2 | 200 `{ "pendingCount": n }` |
-| Trả lại buổi | `linh.pham@email.vn` | #5 `session`, dòng Gội sấy của HĐ-0191 | 201 `requested`, `package.sessionNo` 2 |
-| Duyệt trả lại buổi | `hung@tocmay.vn` | #6 của yêu cầu vừa tạo | 200 `done`; sổ: `deferred_revenue` của gói −70.000, `revenue` +70.000; gói còn 9 buổi |
-| Trả lại buổi hai lần | `linh.pham@email.vn` | #5 `session` cùng dòng | 409 `REFUND_SESSION_UNAVAILABLE` `reason` `already_returned` |
-| Hóa đơn chưa thu | `linh.pham@email.vn` | #5 của một hóa đơn nháp | 409 `REFUND_INVOICE_NOT_PAID` kèm `invoiceState` `draft` |
-| Thử lại khoản không kẹt | `hung@tocmay.vn` | #8 của yêu cầu `done` | 409 `REFUND_NOT_STUCK` kèm `refundStatus` `done` |
+| Số cần xử lý | `linh.pham@email.vn` | #2 | 200 `{ "pendingCount": n }` |
+| Hóa đơn chưa thu | `linh.pham@email.vn` | #5 của hóa đơn nháp `hd-h3` ([Hóa đơn](./invoices.md#thử-trong-scalar)) | 409 `REFUND_INVOICE_NOT_PAID` kèm `invoiceState` `draft` |

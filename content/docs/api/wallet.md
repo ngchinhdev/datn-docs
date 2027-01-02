@@ -179,7 +179,7 @@ Mỗi giao dịch sổ cái chạm tài khoản ví của khách là một phầ
 }
 ```
 
-`kind` thuộc `wallet_topup`, `invoice_paid`, `deposit_excess`, `wallet_withdrawal`; `source.type` thuộc `topup`, `invoice`, `withdrawal`; `number` là số hóa đơn (`null` ở nguồn không có). `realVnd` và `bonusVnd` theo nghĩa của ví: nạp dương, trả và rút âm; `balance*Vnd` là số dư sau giao dịch. `nextCursor` là chuỗi đục, `null` ở trang cuối; con trỏ sai: 400 `VALIDATION_FAILED` ở `cursor`.
+`kind` thuộc `wallet_topup`, `invoice_paid`, `deposit_excess`, `invoice_refunded` (hoàn tiền về ví, [Hoàn tiền](../features/refunds.md), BR-107.10; nguồn là hóa đơn của yêu cầu, tiền dương), `wallet_withdrawal`; `source.type` thuộc `topup`, `invoice`, `withdrawal`; `number` là số hóa đơn (`null` ở nguồn không có). `realVnd` và `bonusVnd` theo nghĩa của ví: nạp dương, trả và rút âm; `balance*Vnd` là số dư sau giao dịch. `nextCursor` là chuỗi đục, `null` ở trang cuối; con trỏ sai: 400 `VALIDATION_FAILED` ở `cursor`.
 
 ## 5. Nạp ví
 
