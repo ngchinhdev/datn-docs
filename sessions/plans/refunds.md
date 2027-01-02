@@ -15,7 +15,7 @@ Kế hoạch này chỉ chia việc. Trang nào ở trên nói khác kế hoạc
 ## Cách làm
 
 - **Ba bước code, ba subagent chạy nối tiếp, một phiên điều phối.** Phiên điều phối không viết code: giao từng bước cho một subagent bằng prompt có đường dẫn tới kế hoạch này và tới các trang đặc tả, chờ subagent xong, kiểm PR của bước đó rồi mới giao bước sau. Một subagent không chạy song song với subagent khác. Mỗi bước mở **một PR ở `datn-saas` và một PR ở `datn-docs`**; không tự merge.
-- **Nhánh xếp chồng.** R1 tách từ `main`; R2 tách từ nhánh của R1; R3 tách từ nhánh của R2 (R2 cần bảng và API của R1, R3 cần API của R2). PR của bước sau trỏ vào nhánh của bước trước; bước sau chỉ bắt đầu khi bước trước đã mở PR và qua kiểm của phiên điều phối.
+- **Nhánh xếp chồng.** R1 tách từ `main`; R2 tách từ nhánh của R1; R3a tách từ nhánh của R2, R3b từ R3a, R3c từ R3b (R2 cần bảng và API của R1, R3a cần API của R2). PR của bước sau trỏ vào nhánh của bước trước; bước sau chỉ bắt đầu khi bước trước đã mở PR và qua kiểm của phiên điều phối.
 - **Phiên điều phối kiểm mỗi PR:** diff khớp mục "File" của bước; các ô "Xong khi" có bằng chứng (tên file test đã chạy, số ca); mục "Tự quyết" liệt kê mọi chỗ tự chọn; không có đổi thư viện hay kiến trúc chưa được duyệt (quy tắc 10); không commit ảnh `.shots/`. Báo người dùng kết quả từng bước và chỗ còn phân vân.
 - **Prompt của subagent** nêu: bước nào, các trang đặc tả phải đọc, file được sửa, lệnh test được chạy và lệnh không được chạy (dưới đây), và việc commit, push, PR đúng như người dùng đã cho phép cho bước đó. Việc sửa đặc tả (`datn-docs`) đi cùng PR của bước: đồng bộ OpenAPI, link "Tham chiếu", ô "Xong khi", mục tiến độ.
 - Thay đổi nghiệp vụ thì sửa trang đặc tả trước khi viết code; chỗ code buộc khác đặc tả thì sửa đặc tả và ghi vào "Tự quyết" của PR.
@@ -58,12 +58,14 @@ Tìm bằng `grep` trong `apps/api/src` và `apps/api/test`. Mỗi chỗ phải 
 
 ## Chia bước
 
-| Bước | Repo, nhánh                                                            | Chờ | Nội dung                                                                                                                                                                                                                                                          | AC                                                       |
-| ---- | ---------------------------------------------------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| R0   | `datn-docs`, `docs/refunds-r0`                                         |     | Đặc tả: hoàn tiền, API, màn hình; sửa quy tắc, hóa đơn, cọc, ví, gói, sổ cái, nhật ký, ERD, thuật ngữ; kế hoạch này                                                                                                                                               |                                                          |
-| R1   | `datn-saas`, `feat/refunds-request`; `datn-docs`, `docs/refunds-r1`    | R0  | API: bảng `refunds`, tạo yêu cầu tiền, duyệt, từ chối, danh sách, chi tiết, số chờ duyệt, khoản hoàn của hóa đơn, ba cách hoàn (tiền mặt và thẻ, ví, chuyển khoản), sổ `invoice_refunded`, nhật ký ba mã, `state` của hóa đơn, thư bỏ qua khoản thủ công, sự kiện | AC-917 đến AC-937                                        |
-| R2   | `datn-saas`, `feat/refunds-sessions`; `datn-docs`, `docs/refunds-r2`   | R1  | API: trả lại buổi gói (bảng `package_usages`, đảo bút toán, số thứ tự dùng lại), thử lại khoản kẹt, sửa hoàn gói (`expectedAmountVnd`), ca đồng thời, quét thứ tự khóa, hạ gói, E4 bản 300                                                                        | AC-938 đến AC-948, và phần R2 của AC-893, AC-895, AC-937 |
-| R3   | `datn-saas`, `feat/refunds-web`; `datn-docs`, `docs/refunds-r3` (đóng) | R2  | Web: MH-31 (hộp yêu cầu, "Trả lại buổi", "Các khoản hoàn", trạng thái hoàn), MH-34, một file e2e, mock, ba lỗi nhỏ của gói liệu trình, MH-51 trang 403 chung, đóng tính năng                                                                                      | AC-949 đến AC-958, và phần R3 của AC-914                 |
+| Bước | Repo, nhánh                                                              | Chờ | Nội dung                                                                                                                                                                                                                                                          | AC                                                                              |
+| ---- | ------------------------------------------------------------------------ | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| R0   | `datn-docs`, `docs/refunds-r0`                                           |     | Đặc tả: hoàn tiền, API, màn hình; sửa quy tắc, hóa đơn, cọc, ví, gói, sổ cái, nhật ký, ERD, thuật ngữ; kế hoạch này                                                                                                                                               |                                                                                 |
+| R1   | `datn-saas`, `feat/refunds-request`; `datn-docs`, `docs/refunds-r1`      | R0  | API: bảng `refunds`, tạo yêu cầu tiền, duyệt, từ chối, danh sách, chi tiết, số chờ duyệt, khoản hoàn của hóa đơn, ba cách hoàn (tiền mặt và thẻ, ví, chuyển khoản), sổ `invoice_refunded`, nhật ký ba mã, `state` của hóa đơn, thư bỏ qua khoản thủ công, sự kiện | AC-917 đến AC-937                                                               |
+| R2   | `datn-saas`, `feat/refunds-sessions`; `datn-docs`, `docs/refunds-r2`     | R1  | API: trả lại buổi gói (bảng `package_usages`, đảo bút toán, số thứ tự dùng lại), thử lại khoản kẹt, sửa hoàn gói (`expectedAmountVnd`), ca đồng thời, quét thứ tự khóa, hạ gói, E4 bản 300                                                                        | AC-938 đến AC-948, và phần R2 của AC-893, AC-895, AC-937                        |
+| R3a  | `datn-saas`, `feat/refunds-web-invoice`; `datn-docs`, `docs/refunds-r3a` | R2  | Web: MH-31 (nút và hộp yêu cầu, "Trả lại buổi", "Các khoản hoàn", "Đã hoàn" ở "Tổng", lịch sử), badge trạng thái khoản hoàn, ảnh MH-31                                                                                                                            | AC-949 đến AC-951, phần MH-31 của AC-954                                        |
+| R3b  | `datn-saas`, `feat/refunds-web-screen`; `datn-docs`, `docs/refunds-r3b`  | R3a | Web: MH-34, số chờ duyệt ở thanh bên, hoàn gói gửi `expectedAmountVnd`, ba lỗi nhỏ của gói liệu trình, MH-51 trang 403 chung, ảnh MH-34                                                                                                                           | AC-952, AC-953, AC-956 đến AC-958, phần MH-34 của AC-954, và phần R3 của AC-914 |
+| R3c  | `datn-saas`, `feat/refunds-e2e`; `datn-docs`, `docs/refunds-r3c` (đóng)  | R3b | Một file e2e, mock, đóng tính năng                                                                                                                                                                                                                                | AC-955                                                                          |
 
 ## Ca đồng thời
 
@@ -77,7 +79,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 | Duyệt trả lại buổi cùng lúc hóa đơn khác dùng buổi cuối  | AC-945                   | R2     |
 | Hai lần thử lại cùng lúc                                 | AC-945                   | R2     |
 | Duyệt khoản ví cùng lúc hóa đơn khác tiêu ví             | AC-945, AC-924           | R1, R2 |
-| Hai cửa sổ cùng duyệt một yêu cầu                        | AC-955                   | R3     |
+| Hai cửa sổ cùng duyệt một yêu cầu                        | AC-955                   | R3c    |
 
 ## R1. Bảng, tạo yêu cầu, duyệt, từ chối, đọc, ba cách hoàn, sổ, nhật ký
 
@@ -130,32 +132,73 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 - [x] E4 bản 300 thao tác có 0 vi phạm; bản 5.000 không chạy lại.
 - [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
-## R3. Web MH-31, MH-34, e2e, mock, đóng tính năng
+## R3a. Web MH-31: yêu cầu hoàn tiền, trả lại buổi, khối "Các khoản hoàn"
 
 ### Việc
 
-- MH-34 ở `/app/[slug]/refunds` theo [screens/refunds.md](../../content/docs/screens/refunds.md): danh sách và hai chip, bảng bên (khối "Duyệt thì", từ chối có ghi chú, "Thử lại", "Đang hoàn", "Chưa hoàn được"), khoản tự động chỉ xem, số chờ duyệt ở thanh bên (hỏi `pending-count` mỗi 60 giây), lễ tân chỉ xem, kỹ thuật viên trang 403 chung.
-- MH-31: nút "Yêu cầu hoàn tiền" và hộp (chọn một khoản, "Cho dòng", "Số tiền", "Lý do", khóa khi hết chỗ), "Trả lại buổi", khối "Các khoản hoàn", dòng "Đã hoàn" ở "Tổng", lịch sử, bộ lọc và badge "Đã hoàn một phần", "Đã hoàn", "Mở hóa đơn" ở cả ba trạng thái đã thu. Chụp và so với `HoanTien.dc.html`, `HoanTienTao.dc.html`, `HoaDonChiTiet.dc.html` bằng `pnpm shot` ở hai khổ, hai theme; chỗ khác bản vẽ ghi ở "Tự quyết" của PR.
+- MH-31: nút "Yêu cầu hoàn tiền" và hộp (chọn một khoản, "Cho dòng", "Số tiền", "Lý do", khóa khi hết chỗ), "Trả lại buổi", khối "Các khoản hoàn", dòng "Đã hoàn" ở "Tổng", lịch sử, bộ lọc và badge "Đã hoàn một phần", "Đã hoàn", "Mở hóa đơn" ở cả ba trạng thái đã thu. Chụp và so với `HoanTienTao.dc.html`, `HoaDonChiTiet.dc.html` ở hai khổ, hai theme; chỗ khác bản vẽ ghi ở "Tự quyết" của PR.
+- Badge trạng thái khoản hoàn là component riêng để MH-34 dùng lại. Liên kết "Mở Hoàn tiền" (toast, khối "Các khoản hoàn") thêm ở R3b, khi trang MH-34 đã có.
+- `apps/web/e2e/refunds-shots.spec.ts` (AC-954, phần MH-31): trả lời API bằng `page.route`, có axe.
+
+### File
+
+`apps/web/src/features/refunds/` (mới: `api.ts`, `use-invoice-refunds.ts`, `request-button.tsx`, `request-dialog.tsx`, `session-button.tsx`, `session-dialog.tsx`, `refunds-block.tsx`, `status-badge.tsx`, `options.ts`), `apps/web/src/features/invoices/invoice-screen.tsx`, `apps/web/src/components/sapio/modal.tsx` (tham số `width`), `apps/web/messages/vi.json`, `en.json`; `apps/web/e2e/refunds-shots.spec.ts`; `datn-docs`: `screens/refunds.md`, `features/refunds.md`, `sessions/plans/refunds.md`, `sessions/progress`.
+
+### Chạy trên máy
+
+Chỉ test của `@datn/web`: `src/features/refunds`, `src/features/invoices`; `pnpm test` đúng một lần. Playwright qua `heavy.mjs --min-gb 2.5`, chỉ khi người dùng cho phép dựng stack: `refunds-shots.spec.ts`. Ở `datn-docs`: `prettier --check` các file đã sửa.
+
+### Xong khi
+
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [x] AC-949 đến AC-951 có test; ảnh đã so với bản vẽ.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+
+## R3b. Web MH-34, hoàn gói, lỗi nhỏ của gói liệu trình
+
+### Việc
+
+- MH-34 ở `/app/[slug]/refunds` theo [screens/refunds.md](../../content/docs/screens/refunds.md): danh sách và hai chip, bảng bên (khối "Duyệt thì", từ chối có ghi chú, "Thử lại", "Đang hoàn", "Chưa hoàn được"), khoản tự động chỉ xem, số chờ duyệt ở thanh bên (hỏi `pending-count` mỗi 60 giây), lễ tân chỉ xem, kỹ thuật viên trang 403 chung. Dùng lại badge của R3a. Thêm liên kết "Mở Hoàn tiền" ở MH-31.
 - MH-30: hoàn gói gửi `expectedAmountVnd`, xử lý `PACKAGE_REFUND_CHANGED` (AC-956).
 - **Lỗi nhỏ của gói liệu trình** (AC-957): (a) "buổi 3/2" ở dòng vừa bị từ chối vì hết buổi: khi số buổi lớn hơn tổng, chữ phụ chỉ ghi "Dùng buổi gói: {tên gói}"; (b) gửi lại lần bán chuyển khoản mà tiền đã về (#6 trả 200, lần bán `succeeded`) phải báo "Tiền đã về." và không mở hộp QR; (c) khóa chữ `metaNoRetail` ở `apps/web/messages/vi.json` và `en.json` không dùng: xóa, kèm test quét khóa chữ không dùng.
 - MH-51: người không phải chủ thấy trang 403 chung, không có câu riêng của màn (AC-958).
-- `apps/web/e2e/refunds.spec.ts` và `refunds-support.ts` (AC-955) trên cơ sở tạo bằng đăng ký, simulator bật; `refunds-shots.spec.ts` (AC-954).
+- `refunds-shots.spec.ts` thêm MH-34 (AC-954); ảnh so với `HoanTien.dc.html`.
+
+### File
+
+`apps/web/src/features/refunds/` (thêm `refunds-screen.tsx`, `refund-panel.tsx`, `use-refunds.ts`), `apps/web/src/features/packages/` (`refund-dialog.tsx`, `sell-transfer`, hiển thị buổi ở `checkout`), `apps/web/src/features/checkout/`, `apps/web/src/features/invoices/`, `apps/web/src/app/app/[slug]/refunds/page.tsx`, thanh bên của khung quản trị, `apps/web/messages/vi.json`, `en.json`; `apps/web/e2e/refunds-shots.spec.ts`.
+
+### Chạy trên máy
+
+Chỉ test của `@datn/web`: `src/features/refunds`, `src/features/packages`, `src/features/checkout`; `pnpm test` đúng một lần. Playwright qua `heavy.mjs --min-gb 2.5`, chỉ khi người dùng cho phép dựng stack: `refunds-shots.spec.ts`.
+
+### Xong khi
+
+- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
+- [ ] AC-952, AC-953, AC-956 đến AC-958 có test; phần MH-34 của AC-954 xanh; AC-914 (đã sửa) vẫn xanh; ảnh đã so với bản vẽ.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+
+## R3c. e2e, mock, đóng tính năng
+
+### Việc
+
+- `apps/web/e2e/refunds.spec.ts` và `refunds-support.ts` (AC-955) trên cơ sở tạo bằng đăng ký, simulator bật.
 - Mock (`datn-docs`): `app/mock/app/[tenant]/refunds/refunds-screen.tsx` và `mock/` (`money-refunds.ts`, `money-ops.ts`, `money.ts`, `fixtures`) khớp đặc tả: trạng thái `requested`, `approved`, `done`, `rejected`, "Chưa hoàn được", khoản tự động; bỏ hàng hoàn gói, bỏ dòng hoa hồng và mã BR khỏi chữ; hộp yêu cầu chọn một khoản; "Trả lại buổi"; khối "Các khoản hoàn"; `walletRefundSplit` ở `packages/shared` cho khoản ví. Màn xong đặc tả và mock thì đổi MH-34 thành "Đã chốt" (`mock/screens.ts`, `screens/index.md`, đầu `screens/refunds.md`).
 - Đóng tính năng hoàn tiền khi `refunds.spec.ts` xanh: tích dòng "Hoàn tiền có lý do và phê duyệt" ở `roadmap.md` và các ô của kế hoạch này.
 
 ### File
 
-`apps/web/src/features/refunds/` (mới: `refunds-screen.tsx`, `refund-panel.tsx`, `refund-request-dialog.tsx`, `session-return-dialog.tsx`, `invoice-refunds.tsx`, `use-refunds.ts`), `apps/web/src/features/invoices/` (chi tiết, danh sách, bộ lọc, bản in), `apps/web/src/features/packages/` (`refund-dialog.tsx`, `sell-transfer`, hiển thị buổi ở `checkout`), `apps/web/src/features/checkout/`, `apps/web/src/app/app/[slug]/refunds/page.tsx`, thanh bên của khung quản trị, `apps/web/messages/vi.json`, `en.json`; `apps/web/e2e/refunds.spec.ts`, `refunds-support.ts`, `refunds-shots.spec.ts`; `datn-docs`: `mock/`, `app/mock`, `scripts/check-money.ts`, `content/docs/screens/index.md`, `sessions/plans/roadmap.md`, `sessions/progress`.
+`apps/web/e2e/refunds.spec.ts`, `refunds-support.ts`; `datn-docs`: `mock/`, `app/mock`, `scripts/check-money.ts`, `content/docs/screens/index.md`, `sessions/plans/roadmap.md`, `sessions/progress`.
 
 ### Chạy trên máy
 
-Chỉ test của `@datn/web`. Đơn vị web: `src/features/refunds`, `src/features/invoices`, `src/features/packages`, `src/features/checkout`; `pnpm test` của `@datn/web` đúng một lần. Playwright qua `heavy.mjs --min-gb 2.5`, chỉ khi người dùng cho phép dựng stack: `refunds-shots.spec.ts` (AC-954), rồi đúng `refunds.spec.ts` (AC-955); `invoices.spec.ts` chỉ chạy lại nếu bước này đổi MH-29 hay MH-31 ngoài phần hoàn tiền. Ở `datn-docs`: `pnpm check:money`, `pnpm typecheck`, `pnpm build` một lần, `prettier --check` các file đã sửa, và `pnpm shot` cho các route của bước khi người dùng có server đang chạy.
+Playwright qua `heavy.mjs --min-gb 2.5`, chỉ khi người dùng cho phép dựng stack: đúng `refunds.spec.ts` (AC-955); `invoices.spec.ts` chỉ chạy lại nếu bước R3 đổi MH-29 hay MH-31 ngoài phần hoàn tiền. Ở `datn-docs`: `pnpm check:money`, `pnpm typecheck`, `pnpm build` một lần, `prettier --check` các file đã sửa, và `pnpm shot` cho các route của bước khi người dùng có server đang chạy.
 
 ### Xong khi
 
 - [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR.
-- [ ] AC-949 đến AC-958 có test (`refunds.spec.ts` xanh khi được phép chạy); AC-914 (đã sửa) và AC-912 đến AC-916 vẫn xanh; ảnh đã so với bản vẽ.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn, nhất là chỗ khác bản vẽ.
+- [ ] AC-955 có test (`refunds.spec.ts` xanh khi được phép chạy); AC-914 (đã sửa) và AC-912 đến AC-916 vẫn xanh.
+- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## Tự quyết của đặc tả
 
@@ -173,4 +216,4 @@ Chỉ test của `@datn/web`. Đơn vị web: `src/features/refunds`, `src/featu
 - Dữ liệu mẫu dùng buổi gói và khoản kẹt nằm sau cờ `refundSessions` của `seed()`: nhiều test cũ đếm gói, buổi và khoản hoàn của cơ sở mẫu, nên `resetAndSeedDesk` không có hai mẫu này; `db:seed` và `refund-examples` có.
 - Khóa ngoại `package_usages.reversed_by_refund_id` sang `refunds` viết trong migration `package_usages_reversal_guard`, không ở `schema.ts` (hai bảng trỏ nhau làm kiểu TypeScript vòng), và hoãn được để chủ schema xóa cả hai bảng của một cơ sở trong một transaction.
 - `options.lines[].session` là `null` ở dòng chưa có buổi (hóa đơn chưa thu hay dòng không dùng gói); đặc tả ghi "sessionNo rỗng khi chưa thu" nhưng chưa thu thì chưa có buổi, nên chưa có `usageId`.
-- Tên nhánh và tên file test của R1, R2, R3.
+- Tên nhánh và tên file test của R1, R2, R3a, R3b, R3c.
