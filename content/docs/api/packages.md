@@ -136,6 +136,7 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
   "usable": true,
   "sessionsTotal": 10,
   "sessionsUsed": 2,
+  "usedSessionNos": [1, 2],
   "sessionsHeld": 0,
   "sessionsLeft": 8,
   "priceVnd": 700000,
@@ -150,8 +151,8 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
 ```
 
 - `state` thuộc `active`, `used_up`, `expired`, `refunded`, suy ra khi đọc theo thứ tự ưu tiên `refunded`, `used_up`, `expired`, `active` (BR-106.24). `usable` là `state = active` và `sessionsLeft − sessionsHeld ≥ 1`.
-- `sessionsUsed` chỉ đếm buổi chưa trả lại (BR-107.18). `sessionsLeft` là `sessionsTotal − sessionsUsed` (0 khi đã hoàn); `sessionsHeld` là số dòng chọn gói này ở hóa đơn có lần thu `pending` (BR-106.20).
-- `expiresOn` là ngày `YYYY-MM-DD`, dùng được hết ngày đó theo giờ chi nhánh bán (BR-106.8). `deferredVnd` là giá gói trừ doanh thu các buổi đã dùng, 0 khi đã hoàn.
+- `sessionsUsed` chỉ đếm buổi chưa trả lại (BR-107.18). `usedSessionNos` là số thứ tự của các buổi chưa trả, tăng dần, độ dài bằng `sessionsUsed`; buổi dùng tiếp lấy các số nhỏ nhất không nằm trong đó (hàm thuần `nextSessionNos` ở `packages/shared`, BR-106.17), nên màn không tự tính "số đã dùng cộng vị trí". `sessionsLeft` là `sessionsTotal − sessionsUsed` (0 khi đã hoàn); `sessionsHeld` là số dòng chọn gói này ở hóa đơn có lần thu `pending` (BR-106.20).
+- `expiresOn` là ngày `YYYY-MM-DD`, dùng được hết ngày đó theo giờ chi nhánh bán (BR-106.8). `deferredVnd` là giá gói trừ doanh thu các buổi chưa trả (theo `usedSessionNos`), 0 khi đã hoàn.
 - `refundPreview` theo BR-106.27, `null` khi đã hoàn hay hết buổi (khi đang giữ buổi vẫn có số, nhưng hoàn bị từ chối). `refund` là `null` hay `{ "amountVnd", "forfeitedVnd", "reason", "at", "by": { "id", "name" } }` khi đã hoàn.
 
 Ở #11, gói có thêm `usages`, mới nhất trước:
@@ -434,7 +435,7 @@ Dữ liệu mẫu ở `scripts/seed.ts` (id cố định): `toc-may` có ba gói
 | Gia hạn quá 90 ngày | `linh.pham@email.vn` | #12 `days` 91 | 400 `OUT_OF_RANGE` ở `days` |
 | Lễ tân hoàn gói | `linh.pham@email.vn` | #13 | 403 `FORBIDDEN` |
 | Lý do rỗng | `hung@tocmay.vn` | #13 `reason` là một dấu cách | 400 `REQUIRED` ở `reason` |
-| Số hoàn đã đổi | `hung@tocmay.vn` | #13 gói của chị Hà, `expectedAmountVnd` 1 ₫ | 409 `PACKAGE_REFUND_CHANGED` kèm `currentAmountVnd` 650.000 và `currentForfeitedVnd` 50.000, không ghi gì |
+| Số hoàn đã đổi | `hung@tocmay.vn` | #13 gói của chị Hà, `expectedAmountVnd` 1 ₫, ví dụ `so-hoan-da-doi` | 409 `PACKAGE_REFUND_CHANGED` kèm `currentAmountVnd` 650.000 và `currentForfeitedVnd` 50.000, không ghi gì |
 | Hoàn gói | `hung@tocmay.vn` | #13 gói của chị Hà, chưa dùng buổi nào, `expectedAmountVnd` 650.000, ví dụ `hoan-goi` | 201, hoàn 650.000 ₫ và giữ 50.000 ₫; `package.state` `refunded`, `deferredVnd` 0; sổ: `deferred_revenue` của gói +700.000, `cash` −650.000, `package_forfeited` −50.000; nhật ký `package.refunded` của Hùng |
 | Hoàn gửi lại | `hung@tocmay.vn` | #13 cùng `idempotencyKey` và cùng lý do | 200 cùng thân, không ghi thêm |
 | Hoàn lần hai | `hung@tocmay.vn` | #13 khóa khác, `expectedAmountVnd` 650.000 | 409 `PACKAGE_NOT_REFUNDABLE` `reason` `already_refunded` |

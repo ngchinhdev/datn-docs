@@ -113,7 +113,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 - `refunds/`: #5 và #6 với trả lại buổi (điều kiện BR-107.17 kiểm lại dưới khóa dòng gói; đảo buổi bằng `reverses_entry_id`; đánh dấu `package_usages`); #8 thử lại; `RefundPayProcessor.onFailed` đặt `pay_failed_at`; `RefundApprovedHandler` đặt tên job theo `retry_count`; `stuck` và `can` ở hình dạng `refund`.
 - `packages/`: `sessionCountsOf`, chèn dòng dùng (số thứ tự nhỏ nhất chưa có buổi chưa trả), `usages[].reversedAt`, `refundPreview`, `deferredVnd`, hoàn gói tính trên buổi chưa trả và nhận `expectedAmountVnd` (409 `PACKAGE_REFUND_CHANGED` sau điều kiện BR-106.26, trước mọi lệnh ghi); `invoices/` đọc `package.returned`.
 - Ca đồng thời, quét thứ tự khóa (`refund-lock-scan.spec.ts`), hạ gói, E4 bản 300 thao tác (`INVARIANT_COUNT` vẫn 10; điều 3 đến 7, 9 và 10 đổi; thao tác mới).
-- Dữ liệu mẫu: một hóa đơn đã thu có dòng dùng buổi gói của chị Lê Thu Hà (HĐ-9191). Ví dụ Scalar của #5 (buổi), #8, #13 (gói); `pnpm sync:openapi`, link "Tham chiếu".
+- Dữ liệu mẫu: một hóa đơn đã thu có dòng dùng buổi gói (HĐ-9191, của chị Hoàng Yến, gói riêng của chị) và một khoản hoàn tự động bị kẹt, chỉ có ở `db:seed` và ở `refund-examples` (`seed(..., { refundSessions: true })`). Ví dụ Scalar của #5 (buổi), #8, #13 (gói); `pnpm sync:openapi`, link "Tham chiếu".
 
 ### File
 
@@ -121,14 +121,14 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 ### Chạy trên máy
 
-Đơn vị: `packages/shared` `refunds.spec.ts`, `packages.spec.ts`, `ledger.spec.ts`; `apps/api` `package-lock-scan.spec.ts`, `refund-lock-scan.spec.ts` (AC-946, không cần Docker), `ledger-scan.spec.ts`. Integration, từng file: `refund-session.int-spec.ts` (AC-938 đến AC-942, AC-948), `refund-retry.int-spec.ts` (AC-943), `package-refund.int-spec.ts` (AC-893, AC-895, AC-944), `refund-race.int-spec.ts` (AC-945, `-t` theo ca), `ledger-e4.int-spec.ts` (AC-947, 300 thao tác), `refund-approve` (chạy lại sau khi thêm loại buổi), cũ: `package-use-pay`, `package-race`, `package-read`, `package-access`, `ledger-flow`, `invoices-detail`, `deposit-refunds`, `tenant-isolation-api`, `tenant-isolation-routes`, `tenant-isolation-db` (AC-937 phần R2); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
+Đơn vị: `packages/shared` `refunds.spec.ts`, `packages.spec.ts`, `ledger.spec.ts`; `apps/api` `package-lock-scan.spec.ts`, `refund-lock-scan.spec.ts` (AC-946, không cần Docker), `ledger-scan.spec.ts`. Integration, từng file: `refund-schema.int-spec.ts` (AC-938, thêm vào file có sẵn), `refund-session.int-spec.ts` (AC-939 đến AC-942, AC-948), `refund-retry.int-spec.ts` (AC-943), `package-refund.int-spec.ts` (AC-893, AC-895, AC-944), `refund-race.int-spec.ts` (AC-945, `-t` theo ca), `ledger-e4.int-spec.ts` (AC-947, 300 thao tác), `refund-approve` (chạy lại sau khi thêm loại buổi), cũ: `package-use-pay`, `package-race`, `package-read`, `package-access`, `ledger-flow`, `invoices-detail`, `deposit-refunds`, `tenant-isolation-api`, `tenant-isolation-routes`, `tenant-isolation-db` (AC-937 phần R2); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR; ba bộ cô lập xanh.
-- [ ] AC-938 đến AC-948 có test; AC-893, AC-895 (đã sửa), AC-883 đến AC-906 và mọi AC của hóa đơn, ví, sổ cái, hoàn cọc vẫn xanh; AC-917 đến AC-937 vẫn xanh.
-- [ ] E4 bản 300 thao tác có 0 vi phạm; bản 5.000 không chạy lại.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR; ba bộ cô lập xanh.
+- [ ] AC-938 đến AC-948 có test (có); AC-893, AC-895 (đã sửa), AC-883 đến AC-906 và mọi AC của hóa đơn, ví, sổ cái, hoàn cọc vẫn xanh: chưa chạy hết các file cũ, danh sách file chưa chạy ở mục "Việc còn lại" của PR.
+- [x] E4 bản 300 thao tác có 0 vi phạm; bản 5.000 không chạy lại.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## R3. Web MH-31, MH-34, e2e, mock, đóng tính năng
 
@@ -170,4 +170,7 @@ Chỉ test của `@datn/web`. Đơn vị web: `src/features/refunds`, `src/featu
 - Hàng đợi MH-34: `recent` là 30 ngày theo `created_at`; khoản hoàn tự động hiện cả hoàn cọc, tiền về muộn của hóa đơn, lần nạp và lần bán gói; chi nhánh của khoản hoàn lấy từ hóa đơn, lịch, lần nạp hay lần bán.
 - `options.payments[].reason` có thêm `no_remaining` chỉ để màn khóa khoản đã hết phần; gửi lên nhận `REFUND_EXCEEDS_LIMIT` với `maxVnd` 0.
 - Mock: khoản chuyển khoản duyệt xong là "Đã hoàn" ngay, có một hàng mẫu "Chưa hoàn được"; không mô phỏng job.
+- Dữ liệu mẫu dùng buổi gói và khoản kẹt nằm sau cờ `refundSessions` của `seed()`: nhiều test cũ đếm gói, buổi và khoản hoàn của cơ sở mẫu, nên `resetAndSeedDesk` không có hai mẫu này; `db:seed` và `refund-examples` có.
+- Khóa ngoại `package_usages.reversed_by_refund_id` sang `refunds` viết trong migration `package_usages_reversal_guard`, không ở `schema.ts` (hai bảng trỏ nhau làm kiểu TypeScript vòng), và hoãn được để chủ schema xóa cả hai bảng của một cơ sở trong một transaction.
+- `options.lines[].session` là `null` ở dòng chưa có buổi (hóa đơn chưa thu hay dòng không dùng gói); đặc tả ghi "sessionNo rỗng khi chưa thu" nhưng chưa thu thì chưa có buổi, nên chưa có `usageId`.
 - Tên nhánh và tên file test của R1, R2, R3.
