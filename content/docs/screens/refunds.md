@@ -14,7 +14,7 @@ description: Đặc tả màn Hoàn tiền (danh sách, bảng bên duyệt và 
 
 Nghiệp vụ: [Hoàn tiền](../features/refunds.md). API: [Hoàn tiền](../api/refunds.md). Khung chung theo [Danh sách màn hình](./index.md).
 
-Cả hai nằm trong khung quản trị (thanh bên, chọn cơ sở và chi nhánh). Mục "Hoàn tiền" của thanh bên nằm sau "Hóa đơn", hiện cho lễ tân, quản lý, chủ cơ sở, kèm số yêu cầu chờ duyệt của chi nhánh đang chọn (ẩn khi bằng 0), hỏi [#2](../api/refunds.md#2-số-chờ-duyệt) mỗi 60 giây và khi người dùng quay lại thẻ trình duyệt. Kỹ thuật viên không có mục này, mở thẳng thì thấy trang 403 chung của khung quản trị; tài khoản không thuộc cơ sở, kể cả người đã gỡ, thấy 404. Gói hết hạn chuyển về Gói Sapio, cơ sở bị khóa chuyển về trang khóa. Cả hai gói Sapio dùng được, kể cả hoàn về ví và trả lại buổi gói.
+Cả hai nằm trong khung quản trị (thanh bên, chọn cơ sở và chi nhánh). Mục "Hoàn tiền" của thanh bên nằm sau "Hóa đơn", hiện cho lễ tân, quản lý, chủ cơ sở, kèm số khoản cần xử lý của chi nhánh đang chọn, gồm yêu cầu chờ duyệt và khoản hoàn bị kẹt (ẩn khi bằng 0), hỏi [#2](../api/refunds.md#2-số-cần-xử-lý) mỗi 60 giây và khi người dùng quay lại thẻ trình duyệt. Kỹ thuật viên không có mục này, mở thẳng thì thấy trang 403 chung của khung quản trị; tài khoản không thuộc cơ sở, kể cả người đã gỡ, thấy 404. Gói hết hạn chuyển về Gói Sapio, cơ sở bị khóa chuyển về trang khóa. Cả hai gói Sapio dùng được, kể cả hoàn về ví và trả lại buổi gói.
 
 ## Mock và web
 
@@ -27,7 +27,7 @@ Cả hai nằm trong khung quản trị (thanh bên, chọn cơ sở và chi nh�
 | Chuyển khoản | Duyệt xong là "Đã hoàn"; có một hàng mẫu "Chưa hoàn được" kèm "Thử lại" | Duyệt là "Đang hoàn", job `refund-pay` đặt "Đã hoàn"; lỗi hết 5 lần là "Chưa hoàn được"; "Thử lại" gọi [#8](../api/refunds.md#8-thử-lại) |
 | Khoản hoàn tự động | Vài hàng mẫu, chỉ xem | Đọc từ #1, chỉ xem (thử lại được khi kẹt) |
 | Trả lại buổi | Có | Có |
-| Số chờ duyệt ở thanh bên | Đếm trong bộ nhớ | #2 mỗi 60 giây |
+| Số cần xử lý ở thanh bên | Đếm trong bộ nhớ | #2 mỗi 60 giây |
 | Hoàn gói | Ở MH-30, không có ở MH-34 | Ở MH-30 ([Gói liệu trình #13](../api/packages.md#13-hoàn-gói)) |
 | Thu hồi hoa hồng | Không có | Không có; `refund.manual_approved` chưa có người đọc |
 
@@ -57,7 +57,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 
 ## MH-34 Hoàn tiền
 
-`h1` "Hoàn tiền"; dòng phụ "{n} yêu cầu chờ duyệt · Chỉ quản lý và chủ cơ sở duyệt được." ("Không có yêu cầu chờ duyệt" khi n bằng 0). Thanh công cụ có hai chip: "Chờ duyệt {n}" (mặc định, `view=pending`) và "30 ngày gần đây" (`view=recent`). Chi nhánh lấy từ khung quản trị.
+`h1` "Hoàn tiền"; dòng phụ "{n} khoản cần xử lý · Chỉ quản lý và chủ cơ sở duyệt được." ("Không có khoản nào cần xử lý" khi n bằng 0). Thanh công cụ có hai chip: "Cần xử lý {n}" (mặc định, `view=pending`: yêu cầu chờ duyệt và khoản hoàn bị kẹt, mọi ngày) và "30 ngày gần đây" (`view=recent`). Chi nhánh lấy từ khung quản trị.
 
 | # | Mục | Loại | Ghi chú |
 |---|---|---|---|
@@ -69,7 +69,7 @@ Chỗ nào khác nhau thì theo đặc tả:
 | 6 | Cột "Trạng thái" | `sp-badge` | "Chờ duyệt" (`pending`), "Đang hoàn" (`confirmed`), "Chưa hoàn được" (`no-show`), "Đã hoàn" (`completed`), "Từ chối" (`cancelled`); badge có chữ, không dùng màu làm tín hiệu duy nhất |
 | 7 | Chân bảng | `sp-table-foot` | "{n} yêu cầu"; có `nextCursor` thì nút "Xem thêm" |
 
-Trạng thái rỗng: `pending` "Không có yêu cầu nào chờ duyệt."; `recent` "Không có khoản hoàn nào trong 30 ngày gần đây." Điện thoại: mỗi khoản là một thẻ ("{khách} · {tiền}", "{giờ} · {hóa đơn hay gói} · {người tạo}", badge).
+Trạng thái rỗng: `pending` "Không có khoản nào cần xử lý."; `recent` "Không có khoản hoàn nào trong 30 ngày gần đây." Điện thoại: mỗi khoản là một thẻ ("{khách} · {tiền}", "{giờ} · {hóa đơn hay gói} · {người tạo}", badge).
 
 ### Bảng bên
 

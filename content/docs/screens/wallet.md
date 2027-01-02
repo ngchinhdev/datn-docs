@@ -105,7 +105,7 @@ Hiện dưới "Tóm tắt" của MH-30 sau khi chọn khách; MH-33 sẽ dùng 
 | 3 | Nút "Rút tiền thật" | Nút phụ nhỏ | Chỉ quản lý và chủ cơ sở thấy. Khóa khi tiền thật khả dụng bằng 0, kèm chú "Ví không có tiền thật để rút." |
 | 4 | Bảng "Sổ ví" | Bảng | Cột Ngày, Diễn giải, Tiền thật, Tiền tặng; 5 dòng gần nhất. "Xem thêm" mở hết trang 50 dòng đã đọc, rồi mỗi lần bấm nối 50 dòng theo `nextCursor` cho tới khi hết. Số có dấu "+1.000.000 ₫", "−150.000 ₫", "0 ₫". Khối tự chọn theo bề rộng của chính nó: từ 512px trở lên là bảng, hẹp hơn thì mỗi dòng là một thẻ (diễn giải và ngày bên trái, tiền thật và tiền tặng bên phải) |
 
-Diễn giải theo `kind` ở #4: `wallet_topup`: "Nạp ví, tặng {tiền}" (không tặng: "Nạp ví"); `invoice_paid`: "Trả {số hóa đơn}" (số hóa đơn là liên kết tới chi tiết hóa đơn); `deposit_excess`: "Cọc thừa của {số hóa đơn}"; `wallet_withdrawal`: "Rút tiền thật". Khách chưa có ví: các số 0 và "Chưa có giao dịch ví." thay bảng.
+Diễn giải theo `kind` ở #4: `wallet_topup`: "Nạp ví, tặng {tiền}" (không tặng: "Nạp ví"); `invoice_paid`: "Trả {số hóa đơn}" (số hóa đơn là liên kết tới chi tiết hóa đơn); `deposit_excess`: "Cọc thừa của {số hóa đơn}"; `invoice_refunded`: "Hoàn tiền {số hóa đơn}" (số hóa đơn là liên kết, tiền dương); `wallet_withdrawal`: "Rút tiền thật". Khách chưa có ví: các số 0 và "Chưa có giao dịch ví." thay bảng.
 
 Bấm "Rút tiền thật" mở hộp "Rút tiền thật của {khách}" (`dialog`, rộng 420):
 

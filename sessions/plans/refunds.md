@@ -88,7 +88,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 - Module `apps/api/src/refunds/` mới (controller, application service, domain hàm thuần, repository): #1 đến #4 (đọc), #5 với `kind = 'money'` (`kind = 'session'` trả 400 `INVALID_VALUE` tới R2), #6 duyệt (tiền mặt, thẻ, ví, chuyển khoản; trả lại buổi tới R2), #7 từ chối. Khóa theo BR-107.23; `Clock.now()` sau khóa; ghi sổ bằng `LedgerService.post` cùng `tx`; nhật ký; outbox `refund.manual_approved`, và `refund.approved` cho chuyển khoản.
 - Hóa đơn: `state` suy ra `partially_refunded`, `refunded`; `refund` ở chi tiết; bộ lọc `status`; `history` thêm bốn loại; lịch lễ tân `invoice.state`.
 - Thư: `refund-mail.handler.ts` bỏ qua khoản thủ công; `purposeOf` chịu khoản không có `payment_id`.
-- Dữ liệu mẫu (`scripts/seed.ts`): HĐ-0187, HĐ-0191, HĐ-0192 như "Thử trong Scalar"; ví dụ Scalar của #1 đến #7; `pnpm sync:openapi`, link "Tham chiếu".
+- Dữ liệu mẫu (`scripts/seed.ts`): HĐ-9187, HĐ-9192 và một khoản hoàn tự động như "Thử trong Scalar"; ví dụ Scalar của #1 đến #7; `pnpm sync:openapi`, link "Tham chiếu".
 
 ### File
 
@@ -96,13 +96,13 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 
 ### Chạy trên máy
 
-Đơn vị: `packages/shared` `refunds.spec.ts` (AC-917, có test thuộc tính), `ledger.spec.ts`, `audit-log.spec.ts`, `audit-log-text.spec.ts`; `apps/api` `ledger-scan.spec.ts` (AC-936, đường duyệt, có ca mã giả), `document.spec.ts`. Integration, từng file: `refund-schema.int-spec.ts` (AC-918), `refund-request.int-spec.ts` (AC-919 đến AC-922), `refund-approve.int-spec.ts` (AC-923 đến AC-925, AC-929, AC-935), `refund-reject.int-spec.ts` (AC-926), `refund-access.int-spec.ts` (AC-927, AC-928, AC-931), `refund-invoice.int-spec.ts` (AC-930), `refund-ledger.int-spec.ts` (AC-933), `refund-audit.int-spec.ts` (AC-932), `refund-legacy.int-spec.ts` (AC-934); cũ: `deposit-refunds`, `payments-late`, `invoices-list`, `invoices-detail`, `front-desk-status`, `ledger-e4` (bản 300, không đổi kỳ vọng), `audit-log-read`, `tenant-isolation-api`, `tenant-isolation-routes`, `tenant-isolation-db` (AC-937); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
+Đơn vị: `packages/shared` `refunds.spec.ts` (AC-917, có test thuộc tính), `ledger.spec.ts`, `audit-log.spec.ts`, `audit-log-text.spec.ts`; `apps/api` `ledger-scan.spec.ts` (AC-936, đường duyệt, có ca mã giả), `document.spec.ts`. Integration, từng file: `refund-schema.int-spec.ts` (AC-918), `refund-request.int-spec.ts` (AC-919 đến AC-922, AC-926, AC-928), `refund-approve.int-spec.ts` (AC-923 đến AC-925, AC-929, AC-933, AC-935), `refund-read.int-spec.ts` (AC-927, AC-930 đến AC-932, hóa đơn có khoản về muộn), `refund-legacy.int-spec.ts` (AC-934), `refund-examples.int-spec.ts` (các ca Scalar); cũ: `deposit-refunds`, `payments-late`, `invoices-list`, `invoices-detail`, `front-desk-status`, `ledger-e4` (bản 300, không đổi kỳ vọng), `audit-log-read`, `tenant-isolation-api`, `tenant-isolation-routes`, `tenant-isolation-db` (AC-937); `auth-api.int-spec.ts -t "openapi.json is the document"` sau `openapi:export`.
 
 ### Xong khi
 
-- [ ] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR; ba bộ cô lập xanh.
-- [ ] AC-917 đến AC-937 có test; AC-736 đến AC-748, AC-754, AC-823 đến AC-842, AC-843 đến AC-866, AC-873 đến AC-906 vẫn xanh.
-- [ ] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
+- [x] Các kiểm tra theo Test budget xanh, danh sách đã chạy ghi trong PR; ba bộ cô lập xanh.
+- [x] AC-917 đến AC-937 có test; AC-736 đến AC-748, AC-754, AC-823 đến AC-842, AC-843 đến AC-866, AC-873 đến AC-906 vẫn xanh.
+- [x] Mục "Tự quyết" trong PR liệt kê mọi chỗ tự chọn.
 
 ## R2. Trả lại buổi, thử lại, sửa hoàn gói, ca đồng thời, quét khóa, E4
 
@@ -113,7 +113,7 @@ Mỗi ca có AC và bước làm ra nó; test ép thứ tự bằng điểm dừ
 - `refunds/`: #5 và #6 với trả lại buổi (điều kiện BR-107.17 kiểm lại dưới khóa dòng gói; đảo buổi bằng `reverses_entry_id`; đánh dấu `package_usages`); #8 thử lại; `RefundPayProcessor.onFailed` đặt `pay_failed_at`; `RefundApprovedHandler` đặt tên job theo `retry_count`; `stuck` và `can` ở hình dạng `refund`.
 - `packages/`: `sessionCountsOf`, chèn dòng dùng (số thứ tự nhỏ nhất chưa có buổi chưa trả), `usages[].reversedAt`, `refundPreview`, `deferredVnd`, hoàn gói tính trên buổi chưa trả và nhận `expectedAmountVnd` (409 `PACKAGE_REFUND_CHANGED` sau điều kiện BR-106.26, trước mọi lệnh ghi); `invoices/` đọc `package.returned`.
 - Ca đồng thời, quét thứ tự khóa (`refund-lock-scan.spec.ts`), hạ gói, E4 bản 300 thao tác (`INVARIANT_COUNT` vẫn 10; điều 3 đến 7, 9 và 10 đổi; thao tác mới).
-- Ví dụ Scalar của #5 (buổi), #8, #13 (gói); `pnpm sync:openapi`, link "Tham chiếu".
+- Dữ liệu mẫu: một hóa đơn đã thu có dòng dùng buổi gói của chị Lê Thu Hà (HĐ-9191). Ví dụ Scalar của #5 (buổi), #8, #13 (gói); `pnpm sync:openapi`, link "Tham chiếu".
 
 ### File
 
