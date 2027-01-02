@@ -157,8 +157,8 @@ Dòng dùng buổi gói của hóa đơn đã thu có nút "Trả lại buổi" 
 
 | # | Mục | Ghi chú |
 |---|---|---|
-| 1 | Câu mở đầu | "Buổi {n}/{tổng} của {gói}. Trả lại thì gói còn {m} buổi và doanh thu {tiền} của buổi bị đảo." (`m` là số buổi còn hiện tại cộng 1) |
-| 2 | Chú hết hạn | Khi `session.expired`: "Gói đã hết hạn {dd/mm/yyyy}. Gia hạn gói để khách dùng tiếp." |
+| 1 | Câu mở đầu | "Buổi {n}/{tổng} của {gói}. Được duyệt thì khách dùng lại được buổi này." Hộp không có số tiền hay số buổi còn; những số đó ở [bảng bên của MH-34](#bảng-bên) |
+| 2 | Chú hết hạn | Khi `session.expired`: "Gói đã hết hạn. Gia hạn gói để khách dùng tiếp." |
 | 3 | "Lý do" | Như hộp yêu cầu hoàn tiền |
 | 4 | Chú cuối | "Yêu cầu chờ quản lý duyệt." |
 | 5 | Nút | "Đóng" (phụ), "Gửi yêu cầu" (chính) |
