@@ -136,6 +136,7 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
   "usable": true,
   "sessionsTotal": 10,
   "sessionsUsed": 2,
+  "usedSessionNos": [1, 2],
   "sessionsHeld": 0,
   "sessionsLeft": 8,
   "priceVnd": 700000,
@@ -150,8 +151,8 @@ Một gói của khách (`customerPackage`, trả ở #6, #10, #11, #12, #13):
 ```
 
 - `state` thuộc `active`, `used_up`, `expired`, `refunded`, suy ra khi đọc theo thứ tự ưu tiên `refunded`, `used_up`, `expired`, `active` (BR-106.24). `usable` là `state = active` và `sessionsLeft − sessionsHeld ≥ 1`.
-- `sessionsUsed` chỉ đếm buổi chưa trả lại (BR-107.18). `sessionsLeft` là `sessionsTotal − sessionsUsed` (0 khi đã hoàn); `sessionsHeld` là số dòng chọn gói này ở hóa đơn có lần thu `pending` (BR-106.20).
-- `expiresOn` là ngày `YYYY-MM-DD`, dùng được hết ngày đó theo giờ chi nhánh bán (BR-106.8). `deferredVnd` là giá gói trừ doanh thu các buổi đã dùng, 0 khi đã hoàn.
+- `sessionsUsed` chỉ đếm buổi chưa trả lại (BR-107.18). `usedSessionNos` là số thứ tự của các buổi chưa trả, tăng dần, độ dài bằng `sessionsUsed`; buổi dùng tiếp lấy các số nhỏ nhất không nằm trong đó (hàm thuần `nextSessionNos` ở `packages/shared`, BR-106.17), nên màn không tự tính "số đã dùng cộng vị trí". `sessionsLeft` là `sessionsTotal − sessionsUsed` (0 khi đã hoàn); `sessionsHeld` là số dòng chọn gói này ở hóa đơn có lần thu `pending` (BR-106.20).
+- `expiresOn` là ngày `YYYY-MM-DD`, dùng được hết ngày đó theo giờ chi nhánh bán (BR-106.8). `deferredVnd` là giá gói trừ doanh thu các buổi chưa trả (theo `usedSessionNos`), 0 khi đã hoàn.
 - `refundPreview` theo BR-106.27, `null` khi đã hoàn hay hết buổi (khi đang giữ buổi vẫn có số, nhưng hoàn bị từ chối). `refund` là `null` hay `{ "amountVnd", "forfeitedVnd", "reason", "at", "by": { "id", "name" } }` khi đã hoàn.
 
 Ở #11, gói có thêm `usages`, mới nhất trước:
